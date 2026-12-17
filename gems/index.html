@@ -57,7 +57,7 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
 /* project view: one gem on bare paper at the left, the case study printed and pinned at the right */
 #pp,#xf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#pp{z-index:0}#xf{z-index:1;opacity:0}
 #gl{position:relative;z-index:2}#proj{z-index:3}#ghost,#status{z-index:4}
-#proj{position:absolute;inset:0;pointer-events:none;visibility:hidden;--rink:#c3342e;--gem:#e0264a;color:var(--rink);
+#proj{position:absolute;inset:0;pointer-events:none;visibility:hidden;--rink:#d63662;--dark:#1d1a18;--gem:#e0264a;color:var(--dark);
   --serif:"Hedvig Letters Serif",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
 #proj.on{visibility:visible}
 #proj .mono{font:500 max(.78cqw,9px)/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;margin:0;mix-blend-mode:multiply;opacity:.9}
@@ -65,7 +65,7 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
   pointer-events:auto;mix-blend-mode:multiply;display:grid;place-items:center;transition:transform .5s cubic-bezier(.2,.9,.25,1.2),opacity .3s;transform:rotate(-8deg)}
 #back svg{width:max(4.4cqw,34px);height:max(4.4cqw,34px);overflow:visible;filter:url(#inkf)}
 #back:hover{background:none;transform:rotate(-14deg) scale(1.06)}#back:active{transform:rotate(-8deg) scale(.94)}
-.pl{position:absolute;left:5.6cqw;top:58%;width:23cqw;mix-blend-mode:multiply}
+.pl{position:absolute;left:5.6cqw;top:53%;width:23cqw;mix-blend-mode:multiply}
 .pl h2{font:400 max(3.3cqw,22px)/.98 var(--serif);letter-spacing:-.055em;margin:.7cqw 0 .8cqw;filter:url(#inkf)}
 .pr{position:absolute;left:32cqw;right:0;top:0;bottom:0;padding:6cqw 5.6cqw 6cqw 0;overflow-y:auto;pointer-events:auto;scrollbar-width:thin;scrollbar-color:rgba(195,52,46,.35) transparent;
   -webkit-mask-image:linear-gradient(#0000,#000 5cqw,#000 calc(100% - 5cqw),#0000);mask-image:linear-gradient(#0000,#000 5cqw,#000 calc(100% - 5cqw),#0000)}
@@ -81,6 +81,7 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
 .card:hover .ui{transform:translateY(-.35cqw);box-shadow:0 1px 1px rgba(60,30,20,.05),0 .8cqw 1.6cqw -.3cqw rgba(60,30,20,.1),0 3.4cqw 5.4cqw -1.8cqw rgba(60,30,20,.26)}
 .card figcaption{font:400 max(1.16cqw,12px)/1.4 var(--serif);letter-spacing:-.022em;margin:1.1cqw .3cqw 0;mix-blend-mode:multiply;max-width:34em;filter:url(#inkb)}
 .card figcaption b{font:500 max(.8cqw,9px)/1 var(--mono);letter-spacing:.09em;margin-right:.9em;vertical-align:.12em}
+.ui.blank{aspect-ratio:16/9.4}.ui.blank.sm{aspect-ratio:4/2.7}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:2.4cqw}
 /* sample interface inside the cards: neutral blocks with the gem's colour as the accent */
 .ui .bar{display:flex;align-items:center;gap:.6cqw;padding:1.1cqw 1.4cqw;border-bottom:1px solid #f0eeec}
@@ -106,13 +107,39 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
 .ui .stat .n{width:46%;height:4.4cqw;border-radius:.7cqw;background:#1b1b1f}
 .ui .stat .l{height:.9cqw;border-radius:1cqw;background:#e6e3e0}.ui .stat .l+.l{width:70%}
 .ui .stat .btn{height:3.5cqw;border-radius:1cqw;background:var(--gem);margin-top:.4cqw}
-#look{position:absolute;left:7.6cqw;top:78.4%;z-index:3;display:flex;gap:.5cqw;mix-blend-mode:multiply;transition:opacity .3s}
+#film{position:absolute;left:5.6cqw;bottom:5.4cqw;width:22.5cqw;display:grid;grid-template-columns:repeat(4,1fr);gap:.55cqw;pointer-events:auto;opacity:0}
+#proj.on #film{opacity:1;transition:opacity .6s .85s}
+#film button{position:relative;min-height:0;padding:0;border:0;border-radius:.5cqw;background:#fff;overflow:hidden;box-shadow:0 0 0 1px rgba(40,30,25,.14),0 .3cqw .7cqw -.2cqw rgba(40,30,25,.25);transition:transform .45s cubic-bezier(.2,1.3,.4,1),box-shadow .3s}
+#film button canvas{display:block;width:100%;height:auto}
+#film button span{position:absolute;left:.4cqw;top:.3cqw;font:500 max(.62cqw,8px)/1 "JetBrains Mono",monospace;letter-spacing:.06em;color:#1d1a18;opacity:.55}
+#film button:hover{background:#fff;transform:translateY(-.35cqw) rotate(-1.5deg)}
+#film button[aria-current=true]{box-shadow:0 0 0 max(.16cqw,1.5px) #1d1a18,0 .4cqw .9cqw -.2cqw rgba(40,30,25,.35)}
+#tip{position:absolute;left:0;top:0;z-index:5;pointer-events:none;display:flex;align-items:baseline;gap:.7em;white-space:nowrap;padding:.5em .85em .55em;border-radius:99px;background:#fff;color:#1d1a18;
+  font:400 max(1.25cqw,13px)/1 "Hedvig Letters Serif",Georgia,serif;letter-spacing:-.02em;box-shadow:0 0 0 1px rgba(40,30,25,.1),0 .5cqw 1.2cqw -.3cqw rgba(40,30,25,.35);opacity:0;transition:opacity .18s}
+#tip.on{opacity:1}
+#tip b,#tip i{font:500 max(.7cqw,9px)/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;font-style:normal;opacity:.55}
+#tip i{color:#d63662;opacity:1}
+#look{position:absolute;left:7.6cqw;top:78%;z-index:3;display:flex;align-items:center;gap:max(1cqw,9px);transition:opacity .3s;--h:max(3cqw,30px);--w:calc(var(--h)*2.15);--k:calc(var(--h)*1.12)}
 #proj.on~#look{opacity:0;pointer-events:none}
-#look button{font:500 max(.86cqw,10px)/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;min-height:max(2.6cqw,32px);padding:0 max(1cqw,10px);border:1.2px solid #c3342e;border-radius:99px;background:none;color:#c3342e}
-#look button:hover{background:rgba(195,52,46,.08)}
-#look button[aria-pressed=true]{background:#c3342e;color:#f7f7f4}
-@media(prefers-reduced-motion:reduce){#proj.on .pr>*,#proj.on .pl,#back,.card .ui{transition:none}}
-/* website version: the sheet fills the window and the study tools are hidden */
+.sq #look{left:5.4cqw;top:auto;bottom:6.2cqw}
+#look span{font:500 max(.86cqw,10px)/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:#1d1a18;mix-blend-mode:multiply;cursor:pointer;opacity:.4;transition:opacity .3s;user-select:none}
+#look span.on{opacity:1}
+/* a small machined switch: a groove milled into a metal plate, and a domed knob that slides in it. Ruby when on gems, clear glass when on glass */
+.sw{position:relative;width:var(--w);height:var(--h);min-height:0;padding:0;border:0;border-radius:var(--h);cursor:pointer;touch-action:none;
+  background:linear-gradient(#8f8b85,#c9c5bf 55%,#e2dfda);
+  box-shadow:inset 0 calc(var(--h)*.09) calc(var(--h)*.16) rgba(20,12,8,.62),inset 0 calc(var(--h)*-.04) calc(var(--h)*.05) rgba(255,255,255,.75),0 0 0 calc(var(--h)*.11) #ebe8e3,0 0 0 calc(var(--h)*.135) rgba(60,40,30,.28),0 calc(var(--h)*.2) calc(var(--h)*.3) calc(var(--h)*.02) rgba(60,40,30,.22),0 calc(var(--h)*.03) 0 calc(var(--h)*.11) #fff}
+.sw:hover{background:linear-gradient(#8f8b85,#c9c5bf 55%,#e2dfda)}
+.sw i{position:absolute;top:calc(var(--h)*.1);left:calc(var(--h)*.1);width:var(--k);height:calc(var(--h)*.8);border-radius:var(--h);
+  background:radial-gradient(120% 90% at 30% 12%,#ffd9df 0,#ff6f88 18%,#e0264a 52%,#8f0c2a 100%);
+  box-shadow:0 calc(var(--h)*.1) calc(var(--h)*.14) rgba(30,10,10,.5),0 0 0 .5px rgba(60,0,10,.5),inset 0 calc(var(--h)*.05) calc(var(--h)*.04) rgba(255,255,255,.75),inset 0 calc(var(--h)*-.09) calc(var(--h)*.1) rgba(60,0,20,.45);
+  transition:transform .42s cubic-bezier(.3,1.35,.5,1),background .3s,box-shadow .3s}
+.sw i::after{content:"";position:absolute;left:18%;right:18%;top:9%;height:30%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.05))}
+.sw[aria-checked=true] i{transform:translateX(calc(var(--w) - var(--k) - var(--h)*.2));
+  background:radial-gradient(120% 90% at 30% 12%,#fff 0,#f2fbfa 22%,#cfe6e3 58%,#8fb5b0 100%);
+  box-shadow:0 calc(var(--h)*.1) calc(var(--h)*.14) rgba(20,30,30,.42),0 0 0 .5px rgba(40,70,70,.45),inset 0 calc(var(--h)*.05) calc(var(--h)*.04) #fff,inset 0 calc(var(--h)*-.09) calc(var(--h)*.1) rgba(40,90,90,.35)}
+.sw:active i{filter:brightness(.94)}
+@media(prefers-reduced-motion:reduce){#proj.on .pr>*,#proj.on .pl,#back,.card .ui,.sw i{transition:none}}
+/* page only: the sheet fills the window and the study tools are hidden */
 .study{display:none}body{background:var(--paper)}.sheet{max-width:none;box-shadow:none}
 </style>
 </head>
@@ -126,6 +153,7 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
     <div id="proj" aria-hidden="true">
       <button id="back" type="button" aria-label="Back to all projects"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="20.5" stroke-width="2.6"/><circle cx="24" cy="24" r="16.6" stroke-width=".9" stroke-dasharray="1.4 2.6"/><path d="M33 24H16M22.5 17.2 15.6 24l6.9 6.8" stroke-width="3"/></svg></button>
       <div class="pl"><p class="mono" id="p-no"></p><h2 id="p-co"></h2><p class="mono" id="p-meta"></p></div>
+      <div id="film" role="group" aria-label="Projects"></div>
       <div class="pr" id="p-body" tabindex="-1"></div>
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="inkf" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="9" result="g"/><feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.62" result="h"/><feComposite in="d" in2="h" operator="in"/></filter><filter id="inkb" x="-2%" y="-10%" width="104%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".7" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="3" result="g"/><feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.42" result="h"/><feComposite in="d" in2="h" operator="in"/></filter></svg>
@@ -423,7 +451,7 @@ function svgString(seed,skySeed,o,mode){ // mode: view | export | panel:i
   const L=layout(seed,o);
   if(o.plus){const J=[];for(const p of L.polys)for(const v of p)if(!J.some(j=>Math.hypot(j[0]-v[0],j[1]-v[1])<2))J.push(v);o={...o,J}}
   const {W,H}=L,R=rng(seed^0x5bd1e995),look=LOOKS[o.look]||LOOKS['riso-red'];
-  const ink=look.ink,paperC=look.paper,ps=seed%997;
+  const ink=o.inkc||look.ink,paperC=look.paper,ps=seed%997;
   const clear=mode!=='view'&&o.clear;
   const skyOn=o.sky,kinds=L.kinds.map(k=>!skyOn?'paper':k==='frost'&&!o.frost?'window':k);
   const so=o.skyop/100;
@@ -536,9 +564,12 @@ vec3 tex(vec2 p,float lod){
     if(sharp>.01){float d2=cellInk(pj+vec2(1.5,-1.),w);c*=mix(vec3(1.),vec3(.0,.33,.075),d2*.2*sharp);} // misregistered ghost
   }
   { // red type and the logo stamp, same press
-    float m=textureLod(uInk,pj/uPage,lod).r;
-    if(m>.003)c*=mix(vec3(1.),vec3(.66,.034,.026),clamp(m*mix(1.,sp,.8),0.,1.)*.95);
-    if(sharp>.01){float m2=textureLod(uInk,(pj+vec2(1.3,.9))/uPage,lod).r;c*=mix(vec3(1.),vec3(.66,.034,.026),m2*.16*sharp);}
+    // two inks in one mask: red channel is the type, printed near black; green is the logo stamp, a pinkish red
+    const vec3 TXT=vec3(.035,.031,.029),STP=vec3(.72,.045,.13);
+    vec2 m=textureLod(uInk,pj/uPage,lod).rg;
+    if(m.r>.003)c*=mix(vec3(1.),TXT,clamp(m.r*mix(1.,sp,.8),0.,1.)*.93);
+    if(m.g>.003)c*=mix(vec3(1.),STP,clamp(m.g*mix(1.,sp,.8),0.,1.)*.95);
+    if(sharp>.01){vec2 m2=textureLod(uInk,(pj+vec2(1.3,.9))/uPage,lod).rg;c*=mix(vec3(1.),TXT,m2.r*.12*sharp)*mix(vec3(1.),STP,m2.g*.16*sharp);}
   }
   return c;
 }
@@ -723,8 +754,8 @@ void main(){
 
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
-const KEY='glasspaper.gem.v4';
-const GDEF={thick:44,cham:16,frost:0,ior:2.05,disp:100,tilt:18,over:30,pal:'sea',graph:true,look:'gem'};
+const KEY='glasspaper.gem.v5';
+const GDEF={thick:27,cham:10,frost:0,ior:2.05,disp:100,tilt:18,over:15,pal:'sea',graph:true,look:'gem'};
 const START={seed:5857,sky:4};
 let g={...GDEF},seed=START.seed,skySeed=START.sky,home=-1,panel=-1,glassSet=[];
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){Object.assign(g,s.g||{});if(s.seed){seed=s.seed;skySeed=s.sky;home=s.home;panel=s.panel;glassSet=s.set||[]}}}catch(e){}
@@ -741,11 +772,14 @@ let gridPanel=-1,grid=null,namePanel=-1,nTop=0,seedB=1;
 // The sheet is two prints stacked: a 16:10 comic page (sky windows, glass, the name panel), then paper with ink only.
 // On the comic page the triangle the glass started on stays a sky window and the name panel stays paper.
 const TOPH=625,BOTH=235;
-const base=()=>({...DEF,weight:1.4,bleed:0,insets:0,fro:0,frost:false,plus:true});
-const pageOpts=()=>({...base(),ratio:'0.625',style:'tiers',tiers:3,sky:g.look==='glass',win:35,pal:g.pal,nolines:!!g.nolines,forceWin:home,forcePaper:[namePanel,g.graph?gridPanel:-1]});
+const base=()=>({...DEF,weight:1.4,bleed:0,insets:0,fro:0,frost:false,plus:true,inkc:'#8d8d8d'});
+// SQ: the panels as a square block in the centre column of a shorter sheet (x, y = its top left, k = scale of the 1000 unit print, H = sheet height)
+const SQ={x:240,y:58,k:.52,H:640};
+const pageOpts=()=>({...base(),...(SQ?{weight:2.5}:{}),ratio:SQ?'1':'0.625',style:'tiers',tiers:3,sky:g.look==='glass',win:35,pal:g.pal,nolines:!!g.nolines,forceWin:home,forcePaper:[namePanel,g.graph?gridPanel:-1]});
 const botOpts=()=>({...base(),ratio:'0.235',style:'tiers',sky:false,blank:true});
 function fullLayout(s,sb,o){
   const T=layout(s,o),B=layout(sb,botOpts());
+  if(SQ)return{W:T.W,H:SQ.H,nTop:T.polys.length,polys:T.polys.map(p=>p.map(v=>[SQ.x+v[0]*SQ.k,SQ.y+v[1]*SQ.k])),kinds:T.kinds};
   return{W:T.W,H:TOPH+BOTH,nTop:T.polys.length,polys:T.polys.concat(B.polys.map(p=>p.map(v=>[v[0],v[1]+TOPH]))),kinds:T.kinds.concat(B.kinds)};
 }
 
@@ -840,7 +874,7 @@ function rebuildGlass(){
   list.forEach(G=>{const a=G.panel*2.4+.6;G.rest=G.panel===home?[.03,-.022]:[Math.cos(a)*.024,Math.sin(a)*.024];
     G.pose=old.get(G.panel)||{tx:G.rest[0],ty:G.rest[1],lift:0,vx:0,vy:0,vl:0}});
   glasses=list;focus=Math.max(0,glasses.findIndex(G=>G.panel===panel));glass=glasses[focus]||null;if(glass)panel=glass.panel;
-  uploadGlass();needFull=true;
+  uploadGlass();needFull=true;if(typeof projList==='function'&&PROJECT_ON)projList();
 }
 
 /* ---------- pose: where a piece is and how it leans ---------- */
@@ -867,7 +901,7 @@ function poseAt(s){
 /* ---------- WebGL ---------- */
 const cv=$('gl');
 const gl=cv.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
-let paperTex=null,proj=-1,view=null,viewAnim=null,dOnly=null,dSkip=-1;
+let pressI=-1,paperTex=null,proj=-1,view=null,viewAnim=null,dOnly=null,dSkip=-1;
 let U={},sceneTex=null,planeTex=null,gridTex=null,inkTex=null,tpu=2;
 const gridData=new Uint8Array(64*64),VAL=[36,128,182,224,255];
 function initGL(){
@@ -908,7 +942,7 @@ function drawEtch(){
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
   x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.textBaseline='alphabetic';x.textAlign='center';
   for(const G of glasses){
-    const big=inradius(cleanPoly(G.pg))>70,em=big?15:12,bw=em*1.5,bh=em*1.62;
+    const big=inradius(cleanPoly(G.pg))>70,em=(big?15:12)*(SQ?.72:1),bw=em*1.5,bh=em*1.62;
     const f=cornerFit(G.pg,bw,bh,1,1,G.c-G.oh+em*.75);if(!f)continue;
     x.font=`400 ${em*k}px ${SERIF}`;try{x.letterSpacing=(-.03*em*k)+'px'}catch(e){}
     const cx=(f.x+bw/2)*k;
@@ -982,8 +1016,8 @@ function buildGrid(T){
   // the graph is printed on the plain paper below the panel section, outside the frames
   gridData.fill(0);gridPanel=-1;grid=null;
   // only the last 21 days, three rows of seven with the newest day last, centred on the sheet
-  const pitch=30,n=GH.levels.length;
-  grid={pitch,ox:PW/2-3.5*pitch,oy:TOPH+44};
+  const pitch=30,n=GH.levels.length;if(SQ)$('stage').classList.add('sq');
+  grid=SQ?{pitch:22,ox:SQ.x+1000*SQ.k+26,oy:SQ.y+44}:{pitch,ox:PW/2-3.5*pitch,oy:TOPH+44};
   for(let k=0;k<21;k++)gridData[Math.floor(k/7)*64+k%7]=VAL[+GH.levels[n-21+k]];
   if(gridTex){gl.activeTexture(gl.TEXTURE2);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,64,64,gl.RED,gl.UNSIGNED_BYTE,gridData);gl.activeTexture(gl.TEXTURE0)}
 }
@@ -998,6 +1032,13 @@ function printPage(){
   const done=()=>{
     if(job!==printJob)return;
     const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+    if(SQ){ // bare paper over the whole sheet (the blank print, mirrored down it), then the square print with feathered edges so its paper melts into the sheet's
+      const sh=Math.round(w*BOTH/PW);for(let i=0,y=0;y<h;i++,y+=sh){x.save();if(i%2){x.translate(0,y+sh);x.scale(1,-1)}else x.translate(0,y);x.drawImage(imgs[1],0,0,w,sh);x.restore()}
+      const s=Math.round(w*1000*SQ.k/PW),fp=Math.round(s*.035),t=document.createElement('canvas');t.width=t.height=s;const tx=t.getContext('2d');
+      tx.drawImage(imgs[0],0,0,s,s);tx.globalCompositeOperation='destination-out';
+      for(let e=0;e<4;e++){tx.save();tx.translate(s/2,s/2);tx.rotate(e*Math.PI/2);tx.translate(-s/2,-s/2);const gr=tx.createLinearGradient(0,0,0,fp);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');tx.fillStyle=gr;tx.fillRect(0,0,s,fp);tx.restore()}
+      x.drawImage(t,Math.round(SQ.x*w/PW),Math.round(SQ.y*w/PW));
+    }else{
     // the two prints have different paper mottling, so the comic page fades into a mirrored strip of the lower print's blank margin
     const F=34,fp=Math.round(w*F/PW),t=document.createElement('canvas');t.width=w;t.height=ht;const tx=t.getContext('2d');
     tx.drawImage(imgs[0],0,0,w,ht);tx.globalCompositeOperation='destination-out';
@@ -1005,6 +1046,7 @@ function printPage(){
     x.drawImage(imgs[1],0,ht,w,h-ht);
     x.save();x.translate(0,ht);x.scale(1,-1);x.drawImage(imgs[1],0,0,PW,F,0,0,w,fp);x.restore();
     x.drawImage(t,0,0);
+    }
     { // bare paper for the project view: the blank lower print, mirrored down the sheet so it has no seams
       const pc=document.createElement('canvas'),sh=Math.round(w*BOTH/PW);pc.width=w;pc.height=sh*2;const px=pc.getContext('2d');
       px.drawImage(imgs[1],0,0,w,sh);px.translate(0,sh*2);px.scale(1,-1);px.drawImage(imgs[1],0,0,w,sh);
@@ -1064,7 +1106,7 @@ function drawStamp(x,sp,k){
   const sz=100*152/Math.max(x.measureText('SN').width-(-5),40),cap=sz*.7,band=80,X=92,W=216,H=Math.round(22+cap+sz*.8+20+band),Y=200-H/2;
   x.font=`400 ${sz}px ${SERIF}`;try{x.letterSpacing=(-.05*sz)+'px'}catch(e){}x.textAlign='center';x.textBaseline='alphabetic';
   const row=(t,by)=>x.fillText(t,200-.025*sz,by);
-  x.fillStyle='#fff';x.strokeStyle='#fff';x.lineWidth=10;x.beginPath();x.roundRect(X,Y,W,H,18);x.stroke();
+  x.fillStyle='#0f0';x.strokeStyle='#0f0';x.lineWidth=10;x.beginPath();x.roundRect(X,Y,W,H,18);x.stroke();
   x.save();x.beginPath();x.roundRect(X,Y,W,H,18);x.clip();x.fillRect(X,Y+H-band,W,band);x.restore();
   row('SN',Y+22+cap);row('LD',Y+22+cap+sz*.8);x.textAlign='left';try{x.letterSpacing='0px'}catch(e){}
   const gw=164,gs=gw/SG.gur.w,gh=gs*904;x.fillStyle='#000';x.save();x.translate(200-gw/2,Y+H-band/2+gh/2-gh*.1);x.scale(gs,gs);x.fill(new Path2D(SG.gur.d));x.restore();
@@ -1088,7 +1130,7 @@ function cornerFit(poly,w,h,cx,cy,m=9){ // top left of a w by h box inside poly,
 const SOCIAL=[['TikTok','75K'],['Instagram',null],['X',null],['LinkedIn',null]];
 function inkDetails(x,k){
   const S=7.6,CW=S*.6*1.08,pad=n=>String(n).padStart(2,'0');
-  x.save();x.fillStyle='#fff';x.textBaseline='alphabetic';x.font=`500 ${S*k}px "JetBrains Mono",ui-monospace,Menlo,monospace`;try{x.letterSpacing=(S*.08*k)+'px'}catch(e){}
+  x.save();x.fillStyle='#f00';x.textBaseline='alphabetic';x.font=`500 ${S*k}px "JetBrains Mono",ui-monospace,Menlo,monospace`;try{x.letterSpacing=(S*.08*k)+'px'}catch(e){}
   const put=(t,px,py,right)=>{x.textAlign=right?'right':'left';x.fillText(t,px*k,py*k)};
   const inP=(i,lines,cx,cy)=>{const w=Math.max(...lines.map(t=>t.length))*CW,h=lines.length*S*1.45,f=cornerFit(L.polys[i],w,h,cx,cy);if(!f)return;
     if(grid&&i===gridPanel&&f.y<grid.oy+7*grid.pitch+4&&f.y+h>grid.oy-4&&f.x<grid.ox+53*grid.pitch+4&&f.x+w>grid.ox-4)return; // never over the graph
@@ -1096,11 +1138,14 @@ function inkDetails(x,k){
   const n=L.polys.length;
   L.polys.forEach((p,i)=>inP(i,[pad(i+1)+'/'+pad(n)],1,0));
   if(namePanel>=0)inP(namePanel,['SHAURYANARANG.COM'],0,1);
-  if(g.graph&&grid){const gy=grid.oy+3*grid.pitch+S*2.1;put('GITHUB  LAST 21 DAYS',grid.ox+3,gy);put('26 NOV TO '+GH.to.toUpperCase(),grid.ox+7*grid.pitch-3,gy+S*1.5,true);put('NEWEST LAST',grid.ox+3,gy+S*1.5);
-    const fx=grid.ox+7*grid.pitch+46,fp=3*grid.pitch/SOCIAL.length;put('FOLLOWERS',fx,gy);
-    SOCIAL.forEach(([n,c],j)=>{const by=grid.oy+fp*(j+.5)+4;put(n.toUpperCase(),fx,by);
-      x.save();x.font=`400 ${(c?17:S)*k}px ${c?SERIF:'"JetBrains Mono",monospace'}`;try{x.letterSpacing=(c?-.04*17*k:S*.08*k)+'px'}catch(e){}x.textAlign='left';x.globalAlpha=c?1:.55;x.fillText(c||'TBC',(fx+74)*k,(by+(c?1.5:0))*k);x.restore()})}
-  put('SN LD  SHEET 01',78,47);put('2 INKS  RED + GREEN',PW-78,47,true);
+  if(SQ)put('SHAURYANARANG.COM',56,SQ.y+342);
+  if(g.graph&&grid){const gy=grid.oy+3*grid.pitch+S*2.1,one=!!SQ;put('GITHUB  LAST 21 DAYS',grid.ox+(one?0:3),gy);put('NEWEST LAST',grid.ox+(one?0:3),gy+S*1.5);
+    if(one)put('26 NOV TO '+GH.to.toUpperCase(),grid.ox,gy+S*3);else put('26 NOV TO '+GH.to.toUpperCase(),grid.ox+7*grid.pitch-3,gy+S*1.5,true);
+    const fx=one?grid.ox:grid.ox+7*grid.pitch+46,fp=one?25:3*grid.pitch/SOCIAL.length,fy=one?gy+S*3+52:grid.oy;put('FOLLOWERS',fx,one?fy-14:gy);
+    SOCIAL.forEach(([n,c],j)=>{const by=fy+fp*(j+.5)+4;put(n.toUpperCase(),fx,by);
+      x.save();x.font=`400 ${(c?17:S)*k}px ${c?SERIF:'"JetBrains Mono",monospace'}`;try{x.letterSpacing=(c?-.04*17*k:S*.08*k)+'px'}catch(e){}x.textAlign='left';x.globalAlpha=c?1:.45;x.fillText(c||'TBC',(fx+74)*k,(by+(c?1.5:0))*k);x.restore()})}
+  if(SQ){x.restore();return}
+  put('SN LD  SHEET 01',78,47);put('4 INKS  BLACK GREY RED GREEN',PW-78,47,true);
   put('16:10 PAGE',78,TOPH-43);put(g.look==='glass'?'CUT GLASS ON PAPER':'CUT GEMS ON PAPER',PW-78,TOPH-43,true);
   x.restore();
 }
@@ -1108,11 +1153,18 @@ function inkName(){
   const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE)/2,4096),h=Math.round(w*PH/PW),k=w/PW;
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
   x.fillStyle='#000';x.fillRect(0,0,w,h);
-  if(namePanel>=0){
+  if(SQ){ // left column: the name on two lines, the headline, then the stamp
+    const em=47*k,x0=54*k,y0=SQ.y*k,parts=$('nm').textContent.trim().split(/\s+/),l1=parts[0],l2=parts.slice(1).join(' ');
+    x.fillStyle='#f00';x.textBaseline='alphabetic';x.font=`400 ${em}px ${SERIF}`;try{x.letterSpacing=(NAME_LS*em)+'px'}catch(e){}
+    x.fillText(l1,x0,y0+em*.86);if(l2)x.fillText(l2,x0,y0+em*1.76);
+    x.font=`400 ${12.5*k}px ${SANS}`;try{x.letterSpacing=(.4*k)+'px'}catch(e){}
+    x.fillText(headline,x0+2*k,y0+em*(l2?2.3:1.4));try{x.letterSpacing='0px'}catch(e){}
+    drawStamp(x,{x:112,y:SQ.y+em/k*2.3+118,S:205},k);
+  }else if(namePanel>=0){
     const f=fitName(L.polys[namePanel]);let s=Math.min(f.s,78),sp=stampSpot(f,s);if(s>54){const t=stampSpot(f,54);if(t&&(!sp||t.S>sp.S+8)){s=54;sp=t}}
     if(!sp||sp.S<90)sp=stampSpot(f,s,true)||sp;
     const x0=(f.x-NAME_W*f.s/2)*k,y0=(f.y-1.5*f.s/2)*k,em=s*k;
-    x.fillStyle='#fff';x.textBaseline='alphabetic';
+    x.fillStyle='#f00';x.textBaseline='alphabetic';
     x.font=`400 ${em}px ${SERIF}`;try{x.letterSpacing=(NAME_LS*em)+'px'}catch(e){}
     x.fillText($('nm').textContent,x0,y0+em*.8);
     try{x.letterSpacing='0px'}catch(e){}
@@ -1122,7 +1174,7 @@ function inkName(){
   }
   inkDetails(x,k);
   gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,inkTex);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,gl.RG,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.activeTexture(gl.TEXTURE0);needFull=true;
@@ -1130,7 +1182,7 @@ function inkName(){
 function setLayout(fresh){
   seedB=pickSeedB();
   const T=layout(seed,{...pageOpts(),forceWin:-1,forcePaper:-1});
-  namePanel=cornerPanel(T);
+  namePanel=SQ?-1:cornerPanel(T);
   if(!(home>=0&&home<T.polys.length&&home!==namePanel&&buildGlass(T.polys[home],g.over))){const t=goodTriangle(T);home=t>=0&&t!==namePanel?t:T.polys.findIndex((p,i)=>i!==namePanel&&buildGlass(p,g.over));fresh=true}
   buildGrid(T);
   L=fullLayout(seed,seedB,pageOpts());PH=L.H;nTop=L.nTop;
@@ -1140,6 +1192,7 @@ function setLayout(fresh){
   glasses=[];rebuildGlass();printPage();save();
 }
 function newLayout(){
+  if(SQ){for(let t=0;t<300;t++){const s=Math.floor(Math.random()*1e6)+1,n=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1}).polys.length;if(n>=6&&n<=9){seed=s;break}}home=-1;setLayout(true);return}
   for(let t=0;t<600;t++){const s=Math.floor(Math.random()*1e6)+1,T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1}),i=goodTriangle(T),n=cornerPanel(T);
     if(i<0||n<0||i===n||T.polys.length<7||T.polys.length>11)continue;const b=chooseGrid(T,[i,n]),nb=bbox(T.polys[n]);if(fitName(T.polys[n]).s>=28&&nb.w<640&&nb.h>150&&b&&!b.rot&&b.s>=8&&bbox(T.polys[b.i]).w<720){seed=s;break}}
   home=-1;setLayout(true);
@@ -1164,7 +1217,8 @@ function tick(now){
   glasses.forEach((G,i)=>{
     const p=G.pose;
     if(mode==='frames'&&i===focus){p.tx=cur.tx;p.ty=cur.ty;p.lift=cur.lift;p.vx=p.vy=p.vl=0;dirty.push(G);return}
-    const fly=viewAnim&&i===proj,on=!fly&&mode==='live'&&i===hoverI,[ttx,tty]=on?tiltToward(G,ptr[0],ptr[1],1):G.rest,tl=fly?16:on?10:0;
+    const fly=viewAnim&&i===proj,press=!fly&&i===pressI,on=!fly&&mode==='live'&&i===hoverI,tl=fly?16:press?1.5:on?(PROJECT_ON&&proj<0?13:10):0;
+    const[ttx,tty]=fly?tiltToward(G,G.C[0]+viewAnim.d[0]*G.maxR,G.C[1]+viewAnim.d[1]*G.maxR,.75):press?[0,0]:on?tiltToward(G,ptr[0],ptr[1],1):G.rest;
     const far=Math.abs(ttx-p.tx)+Math.abs(tty-p.ty)+Math.abs(p.vx)+Math.abs(p.vy)>2e-4||Math.abs(tl-p.lift)+Math.abs(p.vl)>.01;
     if(!far)return;
     dirty.push(G);
@@ -1234,9 +1288,9 @@ function toPage(e){const r=cv.getBoundingClientRect(),v=VIEW();return[v[0]+(e.cl
 cv.addEventListener('pointermove',e=>{
   const p=toPage(e),h=glassAt(p);
   if(mode==='frames'){if(h<0||playing)return;mode='live'}
-  ptr=p;hoverI=h;cv.style.cursor=h>=0?'pointer':'crosshair';kick();
+  ptr=p;hoverI=h;cv.style.cursor=h>=0?'pointer':'crosshair';tipAt(e,h);kick();
 });
-cv.addEventListener('pointerdown',e=>{const p=toPage(e),h=glassAt(p);if(h>=0){mode='live';playing=false;ptr=p;hoverI=h;kick()}});
+cv.addEventListener('pointerdown',e=>{const p=toPage(e),h=glassAt(p);if(h>=0){mode='live';playing=false;ptr=p;hoverI=h;if(PROJECT_ON&&proj<0)pressI=h;kick()}});
 cv.addEventListener('click',e=>{
   if(proj>=0)return;
   const p=toPage(e),h=glassAt(p);
@@ -1250,9 +1304,9 @@ cv.addEventListener('dblclick',e=>{
   const h=glassAt(toPage(e));if(h<0||glasses.length<2)return;
   glassSet=glassSet.filter(i=>i!==glasses[h].panel);hoverI=-1;rebuildGlass();save();thumbsSoon();kick();
 });
-const leave=()=>{hoverI=-1;kick()};
+const leave=()=>{hoverI=-1;pressI=-1;tipAt(null,-1);kick()};
 cv.addEventListener('pointerleave',leave);cv.addEventListener('pointercancel',leave);
-cv.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')leave()});
+cv.addEventListener('pointerup',e=>{pressI=-1;kick();if(e.pointerType!=='mouse')leave()});
 
 /* ---------- project view: click a gem and it glides to the left of a bare sheet, its case study at the right ---------- */
 const PROJECT_ON=GEMS_ON;
@@ -1260,14 +1314,23 @@ const PROJECT_ON=GEMS_ON;
 function setLook(v){
   if(proj>=0)closeProject(true);
   g.look=v;g.ior=v==='glass'?2.2:2.05;syncUI();
-  [...$('look').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  lookUI();
   uploadGlass();inkName();printPage();save();thumbsSoon();
 }
+function lookUI(){const d=$('look');if(!d)return;const on=g.look==='glass';d.querySelector('.sw').setAttribute('aria-checked',on);d.children[0].classList.toggle('on',!on);d.children[2].classList.toggle('on',on)}
 if(GEMS_ON){
-  const d=document.createElement('div');d.id='look';d.setAttribute('role','group');d.setAttribute('aria-label','Material');
-  d.innerHTML='<button type="button" data-v="gem">Gems</button><button type="button" data-v="glass">Glass</button>';
-  $('stage').appendChild(d);[...d.children].forEach(b=>{b.onclick=()=>setLook(b.dataset.v);b.setAttribute('aria-pressed',b.dataset.v===(g.look||'gem'))});
+  const d=document.createElement('div');d.id='look';
+  d.innerHTML='<span>Gems</span><button type="button" class="sw" role="switch" aria-label="Clear glass instead of gems"><i></i></button><span>Glass</span>';
+  $('stage').appendChild(d);const sw=d.querySelector('.sw');let x0=null,moved=false;
+  d.children[0].onclick=()=>{if(g.look==='glass')setLook('gem')};d.children[2].onclick=()=>{if(g.look!=='glass')setLook('glass')};
+  // click flips it; a drag throws the knob to the side it was dragged toward
+  sw.addEventListener('pointerdown',e=>{x0=e.clientX;moved=false;try{sw.setPointerCapture(e.pointerId)}catch(x){}});
+  sw.addEventListener('pointermove',e=>{if(x0!==null&&Math.abs(e.clientX-x0)>6)moved=true});
+  sw.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(moved){const v=dx>0?'glass':'gem';if(v!==(g.look||'gem'))setLook(v)}});
+  sw.addEventListener('click',()=>{if(!moved)setLook(g.look==='glass'?'gem':'glass')});
+  lookUI();
 }
+
 // The companies are the ones named in the portfolio bio; which gem stands for which, and every line of copy, is a placeholder.
 const PROJECTS=['AnswersAI','Duolingo','DoorDash','Bumble','Retrospect','Project six','Project seven','Project eight','Project nine','Project ten','Project eleven','Project twelve'];
 const GEMCSS={glass:'#1f9c93',ruby:'#e0264a',sapphire:'#2a4bea',emerald:'#16b058',amethyst:'#8a3fe8',topaz:'#f08a12'};
@@ -1276,6 +1339,47 @@ function projView(G){ // the page rectangle that puts this piece in the left col
   const b=bbox(G.pg),pad=Math.max(G.oh,0)+6,bw=b.w+2*pad,bh=b.h+2*pad;
   const z=Math.max(1.7,Math.min(4,Math.max(bw/(.215*PW),bh/(.27*PH)))),W=PW*z,H=PH*z; // always smaller than it lay on the page
   return[b.x+b.w/2-.165*W,b.y+b.h/2-.36*H,W,H];
+}
+const projName=h=>PROJECTS[h]||'Project';
+function fillProject(h){
+  const gem=g.look==='glass'?{n:'glass'}:GEMS[h%GEMS.length],n=String(h+1).padStart(2,'0'),tot=String(glasses.length).padStart(2,'0'),name=PROJECTS[h]||'Project';
+  const P=$('proj');P.style.setProperty('--gem',GEMCSS[gem.n]);
+  $('p-no').textContent=`${n} / ${tot}  ${gem.n}`;$('p-co').textContent=name;$('p-meta').innerHTML='Role goes here<br>Years go here';
+  $('p-body').innerHTML=`<p class="mono" style="--i:0">Case study ${n}</p>
+    <h3 style="--i:1">The headline for ${name} goes here, two lines at most</h3>
+    <p class="t" style="--i:2">A short opening paragraph sits here: what the product was, who it was for and what changed because of the work. This is sample copy, set to show the type and the measure.</p>
+    <figure class="card" style="--i:3"><div class="ui blank"></div>
+      <figcaption><b>FIG. 1</b>The main screen goes in this card. The caption names what the reader is looking at and why it matters.</figcaption></figure>
+    <div class="two" style="--i:4"><figure class="card"><div class="ui blank sm"></div><figcaption><b>FIG. 2</b>A detail of one component.</figcaption></figure>
+      <figure class="card"><div class="ui blank sm"></div><figcaption><b>FIG. 3</b>A second detail, or a result.</figcaption></figure></div>
+    <p class="t" style="--i:5">A closing paragraph for the outcome, with real numbers once they are in. Cards and paragraphs can keep going below; this column scrolls.</p>`;
+  [...$('film').children].forEach((b,i)=>b.setAttribute('aria-current',i===h?'true':'false'));
+}
+// the filmstrip: every piece photographed alone on bare paper, as a row of frames under the company name. A frame swaps the project in place.
+function filmstrip(){
+  const F=$('film');F.innerHTML='';const keep=[proj,view,viewAnim];proj=-1;viewAnim=null;
+  const tw=Math.min(220,cv.width),th=Math.round(tw*.72);
+  glasses.forEach((G,i)=>{
+    const b=bbox(G.pg),pad=Math.max(G.oh,0)+26,s=Math.max((b.w+2*pad)/tw,(b.h+2*pad)/th),vr=[b.x+b.w/2-tw*s/2,b.y+b.h/2-th*s/2,tw*s,th*s];
+    const bt=document.createElement('button');bt.type='button';bt.setAttribute('aria-label','Open '+projName(i));
+    bt.innerHTML=`<canvas width="${tw}" height="${th}"></canvas><span>${String(i+1).padStart(2,'0')}</span>`;
+    dOnly=i;draw(null,vr,tw,th);dOnly=null;bt.firstChild.getContext('2d').drawImage(cv,0,cv.height-th,tw,th,0,0,tw,th);
+    bt.onclick=()=>swapProject(i);F.appendChild(bt)});
+  [proj,view,viewAnim]=keep;needFull=true;
+}
+function swapProject(h){
+  const G=glasses[h];if(!G||h===proj||proj<0||(viewAnim&&viewAnim.closing))return;
+  proj=h;focus=h;glass=G;viewAnim=null;view=projView(G);hoverI=-1;G.pose.lift=26;G.pose.vl=0;   // the new piece drops onto the paper
+  const P=$('proj');P.classList.remove('on');P.getBoundingClientRect();fillProject(h);P.classList.add('on');$('p-body').scrollTop=0;
+  $('xf').style.transition='none';$('xf').style.opacity=0;needFull=true;kick();
+}
+// a printed tag that follows the cursor over a piece and names its project
+function tipAt(e,h){
+  const T=$('tip');if(!T)return;
+  if(!e||h<0||proj>=0||!PROJECT_ON){T.classList.remove('on');return}
+  const r=$('stage').getBoundingClientRect();T.style.transform=`translate(${Math.round(e.clientX-r.left+16)}px,${Math.round(e.clientY-r.top+18)}px)`;
+  if(T.dataset.h!==String(h)){T.dataset.h=h;T.innerHTML=`<b>${String(h+1).padStart(2,'0')}</b>${projName(h)}<i>Open</i>`}
+  T.classList.add('on');
 }
 function openProject(h){
   const G=glasses[h];if(!G||proj>=0||!sceneReady)return;
@@ -1287,18 +1391,10 @@ function openProject(h){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{xf.style.transition=reduce?'none':'opacity .7s cubic-bezier(.4,0,.2,1) .08s';xf.style.opacity=0}));
   proj=h;focus=h;glass=G;mode='live';playing=false;hoverI=-1;
   const bb=bbox(G.pg);
-  viewAnim={a:FULL(),b:projView(G),c:[bb.x+bb.w/2,bb.y+bb.h/2],t0:performance.now(),dur:980};view=viewAnim.a;
-  const gem=g.look==='glass'?{n:'glass'}:GEMS[h%GEMS.length],n=String(h+1).padStart(2,'0'),tot=String(glasses.length).padStart(2,'0'),name=PROJECTS[h]||'Project';
-  const P=$('proj');P.style.setProperty('--gem',GEMCSS[gem.n]);
-  $('p-no').textContent=`${n} / ${tot}  ${gem.n}`;$('p-co').textContent=name;$('p-meta').innerHTML='Role goes here<br>Years go here';
-  $('p-body').innerHTML=`<p class="mono" style="--i:0">Case study ${n}</p>
-    <h3 style="--i:1">The headline for ${name} goes here, two lines at most</h3>
-    <p class="t" style="--i:2">A short opening paragraph sits here: what the product was, who it was for and what changed because of the work. This is sample copy, set to show the type and the measure.</p>
-    <figure class="card" style="--i:3"><div class="ui"><div class="bar"><i></i><i></i><i></i><s></s></div><div class="app"><div class="rail"><u></u><u></u><u></u><u></u><u></u></div><div class="main"><div class="ttl"></div><div class="tiles"><b></b><b></b><b></b></div><div class="chart">${[38,55,47,70,62,88,76,58,94,81].map((v,i)=>`<em${i===8?' class="a"':''} style="height:${v}%"></em>`).join('')}</div></div></div></div>
-      <figcaption><b>FIG. 1</b>The main screen goes in this card. The caption names what the reader is looking at and why it matters.</figcaption></figure>
-    <div class="two" style="--i:4"><figure class="card"><div class="ui"><div class="list">${'<div><i></i><u></u><s></s></div>'.repeat(4)}</div></div><figcaption><b>FIG. 2</b>A detail of one component.</figcaption></figure>
-      <figure class="card"><div class="ui"><div class="stat"><div class="n"></div><div class="l"></div><div class="l"></div><div class="btn"></div></div></div><figcaption><b>FIG. 3</b>A second detail, or a result.</figcaption></figure></div>
-    <p class="t" style="--i:5">A closing paragraph for the outcome, with real numbers once they are in. Cards and paragraphs can keep going below; this column scrolls.</p>`;
+  {const b=projView(G),c=[bb.x+bb.w/2,bb.y+bb.h/2],dx=(c[0]-b[0])/b[2]-c[0]/PW,dy=(c[1]-b[1])/b[3]-c[1]/PH,l=Math.hypot(dx,dy)||1;
+  viewAnim={a:FULL(),b,c,d:[dx/l,dy/l],t0:performance.now(),dur:980};view=viewAnim.a}
+  pressI=-1;tipAt(null,-1);
+  filmstrip();fillProject(h);const P=$('proj');
   P.classList.add('on');P.setAttribute('aria-hidden','false');$('p-body').scrollTop=0;cv.style.cursor='crosshair';
   needFull=true;kick();
 }
@@ -1307,11 +1403,17 @@ function closeProject(now){ // the piece flies back to its place while the page 
   const P=$('proj'),xf=$('xf'),G=glasses[proj];P.classList.remove('on');P.setAttribute('aria-hidden','true');hoverI=-1;
   if(now===true||reduce||!sceneReady||!G||xf.width!==cv.width){proj=-1;view=null;viewAnim=null;xf.style.transition='none';xf.style.opacity=0;needFull=true;kick();return}
   const bb=bbox(G.pg);
-  viewAnim={a:VIEW().slice(),b:FULL(),c:[bb.x+bb.w/2,bb.y+bb.h/2],t0:performance.now(),dur:820,closing:true};
+  {const a=VIEW().slice(),c=[bb.x+bb.w/2,bb.y+bb.h/2],dx=c[0]/PW-(c[0]-a[0])/a[2],dy=c[1]/PH-(c[1]-a[1])/a[3],l=Math.hypot(dx,dy)||1;
+  viewAnim={a,b:FULL(),c,d:[dx/l,dy/l],t0:performance.now(),dur:820,closing:true}}
   xf.style.transition='opacity .6s cubic-bezier(.4,0,.2,1) .15s';xf.style.opacity=1;
   needFull=true;kick();
 }
 $('back').onclick=()=>closeProject();
+if(PROJECT_ON){const t=document.createElement('div');t.id='tip';t.setAttribute('aria-hidden','true');$('stage').appendChild(t);
+  // keyboard: the pieces are also a list of buttons for Tab and Enter
+  const pl=document.createElement('div');pl.id='plist';pl.className='vh';$('stage').appendChild(pl)}
+function projList(){const pl=$('plist');if(!pl)return;pl.innerHTML='';glasses.forEach((G,i)=>{const b=document.createElement('button');b.type='button';b.textContent='Open '+projName(i)+' case study';
+  b.onfocus=()=>{if(proj>=0)return;mode='live';ptr=[G.C[0],G.C[1]];hoverI=i;kick()};b.onblur=()=>{if(hoverI===i){hoverI=-1;kick()}};b.onclick=()=>openProject(i);pl.appendChild(b)})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&proj>=0)closeProject()});
 
 /* ---------- controls ---------- */

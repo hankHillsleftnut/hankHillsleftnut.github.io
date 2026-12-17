@@ -57,7 +57,7 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
 /* project view: one gem on bare paper at the left, the case study printed and pinned at the right */
 #pp,#xf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#pp{z-index:0}#xf{z-index:1;opacity:0}
 #gl{position:relative;z-index:2}#proj{z-index:3}#ghost,#status{z-index:4}
-#proj{position:absolute;inset:0;pointer-events:none;visibility:hidden;--rink:#c3342e;--gem:#e0264a;color:var(--rink);
+#proj{position:absolute;inset:0;pointer-events:none;visibility:hidden;--rink:#d63662;--dark:#1d1a18;--gem:#e0264a;color:var(--dark);
   --serif:"Hedvig Letters Serif",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
 #proj.on{visibility:visible}
 #proj .mono{font:500 max(.78cqw,9px)/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;margin:0;mix-blend-mode:multiply;opacity:.9}
@@ -81,6 +81,7 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
 .card:hover .ui{transform:translateY(-.35cqw);box-shadow:0 1px 1px rgba(60,30,20,.05),0 .8cqw 1.6cqw -.3cqw rgba(60,30,20,.1),0 3.4cqw 5.4cqw -1.8cqw rgba(60,30,20,.26)}
 .card figcaption{font:400 max(1.16cqw,12px)/1.4 var(--serif);letter-spacing:-.022em;margin:1.1cqw .3cqw 0;mix-blend-mode:multiply;max-width:34em;filter:url(#inkb)}
 .card figcaption b{font:500 max(.8cqw,9px)/1 var(--mono);letter-spacing:.09em;margin-right:.9em;vertical-align:.12em}
+.ui.blank{aspect-ratio:16/9.4}.ui.blank.sm{aspect-ratio:4/2.7}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:2.4cqw}
 /* sample interface inside the cards: neutral blocks with the gem's colour as the accent */
 .ui .bar{display:flex;align-items:center;gap:.6cqw;padding:1.1cqw 1.4cqw;border-bottom:1px solid #f0eeec}
@@ -106,7 +107,25 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
 .ui .stat .n{width:46%;height:4.4cqw;border-radius:.7cqw;background:#1b1b1f}
 .ui .stat .l{height:.9cqw;border-radius:1cqw;background:#e6e3e0}.ui .stat .l+.l{width:70%}
 .ui .stat .btn{height:3.5cqw;border-radius:1cqw;background:var(--gem);margin-top:.4cqw}
-@media(prefers-reduced-motion:reduce){#proj.on .pr>*,#proj.on .pl,#back,.card .ui{transition:none}}
+#look{position:absolute;left:7.6cqw;top:78%;z-index:3;display:flex;align-items:center;gap:max(1cqw,9px);transition:opacity .3s;--h:max(3cqw,30px);--w:calc(var(--h)*2.15);--k:calc(var(--h)*1.12)}
+#proj.on~#look{opacity:0;pointer-events:none}
+#look span{font:500 max(.86cqw,10px)/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:#1d1a18;mix-blend-mode:multiply;cursor:pointer;opacity:.4;transition:opacity .3s;user-select:none}
+#look span.on{opacity:1}
+/* a small machined switch: a groove milled into a metal plate, and a domed knob that slides in it. Ruby when on gems, clear glass when on glass */
+.sw{position:relative;width:var(--w);height:var(--h);min-height:0;padding:0;border:0;border-radius:var(--h);cursor:pointer;touch-action:none;
+  background:linear-gradient(#8f8b85,#c9c5bf 55%,#e2dfda);
+  box-shadow:inset 0 calc(var(--h)*.09) calc(var(--h)*.16) rgba(20,12,8,.62),inset 0 calc(var(--h)*-.04) calc(var(--h)*.05) rgba(255,255,255,.75),0 0 0 calc(var(--h)*.11) #ebe8e3,0 0 0 calc(var(--h)*.135) rgba(60,40,30,.28),0 calc(var(--h)*.2) calc(var(--h)*.3) calc(var(--h)*.02) rgba(60,40,30,.22),0 calc(var(--h)*.03) 0 calc(var(--h)*.11) #fff}
+.sw:hover{background:linear-gradient(#8f8b85,#c9c5bf 55%,#e2dfda)}
+.sw i{position:absolute;top:calc(var(--h)*.1);left:calc(var(--h)*.1);width:var(--k);height:calc(var(--h)*.8);border-radius:var(--h);
+  background:radial-gradient(120% 90% at 30% 12%,#ffd9df 0,#ff6f88 18%,#e0264a 52%,#8f0c2a 100%);
+  box-shadow:0 calc(var(--h)*.1) calc(var(--h)*.14) rgba(30,10,10,.5),0 0 0 .5px rgba(60,0,10,.5),inset 0 calc(var(--h)*.05) calc(var(--h)*.04) rgba(255,255,255,.75),inset 0 calc(var(--h)*-.09) calc(var(--h)*.1) rgba(60,0,20,.45);
+  transition:transform .42s cubic-bezier(.3,1.35,.5,1),background .3s,box-shadow .3s}
+.sw i::after{content:"";position:absolute;left:18%;right:18%;top:9%;height:30%;border-radius:99px;background:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.05))}
+.sw[aria-checked=true] i{transform:translateX(calc(var(--w) - var(--k) - var(--h)*.2));
+  background:radial-gradient(120% 90% at 30% 12%,#fff 0,#f2fbfa 22%,#cfe6e3 58%,#8fb5b0 100%);
+  box-shadow:0 calc(var(--h)*.1) calc(var(--h)*.14) rgba(20,30,30,.42),0 0 0 .5px rgba(40,70,70,.45),inset 0 calc(var(--h)*.05) calc(var(--h)*.04) #fff,inset 0 calc(var(--h)*-.09) calc(var(--h)*.1) rgba(40,90,90,.35)}
+.sw:active i{filter:brightness(.94)}
+@media(prefers-reduced-motion:reduce){#proj.on .pr>*,#proj.on .pl,#back,.card .ui,.sw i{transition:none}}
 /* fullscreen version: the sheet fills the window, the study tools are hidden and the settings are fixed */
 .study{display:none}body{background:var(--paper)}.sheet{box-shadow:none}
 </style>
@@ -418,7 +437,7 @@ function svgString(seed,skySeed,o,mode){ // mode: view | export | panel:i
   const L=layout(seed,o);
   if(o.plus){const J=[];for(const p of L.polys)for(const v of p)if(!J.some(j=>Math.hypot(j[0]-v[0],j[1]-v[1])<2))J.push(v);o={...o,J}}
   const {W,H}=L,R=rng(seed^0x5bd1e995),look=LOOKS[o.look]||LOOKS['riso-red'];
-  const ink=look.ink,paperC=look.paper,ps=seed%997;
+  const ink=o.inkc||look.ink,paperC=look.paper,ps=seed%997;
   const clear=mode!=='view'&&o.clear;
   const skyOn=o.sky,kinds=L.kinds.map(k=>!skyOn?'paper':k==='frost'&&!o.frost?'window':k);
   const so=o.skyop/100;
@@ -531,9 +550,12 @@ vec3 tex(vec2 p,float lod){
     if(sharp>.01){float d2=cellInk(pj+vec2(1.5,-1.),w);c*=mix(vec3(1.),vec3(.0,.33,.075),d2*.2*sharp);} // misregistered ghost
   }
   { // red type and the logo stamp, same press
-    float m=textureLod(uInk,pj/uPage,lod).r;
-    if(m>.003)c*=mix(vec3(1.),vec3(.66,.034,.026),clamp(m*mix(1.,sp,.8),0.,1.)*.95);
-    if(sharp>.01){float m2=textureLod(uInk,(pj+vec2(1.3,.9))/uPage,lod).r;c*=mix(vec3(1.),vec3(.66,.034,.026),m2*.16*sharp);}
+    // two inks in one mask: red channel is the type, printed near black; green is the logo stamp, a pinkish red
+    const vec3 TXT=vec3(.035,.031,.029),STP=vec3(.72,.045,.13);
+    vec2 m=textureLod(uInk,pj/uPage,lod).rg;
+    if(m.r>.003)c*=mix(vec3(1.),TXT,clamp(m.r*mix(1.,sp,.8),0.,1.)*.93);
+    if(m.g>.003)c*=mix(vec3(1.),STP,clamp(m.g*mix(1.,sp,.8),0.,1.)*.95);
+    if(sharp>.01){vec2 m2=textureLod(uInk,(pj+vec2(1.3,.9))/uPage,lod).rg;c*=mix(vec3(1.),TXT,m2.r*.12*sharp)*mix(vec3(1.),STP,m2.g*.16*sharp);}
   }
   return c;
 }
@@ -736,7 +758,7 @@ let gridPanel=-1,grid=null,namePanel=-1,nTop=0,seedB=1;
 // The sheet is two prints stacked: a 16:10 comic page (sky windows, glass, the name panel), then paper with ink only.
 // On the comic page the triangle the glass started on stays a sky window and the name panel stays paper.
 const TOPH=625,BOTH=235;
-const base=()=>({...DEF,weight:1.4,bleed:0,insets:0,fro:0,frost:false,plus:true});
+const base=()=>({...DEF,weight:1.4,bleed:0,insets:0,fro:0,frost:false,plus:true,inkc:'#8d8d8d'});
 const pageOpts=()=>({...base(),ratio:'0.625',style:'tiers',tiers:3,win:35,pal:g.pal,nolines:!!g.nolines,forceWin:home,forcePaper:[namePanel,g.graph?gridPanel:-1]});
 const botOpts=()=>({...base(),ratio:'0.235',style:'tiers',sky:false,blank:true});
 function fullLayout(s,sb,o){
@@ -923,7 +945,7 @@ function uploadGlass(){
   gl.activeTexture(gl.TEXTURE1);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,44,MAXG,gl.RGBA,gl.FLOAT,P);gl.activeTexture(gl.TEXTURE0);
   gl.uniform1i(U.uNG,glasses.length);gl.uniform1iv(U.uNPs,np);gl.uniform4fv(U.uBnd,bnd);
   const ab=new Float32Array(MAXG*3),gm=new Float32Array(MAXG*3);
-  glasses.forEach((G,k)=>{const c=GEMS_ON?GEMS[k%GEMS.length]:null;ab.set(c?c.a:[.0017,.0014,.0016],k*3);gm.set(c?c.c:[0,0,0],k*3)});
+  glasses.forEach((G,k)=>{const c=GEMS_ON&&g.look!=='glass'?GEMS[k%GEMS.length]:null;ab.set(c?c.a:[.0017,.0014,.0016],k*3);gm.set(c?c.c:[0,0,0],k*3)});
   gl.uniform3fv(U.uAbs,ab);gl.uniform3fv(U.uGem,gm);
 }
 const pivs=new Float32Array(MAXG*3),rots=new Float32Array(MAXG*9);
@@ -1059,7 +1081,7 @@ function drawStamp(x,sp,k){
   const sz=100*152/Math.max(x.measureText('SN').width-(-5),40),cap=sz*.7,band=80,X=92,W=216,H=Math.round(22+cap+sz*.8+20+band),Y=200-H/2;
   x.font=`400 ${sz}px ${SERIF}`;try{x.letterSpacing=(-.05*sz)+'px'}catch(e){}x.textAlign='center';x.textBaseline='alphabetic';
   const row=(t,by)=>x.fillText(t,200-.025*sz,by);
-  x.fillStyle='#fff';x.strokeStyle='#fff';x.lineWidth=10;x.beginPath();x.roundRect(X,Y,W,H,18);x.stroke();
+  x.fillStyle='#0f0';x.strokeStyle='#0f0';x.lineWidth=10;x.beginPath();x.roundRect(X,Y,W,H,18);x.stroke();
   x.save();x.beginPath();x.roundRect(X,Y,W,H,18);x.clip();x.fillRect(X,Y+H-band,W,band);x.restore();
   row('SN',Y+22+cap);row('LD',Y+22+cap+sz*.8);x.textAlign='left';try{x.letterSpacing='0px'}catch(e){}
   const gw=164,gs=gw/SG.gur.w,gh=gs*904;x.fillStyle='#000';x.save();x.translate(200-gw/2,Y+H-band/2+gh/2-gh*.1);x.scale(gs,gs);x.fill(new Path2D(SG.gur.d));x.restore();
@@ -1083,7 +1105,7 @@ function cornerFit(poly,w,h,cx,cy,m=9){ // top left of a w by h box inside poly,
 const SOCIAL=[['TikTok','75K'],['Instagram',null],['X',null],['LinkedIn',null]];
 function inkDetails(x,k){
   const S=7.6,CW=S*.6*1.08,pad=n=>String(n).padStart(2,'0');
-  x.save();x.fillStyle='#fff';x.textBaseline='alphabetic';x.font=`500 ${S*k}px "JetBrains Mono",ui-monospace,Menlo,monospace`;try{x.letterSpacing=(S*.08*k)+'px'}catch(e){}
+  x.save();x.fillStyle='#f00';x.textBaseline='alphabetic';x.font=`500 ${S*k}px "JetBrains Mono",ui-monospace,Menlo,monospace`;try{x.letterSpacing=(S*.08*k)+'px'}catch(e){}
   const put=(t,px,py,right)=>{x.textAlign=right?'right':'left';x.fillText(t,px*k,py*k)};
   const inP=(i,lines,cx,cy)=>{const w=Math.max(...lines.map(t=>t.length))*CW,h=lines.length*S*1.45,f=cornerFit(L.polys[i],w,h,cx,cy);if(!f)return;
     if(grid&&i===gridPanel&&f.y<grid.oy+7*grid.pitch+4&&f.y+h>grid.oy-4&&f.x<grid.ox+53*grid.pitch+4&&f.x+w>grid.ox-4)return; // never over the graph
@@ -1094,8 +1116,8 @@ function inkDetails(x,k){
   if(g.graph&&grid){const gy=grid.oy+3*grid.pitch+S*2.1;put('GITHUB  LAST 21 DAYS',grid.ox+3,gy);put('26 NOV TO '+GH.to.toUpperCase(),grid.ox+7*grid.pitch-3,gy+S*1.5,true);put('NEWEST LAST',grid.ox+3,gy+S*1.5);
     const fx=grid.ox+7*grid.pitch+46,fp=3*grid.pitch/SOCIAL.length;put('FOLLOWERS',fx,gy);
     SOCIAL.forEach(([n,c],j)=>{const by=grid.oy+fp*(j+.5)+4;put(n.toUpperCase(),fx,by);
-      x.save();x.font=`400 ${(c?17:S)*k}px ${c?SERIF:'"JetBrains Mono",monospace'}`;try{x.letterSpacing=(c?-.04*17*k:S*.08*k)+'px'}catch(e){}x.textAlign='left';x.globalAlpha=c?1:.55;x.fillText(c||'TBC',(fx+74)*k,(by+(c?1.5:0))*k);x.restore()})}
-  put('SN LD  SHEET 01',78,47);put('2 INKS  RED + GREEN',PW-78,47,true);
+      x.save();x.font=`400 ${(c?17:S)*k}px ${c?SERIF:'"JetBrains Mono",monospace'}`;try{x.letterSpacing=(c?-.04*17*k:S*.08*k)+'px'}catch(e){}x.textAlign='left';x.globalAlpha=c?1:.45;x.fillText(c||'TBC',(fx+74)*k,(by+(c?1.5:0))*k);x.restore()})}
+  put('SN LD  SHEET 01',78,47);put('4 INKS  BLACK GREY RED GREEN',PW-78,47,true);
   put('16:10 PAGE',78,TOPH-43);put('FROSTED GLASS ON PAPER',PW-78,TOPH-43,true);
   x.restore();
 }
@@ -1107,7 +1129,7 @@ function inkName(){
     const f=fitName(L.polys[namePanel]);let s=Math.min(f.s,78),sp=stampSpot(f,s);if(s>54){const t=stampSpot(f,54);if(t&&(!sp||t.S>sp.S+8)){s=54;sp=t}}
     if(!sp||sp.S<90)sp=stampSpot(f,s,true)||sp;
     const x0=(f.x-NAME_W*f.s/2)*k,y0=(f.y-1.5*f.s/2)*k,em=s*k;
-    x.fillStyle='#fff';x.textBaseline='alphabetic';
+    x.fillStyle='#f00';x.textBaseline='alphabetic';
     x.font=`400 ${em}px ${SERIF}`;try{x.letterSpacing=(NAME_LS*em)+'px'}catch(e){}
     x.fillText($('nm').textContent,x0,y0+em*.8);
     try{x.letterSpacing='0px'}catch(e){}
@@ -1117,7 +1139,7 @@ function inkName(){
   }
   inkDetails(x,k);
   gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,inkTex);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,gl.RG,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.activeTexture(gl.TEXTURE0);needFull=true;
@@ -1251,9 +1273,30 @@ cv.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')leave()});
 
 /* ---------- project view: click a gem and it glides to the left of a bare sheet, its case study at the right ---------- */
 const PROJECT_ON=GEMS_ON;
+// two looks for the same page: cut gems, or clear prism glass over the gradient. The switch is printed on the sheet.
+function setLook(v){
+  if(proj>=0)closeProject(true);
+  g.look=v;g.ior=v==='glass'?2.2:2.05;syncUI();
+  lookUI();
+  uploadGlass();inkName();printPage();save();thumbsSoon();
+}
+function lookUI(){const d=$('look');if(!d)return;const on=g.look==='glass';d.querySelector('.sw').setAttribute('aria-checked',on);d.children[0].classList.toggle('on',!on);d.children[2].classList.toggle('on',on)}
+if(GEMS_ON){
+  const d=document.createElement('div');d.id='look';
+  d.innerHTML='<span>Gems</span><button type="button" class="sw" role="switch" aria-label="Clear glass instead of gems"><i></i></button><span>Glass</span>';
+  $('stage').appendChild(d);const sw=d.querySelector('.sw');let x0=null,moved=false;
+  d.children[0].onclick=()=>{if(g.look==='glass')setLook('gem')};d.children[2].onclick=()=>{if(g.look!=='glass')setLook('glass')};
+  // click flips it; a drag throws the knob to the side it was dragged toward
+  sw.addEventListener('pointerdown',e=>{x0=e.clientX;moved=false;try{sw.setPointerCapture(e.pointerId)}catch(x){}});
+  sw.addEventListener('pointermove',e=>{if(x0!==null&&Math.abs(e.clientX-x0)>6)moved=true});
+  sw.addEventListener('pointerup',e=>{if(x0===null)return;const dx=e.clientX-x0;x0=null;if(moved){const v=dx>0?'glass':'gem';if(v!==(g.look||'gem'))setLook(v)}});
+  sw.addEventListener('click',()=>{if(!moved)setLook(g.look==='glass'?'gem':'glass')});
+  lookUI();
+}
+
 // The companies are the ones named in the portfolio bio; which gem stands for which, and every line of copy, is a placeholder.
 const PROJECTS=['AnswersAI','Duolingo','DoorDash','Bumble','Retrospect','Project six','Project seven','Project eight','Project nine','Project ten','Project eleven','Project twelve'];
-const GEMCSS={ruby:'#e0264a',sapphire:'#2a4bea',emerald:'#16b058',amethyst:'#8a3fe8',topaz:'#f08a12'};
+const GEMCSS={glass:'#1f9c93',ruby:'#e0264a',sapphire:'#2a4bea',emerald:'#16b058',amethyst:'#8a3fe8',topaz:'#f08a12'};
 function grab(id){const c=$(id);c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);return c}
 function projView(G){ // the page rectangle that puts this piece in the left column of the stage
   const b=bbox(G.pg),pad=Math.max(G.oh,0)+6,bw=b.w+2*pad,bh=b.h+2*pad;
@@ -1271,16 +1314,16 @@ function openProject(h){
   proj=h;focus=h;glass=G;mode='live';playing=false;hoverI=-1;
   const bb=bbox(G.pg);
   viewAnim={a:FULL(),b:projView(G),c:[bb.x+bb.w/2,bb.y+bb.h/2],t0:performance.now(),dur:980};view=viewAnim.a;
-  const gem=GEMS[h%GEMS.length],n=String(h+1).padStart(2,'0'),tot=String(glasses.length).padStart(2,'0'),name=PROJECTS[h]||'Project';
+  const gem=g.look==='glass'?{n:'glass'}:GEMS[h%GEMS.length],n=String(h+1).padStart(2,'0'),tot=String(glasses.length).padStart(2,'0'),name=PROJECTS[h]||'Project';
   const P=$('proj');P.style.setProperty('--gem',GEMCSS[gem.n]);
   $('p-no').textContent=`${n} / ${tot}  ${gem.n}`;$('p-co').textContent=name;$('p-meta').innerHTML='Role goes here<br>Years go here';
   $('p-body').innerHTML=`<p class="mono" style="--i:0">Case study ${n}</p>
     <h3 style="--i:1">The headline for ${name} goes here, two lines at most</h3>
     <p class="t" style="--i:2">A short opening paragraph sits here: what the product was, who it was for and what changed because of the work. This is sample copy, set to show the type and the measure.</p>
-    <figure class="card" style="--i:3"><div class="ui"><div class="bar"><i></i><i></i><i></i><s></s></div><div class="app"><div class="rail"><u></u><u></u><u></u><u></u><u></u></div><div class="main"><div class="ttl"></div><div class="tiles"><b></b><b></b><b></b></div><div class="chart">${[38,55,47,70,62,88,76,58,94,81].map((v,i)=>`<em${i===8?' class="a"':''} style="height:${v}%"></em>`).join('')}</div></div></div></div>
+    <figure class="card" style="--i:3"><div class="ui blank"></div>
       <figcaption><b>FIG. 1</b>The main screen goes in this card. The caption names what the reader is looking at and why it matters.</figcaption></figure>
-    <div class="two" style="--i:4"><figure class="card"><div class="ui"><div class="list">${'<div><i></i><u></u><s></s></div>'.repeat(4)}</div></div><figcaption><b>FIG. 2</b>A detail of one component.</figcaption></figure>
-      <figure class="card"><div class="ui"><div class="stat"><div class="n"></div><div class="l"></div><div class="l"></div><div class="btn"></div></div></div><figcaption><b>FIG. 3</b>A second detail, or a result.</figcaption></figure></div>
+    <div class="two" style="--i:4"><figure class="card"><div class="ui blank sm"></div><figcaption><b>FIG. 2</b>A detail of one component.</figcaption></figure>
+      <figure class="card"><div class="ui blank sm"></div><figcaption><b>FIG. 3</b>A second detail, or a result.</figcaption></figure></div>
     <p class="t" style="--i:5">A closing paragraph for the outcome, with real numbers once they are in. Cards and paragraphs can keep going below; this column scrolls.</p>`;
   P.classList.add('on');P.setAttribute('aria-hidden','false');$('p-body').scrollTop=0;cv.style.cursor='crosshair';
   needFull=true;kick();
