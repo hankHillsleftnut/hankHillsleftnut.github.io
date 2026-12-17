@@ -1712,7 +1712,7 @@ function draw(fp,vw,w,h,sc,fast){
   gl.uniform1f(U.uIor,g.ior);gl.uniform1f(U.uDisp,g.disp/100*.045*Math.min(1,(g.ior-1)*4));
   gl.uniform1f(U.uFrost,g.frost/100*1.05);gl.uniform1f(U.uTpu,tpu);
   gl.uniform4f(U.uGridG,grid?grid.ox:0,grid?grid.oy:0,grid?grid.pitch:10,g.graph&&grid?1:0);
-  gl.uniform1i(U.uSS,fast?2:4);gl.uniform1f(U.uEtOn,noEtch?0:1);gl.uniform1i(U.uNW,fast?3:5);
+  gl.uniform1i(U.uSS,fast?fastSS:4);gl.uniform1f(U.uEtOn,noEtch?0:1);gl.uniform1i(U.uNW,fast?3:5);
   const only=dOnly!==null?dOnly:proj;gl.uniform1i(U.uOnly,only);gl.uniform1f(U.uPlain,only!==-1?1:0);gl.uniform1i(U.uSkip,dSkip);gl.uniform1f(U.uCut,proj>=0&&dOnly===null?1:0);gl.uniform1f(U.uPaperV,PH/(2*BOTH));
   gl.uniform1f(U.uPxU,pxu);gl.uniform1f(U.uLod0,Math.max(0,Math.log2(pxu*tpu)));
   gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST);
@@ -2051,6 +2051,7 @@ function newLayout(){
 
 /* ---------- frame loop: the page is painted once, then only the pieces that move are repainted ---------- */
 let raf=0,last=0,qual=3,slow=0;
+let hz=17,late=0,fastSS=2,moving=false;
 const FULL=()=>[0,0,PW,PH],VIEW=()=>view||FULL();
 function kick(){if(!raf)raf=requestAnimationFrame(tick)}
 function sizeCanvas(){
@@ -2064,8 +2065,10 @@ function bez(x1,y1,x2,y2){ // a CSS style cubic bezier as a function of time
 const FLY=bez(.5,0,.1,1);
 let flyView=null;
 function tick(now){
-  raf=0;if(last&&now-last<12){kick();return} // never more than about 60 frames a second, whatever the display runs at
+  raf=0;if(last&&now-last<3){kick();return} // drawn at the display's own rate: 120 a second on a 120Hz screen
   const gap=now-last,dt=Math.min(.034,gap/1000||.016);last=now;
+  // the display's frame time is the shortest gap seen; when moving frames keep missing it, moving pieces go back to one sample a pixel (resting pieces are still redrawn in full)
+  if(gap>3&&gap<40){hz=Math.min(hz,gap);if(moving){late=gap>hz*1.6?late+1:Math.max(0,late-.5);if(late>14&&fastSS>1){fastSS=1;late=0}}}
   if(gap>48&&gap<80){if(++slow>24&&qual>1.5){qual=Math.max(1.5,qual-.5);slow=0}}else slow=Math.max(0,slow-1);
   let busy=false,cur;const dirty=[];
   if(playing){scrub=Math.min(5,scrub+dt/.95);$('scrub').value=scrub;if(scrub>=5){playing=false;$('play').textContent='Play'}else busy=true}
@@ -2106,7 +2109,7 @@ function tick(now){
   const gh=$('ghost');
   if(mode==='frames'&&cur){gh.style.display='block';gh.style.left=cur.cx/PW*100+'%';gh.style.top=cur.cy/PH*100+'%'}else gh.style.display='none';
   markFrame();
-  if(busy)kick();
+  moving=busy;if(busy)kick();
 }
 function markFrame(){
   const k=mode==='frames'?Math.round(scrub):-1;
