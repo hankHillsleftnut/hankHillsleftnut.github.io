@@ -411,10 +411,10 @@ body.colp.pon .col{margin-top:-16.5%}
 /* ---------- phones: the gem square fills the width (the wide sheet is cropped to its middle), everything else stacks in one narrow column ---------- */
 @media(max-width:640px){
   body.colp{overflow-x:hidden}body.colp .sheet{overflow-x:clip}
-  body.colp .stage{width:176%;margin-left:-38%}
-  body.colp #back{left:calc(21.6% + 12px);top:12px;width:40px;height:40px}
+  body.colp .stage{width:calc((100% - 40px)/.458);margin-left:calc((100% - (100% - 40px)/.458)/2)}
+  body.colp #back{left:27.1%;top:12px;width:40px;height:40px}
   body.colp .pl{width:50cqw;top:49%}
-  body.colp.pon .col{margin-top:-17%}
+  body.colp.pon .col{margin-top:-19%}
   body.colp .col{width:calc(100% - 40px);padding-bottom:48px;font-size:15px}
   #c-name{font-size:34px;white-space:normal}
   .col .top{gap:14px}
