@@ -187,6 +187,21 @@ body.colp .sw i::after{display:none}
 body.colp .sw[aria-checked=true] i{background:#bfe0dc;box-shadow:0 calc(var(--h)*.1) calc(var(--h)*.16) rgba(60,110,105,.32),inset 0 calc(var(--h)*.1) calc(var(--h)*.12) rgba(255,255,255,.8),inset 0 calc(var(--h)*-.12) calc(var(--h)*.14) rgba(70,130,125,.28)}
 body.colp .sw:active i{filter:none;scale:1.12 .9}
 @media(max-width:560px){#c-name{font-size:36px}}
+
+/* project view in the centre column: the gem at the top middle of the sheet, its name and the filmstrip under it, the case study in the column below */
+#c-proj{display:none;container-type:inline-size;--rink:#d63662;--dark:#1d1a18;--gem:#e0264a;--serif:"Hedvig Letters Serif",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color:#1d1a18}
+body.colp.pon .col>*{display:none}body.colp.pon #c-proj{display:block}
+#c-proj .pr{position:static;padding:0 0 40px;overflow:visible;-webkit-mask-image:none;mask-image:none;pointer-events:auto}
+#c-proj .pr>*{opacity:1;transform:none;animation:prin .7s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(.45s + var(--i,0)*.07s)}
+#c-proj.sw0 .pr>*{animation:none}
+@keyframes prin{from{opacity:0;transform:translateY(14px)}}
+#c-proj .mono{font:500 10px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;margin:0;opacity:.6}
+#c-proj .pr h3{font-size:30px;margin:8px 0 14px}#c-proj .pr p.t{font-size:15px;line-height:1.5;margin-bottom:26px}
+#c-proj .card{margin-bottom:28px}#c-proj .card .ui{border-radius:14px}#c-proj .card figcaption{font-size:12.5px;margin-top:10px}
+
+body.colp .pl{left:50%;top:47%;width:44cqw;transform:translateX(-50%);text-align:center}
+body.colp #film{left:50%;bottom:auto;top:69%;transform:translateX(-50%);width:auto;grid-template-columns:repeat(8,max(4.6cqw,34px))}
+@media(prefers-reduced-motion:reduce){#c-proj .pr>*{animation:none}}
 .study{display:none}body{background:var(--paper)}.sheet{max-width:none;box-shadow:none}
 </style>
 </head>
@@ -207,6 +222,7 @@ body.colp .sw:active i{filter:none;scale:1.12 .9}
     <div id="status" role="status"></div>
   </div>
   <div class="col" id="col">
+    <div id="c-proj"></div>
     <div class="top"><canvas id="c-stamp" aria-hidden="true"></canvas><p id="c-name"></p><p id="c-hl"></p></div>
     <p class="bio">Started designing apps at age 12. Previously at Duolingo, DoorDash and Bumble, now at AnswersAI. UC Berkeley, HCI and digital media.</p>
     <div id="c-look"></div>
@@ -582,6 +598,7 @@ uniform sampler2D uInk;                // the name and headline, a mask printed 
 uniform sampler2D uGrid;uniform vec4 uGridG; // green graph: origin xy, pitch, on
 uniform int uNG;uniform int uNPs[MAXG];
 uniform vec3 uPiv[MAXG];uniform mat3 uRs[MAXG]; // glass local -> page space
+const float uEtchK=2.4;
 uniform vec3 uAbs[MAXG],uGem[MAXG];     // per piece: absorption per unit of path, and the gem's own colour (zero for plain glass)
 uniform vec4 uBnd[MAXG];               // centre xy, radius, chamfer
 uniform float uIor,uDisp,uFrost,uTpu,uPxU,uLod0;
@@ -731,7 +748,7 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
     float fq=mix(uFrost,uFrost>.12?.015:.2,et);
     float fr=min(fq*2.5,1.);
     float g=vnoise(p.xy*1.7)*.6+vnoise(p.xy*5.3)*.4;
-    vec3 nn=normalize(n+vec3((vec2(vnoise(p.xy*3.1+7.),vnoise(p.xy*3.1+19.))-.5)*.1*fr+eg*mix(.3,.55,min(uFrost*8.,1.)),0.));
+    vec3 nn=normalize(n+vec3((vec2(vnoise(p.xy*3.1+7.),vnoise(p.xy*3.1+19.))-.5)*.1*fr+eg*mix(.3,.55,min(uFrost*8.,1.))*uEtchK,0.));
     float F=F0+(1.-F0)*pow(1.-max(-dot(d,nn),0.),5.);
     vec3 tr;
     if(fq<.02&&uDisp>1e-4){ // a polished face: the same spectrum as the cut edges, so the pavilion facets under it throw rainbows
@@ -761,6 +778,7 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
     vec3 veil=vec3(.9,.925,.95)*(.6+.85*lit);  // milky scatter of the room light in the frosted face
     tr=mix(tr,veil,(.075+.06*g)*fr+et*(uFrost>.12?0.:.1));
     col=tr*(1.-F)+env(reflect(dw,nw),mix(.012,.12,min(uFrost*8.,1.))+.3*fr)*F*mix(1.,.42,gemK);
+    {float eh=dot(eg,normalize(uLight.xy+1e-4));col*=1.-(.16*et+.5*max(eh,0.))*(uEtchK-1.)*.5;col+=.55*max(-eh,0.)*(uEtchK-1.)*.5;} // a deeper cut: a shaded floor, one wall in shadow and the facing wall lit
     float sp=step(.9965,hash(floor(p.xy*2.2)))*fr;
     col+=sp*.22*lit;
   }else{
@@ -821,9 +839,9 @@ void main(){
 
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
-const KEY='glasspaper.gem.v7';
+const KEY='glasspaper.gem.v8';
 const GDEF={thick:26,cham:9,frost:0,ior:2.05,disp:100,tilt:18,over:8,pal:'sea',graph:true,look:'gem'};
-const START={seed:29,sky:4};
+const START={seed:222,sky:4};
 let g={...GDEF},seed=START.seed,skySeed=START.sky,home=-1,panel=-1,glassSet=[];
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){Object.assign(g,s.g||{});if(s.seed){seed=s.seed;skySeed=s.sky;home=s.home;panel=s.panel;glassSet=s.set||[]}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({g,seed,sky:skySeed,home,panel,set:glassSet}))}catch(e){}};
@@ -844,7 +862,7 @@ const base=()=>({...DEF,weight:1.4,bleed:0,insets:0,fro:0,frost:false,plus:true,
 const SQ={x:240,y:34,k:.52,H:592};
 // COL: nothing printed left or right of the square; name, graph and the rest are a plain centre column of HTML under the sheet
 const COL=true;
-const pageOpts=()=>({...base(),...(SQ?{weight:COL?2:2.5}:{}),ratio:SQ?'1':'0.625',style:'tiers',tiers:3,sky:g.look==='glass',win:35,pal:g.pal,nolines:!!g.nolines,forceWin:home,forcePaper:[namePanel,g.graph?gridPanel:-1]});
+const pageOpts=()=>({...base(),...(SQ?{weight:COL?2:2.5}:{}),...(COL?{chaos:100,shards:85}:{}),ratio:SQ?'1':'0.625',style:'tiers',tiers:3,sky:g.look==='glass',win:35,pal:g.pal,nolines:!!g.nolines,forceWin:home,forcePaper:[namePanel,g.graph?gridPanel:-1]});
 const botOpts=()=>({...base(),ratio:'0.235',style:'tiers',sky:false,blank:true});
 function fullLayout(s,sb,o){
   const T=layout(s,o),B=layout(sb,botOpts());
@@ -1429,13 +1447,15 @@ const GEMCSS={glass:'#1f9c93',ruby:'#e0264a',sapphire:'#2a4bea',emerald:'#16b058
 function grab(id){const c=$(id);c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);return c}
 function projView(G){ // the page rectangle that puts this piece in the left column of the stage
   const b=bbox(G.pg),pad=Math.max(G.oh,0)+6,bw=b.w+2*pad,bh=b.h+2*pad;
+  if(COL){ // centre column: the piece rises to the top middle of the sheet, a little larger than it lay
+    const z=Math.max(.5,Math.min(1.05,Math.max(bw/(.34*PW),bh/(.3*PH)))),W=PW*z,H=PH*z;return[b.x+b.w/2-.5*W,b.y+b.h/2-.235*H,W,H]}
   const z=Math.max(1.7,Math.min(4,Math.max(bw/(.215*PW),bh/(.27*PH)))),W=PW*z,H=PH*z; // always smaller than it lay on the page
   return[b.x+b.w/2-.165*W,b.y+b.h/2-.36*H,W,H];
 }
 const projName=h=>PROJECTS[h]||'Project';
 function fillProject(h){
   const gem=g.look==='glass'?{n:'glass'}:GEMS[h%GEMS.length],n=String(h+1).padStart(2,'0'),tot=String(glasses.length).padStart(2,'0'),name=PROJECTS[h]||'Project';
-  const P=$('proj');P.style.setProperty('--gem',GEMCSS[gem.n]);
+  const P=$('proj');P.style.setProperty('--gem',GEMCSS[gem.n]);if(COL)$('c-proj').style.setProperty('--gem',GEMCSS[gem.n]);
   $('p-no').textContent=`${n} / ${tot}  ${gem.n}`;$('p-co').textContent=name;$('p-meta').innerHTML='Role goes here<br>Years go here';
   $('p-body').innerHTML=`<p class="mono" style="--i:0">Case study ${n}</p>
     <h3 style="--i:1">The headline for ${name} goes here, two lines at most</h3>
@@ -1462,7 +1482,7 @@ function filmstrip(){
 function swapProject(h){
   const G=glasses[h];if(!G||h===proj||proj<0||(viewAnim&&viewAnim.closing))return;
   proj=h;focus=h;glass=G;viewAnim=null;view=projView(G);hoverI=-1;G.pose.lift=26;G.pose.vl=0;   // the new piece drops onto the paper
-  const P=$('proj');P.classList.remove('on');P.getBoundingClientRect();fillProject(h);P.classList.add('on');$('p-body').scrollTop=0;
+  const P=$('proj');P.classList.remove('on');P.getBoundingClientRect();fillProject(h);P.classList.add('on');$('p-body').scrollTop=0;if(COL){const c=$('c-proj');c.classList.add('sw0');c.getBoundingClientRect();c.classList.remove('sw0')}
   $('xf').style.transition='none';$('xf').style.opacity=0;needFull=true;kick();
 }
 // a printed tag that follows the cursor over a piece and names its project
@@ -1488,11 +1508,13 @@ function openProject(h){
   pressI=-1;tipAt(null,-1);
   filmstrip();fillProject(h);const P=$('proj');
   P.classList.add('on');P.setAttribute('aria-hidden','false');$('p-body').scrollTop=0;cv.style.cursor='crosshair';
+  if(COL){$('c-proj').appendChild($('p-body'));document.body.classList.add('pon');scrollTo({top:0,behavior:reduce?'auto':'smooth'})}
   needFull=true;kick();
 }
 function closeProject(now){ // the piece flies back to its place while the page fades in under it; now = skip the flight
   if(proj<0||(viewAnim&&viewAnim.closing&&now!==true))return;
   const P=$('proj'),xf=$('xf'),G=glasses[proj];P.classList.remove('on');P.setAttribute('aria-hidden','true');hoverI=-1;
+  if(COL){document.body.classList.remove('pon');scrollTo({top:0,behavior:reduce?'auto':'smooth'})}
   if(now===true||reduce||!sceneReady||!G||xf.width!==cv.width){proj=-1;view=null;viewAnim=null;xf.style.transition='none';xf.style.opacity=0;needFull=true;kick();return}
   const bb=bbox(G.pg);
   {const a=VIEW().slice(),c=[bb.x+bb.w/2,bb.y+bb.h/2],dx=c[0]/PW-(c[0]-a[0])/a[2],dy=c[1]/PH-(c[1]-a[1])/a[3],l=Math.hypot(dx,dy)||1;
