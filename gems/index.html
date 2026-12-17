@@ -411,8 +411,8 @@ body.colp.pon .col{margin-top:-16.5%}
 /* ---------- layout, after Jakub Krehel's better-layout ---------- */
 /* one pair of edges at every width: the gem frame is always exactly as wide as the text column, so gems, name, lists and case study share a left and a right edge */
 body.colp .sheet{overflow-x:clip}
-body.colp .stage{width:calc(max(45.8%,min(100% - 40px,520px))/.458);margin-left:calc((100% - max(45.8%,min(100% - 40px,520px))/.458)/2)}
-body.colp .col{width:max(45.8%,min(100% - 40px,520px))}
+body.colp .stage{width:calc(min(600px,max(45.8%,min(100% - 40px,520px)))/.458);margin-left:calc((100% - min(600px,max(45.8%,min(100% - 40px,520px)))/.458)/2)}
+body.colp .col{width:min(600px,max(45.8%,min(100% - 40px,520px)))}
 body.colp #back{left:27.1%;transform:none}
 body.colp .pl{width:45.8cqw}
 /* the case study starts a fixed distance under the project header, measured, at every width */
@@ -469,10 +469,10 @@ body.colp .col,#c-proj,#tip,#ctip{font-kerning:normal;font-feature-settings:"ker
 #c-gh i:hover::after,#c-gh i.gem::after,#c-gh i:focus-visible::after{transition:opacity .08s ease-out,background-position .3s steps(31,end)}
 /* the iPod stands in the empty area to the right of the column, at the foot of the page */
 body.colp .sheet{position:relative;overflow:clip}body.colp .podsec{z-index:2}
-@media(min-width:1100px){body.colp:not(.pon) .podsec{position:absolute;margin:0;padding:0;bottom:56px;right:max(28px,calc((100% - max(45.8%,520px))/4 - 105px))}}
+@media(min-width:1100px){body.colp:not(.pon) .podsec{position:absolute;margin:0;padding:0;bottom:56px;right:max(28px,calc((100% - min(600px,max(45.8%,520px)))/4 - 105px))}}
 @media(prefers-reduced-motion:reduce){#c-name{filter:none}}
 /* the name sits closer to the gems: 44px from the frame to the stamp at every width */
-body.colp:not(.pon) .col{margin-top:calc(57px - max(45.8%,min(100% - 40px,520px))*.1873)}
+body.colp:not(.pon) .col{margin-top:calc(57px - min(600px,max(45.8%,min(100% - 40px,520px)))*.1873)}
 /* gem hover tag: a miniature of the stone before the number */
 #tip{display:flex;align-items:center;gap:7px}#tip .mg{width:26px;height:19px;object-fit:cover;mix-blend-mode:multiply;margin:-4px -2px -4px -4px}#tip b,#tip i{margin:0}
 /* footer options (temporary chooser) */
@@ -584,10 +584,13 @@ html.dark #c-stamp{mix-blend-mode:normal}
 .ipod-art{position:relative;overflow:hidden}.ipod-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* the iPod's back: polished chrome. A hard horizon that slides with the tilt, a tight moving highlight, and a rim that darkens then catches light, so the plate reads as curved into the sides */
 .ipod{--bsw:50%;--bhy:50%}
+.ipod{--gx:34%;--gy:22%}
 .ipod-back{display:block;overflow:hidden;background:
- linear-gradient(104deg,transparent calc(var(--bsw) - 10%),rgba(255,255,255,.96) calc(var(--bsw) - 1%),rgba(255,255,255,.28) calc(var(--bsw) + 3%),transparent calc(var(--bsw) + 17%)),
- linear-gradient(104deg,transparent calc(var(--bsw) + 34%),rgba(255,255,255,.5) calc(var(--bsw) + 39%),transparent calc(var(--bsw) + 44%)),
- linear-gradient(180deg,#fff 0%,#e4eaf0 20%,#a3aeba 39%,#f5f8fb 46.5%,#111418 50%,#30353b 55%,#8b939c 70%,#e6eaee 86%,#fff 100%) 0 var(--bhy)/100% 240% no-repeat;
+ radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.95) 0,rgba(255,255,255,.4) 3%,rgba(255,255,255,.1) 11%,transparent 24%),
+ linear-gradient(104deg,transparent calc(var(--bsw) - 7%),rgba(255,255,255,.9) calc(var(--bsw) - .6%),rgba(255,255,255,.22) calc(var(--bsw) + 2.4%),transparent calc(var(--bsw) + 13%)),
+ linear-gradient(104deg,transparent calc(var(--bsw) + 31%),rgba(255,255,255,.38) calc(var(--bsw) + 34%),transparent calc(var(--bsw) + 37%)),
+ radial-gradient(ellipse 150% 26% at 50% calc(var(--bhy)*.9 + 34%),rgba(255,214,170,.3),transparent 70%),
+ radial-gradient(ellipse 240% 130% at 50% calc(var(--bhy)*2.4 - 185%),#f7fbff 0%,#dbe6f2 38%,#a7b6c8 61%,#eef4fa 71.5%,#fff 73.2%,#0b0d10 74.4%,#22262c 79%,#4c5158 88%,#8f969e 100%) #8f969e;
  box-shadow:none}
 .ipod-back .bkr{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
  box-shadow:inset 0 0 0 .6px rgba(255,255,255,.95),inset 0 0 0 1.8px rgba(24,28,33,.5),inset 0 0 0 2.6px rgba(255,255,255,.35),inset 0 0 10px 1px rgba(10,12,15,.38),inset 0 10px 12px -9px rgba(255,255,255,.95),inset 0 -11px 14px -9px rgba(0,0,0,.55),inset 9px 0 12px -9px rgba(255,255,255,.6),inset -9px 0 12px -9px rgba(0,0,0,.4)}
@@ -1214,6 +1217,12 @@ uniform vec3 uCam,uLight;
 const int MAXG=12;
 uniform highp sampler2D uPl;           // one row of planes per glass piece, n.x <= d
 uniform sampler2D uPaper;uniform int uOnly;uniform float uPlain,uPaperV;uniform int uSS,uNW,uSkip;uniform float uCut,uEtOn; // samples per pixel and wavelengths per sample: fewer while a piece moves // project view: bare paper, and only one piece drawn
+uniform vec4 uEp,uEq,uEr; // how the mark is cut: uEp = ramp start, ramp gain, wall slope, profile; uEq = inner shadow, dark wall, lit wall, floor shade; uEr = floor frost, floor veil, sign (1 cut in, -1 raised), unused
+float edp(float b){int m=int(uEp.w+.5);
+  if(m==1)return smoothstep(.08,.92,b);                           // cove: a rounded scoop
+  if(m==2)return clamp(1.-abs(b-.5)*uEp.y,0.,1.);                  // line: a groove along the outline only
+  if(m==3)return .5*clamp((b-.14)*6.,0.,1.)+.5*clamp((b-.56)*6.,0.,1.); // stepped: two terraces
+  return clamp((b-uEp.x)*uEp.y,0.,1.);}                            // chamfer or V: a straight slope
 uniform sampler2D uEtch;               // logo etched into each piece's top face, in the piece's resting page position
 uniform sampler2D uInk;                // the name and headline, a mask printed in red ink
 uniform sampler2D uGrid;uniform vec4 uGridG; // green graph: origin xy, pitch, on
@@ -1365,13 +1374,13 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
     // (ground matt in polished glass, polished in frosted glass) and its cut walls lean, so they catch the light
     vec2 eu=(p.xy+uBnd[G].xy)/uPage,ed=vec2(.2)/uPage;
     // chamfered deboss: depth is the middle of the softened mark's ramp, so the floor and the face are flat and the wall between them is one straight slope with a hard crease at each end
-    #define ED(u) (clamp((texture(uEtch,u).r-.2)*2.4,0.,1.)*uEtOn)
+    #define ED(u) (edp(texture(uEtch,u).r)*uEtOn)
     float e1=ED(eu+vec2(ed.x,0.)),e2=ED(eu-vec2(ed.x,0.)),e3=ED(eu+vec2(0.,ed.y)),e4=ED(eu-vec2(0.,ed.y));
     float et=ED(eu);
-    vec2 eg=vec2(e1-e2,e3-e4)*1.5;eg*=min(1.,.62/max(length(eg),1e-4));
+    vec2 eg=vec2(e1-e2,e3-e4)*uEp.z;eg*=min(1.,.62/max(length(eg),1e-4))*uEr.z;
     // the wall nearest the light throws a short shadow across the floor: the cue that the mark sits below the face
-    vec2 eL=normalize(uLight.xy+1e-4);float esh=et*(1.-.5*(ED(eu-eL*.9/uPage)+ED(eu-eL*1.7/uPage)));
-    float fq=mix(uFrost,uFrost>.12?.015:.16,et); // the floor is etched: ground matt where the face is polished
+    vec2 eL=normalize(uLight.xy+1e-4);float esh=et*(1.-.5*(ED(eu-eL*uEr.z*.9/uPage)+ED(eu-eL*uEr.z*1.7/uPage)));
+    float fq=mix(uFrost,uFrost>.12?.015:uEr.x,et); // the floor is etched: ground matt where the face is polished
     float fr=min(fq*2.5,1.);
     float g=vnoise(p.xy*1.7)*.6+vnoise(p.xy*5.3)*.4;
     vec3 nn=normalize(n+vec3((vec2(vnoise(p.xy*3.1+7.),vnoise(p.xy*3.1+19.))-.5)*.1*fr+eg*mix(.3,.55,min(uFrost*8.,1.))*uEtchK,0.));
@@ -1402,9 +1411,9 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
     vec3 nw=uR*nn;
     float lit=pow(max(dot(nw,uLight),0.),3.);
     vec3 veil=vec3(.9,.925,.95)*(.6+.85*lit);  // milky scatter of the room light in the frosted face
-    tr=mix(tr,veil,(.075+.06*g)*fr+et*(uFrost>.12?0.:.1));
+    tr=mix(tr,veil,(.075+.06*g)*fr+et*(uFrost>.12?0.:uEr.y));
     col=tr*(1.-F)+env(reflect(dw,nw),mix(.012,.12,min(uFrost*8.,1.))+.3*fr)*F*mix(1.,.42,gemK);
-    {float eh=dot(eg,normalize(uLight.xy+1e-4))/.62;col*=1.-(.05*et+.2*esh+.3*max(eh,0.))*(uEtchK-1.)*.5;col+=.46*pow(max(-eh,0.),1.6)*(uEtchK-1.)*.5;} // a deeper cut: a shaded floor, one wall in shadow and the facing wall lit
+    {float eh=dot(eg,normalize(uLight.xy+1e-4))/.62;col*=1.-(uEq.w*et+uEq.x*esh+uEq.y*max(eh,0.))*(uEtchK-1.)*.5;col+=uEq.z*pow(max(-eh,0.),1.6)*(uEtchK-1.)*.5;} // a deeper cut: a shaded floor, one wall in shadow and the facing wall lit
     float sp=step(.9965,hash(floor(p.xy*2.2)))*fr;
     col+=sp*.22*lit;
   }else{
@@ -1632,7 +1641,7 @@ function initGL(){
   gl.useProgram(pr);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   const loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  for(const n of['uScene','uPl','uInk','uGrid','uGridG','uRes','uPage','uView','uCam','uLight','uNG','uNPs','uPiv','uRs','uBnd','uIor','uDisp','uFrost','uTpu','uPxU','uLod0','uAbs','uGem','uEtch','uEtOn','uPaper','uOnly','uPlain','uPaperV','uSS','uNW','uSkip','uCut'])U[n]=gl.getUniformLocation(pr,n);
+  for(const n of['uScene','uPl','uInk','uGrid','uGridG','uRes','uPage','uView','uCam','uLight','uNG','uNPs','uPiv','uRs','uBnd','uIor','uDisp','uFrost','uTpu','uPxU','uLod0','uAbs','uGem','uEtch','uEtOn','uEp','uEq','uEr','uPaper','uOnly','uPlain','uPaperV','uSS','uNW','uSkip','uCut'])U[n]=gl.getUniformLocation(pr,n);
   const nearest=()=>{for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};
   gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
   planeTex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,planeTex);
@@ -1688,7 +1697,7 @@ function drawEtch(){
     x.fillText('SN',cx,(f.y+em*.74)*k);x.fillText('LD',cx,(f.y+em*.74+em*.84)*k);
   }
   // chamfered deboss: the mark is softened by a set width, and the shader keeps only the middle of that ramp, which gives a flat floor, a flat face and a straight sloped wall between two hard creases
-  const c2=document.createElement('canvas');c2.width=w;c2.height=h;const x2=c2.getContext('2d'),sg=.46*k;x2.fillStyle='#000';x2.fillRect(0,0,w,h);
+  const c2=document.createElement('canvas');c2.width=w;c2.height=h;const x2=c2.getContext('2d'),sg=EV.s*k;x2.fillStyle='#000';x2.fillRect(0,0,w,h);
   if('filter' in x2){x2.filter=`blur(${sg.toFixed(2)}px)`;x2.drawImage(c,0,0);x2.filter='none'}
   else{x2.globalCompositeOperation='lighter';const N=24;x2.globalAlpha=1/(N+1);x2.drawImage(c,0,0);for(let i=0;i<N;i++){const a=i/N*6.2832,r=sg*(i%2?1.25:.6);x2.drawImage(c,Math.cos(a)*r,Math.sin(a)*r)}x2.globalAlpha=1}
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,etchTex);
@@ -1698,6 +1707,8 @@ function drawEtch(){
   gl.activeTexture(gl.TEXTURE0);
 }
 const ETCH_W=4096;
+// the cut of the engraved marks: s wall width, o/g ramp, nk wall slope, m profile (0 chamfer, 1 cove, 2 line, 3 stepped), sh inner shadow, wd dark wall, wl lit wall, fd floor shade, fr floor frost, ve floor veil, sg 1 cut in or -1 raised
+var EV={s:.5,o:.2,g:2.4,nk:1.4,m:0,sh:0,wd:.3,wl:.5,fd:-.1,fr:.34,ve:.3,sg:-1}; // Shaurya's pick, Dec 17: frosted like an acid etch and slightly raised with a crisp lit edge
 function uploadGlass(){
   if(!noEtch)drawEtch();
   const P=new Float32Array(44*MAXG*4),np=new Int32Array(MAXG),bnd=new Float32Array(MAXG*4);
@@ -1729,7 +1740,7 @@ function draw(fp,vw,w,h,sc,fast){
   gl.uniform1f(U.uIor,g.ior);gl.uniform1f(U.uDisp,g.disp/100*.045*Math.min(1,(g.ior-1)*4));
   gl.uniform1f(U.uFrost,g.frost/100*1.05);gl.uniform1f(U.uTpu,tpu);
   gl.uniform4f(U.uGridG,grid?grid.ox:0,grid?grid.oy:0,grid?grid.pitch:10,g.graph&&grid?1:0);
-  gl.uniform1i(U.uSS,fast?fastSS:4);gl.uniform1f(U.uEtOn,noEtch?0:1);gl.uniform1i(U.uNW,fast?3:5);
+  gl.uniform1i(U.uSS,fast?fastSS:4);gl.uniform1f(U.uEtOn,noEtch?0:1);gl.uniform4f(U.uEp,EV.o,EV.g,EV.nk,EV.m);gl.uniform4f(U.uEq,EV.sh,EV.wd,EV.wl,EV.fd);gl.uniform4f(U.uEr,EV.fr,EV.ve,EV.sg,0);gl.uniform1i(U.uNW,fast?3:5);
   const only=dOnly!==null?dOnly:proj;gl.uniform1i(U.uOnly,only);gl.uniform1f(U.uPlain,only!==-1?1:0);gl.uniform1i(U.uSkip,dSkip);gl.uniform1f(U.uCut,proj>=0&&dOnly===null?1:0);gl.uniform1f(U.uPaperV,PH/(2*BOTH));
   gl.uniform1f(U.uPxU,pxu);gl.uniform1f(U.uLod0,Math.max(0,Math.log2(pxu*tpu)));
   gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST);
@@ -1980,6 +1991,7 @@ function podBuild(){
   put();
   if(!reduce){
     root.addEventListener('pointermove',e=>{if(wd)return;const b=root.getBoundingClientRect();
+      root.style.setProperty('--gx',(100-(e.clientX-b.left)/b.width*100).toFixed(1)+'%');root.style.setProperty('--gy',((e.clientY-b.top)/b.height*100).toFixed(1)+'%'); // the light on the chrome back follows the pointer (the back is seen mirrored)
       if(drag){tx=Math.max(-55,Math.min(55,drag.rx-(e.clientY-drag.y)*.45));ty=drag.ry+(e.clientX-drag.x)*.7}
       else{tx=0;ty=0}wake()});
     root.addEventListener('pointerdown',e=>{if(e.target.closest('.ipod-wheel'))return;root.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,rx,ry}});
@@ -2524,7 +2536,7 @@ function measureName(){try{const x=document.createElement('canvas').getContext('
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('100px "Hedvig Letters Serif"'),document.fonts.load('30px "Hedvig Letters Sans"'),document.fonts.load('500 12px "JetBrains Mono"')]).then(()=>{measureName();if(L&&gl){drawEtch();needFull=true;kick()}},()=>{});
 if(!gl){status('This browser has no WebGL 2, so the glass cannot be drawn')}
 else{try{initGL();syncUI();setLayout(false);kick()}catch(e){status('The glass shader failed to start: '+e.message)}}
-window.__glass={gemCut,clean:(s,n)=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1});return T.polys.length===(n||6)&&cleanLines(T)?T.polys.length:0},ghGem,setPose:s=>{mode='frames';scrub=s;kick()},state:()=>({panel,home,seed,seedB,sceneReady,set:glassSet,gridPanel,grid,namePanel}),
+window.__glass={etch:o=>{Object.assign(EV,o);drawEtch();needFull=true;kick()},gemCut,clean:(s,n)=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1});return T.polys.length===(n||6)&&cleanLines(T)?T.polys.length:0},ghGem,setPose:s=>{mode='frames';scrub=s;kick()},state:()=>({panel,home,seed,seedB,sceneReady,set:glassSet,gridPanel,grid,namePanel}),
   spot:()=>{const f=fitName(L.polys[namePanel]);return{f,NAME_W,poly:L.polys[namePanel],a:stampSpot(f,Math.min(f.s,64)),b:stampSpot(f,40)}},
   go:(s,k)=>{seed=s;if(k)skySeed=k;home=-1;sceneReady=false;setLayout(true)},probe:s=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1}),i=goodTriangle(T),n=cornerPanel(T);if(i<0||n<0||i===n)return null;const b=chooseGrid(T,[i,n]);const bb=bbox(T.polys[n]);return b&&!b.rot?[s,i,n,+fitName(T.polys[n]).s.toFixed(1),+b.s.toFixed(1),T.polys.length,cleanPoly(T.polys[i]).length,Math.round(bb.w),Math.round(bb.h),Math.round(bbox(T.polys[b.i]).w)]:null},
   open:h=>openProject(h),close:()=>closeProject(true),snap:()=>{sizeCanvas();draw(null,VIEW(),cv.width,cv.height);needFull=false;return cv.toDataURL('image/jpeg',.9)}};
