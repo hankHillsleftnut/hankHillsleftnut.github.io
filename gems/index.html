@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shaurya Narang, gems on paper</title>
+<title>Shaurya Narang</title>
 <meta name="claude:search" content="A risograph comic page of slanted red ink frames with a thick cut gemstone lying crooked on every panel: ruby red, sapphire blue, emerald green, amethyst purple and topaz orange. Each stone is a ray traced solid whose colour deepens with the length of the light path through it, with bright facet edges and refraction of the page beneath. Hover a stone and it lifts and tilts. Name and logo stamp printed in red in the top left panel. Also known as rupee style gems, jewel shards or a WebGL gemstone shader.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600&family=JetBrains+Mono:wght@500&family=Hedvig+Letters+Serif:opsz@12..24&family=Hedvig+Letters+Sans&display=swap" rel="stylesheet">
@@ -139,7 +139,54 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
   box-shadow:0 calc(var(--h)*.1) calc(var(--h)*.14) rgba(20,30,30,.42),0 0 0 .5px rgba(40,70,70,.45),inset 0 calc(var(--h)*.05) calc(var(--h)*.04) #fff,inset 0 calc(var(--h)*-.09) calc(var(--h)*.1) rgba(40,90,90,.35)}
 .sw:active i{filter:brightness(.94)}
 @media(prefers-reduced-motion:reduce){#proj.on .pr>*,#proj.on .pl,#back,.card .ui,.sw i{transition:none}}
-/* page only: the sheet fills the window and the study tools are hidden */
+
+/* ---------- centre column: plain text under the gems, nothing left or right ---------- */
+.col{display:none}
+body.colp{--paper:#f2f2f0}
+body.colp .col{display:block;width:min(88%,520px);margin:0 auto;padding:6px 0 120px;color:#1d1a18;font:400 15px/1.55 "Hedvig Letters Sans","Archivo",sans-serif;letter-spacing:-.005em}
+.col .top{display:flex;flex-direction:column;align-items:center;text-align:center;gap:0}
+#c-stamp{width:74px;height:74px;mix-blend-mode:multiply;margin-bottom:10px}
+#c-name{margin:0;font:400 44px/1 "Hedvig Letters Serif",Georgia,serif;letter-spacing:-.055em}
+#c-hl{margin:8px 0 0;font-size:14px;opacity:.6;letter-spacing:.01em}
+.col .bio{margin:20px auto 0;max-width:42ch;text-align:center;opacity:.82}
+#c-look{display:flex;justify-content:center;margin:26px 0 0}
+body.colp #look{position:static;--h:34px}
+body.colp #look span{font-size:10.5px;mix-blend-mode:normal}
+.col section{margin-top:52px}
+.col h2{margin:0 0 14px;font:500 10.5px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#1d1a18;opacity:.5}
+.col ul{list-style:none;margin:0;padding:0}
+.col li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-top:1px solid rgba(29,26,24,.09)}
+.col li:last-child{border-bottom:1px solid rgba(29,26,24,.09)}
+.col li a{color:inherit;text-decoration:none}.col li a:hover{text-decoration:underline;text-underline-offset:3px}
+.col li b{font-weight:400;opacity:.55;font-variant-numeric:tabular-nums;white-space:nowrap}
+.col li b.tbc,.col li.tbc{opacity:.38}
+#c-gh{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:266px}
+#c-gh i{aspect-ratio:1;border-radius:5px;background:#2f9450}
+#c-gh i[data-l="0"]{background:rgba(29,26,24,.07)}#c-gh i[data-l="1"]{opacity:.3}#c-gh i[data-l="2"]{opacity:.52}#c-gh i[data-l="3"]{opacity:.76}
+.col .note{margin:12px 0 0;font:500 10px/1.5 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.45}
+/* a small music player modelled in clay: matte, rounded, soft shadows, no gloss. A prop, it plays nothing. */
+.pod{width:188px;margin:0 auto;padding:14px 14px 20px;border-radius:30px;background:#f1ede6;
+  box-shadow:inset 0 2px 3px rgba(255,255,255,.9),inset 0 -6px 10px rgba(120,100,80,.13),0 1px 0 rgba(120,100,80,.18),0 14px 26px -10px rgba(90,70,50,.35)}
+.pod .scr{height:112px;border-radius:14px;background:#2b2a2d;color:#f3efe8;display:flex;flex-direction:column;justify-content:flex-end;padding:12px 13px;
+  box-shadow:inset 0 3px 6px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.8)}
+.pod .scr small{font:500 8.5px/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.5}
+.pod .scr strong{font:400 17px/1.15 "Hedvig Letters Serif",Georgia,serif;letter-spacing:-.03em;margin-top:6px}
+.pod .scr u{display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.16);margin-top:10px;text-decoration:none;position:relative}
+.pod .scr u::after{content:"";position:absolute;left:0;top:0;bottom:0;width:38%;border-radius:3px;background:#e9647f}
+.pod .wh{position:relative;width:132px;height:132px;margin:18px auto 0;border-radius:50%;background:#e5dfd6;
+  box-shadow:inset 0 3px 6px rgba(120,100,80,.22),inset 0 -2px 3px rgba(255,255,255,.85)}
+.pod .wh span{position:absolute;font:500 8px/1 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#1d1a18;opacity:.45}
+.pod .wh span:nth-child(1){top:11px;left:0;right:0;text-align:center}.pod .wh span:nth-child(2){bottom:11px;left:0;right:0;text-align:center}
+.pod .wh span:nth-child(3){left:10px;top:50%;transform:translateY(-50%)}.pod .wh span:nth-child(4){right:10px;top:50%;transform:translateY(-50%)}
+.pod .wh a{position:absolute;inset:38px;border-radius:50%;background:#f4f0ea;box-shadow:0 3px 5px rgba(120,100,80,.28),inset 0 2px 2px rgba(255,255,255,.95),inset 0 -3px 5px rgba(120,100,80,.12);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
+.pod .wh a:active{transform:scale(.93)}
+/* the Gems / Glass switch in clay: a pressed trough and a puffy matte knob that squashes when pushed */
+body.colp .sw,body.colp .sw:hover{background:#e9e4dc;box-shadow:inset 0 calc(var(--h)*.1) calc(var(--h)*.16) rgba(120,100,80,.28),inset 0 calc(var(--h)*-.06) calc(var(--h)*.08) rgba(255,255,255,.9),0 0 0 calc(var(--h)*.13) #f3efe8,0 calc(var(--h)*.2) calc(var(--h)*.34) calc(var(--h)*.04) rgba(90,70,50,.2),0 calc(var(--h)*.03) 0 calc(var(--h)*.13) rgba(255,255,255,.9)}
+body.colp .sw i{background:#ec6f8a;box-shadow:0 calc(var(--h)*.1) calc(var(--h)*.16) rgba(150,50,70,.35),inset 0 calc(var(--h)*.1) calc(var(--h)*.12) rgba(255,220,226,.75),inset 0 calc(var(--h)*-.12) calc(var(--h)*.14) rgba(170,40,70,.3);transition:transform .5s cubic-bezier(.3,1.45,.5,1),background .35s,box-shadow .35s,scale .2s}
+body.colp .sw i::after{display:none}
+body.colp .sw[aria-checked=true] i{background:#bfe0dc;box-shadow:0 calc(var(--h)*.1) calc(var(--h)*.16) rgba(60,110,105,.32),inset 0 calc(var(--h)*.1) calc(var(--h)*.12) rgba(255,255,255,.8),inset 0 calc(var(--h)*-.12) calc(var(--h)*.14) rgba(70,130,125,.28)}
+body.colp .sw:active i{filter:none;scale:1.12 .9}
+@media(max-width:560px){#c-name{font-size:36px}}
 .study{display:none}body{background:var(--paper)}.sheet{max-width:none;box-shadow:none}
 </style>
 </head>
@@ -158,6 +205,18 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="inkf" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="9" result="g"/><feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.62" result="h"/><feComposite in="d" in2="h" operator="in"/></filter><filter id="inkb" x="-2%" y="-10%" width="104%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".7" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="3" result="g"/><feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.42" result="h"/><feComposite in="d" in2="h" operator="in"/></filter></svg>
     <div id="status" role="status"></div>
+  </div>
+  <div class="col" id="col">
+    <div class="top"><canvas id="c-stamp" aria-hidden="true"></canvas><p id="c-name"></p><p id="c-hl"></p></div>
+    <p class="bio">Started designing apps at age 12. Previously at Duolingo, DoorDash and Bumble, now at AnswersAI. UC Berkeley, HCI and digital media.</p>
+    <div id="c-look"></div>
+    <section><h2>GitHub</h2><div id="c-gh" role="img" aria-label="GitHub contributions, last 21 days"></div><p class="note">Last 21 days, newest last</p><p class="note" id="c-ghn" style="margin-top:2px"></p></section>
+    <section><h2>Following</h2><ul id="c-soc"></ul></section>
+    <section><h2>Work</h2><ul><li><span>AnswersAI</span><b>Now</b></li><li><span>Bumble</span><b>Before</b></li><li><span>DoorDash</span><b>Before</b></li><li><span>Duolingo</span><b>Before</b></li></ul></section>
+    <section><h2>Writing</h2><ul><li class="tbc"><span>To come</span></li></ul></section>
+    <section><h2>Achievements</h2><ul><li class="tbc"><span>To come</span></li></ul></section>
+    <section><h2>Designs</h2><ul><li><a href="https://shauryanarang.com/bumble">Bumble case</a><b>Case study</b></li><li><a href="https://shauryanarang.com/bhmc">BHMC</a><b>Case study</b></li><li><a href="https://shauryanarang.com/bumble-1">Switch AI</a><b>Project</b></li></ul></section>
+    <section><h2>iPod</h2><div class="pod"><div class="scr"><small>Now playing</small><strong>you like jazz?</strong><u></u></div><div class="wh"><span>Menu</span><span>Play</span><span>Prev</span><span>Next</span><a href="https://shauryanarang.com/photography" aria-label="you like jazz? on shauryanarang.com"></a></div></div></section>
   </div>
 </div>
 <section class="study" aria-label="Glass study">
@@ -648,7 +707,7 @@ vec3 clearPath(vec3 p,vec3 d,vec3 n,float ior){
   vec3 pw=uPivot+uR*pe,dw=uR*dx;
   vec3 ab=exp(-len*uAbs[G]);
   // gems: colour deepens with the length of the path through the stone (Beer-Lambert), and a little light scattered inside keeps long paths glowing instead of going black
-  vec3 glow=uGem[G]*(1.-exp(-len*.018))*.2;
+  vec3 glow=uGem[G]*(1.-exp(-len*.018))*.07;
   if(dw.z>-1e-3)return env(dw,.06)*ab+glow;
   float t=-pw.z/dw.z;vec2 h=pw.xy+t*dw.xy;
   return tex(h,uLod0)*lightAt(h,1.)*ab+glow;
@@ -674,9 +733,17 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
     float g=vnoise(p.xy*1.7)*.6+vnoise(p.xy*5.3)*.4;
     vec3 nn=normalize(n+vec3((vec2(vnoise(p.xy*3.1+7.),vnoise(p.xy*3.1+19.))-.5)*.1*fr+eg*mix(.3,.55,min(uFrost*8.,1.)),0.));
     float F=F0+(1.-F0)*pow(1.-max(-dot(d,nn),0.),5.);
+    vec3 tr;
+    if(fq<.02&&uDisp>1e-4){ // a polished face: the same spectrum as the cut edges, so the pavilion facets under it throw rainbows
+      float u0=fract(ign(px)+.5*hash(px*.37));vec3 acc=vec3(0.),ws=vec3(1e-4);
+      for(int k=0;k<5;k++){if(k>=uNW)break;float l=(float(k)+u0)/float(uNW);
+        vec3 w=vec3(exp(-pow((l-.12)/.2,2.))+.25*exp(-pow((l-1.)/.12,2.)),exp(-pow((l-.47)/.19,2.)),exp(-pow((l-.8)/.19,2.)));
+        acc+=clearPath(p,d,nn,uIor+uDisp*2.2*l)*w;ws+=w;}
+      tr=acc/ws;
+    }else{
     vec3 dr=refract(d,nn,1./uIor);float len;vec3 pe;
     vec3 dx=exitTrace(p-n*2e-3,dr,uIor,len,pe);
-    vec3 pw=uPivot+uR*pe,dxw=uR*dx,tr;
+    vec3 pw=uPivot+uR*pe,dxw=uR*dx;
     vec3 ab=exp(-len*uAbs[G]);
     if(dxw.z>-1e-3)tr=env(dxw,.4);
     else{
@@ -688,7 +755,7 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
         acc+=tex(h+rad*rr*vec2(cos(a),sin(a)),lod)*w;ws+=w;}
       tr=acc/ws*lightAt(h,0.);
     }
-    tr=tr*ab+uGem[G]*(1.-exp(-len*.018))*.2;
+    tr=tr*ab+uGem[G]*(1.-exp(-len*.018))*.07;}
     vec3 nw=uR*nn;
     float lit=pow(max(dot(nw,uLight),0.),3.);
     vec3 veil=vec3(.9,.925,.95)*(.6+.85*lit);  // milky scatter of the room light in the frosted face
@@ -754,9 +821,9 @@ void main(){
 
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
-const KEY='glasspaper.gem.v5';
-const GDEF={thick:27,cham:10,frost:0,ior:2.05,disp:100,tilt:18,over:15,pal:'sea',graph:true,look:'gem'};
-const START={seed:5857,sky:4};
+const KEY='glasspaper.gem.v7';
+const GDEF={thick:26,cham:9,frost:0,ior:2.05,disp:100,tilt:18,over:8,pal:'sea',graph:true,look:'gem'};
+const START={seed:29,sky:4};
 let g={...GDEF},seed=START.seed,skySeed=START.sky,home=-1,panel=-1,glassSet=[];
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){Object.assign(g,s.g||{});if(s.seed){seed=s.seed;skySeed=s.sky;home=s.home;panel=s.panel;glassSet=s.set||[]}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({g,seed,sky:skySeed,home,panel,set:glassSet}))}catch(e){}};
@@ -772,10 +839,12 @@ let gridPanel=-1,grid=null,namePanel=-1,nTop=0,seedB=1;
 // The sheet is two prints stacked: a 16:10 comic page (sky windows, glass, the name panel), then paper with ink only.
 // On the comic page the triangle the glass started on stays a sky window and the name panel stays paper.
 const TOPH=625,BOTH=235;
-const base=()=>({...DEF,weight:1.4,bleed:0,insets:0,fro:0,frost:false,plus:true,inkc:'#8d8d8d'});
+const base=()=>({...DEF,weight:1.4,bleed:0,insets:0,fro:0,frost:false,plus:true,inkc:COL?'#bcbab6':'#8d8d8d'});
 // SQ: the panels as a square block in the centre column of a shorter sheet (x, y = its top left, k = scale of the 1000 unit print, H = sheet height)
-const SQ={x:240,y:58,k:.52,H:640};
-const pageOpts=()=>({...base(),...(SQ?{weight:2.5}:{}),ratio:SQ?'1':'0.625',style:'tiers',tiers:3,sky:g.look==='glass',win:35,pal:g.pal,nolines:!!g.nolines,forceWin:home,forcePaper:[namePanel,g.graph?gridPanel:-1]});
+const SQ={x:240,y:34,k:.52,H:592};
+// COL: nothing printed left or right of the square; name, graph and the rest are a plain centre column of HTML under the sheet
+const COL=true;
+const pageOpts=()=>({...base(),...(SQ?{weight:COL?2:2.5}:{}),ratio:SQ?'1':'0.625',style:'tiers',tiers:3,sky:g.look==='glass',win:35,pal:g.pal,nolines:!!g.nolines,forceWin:home,forcePaper:[namePanel,g.graph?gridPanel:-1]});
 const botOpts=()=>({...base(),ratio:'0.235',style:'tiers',sky:false,blank:true});
 function fullLayout(s,sb,o){
   const T=layout(s,o),B=layout(sb,botOpts());
@@ -816,10 +885,13 @@ function buildGlass(poly,oh){
   }
   if(sides.length>14)return null;
   const P=[[0,0,1,h/2],[0,0,-1,h/2]],r2=Math.SQRT1_2;
+  // cut stones get a pavilion: a ring of wide shallow facets round the underside, which throw light sideways through the stone. The middle stays a flat table, so what lies under it still reads
+  const pav=GEMS_ON,pa=31*Math.PI/180,hp=h*.4,sA=Math.sin(pa),cA=Math.cos(pa),pin=Math.min(1,(inradius(q)+oh)*.42/(hp*cA/sA));
   for(const[nx,ny,d]of sides){
     P.push([nx,ny,0,d]);
     P.push([nx*r2,ny*r2,r2,(d+h/2-c)*r2]);
-    P.push([nx*r2,ny*r2,-r2,(d+h/2-cb)*r2]);
+    if(pav)P.push([nx*sA,ny*sA,-cA,d*sA+(h/2-hp*pin)*cA]);
+    else P.push([nx*r2,ny*r2,-r2,(d+h/2-cb)*r2]);
   }
   let foot=[[-2e3,-2e3],[2e3,-2e3],[2e3,2e3],[-2e3,2e3]];
   for(const[nx,ny,d]of sides){
@@ -931,9 +1003,10 @@ function initGL(){
   gl.uniform3f(U.uCam,CAMX,0,CAMZ);gl.uniform3fv(U.uLight,LIGHT);
 }
 // gem colours: c is the stone's colour, a how strongly each of red, green and blue is absorbed per unit of path
+const GEMK=.5; // how deep the stones' colour runs: lower is clearer, less like candy
 const GEMS_ON=true,GEMS=[
   {n:'ruby',c:[1,.03,.1],a:[.002,.17,.12]},{n:'sapphire',c:[.04,.16,1],a:[.15,.085,.003]},{n:'emerald',c:[.02,.8,.25],a:[.17,.008,.07]},
-  {n:'amethyst',c:[.5,.08,.95],a:[.035,.12,.004]},{n:'topaz',c:[1,.45,.02],a:[.002,.04,.18]}];
+  {n:'amethyst',c:[.5,.08,.95],a:[.035,.12,.004]},{n:'topaz',c:[1,.45,.02],a:[.002,.04,.18]},{n:'diamond',c:[.5,.56,.66],a:[.0026,.0016,.001],k:1}];
 // the SN LD monogram, etched small into the bottom right corner of each piece's top face
 let etchTex=null;const SERIF='"Hedvig Letters Serif",Georgia,serif',SANS='"Hedvig Letters Sans","Archivo",sans-serif';
 function drawEtch(){
@@ -962,7 +1035,7 @@ function uploadGlass(){
   gl.activeTexture(gl.TEXTURE1);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,44,MAXG,gl.RGBA,gl.FLOAT,P);gl.activeTexture(gl.TEXTURE0);
   gl.uniform1i(U.uNG,glasses.length);gl.uniform1iv(U.uNPs,np);gl.uniform4fv(U.uBnd,bnd);
   const ab=new Float32Array(MAXG*3),gm=new Float32Array(MAXG*3);
-  glasses.forEach((G,k)=>{const c=GEMS_ON&&g.look!=='glass'?GEMS[k%GEMS.length]:null;ab.set(c?c.a:[.0017,.0014,.0016],k*3);gm.set(c?c.c:[0,0,0],k*3)});
+  glasses.forEach((G,k)=>{const c=GEMS_ON&&g.look!=='glass'?GEMS[k%GEMS.length]:null;ab.set(c?c.a.map(v=>v*(c.k||GEMK)):[.0017,.0014,.0016],k*3);gm.set(c?c.c:[0,0,0],k*3)});
   gl.uniform3fv(U.uAbs,ab);gl.uniform3fv(U.uGem,gm);
 }
 const pivs=new Float32Array(MAXG*3),rots=new Float32Array(MAXG*9);
@@ -1017,6 +1090,7 @@ function buildGrid(T){
   gridData.fill(0);gridPanel=-1;grid=null;
   // only the last 21 days, three rows of seven with the newest day last, centred on the sheet
   const pitch=30,n=GH.levels.length;if(SQ)$('stage').classList.add('sq');
+  if(COL)return;
   grid=SQ?{pitch:22,ox:SQ.x+1000*SQ.k+26,oy:SQ.y+44}:{pitch,ox:PW/2-3.5*pitch,oy:TOPH+44};
   for(let k=0;k<21;k++)gridData[Math.floor(k/7)*64+k%7]=VAL[+GH.levels[n-21+k]];
   if(gridTex){gl.activeTexture(gl.TEXTURE2);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,64,64,gl.RED,gl.UNSIGNED_BYTE,gridData);gl.activeTexture(gl.TEXTURE0)}
@@ -1127,7 +1201,7 @@ function cornerFit(poly,w,h,cx,cy,m=9){ // top left of a w by h box inside poly,
   return best;
 }
 // follower counts printed beside the graph. Only a count Shaurya has given is printed; null prints TBC.
-const SOCIAL=[['TikTok','75K'],['Instagram',null],['X',null],['LinkedIn',null]];
+const SOCIAL=[['TikTok',COL?'85K':'75K'],['Instagram',null],['X',null],['LinkedIn',null]];
 function inkDetails(x,k){
   const S=7.6,CW=S*.6*1.08,pad=n=>String(n).padStart(2,'0');
   x.save();x.fillStyle='#f00';x.textBaseline='alphabetic';x.font=`500 ${S*k}px "JetBrains Mono",ui-monospace,Menlo,monospace`;try{x.letterSpacing=(S*.08*k)+'px'}catch(e){}
@@ -1138,7 +1212,7 @@ function inkDetails(x,k){
   const n=L.polys.length;
   L.polys.forEach((p,i)=>inP(i,[pad(i+1)+'/'+pad(n)],1,0));
   if(namePanel>=0)inP(namePanel,['SHAURYANARANG.COM'],0,1);
-  if(SQ)put('SHAURYANARANG.COM',56,SQ.y+342);
+  if(SQ&&!COL)put('SHAURYANARANG.COM',56,SQ.y+342);
   if(g.graph&&grid){const gy=grid.oy+3*grid.pitch+S*2.1,one=!!SQ;put('GITHUB  LAST 21 DAYS',grid.ox+(one?0:3),gy);put('NEWEST LAST',grid.ox+(one?0:3),gy+S*1.5);
     if(one)put('26 NOV TO '+GH.to.toUpperCase(),grid.ox,gy+S*3);else put('26 NOV TO '+GH.to.toUpperCase(),grid.ox+7*grid.pitch-3,gy+S*1.5,true);
     const fx=one?grid.ox:grid.ox+7*grid.pitch+46,fp=one?25:3*grid.pitch/SOCIAL.length,fy=one?gy+S*3+52:grid.oy;put('FOLLOWERS',fx,one?fy-14:gy);
@@ -1149,11 +1223,24 @@ function inkDetails(x,k){
   put('16:10 PAGE',78,TOPH-43);put(g.look==='glass'?'CUT GLASS ON PAPER':'CUT GEMS ON PAPER',PW-78,TOPH-43,true);
   x.restore();
 }
+function colStamp(){
+  const c=$('c-stamp');if(!c)return;const N=440,t=document.createElement('canvas');t.width=t.height=N;const x=t.getContext('2d');
+  x.fillStyle='#000';x.fillRect(0,0,N,N);drawStamp(x,{x:N/2,y:N/2,S:N*.86},1);
+  const d=x.getImageData(0,0,N,N),a=d.data;for(let i=0;i<a.length;i+=4){const v=a[i+1];a[i]=214;a[i+1]=54;a[i+2]=98;a[i+3]=v}
+  c.width=c.height=N;c.getContext('2d').putImageData(d,0,0);
+}
+function colFill(){
+  const G=$('c-gh');if(!G)return;const n=GH.levels.length;G.innerHTML='';
+  for(let k=0;k<21;k++){const i=document.createElement('i');i.dataset.l=GH.levels[n-21+k];G.appendChild(i)}
+  $('c-ghn').textContent=GH.total+' contributions in the year to '+GH.to;
+  $('c-soc').innerHTML=SOCIAL.map(([n,c])=>`<li><span>${n}</span><b${c?'':' class="tbc"'}>${c||'To come'}</b></li>`).join('');
+  $('c-name').textContent=$('nm').textContent;$('c-hl').textContent=headline;
+}
 function inkName(){
   const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE)/2,4096),h=Math.round(w*PH/PW),k=w/PW;
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
   x.fillStyle='#000';x.fillRect(0,0,w,h);
-  if(SQ){ // left column: the name on two lines, the headline, then the stamp
+  if(COL){colStamp()}else if(SQ){ // left column: the name on two lines, the headline, then the stamp
     const em=47*k,x0=54*k,y0=SQ.y*k,parts=$('nm').textContent.trim().split(/\s+/),l1=parts[0],l2=parts.slice(1).join(' ');
     x.fillStyle='#f00';x.textBaseline='alphabetic';x.font=`400 ${em}px ${SERIF}`;try{x.letterSpacing=(NAME_LS*em)+'px'}catch(e){}
     x.fillText(l1,x0,y0+em*.86);if(l2)x.fillText(l2,x0,y0+em*1.76);
@@ -1191,8 +1278,12 @@ function setLayout(fresh){
   $('stage').style.aspectRatio=PW+'/'+PH;inkName();
   glasses=[];rebuildGlass();printPage();save();
 }
+// a layout whose lines make sense: no two junctions (plus marks) crowded together, and no sliver panels
+function cleanLines(T){const J=[];for(const p of T.polys)for(const v of p)if(!J.some(j=>Math.hypot(j[0]-v[0],j[1]-v[1])<2))J.push(v);
+  for(let i=0;i<J.length;i++)for(let k=i+1;k<J.length;k++)if(Math.hypot(J[i][0]-J[k][0],J[i][1]-J[k][1])<64)return false;
+  return T.polys.every(p=>inradius(cleanPoly(p))>52)}
 function newLayout(){
-  if(SQ){for(let t=0;t<300;t++){const s=Math.floor(Math.random()*1e6)+1,n=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1}).polys.length;if(n>=6&&n<=9){seed=s;break}}home=-1;setLayout(true);return}
+  if(SQ){for(let t=0;t<4000;t++){const s=Math.floor(Math.random()*1e6)+1,T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1}),n=T.polys.length;if(n>=6&&n<=9&&(!COL||cleanLines(T)||t>3990)){seed=s;break}}home=-1;setLayout(true);return}
   for(let t=0;t<600;t++){const s=Math.floor(Math.random()*1e6)+1,T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1}),i=goodTriangle(T),n=cornerPanel(T);
     if(i<0||n<0||i===n||T.polys.length<7||T.polys.length>11)continue;const b=chooseGrid(T,[i,n]),nb=bbox(T.polys[n]);if(fitName(T.polys[n]).s>=28&&nb.w<640&&nb.h>150&&b&&!b.rot&&b.s>=8&&bbox(T.polys[b.i]).w<720){seed=s;break}}
   home=-1;setLayout(true);
@@ -1317,11 +1408,12 @@ function setLook(v){
   lookUI();
   uploadGlass();inkName();printPage();save();thumbsSoon();
 }
+if(COL){document.body.classList.add('colp');colFill()}
 function lookUI(){const d=$('look');if(!d)return;const on=g.look==='glass';d.querySelector('.sw').setAttribute('aria-checked',on);d.children[0].classList.toggle('on',!on);d.children[2].classList.toggle('on',on)}
 if(GEMS_ON){
   const d=document.createElement('div');d.id='look';
   d.innerHTML='<span>Gems</span><button type="button" class="sw" role="switch" aria-label="Clear glass instead of gems"><i></i></button><span>Glass</span>';
-  $('stage').appendChild(d);const sw=d.querySelector('.sw');let x0=null,moved=false;
+  (COL?$('c-look'):$('stage')).appendChild(d);const sw=d.querySelector('.sw');let x0=null,moved=false;
   d.children[0].onclick=()=>{if(g.look==='glass')setLook('gem')};d.children[2].onclick=()=>{if(g.look!=='glass')setLook('glass')};
   // click flips it; a drag throws the knob to the side it was dragged toward
   sw.addEventListener('pointerdown',e=>{x0=e.clientX;moved=false;try{sw.setPointerCapture(e.pointerId)}catch(x){}});
@@ -1333,7 +1425,7 @@ if(GEMS_ON){
 
 // The companies are the ones named in the portfolio bio; which gem stands for which, and every line of copy, is a placeholder.
 const PROJECTS=['AnswersAI','Duolingo','DoorDash','Bumble','Retrospect','Project six','Project seven','Project eight','Project nine','Project ten','Project eleven','Project twelve'];
-const GEMCSS={glass:'#1f9c93',ruby:'#e0264a',sapphire:'#2a4bea',emerald:'#16b058',amethyst:'#8a3fe8',topaz:'#f08a12'};
+const GEMCSS={glass:'#1f9c93',ruby:'#e0264a',sapphire:'#2a4bea',emerald:'#16b058',amethyst:'#8a3fe8',topaz:'#f08a12',diamond:'#9fb2c6'};
 function grab(id){const c=$(id);c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);return c}
 function projView(G){ // the page rectangle that puts this piece in the left column of the stage
   const b=bbox(G.pg),pad=Math.max(G.oh,0)+6,bw=b.w+2*pad,bh=b.h+2*pad;
@@ -1436,7 +1528,7 @@ $('g-one').onclick=()=>setPieces([home]);
 $('g-all').onclick=()=>setPieces(L.polys.map((p,i)=>i).filter(i=>i<nTop&&i!==namePanel).sort((a,b)=>(b===home)-(a===home)||area(L.polys[b])-area(L.polys[a])));
 $('graph').onchange=e=>{g.graph=e.target.checked;printPage();save()};
 $('hl').value=headline;
-$('hl').oninput=e=>{headline=e.target.value.slice(0,60);try{localStorage.setItem(KEY+'.headline',headline)}catch(x){}inkName();thumbsSoon();kick()};
+$('hl').oninput=e=>{headline=e.target.value.slice(0,60);if(COL)colFill();try{localStorage.setItem(KEY+'.headline',headline)}catch(x){}inkName();thumbsSoon();kick()};
 document.addEventListener('keydown',e=>{
   if(e.target.closest('input,select,button,[contenteditable]'))return;
   const step=d=>{mode='frames';playing=false;$('play').textContent='Play';scrub=Math.max(0,Math.min(5,Math.round(scrub)+d));$('scrub').value=scrub;kick()};
@@ -1449,7 +1541,7 @@ function measureName(){try{const x=document.createElement('canvas').getContext('
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('100px "Hedvig Letters Serif"'),document.fonts.load('30px "Hedvig Letters Sans"'),document.fonts.load('500 12px "JetBrains Mono"')]).then(()=>{measureName();if(L&&gl){drawEtch();needFull=true;kick()}},()=>{});
 if(!gl){status('This browser has no WebGL 2, so the glass cannot be drawn')}
 else{try{initGL();syncUI();setLayout(false);kick()}catch(e){status('The glass shader failed to start: '+e.message)}}
-window.__glass={setPose:s=>{mode='frames';scrub=s;kick()},state:()=>({panel,home,seed,seedB,sceneReady,set:glassSet,gridPanel,grid,namePanel}),
+window.__glass={clean:(s)=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1});return T.polys.length>=6&&T.polys.length<=8&&cleanLines(T)?T.polys.length:0},setPose:s=>{mode='frames';scrub=s;kick()},state:()=>({panel,home,seed,seedB,sceneReady,set:glassSet,gridPanel,grid,namePanel}),
   spot:()=>{const f=fitName(L.polys[namePanel]);return{f,NAME_W,poly:L.polys[namePanel],a:stampSpot(f,Math.min(f.s,64)),b:stampSpot(f,40)}},
   go:(s,k)=>{seed=s;if(k)skySeed=k;home=-1;sceneReady=false;setLayout(true)},probe:s=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1}),i=goodTriangle(T),n=cornerPanel(T);if(i<0||n<0||i===n)return null;const b=chooseGrid(T,[i,n]);const bb=bbox(T.polys[n]);return b&&!b.rot?[s,i,n,+fitName(T.polys[n]).s.toFixed(1),+b.s.toFixed(1),T.polys.length,cleanPoly(T.polys[i]).length,Math.round(bb.w),Math.round(bb.h),Math.round(bbox(T.polys[b.i]).w)]:null},
   open:h=>openProject(h),close:()=>closeProject(true),snap:()=>{sizeCanvas();draw(null,VIEW(),cv.width,cv.height);needFull=false;return cv.toDataURL('image/jpeg',.9)}};
