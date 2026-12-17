@@ -408,6 +408,29 @@ body.colp.pon .col{margin-top:-16.5%}
 #spark svg{display:block;width:100%;height:100%;fill:#fff}
 @keyframes glint{0%{opacity:0;transform:scale(.25) rotate(-20deg)}9%{opacity:.95;transform:scale(1) rotate(0)}22%{opacity:0;transform:scale(.25) rotate(25deg)}100%{opacity:0;transform:scale(.25) rotate(25deg)}}
 @media(prefers-reduced-motion:reduce){#spark{display:none}}
+/* ---------- phones: the gem square fills the width (the wide sheet is cropped to its middle), everything else stacks in one narrow column ---------- */
+@media(max-width:640px){
+  body.colp{overflow-x:hidden}body.colp .sheet{overflow-x:clip}
+  body.colp .stage{width:176%;margin-left:-38%}
+  body.colp #back{left:calc(21.6% + 12px);top:12px;width:40px;height:40px}
+  body.colp .pl{width:50cqw;top:49%}
+  body.colp.pon .col{margin-top:-17%}
+  body.colp .col{width:calc(100% - 40px);padding-bottom:48px;font-size:15px}
+  #c-name{font-size:34px;white-space:normal}
+  .col .top{gap:14px}
+  .col section{margin-top:30px}
+  .col .wk li{grid-template-columns:minmax(0,1fr) auto;row-gap:1px;padding:9px 0}
+  .col .wk li b{grid-column:1/-1;text-align:left;padding-left:32px;min-width:0;font-size:13px}
+  .col .wk li>em{text-align:right}
+  #p-meta .tg{font-size:14px;max-width:24em}
+  #c-proj .pr h3{font-size:27px}#c-proj .pr h4{font-size:21px}#c-proj .pr p.t{font-size:15px}#c-proj .pr h3+p.t{font-size:16px}
+  #c-proj .meta,#c-proj .stats{grid-template-columns:1fr 1fr;gap:12px 14px}#c-proj .meta{margin-bottom:48px}#c-proj .stats b{font-size:30px}
+  #c-proj .two{grid-template-columns:1fr;gap:12px}
+  #c-proj .pr .mono.k,#c-proj .pr>.card+p.t,#c-proj .pr>.two+p.t{margin-top:44px}
+  .lyc.wide{aspect-ratio:16/10}.lyc.wide img{width:78%}
+  .col footer .fsoc{gap:8px 16px}
+  #tip,#spark{display:none}
+}
 .study{display:none}body{background:var(--paper)}.sheet{max-width:none;box-shadow:none}
 </style>
 </head>
@@ -1622,7 +1645,7 @@ const FULL=()=>[0,0,PW,PH],VIEW=()=>view||FULL();
 function kick(){if(!raf)raf=requestAnimationFrame(tick)}
 function sizeCanvas(){
   const r=cv.getBoundingClientRect(),d=Math.min(qual,devicePixelRatio||1);
-  const w=Math.max(2,Math.min(3072,gl.getParameter(gl.MAX_TEXTURE_SIZE),Math.round(r.width*d))),h=Math.round(w*PH/PW);
+  const w=Math.max(2,Math.min(innerWidth<=640?1500:3072,gl.getParameter(gl.MAX_TEXTURE_SIZE),Math.round(r.width*d))),h=Math.round(w*PH/PW);
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;needFull=true}
 }
 function bez(x1,y1,x2,y2){ // a CSS style cubic bezier as a function of time
