@@ -563,7 +563,7 @@ html.dark #c-stamp{mix-blend-mode:normal}
 #tip .mgs{width:26px;height:26px;margin:-5px -1px -5px -3px;perspective:70px}
 #tip .mgs svg{transition:transform .14s ease-out;filter:drop-shadow(0 1.5px 1.5px color-mix(in srgb,var(--gc,#888) 55%,rgba(0,0,0,.5)))}
 /* Dec 17, 10:45 list */
-#c-stamp{z-index:6;pointer-events:none}
+#c-stamp{z-index:6;pointer-events:none;margin-top:28px;margin-left:-15px}
 .ipod-front::before{box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 -3px 4px rgba(0,0,0,.05)}
 .ipod-front::after{box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -2px 3px rgba(0,0,0,.1),inset -1px 0 2px rgba(0,0,0,.06)}
 .ipod-slice.front{box-shadow:inset 0 0 0 .5px rgba(0,0,0,.1)}
@@ -577,6 +577,10 @@ html.dark #c-stamp{mix-blend-mode:normal}
 .fo.fi::before{background:radial-gradient(52% 70% at 50% 74%,#9dbcf0 0,#9dbcf0b0 38%,#0000 74%),radial-gradient(58% 55% at 12% 84%,#8fb4ee 0,#8fb4ee99 40%,#0000 74%),radial-gradient(66% 58% at 78% 80%,#f1dfbe 0,#f1dfbecc 42%,#0000 76%),radial-gradient(34% 44% at 56% 86%,#f4e6cc 0,#f4e6cc99 40%,#0000 72%),linear-gradient(#0000 30%,#cfdcf4 72%);-webkit-mask-image:radial-gradient(78% 78% at 50% 100%,#000 52%,#0000 100%);mask-image:radial-gradient(78% 78% at 50% 100%,#000 52%,#0000 100%)}
 .fo.fi.ff{align-items:center;padding-bottom:10px}
 @media(max-width:640px){.col .wk li{grid-template-columns:minmax(0,1fr) auto}.col ul.ach li{align-items:flex-start}}
+/* hover tag, 11:17: roomier card, smaller real gem, two part shadow */
+#tip{padding:9px 14px 9px 9px;gap:10px}
+#tip .mgs{width:24px;height:24px;margin:0;display:grid;place-items:center;perspective:80px;flex:none}
+#tip .mgs canvas{display:block;transition:transform .14s ease-out;filter:drop-shadow(0 .5px .5px rgba(0,0,0,.22)) drop-shadow(0 1.5px 2px color-mix(in srgb,var(--gc,#888) 30%,rgba(0,0,0,.12)))}
 /*BU0*/
 /* ---------- Bumble case study: live UI ---------- */
 #c-proj .pr .mono.k.tl{margin-top:0}
@@ -1198,7 +1202,7 @@ uniform vec2 uRes,uPage;uniform vec4 uView;
 uniform vec3 uCam,uLight;
 const int MAXG=12;
 uniform highp sampler2D uPl;           // one row of planes per glass piece, n.x <= d
-uniform sampler2D uPaper;uniform int uOnly;uniform float uPlain,uPaperV;uniform int uSS,uNW,uSkip;uniform float uCut; // samples per pixel and wavelengths per sample: fewer while a piece moves // project view: bare paper, and only one piece drawn
+uniform sampler2D uPaper;uniform int uOnly;uniform float uPlain,uPaperV;uniform int uSS,uNW,uSkip;uniform float uCut,uEtOn; // samples per pixel and wavelengths per sample: fewer while a piece moves // project view: bare paper, and only one piece drawn
 uniform sampler2D uEtch;               // logo etched into each piece's top face, in the piece's resting page position
 uniform sampler2D uInk;                // the name and headline, a mask printed in red ink
 uniform sampler2D uGrid;uniform vec4 uGridG; // green graph: origin xy, pitch, on
@@ -1350,8 +1354,8 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
     // (ground matt in polished glass, polished in frosted glass) and its cut walls lean, so they catch the light
     vec2 eu=(p.xy+uBnd[G].xy)/uPage,ed=vec2(.85)/uPage;
     // the depth and its slope are read over a small neighbourhood, so grain in the artwork does not sparkle and the cut walls stay smooth
-    float e1=texture(uEtch,eu+vec2(ed.x,0.)).r,e2=texture(uEtch,eu-vec2(ed.x,0.)).r,e3=texture(uEtch,eu+vec2(0.,ed.y)).r,e4=texture(uEtch,eu-vec2(0.,ed.y)).r;
-    float et=smoothstep(.06,.9,(texture(uEtch,eu).r*2.+e1+e2+e3+e4)/6.);
+    float e1=(texture(uEtch,eu+vec2(ed.x,0.)).r*uEtOn),e2=(texture(uEtch,eu-vec2(ed.x,0.)).r*uEtOn),e3=(texture(uEtch,eu+vec2(0.,ed.y)).r*uEtOn),e4=(texture(uEtch,eu-vec2(0.,ed.y)).r*uEtOn);
+    float et=smoothstep(.06,.9,((texture(uEtch,eu).r*uEtOn)*2.+e1+e2+e3+e4)/6.);
     vec2 eg=vec2(e1-e2,e3-e4)*.62;
     float fq=mix(uFrost,uFrost>.12?.015:.07,et);
     float fr=min(fq*2.5,1.);
@@ -1469,7 +1473,7 @@ let gridPanel=-1,grid=null,namePanel=-1,nTop=0,seedB=1;
 // On the comic page the triangle the glass started on stays a sky window and the name panel stays paper.
 const TOPH=625,BOTH=235;
 // dark after 7 in the evening and before 7 in the morning, by the visitor's own clock; ?theme=dark or ?theme=light overrides
-let DARKv=null;const isDark=()=>{if(DARKv===null){const q=OPT('theme'),h=new Date().getHours();DARKv=COL&&(q==='dark'||(q!=='light'&&(h>=19||h<7)));if(DARKv)document.documentElement.classList.add('dark')}return DARKv};
+let DARKv=null;const isDark=()=>{if(DARKv===null){const q=OPT('theme'),h=new Date().getHours();DARKv=COL&&q==='dark';if(DARKv)document.documentElement.classList.add('dark')}return DARKv};
 const base=()=>({...DEF,weight:1.4,bleed:0,insets:0,fro:0,frost:false,plus:true,inkc:COL?(isDark()?'#3a3a3a':'#bcbab6'):'#8d8d8d',...(COL?{tex:0,film:0,paperc:isDark()?'#0f0f0f':'#f5f5f5'}:{})});
 // SQ: the panels as a square block in the centre column of a shorter sheet (x, y = its top left, k = scale of the 1000 unit print, H = sheet height)
 const SQ={x:240,y:34,k:.52,H:592};
@@ -1614,7 +1618,7 @@ function initGL(){
   gl.useProgram(pr);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   const loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  for(const n of['uScene','uPl','uInk','uGrid','uGridG','uRes','uPage','uView','uCam','uLight','uNG','uNPs','uPiv','uRs','uBnd','uIor','uDisp','uFrost','uTpu','uPxU','uLod0','uAbs','uGem','uEtch','uPaper','uOnly','uPlain','uPaperV','uSS','uNW','uSkip','uCut'])U[n]=gl.getUniformLocation(pr,n);
+  for(const n of['uScene','uPl','uInk','uGrid','uGridG','uRes','uPage','uView','uCam','uLight','uNG','uNPs','uPiv','uRs','uBnd','uIor','uDisp','uFrost','uTpu','uPxU','uLod0','uAbs','uGem','uEtch','uEtOn','uPaper','uOnly','uPlain','uPaperV','uSS','uNW','uSkip','uCut'])U[n]=gl.getUniformLocation(pr,n);
   const nearest=()=>{for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};
   gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
   planeTex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,planeTex);
@@ -1707,7 +1711,7 @@ function draw(fp,vw,w,h,sc,fast){
   gl.uniform1f(U.uIor,g.ior);gl.uniform1f(U.uDisp,g.disp/100*.045*Math.min(1,(g.ior-1)*4));
   gl.uniform1f(U.uFrost,g.frost/100*1.05);gl.uniform1f(U.uTpu,tpu);
   gl.uniform4f(U.uGridG,grid?grid.ox:0,grid?grid.oy:0,grid?grid.pitch:10,g.graph&&grid?1:0);
-  gl.uniform1i(U.uSS,fast?1:4);gl.uniform1i(U.uNW,fast?3:5);
+  gl.uniform1i(U.uSS,fast?2:4);gl.uniform1f(U.uEtOn,noEtch?0:1);gl.uniform1i(U.uNW,fast?3:5);
   const only=dOnly!==null?dOnly:proj;gl.uniform1i(U.uOnly,only);gl.uniform1f(U.uPlain,only!==-1?1:0);gl.uniform1i(U.uSkip,dSkip);gl.uniform1f(U.uCut,proj>=0&&dOnly===null?1:0);gl.uniform1f(U.uPaperV,PH/(2*BOTH));
   gl.uniform1f(U.uPxU,pxu);gl.uniform1f(U.uLod0,Math.max(0,Math.log2(pxu*tpu)));
   gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST);
@@ -1983,7 +1987,7 @@ function colFill(){
       ['J','F\u2019s raised chips on I\u2019s watercolor',`<div class="fo fi ff"><div class="acs">${acc()}</div><span class="ac st">${site}</span></div>`]];
     const d=document.createElement('div');d.id='fopts';
     const setF=k=>{const o=O.find(o=>o[0]===k)||O[9];$('c-foot').innerHTML=o[2];d.querySelectorAll('.fsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===o[0]));const c=d.querySelector('.fcap');if(c)c.textContent='Footer '+o[0]+': '+o[1]};
-    d.innerHTML='<p class="fl">Try: <a href="#" data-o="layout=a">Layout A (saved)</a> / <a href="#" data-o="layout=b">Layout B (7 gems)</a> \u00b7 <a href="#" data-o="theme=auto">Theme by the clock</a> / <a href="#" data-o="theme=light">Light</a> / <a href="#" data-o="theme=dark">Dark</a></p>';
+    d.innerHTML='<p class="fl">Try: <a href="#" data-o="layout=a">Layout A (saved)</a> / <a href="#" data-o="layout=b">Layout B (7 gems)</a> \u00b7 <a href="#" data-o="theme=light">Light</a> / <a href="#" data-o="theme=dark">Dark (test only)</a></p>';
     $('col').appendChild(d);setF('J');
     d.addEventListener('click',e=>{const f=e.target.closest('button[data-f]');if(f){setF(f.dataset.f);let p;try{p=new URLSearchParams(window.name||'')}catch(x){p=new URLSearchParams()}p.set('footer',f.dataset.f);window.name=p.toString();return}
       const a=e.target.closest('a[data-o]');if(!a)return;e.preventDefault();const [k,v]=a.dataset.o.split('=');let p;try{p=new URLSearchParams(window.name||'')}catch(x){p=new URLSearchParams()}p.set(k,v);window.name=p.toString();const u=new URLSearchParams(location.search);if(u.has(k)){u.delete(k);try{location.search=u.toString();return}catch(x){}}location.reload()})}
@@ -2329,14 +2333,15 @@ function fillProject(h){
 }
 // one piece ray traced alone and cut out along its own outline: the real gem, small, on nothing
 function gemCut(i,S,sq){ // sq: how far the outline is pulled toward a square (0 true shape, 1 square)
-  const G=glasses[i],px=Math.min(Math.round(S*3),cv.width,cv.height),c=document.createElement('canvas');c.width=c.height=px;if(!G)return c;
-  const keep=[proj,view,viewAnim,noEtch];proj=-1;viewAnim=null;noEtch=true;
-  const b=bbox(G.pg),pad=Math.max(G.oh,0)+3,s=Math.max(b.w+2*pad,b.h+2*pad)/px,vr=[b.x+b.w/2-px*s/2,b.y+b.h/2-px*s/2,px*s,px*s];
-  try{dOnly=i;draw(null,vr,px,px)}finally{dOnly=null;[proj,view,viewAnim,noEtch]=keep;needFull=true}
-  const x=c.getContext('2d');x.beginPath();G.pg.forEach((q,k)=>{const X=(q[0]-vr[0])/s,Y=(q[1]-vr[1])/s;k?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();x.clip();
+  const G=glasses[i],px=Math.min(Math.round(S*6),cv.width,cv.height),c=document.createElement('canvas');c.width=c.height=px;if(!G)return c;
+  const keep=[proj,view,viewAnim,noEtch],kp=G.pose,kf=focus;proj=-1;viewAnim=null;noEtch=true;focus=-1;G.pose={tx:0,ty:0,lift:0,vx:0,vy:0,vl:0}; // lying flat and still, so the outline cut matches the stone
+  const FP=(G.foot&&G.C)?G.foot.map(f=>[G.C[0]+f[0]*.985,G.C[1]+f[1]*.985]):G.pg; // the stone's own outline, a hair inside so no paper shows at the rim
+  const b=bbox(FP),pad=3,s=Math.max(b.w+2*pad,b.h+2*pad)/px,vr=[b.x+b.w/2-px*s/2,b.y+b.h/2-px*s/2,px*s,px*s];
+  try{dOnly=i;draw(null,vr,px,px)}finally{dOnly=null;[proj,view,viewAnim,noEtch]=keep;G.pose=kp;focus=kf;needFull=true}
+  const x=c.getContext('2d');x.beginPath();FP.forEach((q,k)=>{const X=(q[0]-vr[0])/s,Y=(q[1]-vr[1])/s;k?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();x.clip();
   x.drawImage(cv,0,cv.height-px,px,px,0,0,px,px);
-  const a=Math.pow(b.w/b.h,1-(sq||0)),ow=Math.round(a>=1?px:px*a),oh=Math.round(a>=1?px/a:px),o=document.createElement('canvas');o.width=ow;o.height=oh;
-  o.getContext('2d').drawImage(c,(b.x-vr[0])/s,(b.y-vr[1])/s,b.w/s,b.h/s,0,0,ow,oh);return o;
+  const a=Math.pow(b.w/b.h,1-(sq||0)),ow=Math.round((a>=1?px:px*a)/2),oh=Math.round((a>=1?px/a:px)/2),o=document.createElement('canvas');o.width=ow;o.height=oh;
+  const ox=o.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(c,(b.x-vr[0])/s,(b.y-vr[1])/s,b.w/s,b.h/s,0,0,ow,oh);return o;
 }
 // one piece photographed alone on bare paper, for the next gem button
 function gemThumb(i){
@@ -2405,29 +2410,21 @@ function tipAt(e,h){
   sparkAt(!e||proj>=0||!PROJECT_ON?-1:h);
   if(!e||h<0||proj>=0||!PROJECT_ON){T.classList.remove('on');return}
   const r=$('stage').getBoundingClientRect();T.style.transform=`translate(${Math.round(e.clientX-r.left+16)}px,${Math.round(e.clientY-r.top+18)}px)`;
-  if(T.dataset.h!==String(h)){T.dataset.h=h;const st=COL?(PSTATE[projName(h)]||'Coming soon'):'Open';const mg=COL&&glasses[h]?'<span class="mgs"><svg aria-hidden="true"></svg></span>':'';T.innerHTML=`${mg}<b>${String(h+1).padStart(2,'0')}</b>${projName(h)}<i>${st}</i>`}
+  if(T.dataset.h!==String(h)){T.dataset.h=h;const st=COL?(PSTATE[projName(h)]||'Coming soon'):'Open';const mg=COL&&glasses[h]?'<span class="mgs"></span>':'';T.innerHTML=`${mg}<b>${String(h+1).padStart(2,'0')}</b>${projName(h)}<i>${st}</i>`}
   if(COL&&glasses[h])mgDraw(T,h,e,r);
   T.classList.add('on');
 }
-// the small gem in the hover tag: the piece's own outline cut as a stone (crown facets, a table, the pavilion seen through it). It turns and its lights move with the pointer's place on the real gem
+// the small gem in the hover tag: the real piece, ray traced alone with no engraving, pulled toward a square, cut to its outline. It turns with the pointer's place on the gem on the page
 function mgDraw(T,h,e,r){
-  const sv=T.querySelector('.mgs svg');if(!sv)return;const pg=glasses[h].pg,b=bbox(pg),n=pg.length;
+  const w=T.querySelector('.mgs');if(!w||!glasses[h])return;const b=bbox(glasses[h].pg);
   const u=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width*PW-(b.x+b.w/2))/(b.w/2||1))),v=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height*PH-(b.y+b.h/2))/(b.h/2||1)));
-  const a=Math.pow(b.w/b.h,.4),S=24,w=a>=1?S:S*a,hh=a>=1?S/a:S,col=GEMCSS[g.look==='glass'?'glass':GEMS[gemOf(h)].n],f=x=>x.toFixed(2);
-  const O=pg.map(q=>[(q[0]-b.x)/b.w*w,(q[1]-b.y)/b.h*hh]),cx=w/2,cy=hh/2,tx=cx-u*1.5,ty=cy-v*1.5,I=O.map(q=>[tx+(q[0]-cx)*.56,ty+(q[1]-cy)*.56]),C=[cx+u*2.6,cy+v*2.6];
-  let L=[-.45+u*.9,-.75+v*.9];const ll=Math.hypot(L[0],L[1])||1;L=[L[0]/ll,L[1]/ll];
-  const pts=a=>a.map(q=>f(q[0])+','+f(q[1])).join(' ');let s=`<polygon points="${pts(O)}" fill="${col}"/>`;
-  for(let i=0;i<n;i++){const j=(i+1)%n,ex=O[j][0]-O[i][0],ey=O[j][1]-O[i][1],el=Math.hypot(ex,ey)||1;let nx=ey/el,ny=-ex/el;if(nx*((O[i][0]+O[j][0])/2-cx)+ny*((O[i][1]+O[j][1])/2-cy)<0){nx=-nx;ny=-ny}
-    const d=nx*L[0]+ny*L[1];s+=`<polygon points="${pts([O[i],O[j],I[j],I[i]])}" fill="${d>0?'#fff':'#000'}" fill-opacity="${f(d>0?.12+d*.62:-d*.38)}"/>`;
-    // the pavilion under the table: every other facet catches the light, two of them split it into colour
-    const m=[(I[i][0]+I[j][0])/2,(I[i][1]+I[j][1])/2],dx=m[0]-C[0],dy=m[1]-C[1],dl=Math.hypot(dx,dy)||1,p=-(dx*L[0]+dy*L[1])/dl,hue=(i*97+u*70+v*40+360)%360;
-    s+=`<polygon points="${pts([I[i],I[j],C])}" fill="${i%3===1?`hsl(${f(hue)} 95% 68%)`:p>0?'#fff':'#000'}" fill-opacity="${f(i%3===1?.2+Math.abs(p)*.25:p>0?.1+p*.5:-p*.3)}"/>`}
-  s+=`<polygon points="${pts(I)}" fill="url(#mgt)" stroke="#fff" stroke-opacity=".6" stroke-width=".4" stroke-linejoin="round"/>`;
-  s+=`<ellipse cx="${f(tx-u*2.2-w*.08)}" cy="${f(ty-v*2.2-hh*.1)}" rx="${f(w*.11)}" ry="${f(hh*.05)}" fill="#fff" fill-opacity=".85" transform="rotate(-32 ${f(tx)} ${f(ty)})"/>`;
-  s+=`<polygon points="${pts(O)}" fill="none" stroke="rgba(0,0,0,.34)" stroke-width=".6" stroke-linejoin="round"/>`;
-  sv.setAttribute('width',f(w));sv.setAttribute('height',f(hh));sv.setAttribute('viewBox',`0 0 ${f(w)} ${f(hh)}`);
-  sv.innerHTML=`<defs><linearGradient id="mgt" x1="${f(.1+u*.2)}" y1="0" x2="${f(.7+u*.2)}" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient></defs>`+s;
-  sv.style.transform=reduce?'none':`rotateX(${f(-v*24)}deg) rotateY(${f(u*24)}deg)`;sv.style.setProperty('--gc',col);
+  let c=w.firstChild;
+  if(!c){const K=mgDraw.K||(mgDraw.K={}),key=[h,g.look,glasses.length,cv.width,LAYB].join('|');let src=K[key];if(!src){try{src=K[key]=gemCut(h,40,.8)}catch(x){return}kick()}
+    // shown at 20px: scaled down in halves to exactly the screen's pixels, so no edge is left jagged by the browser's own shrinking
+    const dp=Math.min(3,window.devicePixelRatio||1),k=20/Math.max(src.width,src.height),cw=src.width*k,ch=src.height*k,tw=Math.max(1,Math.round(cw*dp)),th=Math.max(1,Math.round(ch*dp));let cur=src;
+    while(cur.width>=tw*2){const n=document.createElement('canvas');n.width=Math.max(tw,cur.width>>1);n.height=Math.max(th,cur.height>>1);const nx=n.getContext('2d');nx.imageSmoothingQuality='high';nx.drawImage(cur,0,0,n.width,n.height);cur=n}
+    c=document.createElement('canvas');c.width=tw;c.height=th;c.style.width=cw.toFixed(2)+'px';c.style.height=ch.toFixed(2)+'px';{const x2=c.getContext('2d');x2.imageSmoothingQuality='high';x2.drawImage(cur,0,0,tw,th)}c.style.setProperty('--gc',GEMCSS[g.look==='glass'?'glass':GEMS[gemOf(h)].n]);w.appendChild(c)}
+  c.style.transform=reduce?'none':`rotateX(${(-v*20).toFixed(1)}deg) rotateY(${(u*20).toFixed(1)}deg)`;
 }
 function openProject(h){
   const G=glasses[h];if(!G||proj>=0||!sceneReady)return;
