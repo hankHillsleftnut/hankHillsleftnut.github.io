@@ -121,6 +121,7 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
 #tip i{color:#d63662;opacity:1}
 #look{position:absolute;left:7.6cqw;top:78%;z-index:3;display:flex;align-items:center;gap:max(1cqw,9px);transition:opacity .3s;--h:max(3cqw,30px);--w:calc(var(--h)*2.15);--k:calc(var(--h)*1.12)}
 #proj.on~#look{opacity:0;pointer-events:none}
+.sq #look{left:5.4cqw;top:auto;bottom:6.2cqw}
 #look span{font:500 max(.86cqw,10px)/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:#1d1a18;mix-blend-mode:multiply;cursor:pointer;opacity:.4;transition:opacity .3s;user-select:none}
 #look span.on{opacity:1}
 /* a small machined switch: a groove milled into a metal plate, and a domed knob that slides in it. Ruby when on gems, clear glass when on glass */
@@ -753,8 +754,8 @@ void main(){
 
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
-const KEY='glasspaper.gem.v4';
-const GDEF={thick:44,cham:16,frost:0,ior:2.05,disp:100,tilt:18,over:30,pal:'sea',graph:true,look:'gem'};
+const KEY='glasspaper.gem.v5';
+const GDEF={thick:27,cham:10,frost:0,ior:2.05,disp:100,tilt:18,over:15,pal:'sea',graph:true,look:'gem'};
 const START={seed:5857,sky:4};
 let g={...GDEF},seed=START.seed,skySeed=START.sky,home=-1,panel=-1,glassSet=[];
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){Object.assign(g,s.g||{});if(s.seed){seed=s.seed;skySeed=s.sky;home=s.home;panel=s.panel;glassSet=s.set||[]}}}catch(e){}
@@ -772,10 +773,13 @@ let gridPanel=-1,grid=null,namePanel=-1,nTop=0,seedB=1;
 // On the comic page the triangle the glass started on stays a sky window and the name panel stays paper.
 const TOPH=625,BOTH=235;
 const base=()=>({...DEF,weight:1.4,bleed:0,insets:0,fro:0,frost:false,plus:true,inkc:'#8d8d8d'});
-const pageOpts=()=>({...base(),ratio:'0.625',style:'tiers',tiers:3,sky:g.look==='glass',win:35,pal:g.pal,nolines:!!g.nolines,forceWin:home,forcePaper:[namePanel,g.graph?gridPanel:-1]});
+// SQ: the panels as a square block in the centre column of a shorter sheet (x, y = its top left, k = scale of the 1000 unit print, H = sheet height)
+const SQ={x:240,y:58,k:.52,H:640};
+const pageOpts=()=>({...base(),...(SQ?{weight:2.5}:{}),ratio:SQ?'1':'0.625',style:'tiers',tiers:3,sky:g.look==='glass',win:35,pal:g.pal,nolines:!!g.nolines,forceWin:home,forcePaper:[namePanel,g.graph?gridPanel:-1]});
 const botOpts=()=>({...base(),ratio:'0.235',style:'tiers',sky:false,blank:true});
 function fullLayout(s,sb,o){
   const T=layout(s,o),B=layout(sb,botOpts());
+  if(SQ)return{W:T.W,H:SQ.H,nTop:T.polys.length,polys:T.polys.map(p=>p.map(v=>[SQ.x+v[0]*SQ.k,SQ.y+v[1]*SQ.k])),kinds:T.kinds};
   return{W:T.W,H:TOPH+BOTH,nTop:T.polys.length,polys:T.polys.concat(B.polys.map(p=>p.map(v=>[v[0],v[1]+TOPH]))),kinds:T.kinds.concat(B.kinds)};
 }
 
@@ -938,7 +942,7 @@ function drawEtch(){
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
   x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.textBaseline='alphabetic';x.textAlign='center';
   for(const G of glasses){
-    const big=inradius(cleanPoly(G.pg))>70,em=big?15:12,bw=em*1.5,bh=em*1.62;
+    const big=inradius(cleanPoly(G.pg))>70,em=(big?15:12)*(SQ?.72:1),bw=em*1.5,bh=em*1.62;
     const f=cornerFit(G.pg,bw,bh,1,1,G.c-G.oh+em*.75);if(!f)continue;
     x.font=`400 ${em*k}px ${SERIF}`;try{x.letterSpacing=(-.03*em*k)+'px'}catch(e){}
     const cx=(f.x+bw/2)*k;
@@ -1012,8 +1016,8 @@ function buildGrid(T){
   // the graph is printed on the plain paper below the panel section, outside the frames
   gridData.fill(0);gridPanel=-1;grid=null;
   // only the last 21 days, three rows of seven with the newest day last, centred on the sheet
-  const pitch=30,n=GH.levels.length;
-  grid={pitch,ox:PW/2-3.5*pitch,oy:TOPH+44};
+  const pitch=30,n=GH.levels.length;if(SQ)$('stage').classList.add('sq');
+  grid=SQ?{pitch:22,ox:SQ.x+1000*SQ.k+26,oy:SQ.y+44}:{pitch,ox:PW/2-3.5*pitch,oy:TOPH+44};
   for(let k=0;k<21;k++)gridData[Math.floor(k/7)*64+k%7]=VAL[+GH.levels[n-21+k]];
   if(gridTex){gl.activeTexture(gl.TEXTURE2);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,64,64,gl.RED,gl.UNSIGNED_BYTE,gridData);gl.activeTexture(gl.TEXTURE0)}
 }
@@ -1028,6 +1032,13 @@ function printPage(){
   const done=()=>{
     if(job!==printJob)return;
     const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+    if(SQ){ // bare paper over the whole sheet (the blank print, mirrored down it), then the square print with feathered edges so its paper melts into the sheet's
+      const sh=Math.round(w*BOTH/PW);for(let i=0,y=0;y<h;i++,y+=sh){x.save();if(i%2){x.translate(0,y+sh);x.scale(1,-1)}else x.translate(0,y);x.drawImage(imgs[1],0,0,w,sh);x.restore()}
+      const s=Math.round(w*1000*SQ.k/PW),fp=Math.round(s*.035),t=document.createElement('canvas');t.width=t.height=s;const tx=t.getContext('2d');
+      tx.drawImage(imgs[0],0,0,s,s);tx.globalCompositeOperation='destination-out';
+      for(let e=0;e<4;e++){tx.save();tx.translate(s/2,s/2);tx.rotate(e*Math.PI/2);tx.translate(-s/2,-s/2);const gr=tx.createLinearGradient(0,0,0,fp);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');tx.fillStyle=gr;tx.fillRect(0,0,s,fp);tx.restore()}
+      x.drawImage(t,Math.round(SQ.x*w/PW),Math.round(SQ.y*w/PW));
+    }else{
     // the two prints have different paper mottling, so the comic page fades into a mirrored strip of the lower print's blank margin
     const F=34,fp=Math.round(w*F/PW),t=document.createElement('canvas');t.width=w;t.height=ht;const tx=t.getContext('2d');
     tx.drawImage(imgs[0],0,0,w,ht);tx.globalCompositeOperation='destination-out';
@@ -1035,6 +1046,7 @@ function printPage(){
     x.drawImage(imgs[1],0,ht,w,h-ht);
     x.save();x.translate(0,ht);x.scale(1,-1);x.drawImage(imgs[1],0,0,PW,F,0,0,w,fp);x.restore();
     x.drawImage(t,0,0);
+    }
     { // bare paper for the project view: the blank lower print, mirrored down the sheet so it has no seams
       const pc=document.createElement('canvas'),sh=Math.round(w*BOTH/PW);pc.width=w;pc.height=sh*2;const px=pc.getContext('2d');
       px.drawImage(imgs[1],0,0,w,sh);px.translate(0,sh*2);px.scale(1,-1);px.drawImage(imgs[1],0,0,w,sh);
@@ -1126,10 +1138,13 @@ function inkDetails(x,k){
   const n=L.polys.length;
   L.polys.forEach((p,i)=>inP(i,[pad(i+1)+'/'+pad(n)],1,0));
   if(namePanel>=0)inP(namePanel,['SHAURYANARANG.COM'],0,1);
-  if(g.graph&&grid){const gy=grid.oy+3*grid.pitch+S*2.1;put('GITHUB  LAST 21 DAYS',grid.ox+3,gy);put('26 NOV TO '+GH.to.toUpperCase(),grid.ox+7*grid.pitch-3,gy+S*1.5,true);put('NEWEST LAST',grid.ox+3,gy+S*1.5);
-    const fx=grid.ox+7*grid.pitch+46,fp=3*grid.pitch/SOCIAL.length;put('FOLLOWERS',fx,gy);
-    SOCIAL.forEach(([n,c],j)=>{const by=grid.oy+fp*(j+.5)+4;put(n.toUpperCase(),fx,by);
+  if(SQ)put('SHAURYANARANG.COM',56,SQ.y+342);
+  if(g.graph&&grid){const gy=grid.oy+3*grid.pitch+S*2.1,one=!!SQ;put('GITHUB  LAST 21 DAYS',grid.ox+(one?0:3),gy);put('NEWEST LAST',grid.ox+(one?0:3),gy+S*1.5);
+    if(one)put('26 NOV TO '+GH.to.toUpperCase(),grid.ox,gy+S*3);else put('26 NOV TO '+GH.to.toUpperCase(),grid.ox+7*grid.pitch-3,gy+S*1.5,true);
+    const fx=one?grid.ox:grid.ox+7*grid.pitch+46,fp=one?25:3*grid.pitch/SOCIAL.length,fy=one?gy+S*3+52:grid.oy;put('FOLLOWERS',fx,one?fy-14:gy);
+    SOCIAL.forEach(([n,c],j)=>{const by=fy+fp*(j+.5)+4;put(n.toUpperCase(),fx,by);
       x.save();x.font=`400 ${(c?17:S)*k}px ${c?SERIF:'"JetBrains Mono",monospace'}`;try{x.letterSpacing=(c?-.04*17*k:S*.08*k)+'px'}catch(e){}x.textAlign='left';x.globalAlpha=c?1:.45;x.fillText(c||'TBC',(fx+74)*k,(by+(c?1.5:0))*k);x.restore()})}
+  if(SQ){x.restore();return}
   put('SN LD  SHEET 01',78,47);put('4 INKS  BLACK GREY RED GREEN',PW-78,47,true);
   put('16:10 PAGE',78,TOPH-43);put(g.look==='glass'?'CUT GLASS ON PAPER':'CUT GEMS ON PAPER',PW-78,TOPH-43,true);
   x.restore();
@@ -1138,7 +1153,14 @@ function inkName(){
   const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE)/2,4096),h=Math.round(w*PH/PW),k=w/PW;
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
   x.fillStyle='#000';x.fillRect(0,0,w,h);
-  if(namePanel>=0){
+  if(SQ){ // left column: the name on two lines, the headline, then the stamp
+    const em=47*k,x0=54*k,y0=SQ.y*k,parts=$('nm').textContent.trim().split(/\s+/),l1=parts[0],l2=parts.slice(1).join(' ');
+    x.fillStyle='#f00';x.textBaseline='alphabetic';x.font=`400 ${em}px ${SERIF}`;try{x.letterSpacing=(NAME_LS*em)+'px'}catch(e){}
+    x.fillText(l1,x0,y0+em*.86);if(l2)x.fillText(l2,x0,y0+em*1.76);
+    x.font=`400 ${12.5*k}px ${SANS}`;try{x.letterSpacing=(.4*k)+'px'}catch(e){}
+    x.fillText(headline,x0+2*k,y0+em*(l2?2.3:1.4));try{x.letterSpacing='0px'}catch(e){}
+    drawStamp(x,{x:112,y:SQ.y+em/k*2.3+118,S:205},k);
+  }else if(namePanel>=0){
     const f=fitName(L.polys[namePanel]);let s=Math.min(f.s,78),sp=stampSpot(f,s);if(s>54){const t=stampSpot(f,54);if(t&&(!sp||t.S>sp.S+8)){s=54;sp=t}}
     if(!sp||sp.S<90)sp=stampSpot(f,s,true)||sp;
     const x0=(f.x-NAME_W*f.s/2)*k,y0=(f.y-1.5*f.s/2)*k,em=s*k;
@@ -1160,7 +1182,7 @@ function inkName(){
 function setLayout(fresh){
   seedB=pickSeedB();
   const T=layout(seed,{...pageOpts(),forceWin:-1,forcePaper:-1});
-  namePanel=cornerPanel(T);
+  namePanel=SQ?-1:cornerPanel(T);
   if(!(home>=0&&home<T.polys.length&&home!==namePanel&&buildGlass(T.polys[home],g.over))){const t=goodTriangle(T);home=t>=0&&t!==namePanel?t:T.polys.findIndex((p,i)=>i!==namePanel&&buildGlass(p,g.over));fresh=true}
   buildGrid(T);
   L=fullLayout(seed,seedB,pageOpts());PH=L.H;nTop=L.nTop;
@@ -1170,6 +1192,7 @@ function setLayout(fresh){
   glasses=[];rebuildGlass();printPage();save();
 }
 function newLayout(){
+  if(SQ){for(let t=0;t<300;t++){const s=Math.floor(Math.random()*1e6)+1,n=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1}).polys.length;if(n>=6&&n<=9){seed=s;break}}home=-1;setLayout(true);return}
   for(let t=0;t<600;t++){const s=Math.floor(Math.random()*1e6)+1,T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1}),i=goodTriangle(T),n=cornerPanel(T);
     if(i<0||n<0||i===n||T.polys.length<7||T.polys.length>11)continue;const b=chooseGrid(T,[i,n]),nb=bbox(T.polys[n]);if(fitName(T.polys[n]).s>=28&&nb.w<640&&nb.h>150&&b&&!b.rot&&b.s>=8&&bbox(T.polys[b.i]).w<720){seed=s;break}}
   home=-1;setLayout(true);
