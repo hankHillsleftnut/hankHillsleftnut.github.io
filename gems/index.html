@@ -597,6 +597,28 @@ html.dark #c-stamp{mix-blend-mode:normal}
 .ipod-back .bkr{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
  box-shadow:inset 0 0 0 .6px rgba(255,255,255,.95),inset 0 0 0 1.8px rgba(24,28,33,.5),inset 0 0 0 2.6px rgba(255,255,255,.35),inset 0 0 10px 1px rgba(10,12,15,.38),inset 0 10px 12px -9px rgba(255,255,255,.95),inset 0 -11px 14px -9px rgba(0,0,0,.55),inset 9px 0 12px -9px rgba(255,255,255,.6),inset -9px 0 12px -9px rgba(0,0,0,.4)}
 .ipod-back span.bk2{position:absolute;left:0;right:0;top:71%;text-align:center;font:500 5.5px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:rgba(18,21,25,.62);opacity:1;text-shadow:0 .6px 0 rgba(255,255,255,.55)}
+/* iPod finishes (data-fin on .ipod, or ?ipod=A..J in the address): options to choose from, the plain .ipod is the current one */
+.ipod-floor{inset:6% 7% -1% 7%;background:rgba(20,22,24,.2);filter:blur(18px);transform:translate(0,14px) scaleX(var(--fw,1))}
+.ipod-floor::after{inset:90% -2% -3% -2%;border-radius:50%;background:rgba(0,0,0,.5);filter:blur(5px)}
+.ipod[data-fin] .ipod-slice.front{background-color:var(--fe)!important}
+.ipod[data-fin] .ipod-slice:not(.front){filter:var(--sf,none)}
+.ipod[data-fin] .ipod-back{filter:var(--bf,none)}
+.ipod[data-fin] .ipod-front{background:var(--grain,none) center/100% 100%,linear-gradient(160deg,var(--f0) 0%,var(--f1) 46%,var(--f2) 100%);background-blend-mode:overlay,normal}
+.ipod[data-fin] .ipod-wheel{background:var(--wh,radial-gradient(circle at 50% 30%,#ffffff,#f1f2f4 60%,#e2e4e7));color:var(--wc,#8d9198);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),inset 0 -1.5px 2.5px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.28),0 1px 0 .5px rgba(255,255,255,.35)}
+.ipod[data-fin] .ipod-center{background:var(--ce,linear-gradient(180deg,#e9ebee,#cfd2d6))}
+.ipod[data-fin] .ipod-back span.bk2{color:var(--tx,rgba(18,21,25,.62))}
+.ipod[data-fin] .ipod-gloss{opacity:var(--gl,.55)}
+.ipod[data-fin="A"]{--fe:#c2c6cc;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='208' height='347'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0.2 0.2 0.2 0 0.2 0.2 0.2 0.2 0 0.2 0.2 0.2 0.2 0 0.2 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");--f0:#f6f7f9;--f1:#e1e4e8;--f2:#c8ccd2}
+.ipod[data-fin="B"]{--fe:#c6cacf;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='208' height='347'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1 1.1' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0.16 0.16 0.16 0 0.26 0.16 0.16 0.16 0 0.26 0.16 0.16 0.16 0 0.26 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");--f0:#eef0f2;--f1:#dfe2e5;--f2:#d0d4d8;--bf:contrast(.62) brightness(1.12) blur(.6px);--gl:0.2}
+.ipod[data-fin="C"]{--fe:#e3e5e9;--grain:none;--f0:#ffffff;--f1:#f6f7f8;--f2:#e6e8ec;--wh:radial-gradient(circle at 50% 30%,#f1f2f4,#dfe1e5 60%,#cfd2d7);--wc:#8b9097;--ce:linear-gradient(180deg,#ffffff,#eceef1);--gl:0.9}
+.ipod[data-fin="D"]{--fe:#1a1b1e;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='208' height='347'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0.34 0.34 0.34 0 -0.01 0.34 0.34 0.34 0 -0.01 0.34 0.34 0.34 0 -0.01 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");--f0:#3a3c41;--f1:#232528;--f2:#121315;--wh:radial-gradient(circle at 50% 30%,#2b2d31,#1a1b1e 60%,#101113);--wc:#a4a8af;--ce:linear-gradient(180deg,#3a3c41,#232528);--sf:brightness(.42) contrast(1.25);--bf:brightness(.5) contrast(1.35) saturate(.6);--tx:rgba(235,238,242,.6)}
+.ipod[data-fin="E"]{--fe:#4a4d53;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='208' height='347'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0.34 0.34 0.34 0 -0.01 0.34 0.34 0.34 0 -0.01 0.34 0.34 0.34 0 -0.01 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");--f0:#8b9097;--f1:#6a6e75;--f2:#4b4e54;--wh:radial-gradient(circle at 50% 30%,#232427,#151618 60%,#0c0d0e);--wc:#b9bdc3;--ce:linear-gradient(180deg,#9a9ea5,#6f737a);--sf:brightness(.8)}
+.ipod[data-fin="F"]{--fe:#c2a779;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='208' height='347'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0.2 0.2 0.2 0 0.2 0.2 0.2 0.2 0 0.2 0.2 0.2 0.2 0 0.2 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");--f0:#f6ead3;--f1:#e6d2ab;--f2:#cdb284;--ce:linear-gradient(180deg,#f3e6cc,#dcc59a);--sf:sepia(.6) saturate(1.5) hue-rotate(-6deg);--bf:sepia(.7) saturate(1.7) hue-rotate(-8deg) brightness(1.03)}
+.ipod[data-fin="G"]{--fe:#b98172;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='208' height='347'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0.2 0.2 0.2 0 0.2 0.2 0.2 0.2 0 0.2 0.2 0.2 0.2 0 0.2 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");--f0:#f5d9cf;--f1:#e3b3a4;--f2:#c68c7c;--ce:linear-gradient(180deg,#f3d5ca,#dcaa9b);--sf:sepia(.6) saturate(1.5) hue-rotate(-28deg);--bf:sepia(.7) saturate(1.6) hue-rotate(-30deg)}
+.ipod[data-fin="H"]{--fe:#86a8e2;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='208' height='347'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0.2 0.2 0.2 0 0.2 0.2 0.2 0.2 0 0.2 0.2 0.2 0.2 0 0.2 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");--f0:#e3edfc;--f1:#bcd2f5;--f2:#94b6ee;--ce:linear-gradient(180deg,#e6effc,#bfd3f4);--bf:saturate(1.9)}
+.ipod[data-fin="I"]{--fe:#8e141c;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='208' height='347'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0.34 0.34 0.34 0 -0.01 0.34 0.34 0.34 0 -0.01 0.34 0.34 0.34 0 -0.01 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");--f0:#f0554c;--f1:#cf2f2f;--f2:#a31a22;--ce:linear-gradient(180deg,#f36a60,#cc3232)}
+.ipod[data-fin="J"]{--fe:#aeb6c0;--grain:none;--ce:linear-gradient(180deg,#f7f9fb,#c5ccd5);--gl:0.25}
+.ipod[data-fin="J"] .ipod-front{background:linear-gradient(104deg,transparent calc(var(--sweep) - 9%),rgba(255,255,255,.85) var(--sweep),transparent calc(var(--sweep) + 12%)),radial-gradient(ellipse 240% 130% at 50% -65%,#f7fbff 0%,#dbe6f2 38%,#a7b6c8 61%,#eef4fa 71.5%,#fff 73.2%,#3a4048 74.6%,#5d646d 80%,#9aa2ab 90%,#c3c9d0 100%)}
 /*BU0*/
 /* ---------- Bumble case study: live UI ---------- */
 #c-proj .pr .mono.k.tl{margin-top:0}
@@ -855,6 +877,9 @@ html.dark .bu-gem canvas{filter:invert(1) hue-rotate(180deg)}
 .bu .bu-replay{right:-6px}
 .bu-chip{vertical-align:-1px}
 .bu-feat.imp>div:not(:has(b))::before{content:"";grid-column:1;grid-row:1/span 2;width:11px;height:21px;margin:1px 0 0 9px;border:solid #1d1d1f;border-width:0 1.75px 1.75px 0;transform:rotate(42deg);opacity:.85}
+/* ticket in the chip texture: same paper, hairline, short tight shadow and white top edge as the raised chips */
+#c-proj .pr .meta{filter:drop-shadow(0 0 .5px rgba(0,0,0,.42)) drop-shadow(0 1px 1.2px rgba(0,0,0,.13)) drop-shadow(0 2px 3px rgba(0,0,0,.05))}
+#c-proj .pr .meta::before{background:linear-gradient(#fdfdfd,#fafafa);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.02)}
 
 /*BU1*/
 .study{display:none}body{background:var(--paper)}.sheet{max-width:none;box-shadow:none}
@@ -1943,6 +1968,7 @@ function colStamp(){
 // ---------- the iPod: layered CSS 3D body, silver finish, working click wheel. Songs are added by the visitor (menu or drop) and live only in this tab ----------
 function podBuild(){
   const root=$('ipod');if(!root||root.firstChild)return;
+  {const f=new URLSearchParams(location.search).get('ipod');if(f&&/^[a-j]$/i.test(f))root.dataset.fin=f.toUpperCase()}
   const W=208,H=Math.round(W*1.667),T=34,r=W*.09,S=36,PD=.32;
   root.style.width=W+'px';root.style.height=H+'px';
   const ZP=[[0,[252,253,254]],[.08,[214,219,224]],[.3,[128,135,143]],[.5,[50,55,61]],[.64,[126,133,140]],[.8,[238,241,244]],[.9,[205,210,215]],[1,[112,119,127]]];
@@ -2013,7 +2039,7 @@ function podBuild(){
   root.querySelector('.ipod-center').addEventListener('click',e=>{e.stopPropagation();select()});
   // ----- the body as an object: it rests turned a little so its steel side shows, leans toward the pointer, and can be dragged round to see the back; it springs home on release
   const REST=[7,19];let rx=REST[0],ry=REST[1],vx=0,vy=0,tx=rx,ty=ry,raf=0,drag=null,last=0;
-  const put=()=>{body.style.transform=`rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;root.style.setProperty('--sweep',(50+(ry*2.2-rx*1.4)).toFixed(1)+'%');root.style.setProperty('--tilt',Math.min(1,Math.abs(rx)/30+Math.abs(ry)/40).toFixed(3));const rb=((ry-180)%360+540)%360-180;root.style.setProperty('--bsw',(50-rb*2.4-rx*1.2).toFixed(1)+'%');root.style.setProperty('--bhy',Math.max(0,Math.min(100,50+rx*1.5-rb*.35)).toFixed(1)+'%')};
+  const put=()=>{body.style.transform=`rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;root.style.setProperty('--sweep',(50+(ry*2.2-rx*1.4)).toFixed(1)+'%');root.style.setProperty('--tilt',Math.min(1,Math.abs(rx)/30+Math.abs(ry)/40).toFixed(3));const rb=((ry-180)%360+540)%360-180;root.style.setProperty('--bsw',(50-rb*2.4-rx*1.2).toFixed(1)+'%');root.style.setProperty('--fw',(Math.abs(Math.cos(ry*Math.PI/180))*.84+.16).toFixed(3));root.style.setProperty('--bhy',Math.max(0,Math.min(100,50+rx*1.5-rb*.35)).toFixed(1)+'%')};
   const step=t=>{const dt=Math.min(.033,(t-last)/1000||.016);last=t;const k=drag?260:120,c=drag?26:15;
     for(let i=0;i<2;i++){vx+=((tx-rx)*k-vx*c)*dt/2;rx+=vx*dt/2;vy+=((ty-ry)*k-vy*c)*dt/2;ry+=vy*dt/2}
     put();if(Math.abs(tx-rx)+Math.abs(ty-ry)+Math.abs(vx)+Math.abs(vy)>.02)raf=requestAnimationFrame(step);else{raf=0;rx=tx;ry=ty;put()}};
