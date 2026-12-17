@@ -492,6 +492,14 @@ body.colp:not(.pon) .col{margin-top:calc(57px - max(45.8%,min(100% - 40px,520px)
 .fo.ff .acs{gap:8px}.fo.ff .ac{height:24px;padding:0 9px;border-radius:6px;background:#f9f9f9;color:#323232;box-shadow:0 0 0 .5px rgba(0,0,0,.13),0 1px 1.5px rgba(0,0,0,.13),0 2px 4px -2px rgba(0,0,0,.08),inset 0 1px 0 #fff}
 .fo.fg{text-align:center}
 .fo.fh .acs{gap:18px}.fo.fh svg.lg{width:16px;height:16px}
+/* ---------- dark, by the clock (class set in the script): the paper goes near black; the column is the light design inverted with hues kept, and photographs are turned back ---------- */
+html.dark body.colp{--paper:#161616;background:#161616;color-scheme:dark}
+html.dark body.colp .col>*:not(.podsec),html.dark #ctip,html.dark #tip,html.dark #back,html.dark #proj .pl{filter:invert(1) hue-rotate(180deg)}
+html.dark #proj .pl,html.dark #proj .mono{mix-blend-mode:normal}
+html.dark .col .lyc .sh.im img,html.dark .col .pay,html.dark #c-proj .nxt canvas,html.dark #tip .mg{filter:invert(1) hue-rotate(180deg)}
+html.dark .col .pay .sh.im img{filter:none}
+html.dark #c-proj .nxt canvas,html.dark #tip .mg{mix-blend-mode:normal}
+html.dark #c-stamp{mix-blend-mode:normal}
 /* ---------- phones: the gem square fills the width (the wide sheet is cropped to its middle), everything else stacks in one narrow column ---------- */
 @media(max-width:640px){
   body.colp{overflow-x:hidden}body.colp .sheet{overflow-x:clip}
@@ -1170,7 +1178,9 @@ let gridPanel=-1,grid=null,namePanel=-1,nTop=0,seedB=1;
 // The sheet is two prints stacked: a 16:10 comic page (sky windows, glass, the name panel), then paper with ink only.
 // On the comic page the triangle the glass started on stays a sky window and the name panel stays paper.
 const TOPH=625,BOTH=235;
-const base=()=>({...DEF,weight:1.4,bleed:0,insets:0,fro:0,frost:false,plus:true,inkc:COL?'#bcbab6':'#8d8d8d',...(COL?{tex:0,film:0,paperc:'#f5f5f5'}:{})});
+// dark after 7 in the evening and before 7 in the morning, by the visitor's own clock; ?theme=dark or ?theme=light overrides
+let DARKv=null;const isDark=()=>{if(DARKv===null){const q=new URLSearchParams(location.search).get('theme'),h=new Date().getHours();DARKv=COL&&(q==='dark'||(q!=='light'&&(h>=19||h<7)));if(DARKv)document.documentElement.classList.add('dark')}return DARKv};
+const base=()=>({...DEF,weight:1.4,bleed:0,insets:0,fro:0,frost:false,plus:true,inkc:COL?(isDark()?'#3a3a3a':'#bcbab6'):'#8d8d8d',...(COL?{tex:0,film:0,paperc:isDark()?'#0f0f0f':'#f5f5f5'}:{})});
 // SQ: the panels as a square block in the centre column of a shorter sheet (x, y = its top left, k = scale of the 1000 unit print, H = sheet height)
 const SQ={x:240,y:34,k:.52,H:592};
 // COL: nothing printed left or right of the square; name, graph and the rest are a plain centre column of HTML under the sheet
