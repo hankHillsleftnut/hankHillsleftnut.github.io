@@ -142,15 +142,15 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
 
 /* ---------- centre column: plain text under the gems, nothing left or right ---------- */
 .col{display:none}
-body.colp{--paper:#f2f2f0}
-body.colp .col{display:block;width:max(52%,min(88%,520px));margin:0 auto;padding:6px 0 120px;color:#1d1a18;font:400 15px/1.55 "Hedvig Letters Sans","Archivo",sans-serif;letter-spacing:-.005em}
-.col .top{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;text-align:left}
+body.colp{--paper:#f1f1f1}
+body.colp .col{display:block;width:max(45.8%,min(88%,520px));margin:0 auto;padding:6px 0 120px;color:#1d1a18;font:400 15px/1.55 "Hedvig Letters Sans","Archivo",sans-serif;letter-spacing:-.005em}
+.col .top{display:flex;align-items:center;justify-content:space-between;gap:22px 28px;flex-wrap:wrap;text-align:left}.col .top .tx{flex:1 1 200px;min-width:0}
 #c-stamp{width:84px;height:84px;mix-blend-mode:multiply;display:block;margin:0 auto 12px}
 .col footer{margin-top:84px;text-align:center}.col footer p{margin:0;font:500 10px/1.7 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;opacity:.45}.col footer a{color:inherit;text-decoration:none}.col footer a:hover{text-decoration:underline}
 body.colp #tip{border-radius:5px}
-#c-name{margin:0;font:400 44px/1 "Hedvig Letters Serif",Georgia,serif;letter-spacing:-.055em}
-#c-hl{margin:8px 0 0;font-size:14px;opacity:.6;letter-spacing:.01em}
-.col .bio{margin:20px 0 0;max-width:52ch;text-align:left;opacity:.82}
+#c-name{margin:0;white-space:nowrap;font:400 44px/1 "Hedvig Letters Serif",Georgia,serif;letter-spacing:-.055em}
+#c-hl{margin:0 0 3px;font-size:13px;opacity:.6;letter-spacing:.01em}
+.col .bio{margin:0;font-size:13px;line-height:1.45;text-align:left;opacity:.82;text-wrap:pretty}
 #c-look{display:flex;padding:6px 5px}
 body.colp #look{position:static;--h:34px}
 body.colp #look span{font-size:10.5px;mix-blend-mode:normal}
@@ -165,10 +165,8 @@ body.colp #look span{font-size:10.5px;mix-blend-mode:normal}
 #c-gh{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:266px}
 #c-gh i{aspect-ratio:1;border-radius:5px;background:#2f9450;cursor:pointer;position:relative;transition:transform .45s cubic-bezier(.3,1.5,.5,1),border-radius .25s,box-shadow .3s}
 /* a square under the cursor, or one that was clicked, is cut into a small emerald: a bright table, four bevels, a green cast on the paper */
-#c-gh i:hover,#c-gh i.gem,#c-gh i:focus-visible{opacity:1!important;outline:0;border-radius:3px;transform:translateY(-3px) rotate(-3deg) scale(1.08);z-index:1;
-  background:linear-gradient(135deg,rgba(255,255,255,.55) 0 18%,rgba(255,255,255,0) 19% 62%,rgba(255,255,255,.28) 63% 70%,rgba(255,255,255,0) 71%),linear-gradient(150deg,#5fe89a,#16b058 55%,#0c8a44)!important;
-  box-shadow:inset 5px 5px 0 -1px #8af2b6,inset -5px -5px 0 -1px #0a7038,inset 5px -5px 0 -1px #2fc873,inset -5px 5px 0 -1px #1fa85c,inset 0 0 0 5px #19a557,0 0 0 .5px rgba(5,80,35,.5),0 8px 12px -4px rgba(10,140,70,.55),0 2px 3px rgba(10,60,30,.3)}
-#c-gh i.gem:nth-child(odd){transform:translateY(-3px) rotate(2.5deg) scale(1.08)}
+#c-gh i:hover,#c-gh i.gem,#c-gh i:focus-visible{opacity:1!important;outline:0;border-radius:0;transform:translateY(-2px) rotate(-3deg) scale(1.55);z-index:1;background:var(--ghgem,#16b058) center/cover no-repeat!important}
+#c-gh i.gem:nth-child(odd){transform:translateY(-2px) rotate(4deg) scale(1.55)}
 #c-gh i[data-l="0"]{background:rgba(29,26,24,.07)}#c-gh i[data-l="1"]{opacity:.3}#c-gh i[data-l="2"]{opacity:.52}#c-gh i[data-l="3"]{opacity:.76}
 .col .note{margin:12px 0 0;font:500 10px/1.5 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.45}
 /* a small music player modelled in clay: matte, rounded, soft shadows, no gloss. A prop, it plays nothing. */
@@ -230,8 +228,7 @@ body.colp #film{left:50%;bottom:auto;top:69%;transform:translateX(-50%);width:au
   </div>
   <div class="col" id="col">
     <div id="c-proj"></div>
-    <div class="top"><div><p id="c-name"></p><p id="c-hl"></p></div><div id="c-look"></div></div>
-    <p class="bio">Started designing apps at age 12. Previously at Duolingo, DoorDash and Bumble, now at AnswersAI. UC Berkeley, HCI and digital media.</p>
+    <div class="top"><p id="c-name"></p><div class="tx"><p id="c-hl"></p><p class="bio">Started designing apps at age 12. Previously at Duolingo, DoorDash and Bumble, now at AnswersAI. UC Berkeley, HCI and digital media.</p></div><div id="c-look"></div></div>
     <section><h2>Following</h2><ul id="c-soc"></ul></section>
     <section><h2>Work</h2><ul><li><span>AnswersAI</span><b>Now</b></li><li><span>Bumble</span><b>Before</b></li><li><span>DoorDash</span><b>Before</b></li><li><span>Duolingo</span><b>Before</b></li></ul></section>
     <section><h2>Writing</h2><ul><li class="tbc"><span>To come</span></li></ul></section>
@@ -533,7 +530,7 @@ function svgString(seed,skySeed,o,mode){ // mode: view | export | panel:i
   const L=layout(seed,o);
   if(o.plus){const J=[];for(const p of L.polys)for(const v of p)if(!J.some(j=>Math.hypot(j[0]-v[0],j[1]-v[1])<2))J.push(v);o={...o,J}}
   const {W,H}=L,R=rng(seed^0x5bd1e995),look=LOOKS[o.look]||LOOKS['riso-red'];
-  const ink=o.inkc||look.ink,paperC=look.paper,ps=seed%997;
+  const ink=o.inkc||look.ink,paperC=o.paperc||look.paper,ps=seed%997;
   const clear=mode!=='view'&&o.clear;
   const skyOn=o.sky,kinds=L.kinds.map(k=>!skyOn?'paper':k==='frost'&&!o.frost?'window':k);
   const so=o.skyop/100;
@@ -846,9 +843,9 @@ void main(){
 
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
-const KEY='glasspaper.gem.v8';
+const KEY='glasspaper.gem.v9';
 const GDEF={thick:26,cham:9,frost:0,ior:2.05,disp:100,tilt:18,over:8,pal:'sea',graph:true,look:'gem'};
-const START={seed:222,sky:4};
+const START={seed:658,sky:4};
 let g={...GDEF},seed=START.seed,skySeed=START.sky,home=-1,panel=-1,glassSet=[];
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){Object.assign(g,s.g||{});if(s.seed){seed=s.seed;skySeed=s.sky;home=s.home;panel=s.panel;glassSet=s.set||[]}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({g,seed,sky:skySeed,home,panel,set:glassSet}))}catch(e){}};
@@ -864,7 +861,7 @@ let gridPanel=-1,grid=null,namePanel=-1,nTop=0,seedB=1;
 // The sheet is two prints stacked: a 16:10 comic page (sky windows, glass, the name panel), then paper with ink only.
 // On the comic page the triangle the glass started on stays a sky window and the name panel stays paper.
 const TOPH=625,BOTH=235;
-const base=()=>({...DEF,weight:1.4,bleed:0,insets:0,fro:0,frost:false,plus:true,inkc:COL?'#bcbab6':'#8d8d8d'});
+const base=()=>({...DEF,weight:1.4,bleed:0,insets:0,fro:0,frost:false,plus:true,inkc:COL?'#bcbab6':'#8d8d8d',...(COL?{tex:0,film:0,paperc:'#f5f5f5'}:{})});
 // SQ: the panels as a square block in the centre column of a shorter sheet (x, y = its top left, k = scale of the 1000 unit print, H = sheet height)
 const SQ={x:240,y:34,k:.52,H:592};
 // COL: nothing printed left or right of the square; name, graph and the rest are a plain centre column of HTML under the sheet
@@ -1034,13 +1031,23 @@ const GEMS_ON=true,GEMS=[
   {n:'amethyst',c:[.5,.08,.95],a:[.035,.12,.004]},{n:'topaz',c:[1,.45,.02],a:[.002,.04,.18]},{n:'diamond',c:[.5,.56,.66],a:[.0026,.0016,.001],k:1}];
 // the SN LD monogram, etched small into the bottom right corner of each piece's top face
 let etchTex=null;const SERIF='"Hedvig Letters Serif",Georgia,serif',SANS='"Hedvig Letters Sans","Archivo",sans-serif';
+// what is carved into each piece, by its order: a company mark where I have the real one (Duolingo, from the Simple Icons set), a drawn tick, and otherwise the company's name as a wordmark until its logo file is supplied
+const CARVE=COL?[{t:'bumble'},{d:'M14.484 18.213c1.142 1.033 2.657 1.662 4.316 1.662l.294-.001c1.985-.038 3.749-.976 4.905-2.422v1.98c0 2.522-2.043 4.568-4.567 4.568H4.569C2.045 23.998.002 21.954.002 19.43v-1.92c1.181 1.443 2.976 2.365 4.985 2.365l.35-.001c1.61-.027 3.076-.646 4.191-1.648.555.764 1.456 1.26 2.473 1.26 1.023 0 1.928-.502 2.483-1.273zm-5.349-.996c-.989 1.022-2.375 1.658-3.909 1.658h-.239c-2.229 0-4.146-1.343-4.987-3.262v-7.16c.281-.64.68-1.216 1.169-1.699-.035-.731.132-1.469.511-2.128.256-.44.867-.504 1.21-.124l.766.851c.007-.003.014-.003.021-.005-.098-.78.037-1.587.419-2.308.24-.45.757-.53 1.114-.164 0 0 3.939 3.979 4.035 4.084 1.542 1.348 4.066 1.287 5.686-.18.002-.003.007-.005.009-.007.042-.042 3.855-3.9 3.855-3.9.3361-.3451.8619-.3101 1.113.164.385.724.518 1.535.417 2.32.002.001.003.001.004.002l.007.002c.001 0 .002 0 .003.001l.776-.86c.342-.38.954-.316 1.207.124.387.673.553 1.427.509 2.173.496.501.897 1.099 1.169 1.762v6.941c-.816 1.978-2.761 3.373-5.032 3.373H18.8c-1.547 0-2.945-.648-3.936-1.686a.8386.8386 0 0 0-.009-.067c.313-.017.528-.162.688-.33.152-.16.299-.397.299-.776 0 0-.022-.312-.024-.324.693.767 1.696 1.249 2.811 1.249 2.092 0 3.787-1.696 3.787-3.787v-2.243c0-2.092-1.697-3.787-3.787-3.787-2.093 0-3.787 1.695-3.787 3.787v2.243c0 .266.027.526.079.776-.712-.784-1.744-1.278-2.842-1.278-1.239 0-2.339.523-3.064 1.355.063-.274.097-.56.097-.853v-2.243c0-2.092-1.697-3.787-3.788-3.787-2.09 0-3.787 1.695-3.787 3.787v2.243c0 2.093 1.697 3.787 3.787 3.787 1.151 0 2.182-.513 2.876-1.322-.008.035-.039.395-.039.395 0 .378.147.616.298.775.16.168.374.312.688.331a.7783.7783 0 0 0-.012.097zm.997.073c.729.131 1.733.305 1.792.305h.157c.059 0 1.789-.303 1.789-.303-.327.705-1.041 1.194-1.869 1.194-.829 0-1.543-.49-1.869-1.196zm-.971-1.379c.246-1.313 1.462-2.259 2.918-2.259 1.324 0 2.521.97 2.763 2.259v.105c0 .082-.029.115-.103.106l-2.658.473h-.157l-2.66-.476c-.075.01-.103-.023-.103-.105Zm8.023-6.392c.255-.14.549-.22.861-.22.992 0 1.798.804 1.798 1.798v1.919c0 .991-.804 1.797-1.798 1.797-.991 0-1.797-.803-1.797-1.797v-1.542c.034.003.068.005.103.005.64 0 1.16-.518 1.16-1.156 0-.312-.125-.596-.327-.804zM5.162 9.461c.227-.104.48-.162.746-.162.991 0 1.798.804 1.798 1.798v1.919c0 .991-.804 1.797-1.798 1.797-.991 0-1.797-.803-1.797-1.797v-1.571c.089.022.182.034.278.034.641 0 1.16-.518 1.16-1.156 0-.342-.149-.65-.387-.862ZM.002 6.554V4.568C.002 2.044 2.045 0 4.569 0h14.865c2.522 0 4.565 2.044 4.565 4.568v2.041a5.1847 5.1847 0 0 0-.164-.197 4.8592 4.8592 0 0 0-.646-2.284c-.433-.754-1.315-1.037-2.07-.786a4.785 4.785 0 0 0-.327-.774h-.001c-.287-.54-.758-.835-1.248-.908-.493-.073-1.033.072-1.464.515l-3.82 3.864c-1.226 1.11-3.127 1.199-4.313.205-.103-.109-4.025-4.071-4.025-4.071-.427-.438-.966-.584-1.46-.51-.489.073-.961.367-1.248.907v.002c-.133.25-.241.508-.327.771-.753-.252-1.635.029-2.071.782 0 0-.001.001-.001.002-.4.694-.613 1.459-.645 2.23-.057.065-.113.13-.167.197z'},{t:'Serval'},{k:1},{t:'Centra'},{t:'Playground'}]:null;
 function drawEtch(){
   if(!etchTex)return;
   const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE)/2,ETCH_W),h=Math.round(w*PH/PW),k=w/PW;
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
   x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.textBaseline='alphabetic';x.textAlign='center';
   for(const G of glasses){
-    const big=inradius(cleanPoly(G.pg))>70,em=(big?15:12)*(SQ?.72:1),bw=em*1.5,bh=em*1.62;
+    const big=inradius(cleanPoly(G.pg))>70,em=(big?15:12)*(SQ?.72:1);
+    if(CARVE){const cv2=CARVE[glasses.indexOf(G)];if(!cv2)continue;
+      const fs=em*1.05;x.font=`400 ${fs*k}px ${SERIF}`;try{x.letterSpacing=(-.04*fs*k)+'px'}catch(e){}
+      const w2=cv2.t?x.measureText(cv2.t).width/k+2:em*2.1,h2=cv2.t?fs*1.1:em*2.1,f=cornerFit(G.pg,w2,h2,1,1,G.c-G.oh+em*1.5);if(!f)continue;
+      if(cv2.t){x.textAlign='left';x.fillText(cv2.t,f.x*k,(f.y+fs*.82)*k);x.textAlign='center'}
+      else if(cv2.d){x.save();x.translate(f.x*k,f.y*k);x.scale(w2*k/24,w2*k/24);x.fill(new Path2D(cv2.d));x.restore()}
+      else{x.save();x.translate(f.x*k,f.y*k);x.scale(w2*k/24,w2*k/24);x.lineWidth=3.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#fff';x.beginPath();x.moveTo(4,12.8);x.lineTo(9.6,18.2);x.lineTo(20,6.4);x.stroke();x.restore()}
+      continue}
+    const bw=em*1.5,bh=em*1.62;
     const f=cornerFit(G.pg,bw,bh,1,1,G.c-G.oh+em*.75);if(!f)continue;
     x.font=`400 ${em*k}px ${SERIF}`;try{x.letterSpacing=(-.03*em*k)+'px'}catch(e){}
     const cx=(f.x+bw/2)*k;
@@ -1160,7 +1167,7 @@ function printPage(){
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-    tpu=w/PW;sceneReady=true;needFull=true;status('');thumbsSoon();kick();
+    tpu=w/PW;sceneReady=true;needFull=true;status('');thumbsSoon();kick();if(COL)setTimeout(ghGem,900);
   };
   parts.forEach((svg,k)=>{
     const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})),img=new Image();imgs[k]=img;
@@ -1308,7 +1315,7 @@ function cleanLines(T){const J=[];for(const p of T.polys)for(const v of p)if(!J.
   for(let i=0;i<J.length;i++)for(let k=i+1;k<J.length;k++)if(Math.hypot(J[i][0]-J[k][0],J[i][1]-J[k][1])<64)return false;
   return T.polys.every(p=>inradius(cleanPoly(p))>52)}
 function newLayout(){
-  if(SQ){for(let t=0;t<4000;t++){const s=Math.floor(Math.random()*1e6)+1,T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1}),n=T.polys.length;if(n>=6&&n<=9&&(!COL||cleanLines(T)||t>3990)){seed=s;break}}home=-1;setLayout(true);return}
+  if(SQ){for(let t=0;t<4000;t++){const s=Math.floor(Math.random()*1e6)+1,T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1}),n=T.polys.length;if((COL?n===6:n>=6&&n<=9)&&(!COL||cleanLines(T)||t>3990)){seed=s;break}}home=-1;setLayout(true);return}
   for(let t=0;t<600;t++){const s=Math.floor(Math.random()*1e6)+1,T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1}),i=goodTriangle(T),n=cornerPanel(T);
     if(i<0||n<0||i===n||T.polys.length<7||T.polys.length>11)continue;const b=chooseGrid(T,[i,n]),nb=bbox(T.polys[n]);if(fitName(T.polys[n]).s>=28&&nb.w<640&&nb.h>150&&b&&!b.rot&&b.s>=8&&bbox(T.polys[b.i]).w<720){seed=s;break}}
   home=-1;setLayout(true);
@@ -1449,7 +1456,7 @@ if(GEMS_ON){
 }
 
 // The companies are the ones named in the portfolio bio; which gem stands for which, and every line of copy, is a placeholder.
-const PROJECTS=['AnswersAI','Duolingo','DoorDash','Bumble','Retrospect','Project six','Project seven','Project eight','Project nine','Project ten','Project eleven','Project twelve'];
+const PROJECTS=COL?['Bumble','Duolingo','Serval','Checkmark','Centra','Playground','Project seven','Project eight','Project nine','Project ten','Project eleven','Project twelve']:['AnswersAI','Duolingo','DoorDash','Bumble','Retrospect','Project six','Project seven','Project eight','Project nine','Project ten','Project eleven','Project twelve'];
 const GEMCSS={glass:'#1f9c93',ruby:'#e0264a',sapphire:'#2a4bea',emerald:'#16b058',amethyst:'#8a3fe8',topaz:'#f08a12',diamond:'#9fb2c6'};
 function grab(id){const c=$(id);c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);return c}
 function projView(G){ // the page rectangle that puts this piece in the left column of the stage
@@ -1485,6 +1492,14 @@ function filmstrip(){
     dOnly=i;draw(null,vr,tw,th);dOnly=null;bt.firstChild.getContext('2d').drawImage(cv,0,cv.height-th,tw,th,0,0,tw,th);
     bt.onclick=()=>swapProject(i);F.appendChild(bt)});
   [proj,view,viewAnim]=keep;needFull=true;
+}
+// the GitHub squares borrow the real emerald: the third piece photographed alone, used as the picture a square turns into
+function ghGem(){
+  const G=glasses[2],el=$('c-gh');if(!G||!el||!sceneReady||proj>=0||viewAnim)return;
+  const keep=[proj,view,viewAnim],tw=Math.min(200,cv.width),b=bbox(G.pg),pad=Math.max(G.oh,0)+10,s=Math.max(b.w+2*pad,b.h+2*pad)/tw,vr=[b.x+b.w/2-tw*s/2,b.y+b.h/2-tw*s/2,tw*s,tw*s];
+  const c=document.createElement('canvas');c.width=c.height=tw;dOnly=2;draw(null,vr,tw,tw);dOnly=null;c.getContext('2d').drawImage(cv,0,cv.height-tw,tw,tw,0,0,tw,tw);
+  [proj,view,viewAnim]=keep;needFull=true;kick();
+  try{el.style.setProperty('--ghgem','url('+c.toDataURL('image/png')+')')}catch(e){}
 }
 function swapProject(h){
   const G=glasses[h];if(!G||h===proj||proj<0||(viewAnim&&viewAnim.closing))return;
@@ -1570,7 +1585,7 @@ function measureName(){try{const x=document.createElement('canvas').getContext('
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('100px "Hedvig Letters Serif"'),document.fonts.load('30px "Hedvig Letters Sans"'),document.fonts.load('500 12px "JetBrains Mono"')]).then(()=>{measureName();if(L&&gl){drawEtch();needFull=true;kick()}},()=>{});
 if(!gl){status('This browser has no WebGL 2, so the glass cannot be drawn')}
 else{try{initGL();syncUI();setLayout(false);kick()}catch(e){status('The glass shader failed to start: '+e.message)}}
-window.__glass={clean:(s)=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1});return T.polys.length>=6&&T.polys.length<=8&&cleanLines(T)?T.polys.length:0},setPose:s=>{mode='frames';scrub=s;kick()},state:()=>({panel,home,seed,seedB,sceneReady,set:glassSet,gridPanel,grid,namePanel}),
+window.__glass={clean:(s)=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1});return T.polys.length===6&&cleanLines(T)?T.polys.length:0},ghGem,setPose:s=>{mode='frames';scrub=s;kick()},state:()=>({panel,home,seed,seedB,sceneReady,set:glassSet,gridPanel,grid,namePanel}),
   spot:()=>{const f=fitName(L.polys[namePanel]);return{f,NAME_W,poly:L.polys[namePanel],a:stampSpot(f,Math.min(f.s,64)),b:stampSpot(f,40)}},
   go:(s,k)=>{seed=s;if(k)skySeed=k;home=-1;sceneReady=false;setLayout(true)},probe:s=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1}),i=goodTriangle(T),n=cornerPanel(T);if(i<0||n<0||i===n)return null;const b=chooseGrid(T,[i,n]);const bb=bbox(T.polys[n]);return b&&!b.rot?[s,i,n,+fitName(T.polys[n]).s.toFixed(1),+b.s.toFixed(1),T.polys.length,cleanPoly(T.polys[i]).length,Math.round(bb.w),Math.round(bb.h),Math.round(bbox(T.polys[b.i]).w)]:null},
   open:h=>openProject(h),close:()=>closeProject(true),snap:()=>{sizeCanvas();draw(null,VIEW(),cv.width,cv.height);needFull=false;return cv.toDataURL('image/jpeg',.9)}};
