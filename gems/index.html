@@ -143,10 +143,10 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
 /* ---------- centre column: plain text under the gems, nothing left or right ---------- */
 .col{display:none}
 body.colp{--paper:#f1f1f1}
-body.colp .col{display:block;width:max(45.8%,min(88%,520px));margin:0 auto;padding:6px 0 120px;color:#1d1a18;font:400 15px/1.55 "Hedvig Letters Sans","Archivo",sans-serif;letter-spacing:-.005em}
+body.colp .col{display:block;width:max(45.8%,min(88%,520px));margin:0 auto;padding:0 0 64px;color:#1d1a18;font:400 15px/1.55 "Hedvig Letters Sans","Archivo",sans-serif;letter-spacing:-.005em}
 .col .top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px 28px;flex-wrap:wrap;text-align:left}.col .top .tx{flex:1 1 260px;min-width:0}
 #c-stamp{width:84px;height:84px;mix-blend-mode:multiply;display:block;margin:0 auto 12px}
-.col footer{margin-top:84px;text-align:center}.col footer p{margin:0;font:500 10px/1.7 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;opacity:.45}.col footer a{color:inherit;text-decoration:none}.col footer a:hover{text-decoration:underline}
+.col footer{margin-top:44px;text-align:center}.col footer p{margin:0;font:500 10px/1.7 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;opacity:.45}.col footer a{color:inherit;text-decoration:none}.col footer a:hover{text-decoration:underline}
 body.colp #tip{border-radius:5px}
 #c-name{margin:0;white-space:nowrap;font:400 44px/1 "Hedvig Letters Serif",Georgia,serif;letter-spacing:-.055em}
 #c-hl{margin:9px 0 0;font-size:15px;opacity:.6;letter-spacing:.01em}
@@ -154,10 +154,10 @@ body.colp #tip{border-radius:5px}
 #c-look{display:flex;padding:10px 5px}
 body.colp #look{position:static;--h:34px}
 body.colp #look span{font-size:10.5px;mix-blend-mode:normal}
-.col section{margin-top:52px}
-.col h2{margin:0 0 14px;font:500 10.5px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#1d1a18;opacity:.5}
+.col section{margin-top:36px}
+.col h2{margin:0 0 10px;font:500 10.5px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#1d1a18;opacity:.5}
 .col ul{list-style:none;margin:0;padding:0}
-.col li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-top:1px solid rgba(29,26,24,.09)}
+.col li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:6.5px 0;border-top:1px solid rgba(29,26,24,.09)}
 .col li:last-child{border-bottom:1px solid rgba(29,26,24,.09)}
 .col li a{color:inherit;text-decoration:none}.col li a:hover{text-decoration:underline;text-underline-offset:3px}
 .col li span{display:flex;align-items:center;min-width:0}.col li{align-items:center}.col img.lg{filter:grayscale(1) contrast(.92);opacity:.85}
@@ -168,31 +168,77 @@ body.colp #look span{font-size:10.5px;mix-blend-mode:normal}
 #c-gh{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:266px}
 #c-gh i{aspect-ratio:1;border-radius:5px;background:#2f9450;cursor:pointer;position:relative;transition:transform .45s cubic-bezier(.3,1.5,.5,1),border-radius .25s,box-shadow .3s}
 /* a square under the cursor, or one that was clicked, is cut into a small emerald: a bright table, four bevels, a green cast on the paper */
-#c-gh i::after{content:"";position:absolute;inset:-12%;background:var(--ghgem,none) center/contain no-repeat;opacity:0;transform:scale(.45) rotate(-28deg);transition:transform .6s cubic-bezier(.3,1.5,.45,1),opacity .28s;pointer-events:none}
-#c-gh i{transition:background-color .35s,transform .5s cubic-bezier(.3,1.5,.5,1),border-radius .35s}
-#c-gh i:hover,#c-gh i.gem,#c-gh i:focus-visible{opacity:1!important;outline:0;z-index:1;background:transparent!important;border-radius:40%;transform:translateY(-2px)}
-#c-gh i:hover::after,#c-gh i.gem::after,#c-gh i:focus-visible::after{opacity:1;transform:scale(1) rotate(0deg)}
-#c-gh i.gem:nth-child(odd)::after{transform:scale(1) rotate(7deg)}
+#c-gh i::after{content:"";position:absolute;inset:-46%;background:var(--ghgem,none) 0 0/1000% 100% no-repeat;opacity:0;transition:background-position .62s steps(9,end),opacity .16s .46s;pointer-events:none}
+#c-gh i{transition:background-color .2s .42s,transform .6s cubic-bezier(.3,1.4,.5,1)}
+#c-gh i:hover,#c-gh i.gem,#c-gh i:focus-visible{opacity:1!important;outline:0;z-index:1;background-color:transparent!important;transform:translateY(-2px) scale(1.12);transition:background-color .2s,transform .6s cubic-bezier(.3,1.4,.5,1)}
+#c-gh i:hover::after,#c-gh i.gem::after,#c-gh i:focus-visible::after{opacity:1;background-position:100% 0;transition:background-position .62s steps(9,end),opacity .12s}
 /* the more contributions that day, the deeper the stone */
-#c-gh i[data-l="0"]::after{filter:brightness(1.32) saturate(.45)}#c-gh i[data-l="1"]::after{filter:brightness(1.16) saturate(.8)}#c-gh i[data-l="3"]::after{filter:brightness(.8) saturate(1.1)}#c-gh i[data-l="4"]::after{filter:brightness(.6) saturate(1.2)}
+#c-gh i[data-l="0"]::after{filter:brightness(1.3) saturate(.45)}#c-gh i[data-l="1"]::after{filter:brightness(1.14) saturate(.8)}#c-gh i[data-l="3"]::after{filter:brightness(.8) saturate(1.1)}#c-gh i[data-l="4"]::after{filter:brightness(.62) saturate(1.2)}
 #c-gh i[data-l="0"]{background:rgba(29,26,24,.07)}#c-gh i[data-l="1"]{opacity:.3}#c-gh i[data-l="2"]{opacity:.52}#c-gh i[data-l="3"]{opacity:.76}
 .col .note{margin:12px 0 0;font:500 10px/1.5 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.45}
-/* a small music player modelled in clay: matte, rounded, soft shadows, no gloss. A prop, it plays nothing. */
-.pod{width:188px;margin:0;padding:14px 14px 20px;border-radius:30px;background:#f1ede6;
-  box-shadow:inset 0 2px 3px rgba(255,255,255,.9),inset 0 -6px 10px rgba(120,100,80,.13),0 1px 0 rgba(120,100,80,.18),0 14px 26px -10px rgba(90,70,50,.35)}
-.pod .scr{height:112px;border-radius:14px;background:#2b2a2d;color:#f3efe8;display:flex;flex-direction:column;justify-content:flex-end;padding:12px 13px;
-  box-shadow:inset 0 3px 6px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.8)}
-.pod .scr small{font:500 8.5px/1 "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.5}
-.pod .scr strong{font:400 17px/1.15 "Hedvig Letters Serif",Georgia,serif;letter-spacing:-.03em;margin-top:6px}
-.pod .scr u{display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.16);margin-top:10px;text-decoration:none;position:relative}
-.pod .scr u::after{content:"";position:absolute;left:0;top:0;bottom:0;width:38%;border-radius:3px;background:#e9647f}
-.pod .wh{position:relative;width:132px;height:132px;margin:18px auto 0;border-radius:50%;background:#e5dfd6;
-  box-shadow:inset 0 3px 6px rgba(120,100,80,.22),inset 0 -2px 3px rgba(255,255,255,.85)}
-.pod .wh span{position:absolute;font:500 8px/1 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#1d1a18;opacity:.45}
-.pod .wh span:nth-child(1){top:11px;left:0;right:0;text-align:center}.pod .wh span:nth-child(2){bottom:11px;left:0;right:0;text-align:center}
-.pod .wh span:nth-child(3){left:10px;top:50%;transform:translateY(-50%)}.pod .wh span:nth-child(4){right:10px;top:50%;transform:translateY(-50%)}
-.pod .wh a{position:absolute;inset:38px;border-radius:50%;background:#f4f0ea;box-shadow:0 3px 5px rgba(120,100,80,.28),inset 0 2px 2px rgba(255,255,255,.95),inset 0 -3px 5px rgba(120,100,80,.12);transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
-.pod .wh a:active{transform:scale(.93)}
+/* the iPod from the earlier portfolio, rebuilt without a framework: a stack of rounded layers in CSS 3D (steel back, anodised silver front), a lit screen and a working click wheel */
+.podsec{display:flex;justify-content:center;padding:26px 0 8px}
+.ipod{position:relative;user-select:none;-webkit-user-select:none;touch-action:none;--accent:#3b8ddb;--lcd:#eef3f7;--spec:.9;--gloss:.5;--sweep:50%;--tilt:0;cursor:grab}
+.ipod:active{cursor:grabbing}
+.ipod-3d{position:absolute;inset:0;perspective:1300px}
+.ipod-body{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.ipod-slice{position:absolute;inset:0;backface-visibility:visible;background-image:linear-gradient(105deg,transparent calc(var(--sweep) - 14%),rgba(255,255,255,calc(var(--spec)*.9)) var(--sweep),transparent calc(var(--sweep) + 14%))}
+.ipod-slice.front{background-image:linear-gradient(105deg,transparent calc(var(--sweep) - 20%),rgba(255,255,255,.5) var(--sweep),transparent calc(var(--sweep) + 20%));box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08)}
+.ipod-back{position:absolute;inset:0;backface-visibility:hidden;background:linear-gradient(115deg,transparent calc(var(--sweep) - 30%),rgba(255,255,255,var(--spec)) var(--sweep),transparent calc(var(--sweep) + 26%)),linear-gradient(172deg,#fdfdfe 0%,#e9ecef 16%,#b7bdc3 30%,#4b5157 44%,#2f3439 50%,#6f767d 58%,#d9dde1 72%,#f4f6f7 84%,#a9afb5 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),inset 0 -10px 30px rgba(0,0,0,.18)}
+.ipod-front{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden;outline:.75px solid rgba(18,20,23,.09);outline-offset:-.5px;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,rgba(0,0,0,.022) 1px 2px),linear-gradient(160deg,#f4f5f7 0%,#dcdfe3 46%,#c3c7cd 100%);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
+.ipod-front::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 1px 0 1px rgba(255,255,255,.55),inset 0 -2px 3px rgba(0,0,0,.1),inset -1px 0 2px rgba(0,0,0,.06)}
+.ipod-gloss{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(150deg,rgba(255,255,255,calc(var(--gloss)*.85)) 0%,rgba(255,255,255,0) 38%),linear-gradient(105deg,transparent calc(var(--sweep) - 18%),rgba(255,255,255,calc(var(--tilt)*.4)) var(--sweep),transparent calc(var(--sweep) + 18%))}
+.ipod-floor{position:absolute;inset:6% 4% -3% 10%;z-index:-1;pointer-events:none;background:rgba(33,34,35,.3);filter:blur(15px);transform:translate(12px,14px)}
+.ipod-face{position:absolute;inset:0;z-index:1}
+.ipod-bezel{position:absolute;left:50%;transform:translateX(-50%);box-sizing:border-box;background:#202124;box-shadow:inset 0 1px 2px rgba(0,0,0,.5),0 .5px 0 rgba(255,255,255,.7)}
+.ipod-screen{position:relative;width:100%;height:100%;overflow:hidden;color:#111;background:linear-gradient(180deg,#fff,var(--lcd));font:500 10px/1 -apple-system,"Helvetica Neue",Inter,sans-serif;letter-spacing:0}
+.ipod-screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 42%)}
+.ipod-status{display:flex;justify-content:space-between;align-items:center;height:15%;padding:0 6px;font-size:9.5px;font-weight:700;background:linear-gradient(#fdfdfd,#d8dde3);border-bottom:1px solid #a9b1ba}
+.ipod-status>span:first-child{color:#2e7bd0;width:18px;font-size:7px}
+.ipod-batt{box-sizing:border-box;position:relative;width:18px;height:8px;border:1px solid #444;border-radius:2px}
+.ipod-batt::after{content:"";position:absolute;right:-3px;top:2px;width:2px;height:3px;background:#444;border-radius:0 1px 1px 0}
+.ipod-batt i{position:absolute;inset:1px 4px 1px 1px;border-radius:1px;background:linear-gradient(#8fdc5c,#4caf2f)}
+.col .ipod-menu{margin:0;padding:0;list-style:none}
+.col .ipod-menu li{display:flex;justify-content:space-between;align-items:center;height:14.1%;min-height:14px;padding:0 7px;border:0;font-size:10.5px;font-weight:600;gap:6px}
+.col .ipod-menu li span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.col .ipod-menu li.on{color:#fff;background:linear-gradient(180deg,#76aee6 0%,var(--accent) 55%,#2f71af 100%)}
+.col .ipod-menu li b{opacity:.7;font-weight:700}
+.ipod-list{height:85%}
+.ipod-now{box-sizing:border-box;display:flex;flex-direction:column;gap:5px;height:85%;padding:6px 8px}
+.ipod-count{color:#555;font-size:8.5px;font-weight:600}
+.ipod-np{display:flex;flex:1;align-items:center;gap:8px;min-height:0}
+.ipod-art{display:grid;place-items:center;width:40%;aspect-ratio:1;border-radius:2px;color:rgba(255,255,255,.9);font:800 20px/1 Inter,sans-serif;transform:perspective(200px) rotateY(12deg);box-shadow:0 1px 2px rgba(0,0,0,.35),0 6px 10px -4px rgba(0,0,0,.3)}
+.ipod-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ipod-meta b{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ipod-meta span{font-size:9px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ipod-bar{height:6px;border-radius:3px;overflow:hidden;background:linear-gradient(#c9d0d8,#eef1f4);box-shadow:inset 0 0 0 .5px #8d97a3}
+.ipod-bar i{display:block;height:100%;transform-origin:0 50%;background:linear-gradient(180deg,#89b9ea,var(--accent));transition:transform .25s linear}
+.ipod-times{display:flex;justify-content:space-between;font-size:8px;font-weight:600;color:#333;font-variant-numeric:tabular-nums}
+.ipod-empty{padding:9px;font-size:9.5px;line-height:1.35;color:#333}
+.ipod-wheel{position:absolute;left:50%;transform:translateX(-50%);display:grid;place-items:center;border-radius:50%;cursor:grab;touch-action:none;color:#8f949a;
+  background:radial-gradient(circle at 50% 32%,#fdfdfd,#eceef0 58%,#dcdfe2);box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -1px 2px rgba(0,0,0,.1),0 0 0 .5px rgba(0,0,0,.12),0 1px 0 rgba(255,255,255,.6)}
+.ipod-wheel:active{cursor:grabbing}
+.ipod-wheel span{position:absolute;pointer-events:none;font:700 8px/1 -apple-system,"Helvetica Neue",Inter,sans-serif;letter-spacing:.08em}
+.ipod-wheel .w-menu{top:10%}.ipod-wheel .w-play{bottom:10%;letter-spacing:0;font-size:7px}.ipod-wheel .w-prev{left:9%;letter-spacing:0}.ipod-wheel .w-next{right:9%;letter-spacing:0}
+.ipod-center{border:0;padding:0;min-height:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 50% 28%,#e3e6ea,#b9bdc3);box-shadow:0 0 0 .5px rgba(0,0,0,.16),0 1px 2px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 3px rgba(0,0,0,.08)}
+.ipod-center:hover{background:radial-gradient(circle at 50% 28%,#e3e6ea,#b9bdc3)}
+.ipod-center:active{filter:brightness(.95)}
+.ipod-mount{position:absolute;backface-visibility:visible}
+.ipod-dock{position:absolute;left:50%;top:60%;height:22%;transform:translate(-50%,-50%);border-radius:999px;background:linear-gradient(#050505,#2a2a2a);box-shadow:inset 0 1px 1px rgba(0,0,0,.9),0 .5px 0 rgba(255,255,255,.6)}
+.ipod-dock i{position:absolute;inset:35% 8%;border-radius:2px;opacity:.85;background:repeating-linear-gradient(90deg,#b9a26a 0 1px,#3b3b3b 1px 2.5px)}
+.ipod-hold{position:absolute;width:18%;height:22%;transform:translateY(-50%);border-radius:999px;background:linear-gradient(#111,#333);box-shadow:inset 0 1px 1px rgba(0,0,0,.9)}
+.ipod-hold i{position:absolute;left:8%;top:15%;bottom:15%;width:40%;border-radius:999px;background:linear-gradient(#e9e9e9,#a9a9a9)}
+.ipod-jack{position:absolute;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle,#000 0 45%,#2c2c2c 46% 62%,#e2e5e8 64%);box-shadow:inset 0 1px 1px rgba(0,0,0,.8)}
+.ipod.drop .ipod-front{outline:2px dashed var(--accent)}
+/* compact spacing, centred GitHub, and the next gem at the foot of a case study */
+.col .ctr{text-align:center}.col .ctr #c-gh{margin:0 auto}
+#c-proj .nxt{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;margin:26px 0 0;padding:18px 0 6px;border:0;border-top:1px solid rgba(29,26,24,.09);border-radius:0;background:none;color:inherit;cursor:pointer;font:inherit;min-height:0}
+#c-proj .nxt:hover{background:none}
+#c-proj .nxt canvas{width:132px;height:auto;display:block;mix-blend-mode:multiply;transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+#c-proj .nxt:hover canvas,#c-proj .nxt:focus-visible canvas{transform:translateY(-5px) scale(1.07) rotate(-2deg)}
+#c-proj .nxt small{font:500 10px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;opacity:.55}
+#c-proj .nxt strong{font:400 22px/1.1 var(--serif);letter-spacing:-.045em}
 /* the Gems / Glass switch in clay: a pressed trough and a puffy matte knob that squashes when pushed */
 body.colp .sw,body.colp .sw:hover{background:#e9e4dc;box-shadow:inset 0 calc(var(--h)*.1) calc(var(--h)*.16) rgba(120,100,80,.28),inset 0 calc(var(--h)*-.06) calc(var(--h)*.08) rgba(255,255,255,.9),0 0 0 calc(var(--h)*.13) #f3efe8,0 calc(var(--h)*.2) calc(var(--h)*.34) calc(var(--h)*.04) rgba(90,70,50,.2),0 calc(var(--h)*.03) 0 calc(var(--h)*.13) rgba(255,255,255,.9)}
 body.colp .sw i{background:#ec6f8a;box-shadow:0 calc(var(--h)*.1) calc(var(--h)*.16) rgba(150,50,70,.35),inset 0 calc(var(--h)*.1) calc(var(--h)*.12) rgba(255,220,226,.75),inset 0 calc(var(--h)*-.12) calc(var(--h)*.14) rgba(170,40,70,.3);transition:transform .5s cubic-bezier(.3,1.45,.5,1),background .35s,box-shadow .35s,scale .2s}
@@ -203,17 +249,17 @@ body.colp .sw:active i{filter:none;scale:1.12 .9}
 
 /* project view in the centre column: the gem at the top middle of the sheet, its name and the filmstrip under it, the case study in the column below */
 #c-proj{display:none;container-type:inline-size;--rink:#d63662;--dark:#1d1a18;--gem:#e0264a;--serif:"Hedvig Letters Serif",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;color:#1d1a18}
-body.colp.pon .col>*{display:none}body.colp.pon #c-proj{display:block}
-#c-proj .pr{position:static;padding:0 0 40px;overflow:visible;-webkit-mask-image:none;mask-image:none;pointer-events:auto}
+body.colp.pon .col{margin-top:-21%;position:relative;z-index:3}body.colp.pon .col>*{display:none}body.colp.pon #c-proj{display:block}
+#c-proj .pr{position:static;padding:0 0 8px;overflow:visible;-webkit-mask-image:none;mask-image:none;pointer-events:auto}
 #c-proj .pr>*{opacity:1;transform:none;animation:prin .7s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(.45s + var(--i,0)*.07s)}
 #c-proj.sw0 .pr>*{animation:none}
 @keyframes prin{from{opacity:0;transform:translateY(14px)}}
 #c-proj .mono{font:500 10px/1.5 var(--mono);letter-spacing:.09em;text-transform:uppercase;margin:0;opacity:.6}
-#c-proj .pr h3{font-size:30px;margin:8px 0 14px}#c-proj .pr p.t{font-size:15px;line-height:1.5;margin-bottom:26px}
-#c-proj .card{margin-bottom:28px}#c-proj .card .ui{border-radius:14px}#c-proj .card figcaption{font-size:12.5px;margin-top:10px}
+#c-proj .pr h3{font-size:28px;margin:6px 0 10px}#c-proj .pr p.t{font-size:15px;line-height:1.5;margin-bottom:18px}
+#c-proj .card{margin-bottom:18px}#c-proj .card .ui{border-radius:14px}#c-proj .card figcaption{font-size:12.5px;margin-top:10px}
 
 body.colp .pl{left:50%;top:47%;width:44cqw;transform:translateX(-50%);text-align:center}
-body.colp #film{left:50%;bottom:auto;top:69%;transform:translateX(-50%);width:auto;grid-template-columns:repeat(8,max(4.6cqw,34px))}
+body.colp #film{display:none;left:50%;bottom:auto;top:69%;transform:translateX(-50%);width:auto;grid-template-columns:repeat(8,max(4.6cqw,34px))}
 @media(prefers-reduced-motion:reduce){#c-proj .pr>*{animation:none}}
 
 /* the UI card: a phone on a panel of the gem's colour, dot clusters scattered at the sides */
@@ -254,8 +300,8 @@ body.colp #film{left:50%;bottom:auto;top:69%;transform:translateX(-50%);width:au
     <section><h2>Achievements</h2><ul><li class="tbc"><span>To come</span></li></ul></section>
     <section><h2>Writing</h2><ul><li class="tbc"><span>To come</span></li></ul></section>
     <section><h2>Designs</h2><ul><li><a href="https://shauryanarang.com/bumble">Bumble case</a><b>Case study</b></li><li><a href="https://shauryanarang.com/bhmc">BHMC</a><b>Case study</b></li><li><a href="https://shauryanarang.com/bumble-1">Switch AI</a><b>Project</b></li></ul></section>
-    <section><h2>iPod</h2><div class="pod"><div class="scr"><small>Now playing</small><strong>you like jazz?</strong><u></u></div><div class="wh"><span>Menu</span><span>Play</span><span>Prev</span><span>Next</span><a href="https://shauryanarang.com/photography" aria-label="you like jazz? on shauryanarang.com"></a></div></div></section>
-    <section><h2>GitHub</h2><div id="c-gh" role="img" aria-label="GitHub contributions, last 21 days"></div><p class="note">Last 21 days, newest last</p><p class="note" id="c-ghn" style="margin-top:2px"></p></section>
+    <section class="ctr"><h2>GitHub</h2><div id="c-gh" role="img" aria-label="GitHub contributions, last 21 days"></div><p class="note">Last 21 days, newest last</p><p class="note" id="c-ghn" style="margin-top:2px"></p></section>
+    <section class="podsec" aria-label="iPod"><div class="ipod" id="ipod"></div></section>
     <footer><canvas id="c-stamp" aria-hidden="true"></canvas><p>Shaurya Narang</p><p><a href="https://shauryanarang.com">shauryanarang.com</a></p></footer>
   </div>
 </div>
@@ -622,7 +668,7 @@ uniform sampler2D uInk;                // the name and headline, a mask printed 
 uniform sampler2D uGrid;uniform vec4 uGridG; // green graph: origin xy, pitch, on
 uniform int uNG;uniform int uNPs[MAXG];
 uniform vec3 uPiv[MAXG];uniform mat3 uRs[MAXG]; // glass local -> page space
-const float uEtchK=2.4;
+const float uEtchK=3.6;
 uniform vec3 uAbs[MAXG],uGem[MAXG];     // per piece: absorption per unit of path, and the gem's own colour (zero for plain glass)
 uniform vec4 uBnd[MAXG];               // centre xy, radius, chamfer
 uniform float uIor,uDisp,uFrost,uTpu,uPxU,uLod0;
@@ -1053,7 +1099,7 @@ const GEMS_ON=true,GEMS=[
 let etchTex=null;const SERIF='"Hedvig Letters Serif",Georgia,serif',SANS='"Hedvig Letters Sans","Archivo",sans-serif';
 // what is carved into each piece, by its order: Bumble, Serval and Sentra are 1 bit silhouettes of the company logos shown on Shaurya's LinkedIn experience list (read 16 Dec 2026), Duolingo is the Simple Icons mark, then a drawn tick, and a wordmark where no logo was found
 function maskCanvas(m){const c=document.createElement('canvas');c.width=m.w;c.height=m.h;const x=c.getContext('2d'),d=x.createImageData(m.w,m.h);let i=0;for(const ch of m.hex){const v=parseInt(ch,16);for(let b=3;b>=0&&i<m.w*m.h;b--,i++){const on=(v>>b)&1;d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=255;d.data[i*4+3]=on?255:0}}x.putImageData(d,0,0);return c}
-const CARVE=COL?[{m:{"w": 93, "h": 17, "hex": "07fe000000000000000000007ff87ff000000007803c0007ffc3ffc00000003c01e0003fff1ffe00000001e00f0003f0f8f8f80000000f0078001f87e783d819de3c7bc3c3e1ffff3c3fe1fffff3ff9e7f8ffffdffef0fffffdffcf7fef801ffff787ffffefff7bfffec1f7fffc3fc7cf787ffffdffffbc1fe1fe3c7fc1ffffeffff9e0ff0ff1e3fe0fffff3f1fcf07fcff8f1ff0fff820fffc7ffffffc78ffffbfff87ffc3ffefffe3c7fff9effc1ffe1ffc3fff1e1dffcf3fc0ffe07f80f73060e678307c0"},s:3.9},{d:'M14.484 18.213c1.142 1.033 2.657 1.662 4.316 1.662l.294-.001c1.985-.038 3.749-.976 4.905-2.422v1.98c0 2.522-2.043 4.568-4.567 4.568H4.569C2.045 23.998.002 21.954.002 19.43v-1.92c1.181 1.443 2.976 2.365 4.985 2.365l.35-.001c1.61-.027 3.076-.646 4.191-1.648.555.764 1.456 1.26 2.473 1.26 1.023 0 1.928-.502 2.483-1.273zm-5.349-.996c-.989 1.022-2.375 1.658-3.909 1.658h-.239c-2.229 0-4.146-1.343-4.987-3.262v-7.16c.281-.64.68-1.216 1.169-1.699-.035-.731.132-1.469.511-2.128.256-.44.867-.504 1.21-.124l.766.851c.007-.003.014-.003.021-.005-.098-.78.037-1.587.419-2.308.24-.45.757-.53 1.114-.164 0 0 3.939 3.979 4.035 4.084 1.542 1.348 4.066 1.287 5.686-.18.002-.003.007-.005.009-.007.042-.042 3.855-3.9 3.855-3.9.3361-.3451.8619-.3101 1.113.164.385.724.518 1.535.417 2.32.002.001.003.001.004.002l.007.002c.001 0 .002 0 .003.001l.776-.86c.342-.38.954-.316 1.207.124.387.673.553 1.427.509 2.173.496.501.897 1.099 1.169 1.762v6.941c-.816 1.978-2.761 3.373-5.032 3.373H18.8c-1.547 0-2.945-.648-3.936-1.686a.8386.8386 0 0 0-.009-.067c.313-.017.528-.162.688-.33.152-.16.299-.397.299-.776 0 0-.022-.312-.024-.324.693.767 1.696 1.249 2.811 1.249 2.092 0 3.787-1.696 3.787-3.787v-2.243c0-2.092-1.697-3.787-3.787-3.787-2.093 0-3.787 1.695-3.787 3.787v2.243c0 .266.027.526.079.776-.712-.784-1.744-1.278-2.842-1.278-1.239 0-2.339.523-3.064 1.355.063-.274.097-.56.097-.853v-2.243c0-2.092-1.697-3.787-3.788-3.787-2.09 0-3.787 1.695-3.787 3.787v2.243c0 2.093 1.697 3.787 3.787 3.787 1.151 0 2.182-.513 2.876-1.322-.008.035-.039.395-.039.395 0 .378.147.616.298.775.16.168.374.312.688.331a.7783.7783 0 0 0-.012.097zm.997.073c.729.131 1.733.305 1.792.305h.157c.059 0 1.789-.303 1.789-.303-.327.705-1.041 1.194-1.869 1.194-.829 0-1.543-.49-1.869-1.196zm-.971-1.379c.246-1.313 1.462-2.259 2.918-2.259 1.324 0 2.521.97 2.763 2.259v.105c0 .082-.029.115-.103.106l-2.658.473h-.157l-2.66-.476c-.075.01-.103-.023-.103-.105Zm8.023-6.392c.255-.14.549-.22.861-.22.992 0 1.798.804 1.798 1.798v1.919c0 .991-.804 1.797-1.798 1.797-.991 0-1.797-.803-1.797-1.797v-1.542c.034.003.068.005.103.005.64 0 1.16-.518 1.16-1.156 0-.312-.125-.596-.327-.804zM5.162 9.461c.227-.104.48-.162.746-.162.991 0 1.798.804 1.798 1.798v1.919c0 .991-.804 1.797-1.798 1.797-.991 0-1.797-.803-1.797-1.797v-1.571c.089.022.182.034.278.034.641 0 1.16-.518 1.16-1.156 0-.342-.149-.65-.387-.862ZM.002 6.554V4.568C.002 2.044 2.045 0 4.569 0h14.865c2.522 0 4.565 2.044 4.565 4.568v2.041a5.1847 5.1847 0 0 0-.164-.197 4.8592 4.8592 0 0 0-.646-2.284c-.433-.754-1.315-1.037-2.07-.786a4.785 4.785 0 0 0-.327-.774h-.001c-.287-.54-.758-.835-1.248-.908-.493-.073-1.033.072-1.464.515l-3.82 3.864c-1.226 1.11-3.127 1.199-4.313.205-.103-.109-4.025-4.071-4.025-4.071-.427-.438-.966-.584-1.46-.51-.489.073-.961.367-1.248.907v.002c-.133.25-.241.508-.327.771-.753-.252-1.635.029-2.071.782 0 0-.001.001-.001.002-.4.694-.613 1.459-.645 2.23-.057.065-.113.13-.167.197z'},{m:{"w": 32, "h": 32, "hex": "000c0000001c0000003e0000007e000000fe018001fe03c003fe07e007fe0ff00ffc1ff81ffc3ffc3ff07ffc7ff0fffe7fc1ffffffc3ffffff87feffff0ffc7ffe1ff87ffe3ff0ffff7fe1ffffffc1ffffff83fe7fff07fe7ffe0ffc3ffc1ff81ff83ff00ff03fe007e03fc003c03f8001803f0000003e0000001c0000000800"},s:2.3},{k:1},{m:{"w": 47, "h": 45, "hex": "00001c0000000000fe0000000003fe007c00000ffe01fc00003ffc0ffe00007ffc1ffc0000fff87ffc0001fff0fff80003ffe1fff00007ff83ffe0000fff07ffc0003ffc0fff0000fff01ffe0003ff807ff800ff0000ffc00ffc0007c0003ff807fe0000fff01ffc0003ffe07ff00fc7ffc1ffe07fcfff87ffc1ffdfff0fff83fffffe1fff07fffff83ffe1fff7ff07ffc3ffeffc0fff07ffc7f01ffe0fff87807ff81ffe0001ffc03ff80007c000fff003fe0003ff001ff8001f0000fff00ffc0001ffe07ff00007ffc1ffe0000fff83ffc0001fff07ff80003ffe1fff00007ffc3ffe0000fff07ffc0000ffe07ff80000ff80ffe00000fc00ffc000000000ff0000000000700000"},s:2.3},{t:'Playground'}]:null;
+const CARVE=COL?[{m:{"w": 93, "h": 17, "hex": "07fe000000000000000000007ff87ff000000007803c0007ffc3ffc00000003c01e0003fff1ffe00000001e00f0003f0f8f8f80000000f0078001f87e783d819de3c7bc3c3e1ffff3c3fe1fffff3ff9e7f8ffffdffef0fffffdffcf7fef801ffff787ffffefff7bfffec1f7fffc3fc7cf787ffffdffffbc1fe1fe3c7fc1ffffeffff9e0ff0ff1e3fe0fffff3f1fcf07fcff8f1ff0fff820fffc7ffffffc78ffffbfff87ffc3ffefffe3c7fff9effc1ffe1ffc3fff1e1dffcf3fc0ffe07f80f73060e678307c0"},s:5.4},{d:'M14.484 18.213c1.142 1.033 2.657 1.662 4.316 1.662l.294-.001c1.985-.038 3.749-.976 4.905-2.422v1.98c0 2.522-2.043 4.568-4.567 4.568H4.569C2.045 23.998.002 21.954.002 19.43v-1.92c1.181 1.443 2.976 2.365 4.985 2.365l.35-.001c1.61-.027 3.076-.646 4.191-1.648.555.764 1.456 1.26 2.473 1.26 1.023 0 1.928-.502 2.483-1.273zm-5.349-.996c-.989 1.022-2.375 1.658-3.909 1.658h-.239c-2.229 0-4.146-1.343-4.987-3.262v-7.16c.281-.64.68-1.216 1.169-1.699-.035-.731.132-1.469.511-2.128.256-.44.867-.504 1.21-.124l.766.851c.007-.003.014-.003.021-.005-.098-.78.037-1.587.419-2.308.24-.45.757-.53 1.114-.164 0 0 3.939 3.979 4.035 4.084 1.542 1.348 4.066 1.287 5.686-.18.002-.003.007-.005.009-.007.042-.042 3.855-3.9 3.855-3.9.3361-.3451.8619-.3101 1.113.164.385.724.518 1.535.417 2.32.002.001.003.001.004.002l.007.002c.001 0 .002 0 .003.001l.776-.86c.342-.38.954-.316 1.207.124.387.673.553 1.427.509 2.173.496.501.897 1.099 1.169 1.762v6.941c-.816 1.978-2.761 3.373-5.032 3.373H18.8c-1.547 0-2.945-.648-3.936-1.686a.8386.8386 0 0 0-.009-.067c.313-.017.528-.162.688-.33.152-.16.299-.397.299-.776 0 0-.022-.312-.024-.324.693.767 1.696 1.249 2.811 1.249 2.092 0 3.787-1.696 3.787-3.787v-2.243c0-2.092-1.697-3.787-3.787-3.787-2.093 0-3.787 1.695-3.787 3.787v2.243c0 .266.027.526.079.776-.712-.784-1.744-1.278-2.842-1.278-1.239 0-2.339.523-3.064 1.355.063-.274.097-.56.097-.853v-2.243c0-2.092-1.697-3.787-3.788-3.787-2.09 0-3.787 1.695-3.787 3.787v2.243c0 2.093 1.697 3.787 3.787 3.787 1.151 0 2.182-.513 2.876-1.322-.008.035-.039.395-.039.395 0 .378.147.616.298.775.16.168.374.312.688.331a.7783.7783 0 0 0-.012.097zm.997.073c.729.131 1.733.305 1.792.305h.157c.059 0 1.789-.303 1.789-.303-.327.705-1.041 1.194-1.869 1.194-.829 0-1.543-.49-1.869-1.196zm-.971-1.379c.246-1.313 1.462-2.259 2.918-2.259 1.324 0 2.521.97 2.763 2.259v.105c0 .082-.029.115-.103.106l-2.658.473h-.157l-2.66-.476c-.075.01-.103-.023-.103-.105Zm8.023-6.392c.255-.14.549-.22.861-.22.992 0 1.798.804 1.798 1.798v1.919c0 .991-.804 1.797-1.798 1.797-.991 0-1.797-.803-1.797-1.797v-1.542c.034.003.068.005.103.005.64 0 1.16-.518 1.16-1.156 0-.312-.125-.596-.327-.804zM5.162 9.461c.227-.104.48-.162.746-.162.991 0 1.798.804 1.798 1.798v1.919c0 .991-.804 1.797-1.798 1.797-.991 0-1.797-.803-1.797-1.797v-1.571c.089.022.182.034.278.034.641 0 1.16-.518 1.16-1.156 0-.342-.149-.65-.387-.862ZM.002 6.554V4.568C.002 2.044 2.045 0 4.569 0h14.865c2.522 0 4.565 2.044 4.565 4.568v2.041a5.1847 5.1847 0 0 0-.164-.197 4.8592 4.8592 0 0 0-.646-2.284c-.433-.754-1.315-1.037-2.07-.786a4.785 4.785 0 0 0-.327-.774h-.001c-.287-.54-.758-.835-1.248-.908-.493-.073-1.033.072-1.464.515l-3.82 3.864c-1.226 1.11-3.127 1.199-4.313.205-.103-.109-4.025-4.071-4.025-4.071-.427-.438-.966-.584-1.46-.51-.489.073-.961.367-1.248.907v.002c-.133.25-.241.508-.327.771-.753-.252-1.635.029-2.071.782 0 0-.001.001-.001.002-.4.694-.613 1.459-.645 2.23-.057.065-.113.13-.167.197z'},{m:{"w": 32, "h": 32, "hex": "000c0000001c0000003e0000007e000000fe018001fe03c003fe07e007fe0ff00ffc1ff81ffc3ffc3ff07ffc7ff0fffe7fc1ffffffc3ffffff87feffff0ffc7ffe1ff87ffe3ff0ffff7fe1ffffffc1ffffff83fe7fff07fe7ffe0ffc3ffc1ff81ff83ff00ff03fe007e03fc003c03f8001803f0000003e0000001c0000000800"},s:3.1},{k:1},{m:{"w": 47, "h": 45, "hex": "00001c0000000000fe0000000003fe007c00000ffe01fc00003ffc0ffe00007ffc1ffc0000fff87ffc0001fff0fff80003ffe1fff00007ff83ffe0000fff07ffc0003ffc0fff0000fff01ffe0003ff807ff800ff0000ffc00ffc0007c0003ff807fe0000fff01ffc0003ffe07ff00fc7ffc1ffe07fcfff87ffc1ffdfff0fff83fffffe1fff07fffff83ffe1fff7ff07ffc3ffeffc0fff07ffc7f01ffe0fff87807ff81ffe0001ffc03ff80007c000fff003fe0003ff001ff8001f0000fff00ffc0001ffe07ff00007ffc1ffe0000fff83ffc0001fff07ff80003ffe1fff00007ffc3ffe0000fff07ffc0000ffe07ff80000ff80ffe00000fc00ffc000000000ff0000000000700000"},s:3.1},{t:'Playground'}]:null;
 function drawEtch(){
   if(!etchTex)return;
   const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE)/2,ETCH_W),h=Math.round(w*PH/PW),k=w/PW;
@@ -1062,9 +1108,14 @@ function drawEtch(){
   for(const G of glasses){
     const big=inradius(cleanPoly(G.pg))>70,em=(big?15:12)*(SQ?.72:1);
     if(CARVE){const cv2=CARVE[glasses.indexOf(G)];if(!cv2)continue;
-      const fs=em*1.05;x.font=`400 ${fs*k}px ${SERIF}`;try{x.letterSpacing=(-.04*fs*k)+'px'}catch(e){}
-      const w2=cv2.m?em*cv2.s:cv2.t?x.measureText(cv2.t).width/k+2:em*2.1,h2=cv2.m?w2*cv2.m.h/cv2.m.w:cv2.t?fs*1.1:em*2.1,f=cornerFit(G.pg,w2,h2,1,1,G.c-G.oh+em*1.5);if(!f)continue;
-      if(cv2.m){x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.save();x.filter=`blur(${Math.max(.6,w2*k/cv2.m.w*.45)}px)`;x.drawImage(maskCanvas(cv2.m),f.x*k,f.y*k,w2*k,h2*k);x.restore();x.save();x.globalCompositeOperation='lighter';x.filter=`blur(${Math.max(.6,w2*k/cv2.m.w*.45)}px)`;x.drawImage(maskCanvas(cv2.m),f.x*k,f.y*k,w2*k,h2*k);x.restore()}
+      let fs=em*1.25;const setF=()=>{x.font=`400 ${fs*k}px ${SERIF}`;try{x.letterSpacing=(-.04*fs*k)+'px'}catch(e){}};setF();
+      if(cv2.t)for(let q=0;q<5&&!cornerFit(G.pg,x.measureText(cv2.t).width/k+2,fs*1.1,1,1,G.c-G.oh+em*1.2);q++){fs*=.84;setF()}
+      const w2=cv2.m?em*cv2.s:cv2.t?x.measureText(cv2.t).width/k+2:em*2.9,h2=cv2.m?w2*cv2.m.h/cv2.m.w:cv2.t?fs*1.1:em*2.9,f=cornerFit(G.pg,w2,h2,1,1,cv2.t?G.c-G.oh+em*1.2:G.c-G.oh+em*1.7);if(!f)continue;
+      if(cv2.m){ // the 1 bit silhouette is enlarged with a blur and then thresholded again, which rounds its pixel steps into clean curves
+        const W2=Math.ceil(w2*k),H2=Math.ceil(h2*k),pd=8,t1=document.createElement('canvas'),t2=document.createElement('canvas');t1.width=t2.width=W2+2*pd;t1.height=t2.height=H2+2*pd;
+        const a=t1.getContext('2d'),b=t2.getContext('2d');a.fillStyle='#000';a.fillRect(0,0,t1.width,t1.height);a.imageSmoothingQuality='high';a.filter=`blur(${Math.max(.8,W2/cv2.m.w*.62)}px)`;a.drawImage(maskCanvas(cv2.m),pd,pd,W2,H2);
+        b.filter='contrast(900%)';b.drawImage(t1,0,0);b.filter='blur(.7px)';b.drawImage(t2,0,0);
+        x.save();x.globalCompositeOperation='lighter';x.drawImage(t2,f.x*k-pd,f.y*k-pd);x.restore()}
       else if(cv2.t){x.textAlign='left';x.fillText(cv2.t,f.x*k,(f.y+fs*.82)*k);x.textAlign='center'}
       else if(cv2.d){x.save();x.translate(f.x*k,f.y*k);x.scale(w2*k/24,w2*k/24);x.fill(new Path2D(cv2.d));x.restore()}
       else{x.save();x.translate(f.x*k,f.y*k);x.scale(w2*k/24,w2*k/24);x.lineWidth=3.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#fff';x.beginPath();x.moveTo(4,12.8);x.lineTo(9.6,18.2);x.lineTo(20,6.4);x.stroke();x.restore()}
@@ -1083,7 +1134,7 @@ function drawEtch(){
 }
 const ETCH_W=4096;
 function uploadGlass(){
-  drawEtch();
+  if(!noEtch)drawEtch();
   const P=new Float32Array(44*MAXG*4),np=new Int32Array(MAXG),bnd=new Float32Array(MAXG*4);
   glasses.forEach((G,k)=>{G.P.forEach((p,i)=>P.set(p,(k*44+i)*4));np[k]=G.P.length;bnd.set([G.C[0],G.C[1],G.maxR,G.c],k*4)});
   gl.activeTexture(gl.TEXTURE1);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,44,MAXG,gl.RGBA,gl.FLOAT,P);gl.activeTexture(gl.TEXTURE0);
@@ -1283,6 +1334,92 @@ function colStamp(){
   const d=x.getImageData(0,0,N,N),a=d.data;for(let i=0;i<a.length;i+=4){const v=a[i+1];a[i]=214;a[i+1]=54;a[i+2]=98;a[i+3]=v}
   c.width=c.height=N;c.getContext('2d').putImageData(d,0,0);
 }
+// ---------- the iPod: layered CSS 3D body, silver finish, working click wheel. Songs are added by the visitor (menu or drop) and live only in this tab ----------
+function podBuild(){
+  const root=$('ipod');if(!root||root.firstChild)return;
+  const W=208,H=Math.round(W*1.667),T=34,r=W*.09,S=36,PD=.32;
+  root.style.width=W+'px';root.style.height=H+'px';
+  const ZP=[[0,[252,253,254]],[.08,[214,219,224]],[.3,[128,135,143]],[.5,[50,55,61]],[.64,[126,133,140]],[.8,[238,241,244]],[.9,[205,210,215]],[1,[112,119,127]]];
+  const steel=e=>{const t=ZP.findIndex(([t])=>t>=e);if(t<=0)return`rgb(${ZP[0][1].join(',')})`;const[n,a]=ZP[t-1],[i,b]=ZP[t],o=(e-n)/(i-n);return`rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*o)).join(',')})`};
+  let s='';
+  for(let t=0;t<S;t++){const n=t/(S-1),pl=n>1-PD,o=Math.max(0,.32-n)/.32,q=Math.max(0,n-.9)/.1,ins=o*o*3.4+q*q*1.6,l=pl?(n-(1-PD))/PD:0,v=Math.round(176+58*Math.min(1,l*1.5));
+    s+=`<div class="ipod-slice${pl?' front':''}" style="border-radius:${r}px;inset:${ins.toFixed(2)}px;transform:translateZ(${(-T/2+T*n).toFixed(2)}px);background-color:${pl?`rgb(${v},${v+2},${v+5})`:steel((1-PD-n)/(1-PD))}"></div>`}
+  const x=W*.86,sh=W*.66,c0=(W-x)/2,pd=Math.max(2.5,W*.014),br=Math.max(1.5,W*.09-c0),wh=W*.62,ce=wh*.36;
+  root.innerHTML=`<div class="ipod-floor" style="border-radius:${r}px"></div><div class="ipod-3d"><div class="ipod-body">${s}
+    <div class="ipod-mount" style="left:${r}px;top:${H}px;width:${W-2*r}px;height:${T}px;transform-origin:top center;transform:translateZ(${T/2}px) rotateX(-90deg)"><div class="ipod-dock" style="width:${W*.34}px"><i></i></div></div>
+    <div class="ipod-mount" style="left:${r}px;top:0;width:${W-2*r}px;height:${T}px;transform-origin:top center;transform:translateZ(${-T/2}px) rotateX(90deg)"><div class="ipod-hold" style="left:${W*.1}px;top:38%"><i></i></div><div class="ipod-jack" style="right:${W*.12}px;top:38%;width:${T*.42}px;height:${T*.42}px"></div></div>
+    <div class="ipod-back" style="border-radius:${r}px;transform:rotateY(180deg) translateZ(${T/2+.5}px)"></div>
+    <div class="ipod-front" style="border-radius:${r}px;transform:translateZ(${T/2+.5}px)"><div class="ipod-gloss" style="border-radius:${r}px"></div>
+      <div class="ipod-face"><div class="ipod-bezel" style="width:${x}px;height:${sh}px;top:${c0}px;border-radius:${br}px;padding:${pd}px"><div class="ipod-screen" style="border-radius:${Math.max(.75,br-pd)}px"></div></div>
+      <div class="ipod-wheel" style="width:${wh}px;height:${wh}px;bottom:${W*.12}px" role="group" aria-label="Click wheel"><span class="w-menu">MENU</span><span class="w-play">&#9654;&#10074;&#10074;</span><span class="w-prev">&#9664;&#9664;</span><span class="w-next">&#9654;&#9654;</span>
+        <button class="ipod-center" type="button" aria-label="Select" style="width:${ce}px;height:${ce}px"></button></div></div>
+      <input type="file" accept="audio/*" multiple hidden></div></div></div>`;
+  const body=root.querySelector('.ipod-body'),scr=root.querySelector('.ipod-screen'),wheel=root.querySelector('.ipod-wheel'),file=root.querySelector('input');
+  // ----- player
+  const au=new Audio();au.preload='metadata';let tracks=[],idx=0,shuffle=false,stack=[{id:'main',sel:0}];
+  const MAIN=['Music','Now Playing','Shuffle Songs','Add Music','Settings'],esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt=e=>Number.isFinite(e)?`${Math.floor(e/60)}:${String(Math.floor(e%60)).padStart(2,'0')}`:'0:00';
+  const meta=n=>{const t=n.replace(/^.*[\\/]/,'').replace(/\.[^.]+$/,'').replace(/_+/g,' ').trim(),k=t.match(/^(.+?)\s+-\s+(.+)$/);return k?{artist:k[1],title:k[2]}:{artist:'Unknown artist',title:t}};
+  const hue=e=>[...e].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
+  const cur=()=>stack[stack.length-1];
+  const items=()=>{const d=cur();return d.id==='main'?MAIN:d.id==='songs'?(tracks.length?tracks.map(t=>t.title):['No songs yet']):d.id==='settings'?['Shuffle: '+(shuffle?'On':'Off'),'Remove current song']:[]};
+  const load=i=>{if(!tracks.length)return;idx=(i%tracks.length+tracks.length)%tracks.length;au.src=tracks[idx].url};
+  const play=()=>{if(!tracks.length)return;if(!au.src)au.src=tracks[idx].url;au.play().catch(()=>{})};
+  const toggle=()=>{au.paused?play():au.pause()};
+  const go=i=>{const p=!au.paused;load(i);if(p)play();render()};
+  const next=()=>{if(tracks.length)go(shuffle&&tracks.length>1?idx+1+Math.floor(Math.random()*(tracks.length-1)):idx+1)};
+  const prev=()=>{if(au.currentTime>3){au.currentTime=0}else if(tracks.length)go(idx-1)};
+  const add=fl=>{const f=[...fl].filter(e=>e.type.startsWith('audio/')||/\.(mp3|m4a|aac|wav|ogg|oga|flac|webm)$/i.test(e.name));if(!f.length)return;const n0=tracks.length;
+    for(const e of f)tracks.push({...meta(e.name),url:URL.createObjectURL(e),hue:hue(e.name)});load(n0);stack.push({id:'now',sel:0});render()};
+  function render(){
+    const d=cur(),title=d.id==='main'?'iPod':d.id==='songs'?'Songs':d.id==='settings'?'Settings':'Now Playing';
+    let b='';
+    if(d.id==='now'){const t=tracks[idx];
+      b=t?`<div class="ipod-now"><div class="ipod-count">${idx+1} of ${tracks.length}</div><div class="ipod-np"><div class="ipod-art" style="background:linear-gradient(135deg,hsl(${t.hue} 70% 62%),hsl(${(t.hue+50)%360} 65% 42%))"><span>${esc(t.title.slice(0,1))}</span></div><div class="ipod-meta"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div></div><div class="ipod-bar"><i style="transform:scaleX(${au.duration?au.currentTime/au.duration:0})"></i></div><div class="ipod-times"><span>${fmt(au.currentTime)}</span><span>-${fmt(Math.max(0,(au.duration||0)-au.currentTime))}</span></div></div>`
+        :'<div class="ipod-empty">No songs yet. Drop audio files on the iPod, or choose Add Music.</div>';
+    }else{const it=items(),o=Math.max(0,Math.min(d.sel-4,it.length-6));
+      b='<ul class="ipod-menu ipod-list">'+it.slice(o,o+6).map((e,i)=>`<li class="${o+i===d.sel?'on':''}"><span>${esc(e)}</span>${d.id!=='settings'?'<b>&rsaquo;</b>':''}</li>`).join('')+'</ul>'}
+    scr.innerHTML=`<div class="ipod-status"><span>${au.paused?'&#10074;&#10074;':'&#9654;'}</span><span>${title}</span><span class="ipod-batt"><i></i></span></div>${b}`;
+  }
+  const scroll=e=>{const d=cur();if(d.id==='now'){if(au.duration)au.currentTime=Math.max(0,Math.min(au.duration,au.currentTime+e*5))}else{const n=items().length;d.sel=Math.max(0,Math.min(n-1,d.sel+e))}render()};
+  const select=()=>{const d=cur();
+    if(d.id==='main'){const e=MAIN[d.sel];if(e==='Music')stack.push({id:'songs',sel:Math.max(0,idx)});else if(e==='Now Playing')stack.push({id:'now',sel:0});else if(e==='Shuffle Songs'){shuffle=true;if(tracks.length){load(Math.floor(Math.random()*tracks.length));play()}stack.push({id:'now',sel:0})}else if(e==='Add Music')file.click();else stack.push({id:'settings',sel:0})}
+    else if(d.id==='songs'){if(tracks.length){load(d.sel);play();stack.push({id:'now',sel:0})}}
+    else if(d.id==='settings'){if(d.sel===0)shuffle=!shuffle;else if(tracks[idx]){au.pause();au.removeAttribute('src');tracks.splice(idx,1);idx=0}}
+    else toggle();
+    render()};
+  const menu=()=>{if(stack.length>1)stack.pop();render()};
+  let lt=0;au.addEventListener('timeupdate',()=>{const t=performance.now();if(t-lt>240&&cur().id==='now'){lt=t;render()}});
+  for(const ev of['play','pause','loadedmetadata'])au.addEventListener(ev,render);
+  au.addEventListener('ended',()=>{if(shuffle||idx<tracks.length-1){next();play()}});
+  file.onchange=e=>{if(e.target.files)add(e.target.files);e.target.value=''};
+  root.addEventListener('dragover',e=>{e.preventDefault();root.classList.add('drop')});root.addEventListener('dragleave',()=>root.classList.remove('drop'));
+  root.addEventListener('drop',e=>{e.preventDefault();root.classList.remove('drop');add(e.dataTransfer.files)});
+  // ----- click wheel: turning it scrolls, a tap on a quarter is menu / next / play / previous
+  const ang=(cx,cy,e)=>Math.atan2(e.clientY-cy,e.clientX-cx)*180/Math.PI;let wd=null;
+  wheel.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.closest('.ipod-center'))return;wheel.setPointerCapture(e.pointerId);const b=wheel.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;wd={a:ang(cx,cy,e),acc:0,moved:0,cx,cy}});
+  wheel.addEventListener('pointermove',e=>{if(!wd)return;const a=ang(wd.cx,wd.cy,e);let d=a-wd.a;if(d>180)d-=360;if(d<-180)d+=360;wd.a=a;wd.acc+=d;wd.moved+=Math.abs(d);while(Math.abs(wd.acc)>=18){const k=Math.sign(wd.acc);wd.acc-=k*18;scroll(k)}});
+  wheel.addEventListener('pointerup',e=>{const t=wd;wd=null;if(!t||t.moved>8)return;const a=ang(t.cx,t.cy,e);if(a>-135&&a<-45)menu();else if(a>=-45&&a<=45)next();else if(a>45&&a<135)toggle();else prev();render()});
+  wheel.addEventListener('pointercancel',()=>{wd=null});
+  root.querySelector('.ipod-center').addEventListener('click',e=>{e.stopPropagation();select()});
+  // ----- the body as an object: it rests turned a little so its steel side shows, leans toward the pointer, and can be dragged round to see the back; it springs home on release
+  const REST=[7,-19];let rx=REST[0],ry=REST[1],vx=0,vy=0,tx=rx,ty=ry,raf=0,drag=null,last=0;
+  const put=()=>{body.style.transform=`rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;root.style.setProperty('--sweep',(50+(ry*2.2-rx*1.4)).toFixed(1)+'%');root.style.setProperty('--tilt',Math.min(1,Math.abs(rx)/30+Math.abs(ry)/40).toFixed(3))};
+  const step=t=>{const dt=Math.min(.033,(t-last)/1000||.016);last=t;const k=drag?260:120,c=drag?26:15;
+    for(let i=0;i<2;i++){vx+=((tx-rx)*k-vx*c)*dt/2;rx+=vx*dt/2;vy+=((ty-ry)*k-vy*c)*dt/2;ry+=vy*dt/2}
+    put();if(Math.abs(tx-rx)+Math.abs(ty-ry)+Math.abs(vx)+Math.abs(vy)>.02)raf=requestAnimationFrame(step);else{raf=0;rx=tx;ry=ty;put()}};
+  const wake=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(step)}};
+  put();
+  if(!reduce){
+    root.addEventListener('pointermove',e=>{if(wd)return;const b=root.getBoundingClientRect();
+      if(drag){tx=Math.max(-55,Math.min(55,drag.rx-(e.clientY-drag.y)*.45));ty=drag.ry+(e.clientX-drag.x)*.7}
+      else{tx=REST[0]-((e.clientY-b.top)/b.height-.5)*16;ty=REST[1]+((e.clientX-b.left)/b.width-.5)*22}wake()});
+    root.addEventListener('pointerdown',e=>{if(e.target.closest('.ipod-wheel'))return;root.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,rx,ry}});
+    const home=()=>{drag=null;tx=REST[0];ty=REST[1];wake()};
+    root.addEventListener('pointerup',home);root.addEventListener('pointercancel',home);root.addEventListener('pointerleave',()=>{if(!drag)home()});
+  }
+  render();
+}
 function colFill(){
   const G=$('c-gh');if(!G)return;const n=GH.levels.length;G.innerHTML='';
   for(let k=0;k<21;k++){const i=document.createElement('i');i.dataset.l=GH.levels[n-21+k];i.tabIndex=0;i.onclick=()=>i.classList.toggle('gem');i.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();i.classList.toggle('gem')}};G.appendChild(i)}
@@ -1463,7 +1600,7 @@ function setLook(v){
   lookUI();
   uploadGlass();inkName();printPage();save();thumbsSoon();
 }
-if(COL){document.body.classList.add('colp');colFill()}
+if(COL){document.body.classList.add('colp');colFill();podBuild()}
 function lookUI(){const d=$('look');if(!d)return;const on=g.look==='glass';d.querySelector('.sw').setAttribute('aria-checked',on);d.children[0].classList.toggle('on',!on);d.children[2].classList.toggle('on',on)}
 if(GEMS_ON){
   const d=document.createElement('div');d.id='look';
@@ -1512,7 +1649,19 @@ function fillProject(h){
     <div class="two" style="--i:4"><figure class="card"><div class="ui blank sm"></div><figcaption><b>FIG. 2</b>A detail of one component.</figcaption></figure>
       <figure class="card"><div class="ui blank sm"></div><figcaption><b>FIG. 3</b>A second detail, or a result.</figcaption></figure></div>`}
     <p class="t" style="--i:5">A closing paragraph for the outcome, with real numbers once they are in. Cards and paragraphs can keep going below; this column scrolls.</p>`;
+  if(COL&&glasses.length>1){ // the next gem, at the foot of the case study: a click opens that project
+    const nx=(h+1)%glasses.length,bt=document.createElement('button');bt.type='button';bt.className='nxt';bt.style.setProperty('--i',6);bt.setAttribute('aria-label','Next project: '+projName(nx));
+    bt.appendChild(gemThumb(nx));bt.insertAdjacentHTML('beforeend','<small>Next</small><strong></strong>');bt.lastChild.textContent=projName(nx);
+    bt.onclick=()=>{swapProject(nx);scrollTo({top:0,behavior:reduce?'auto':'smooth'})};$('p-body').appendChild(bt)}
   [...$('film').children].forEach((b,i)=>b.setAttribute('aria-current',i===h?'true':'false'));
+}
+// one piece photographed alone on bare paper, for the next gem button
+function gemThumb(i){
+  const G=glasses[i],tw=Math.min(300,cv.width),th=Math.round(tw*.72),c=document.createElement('canvas');c.width=tw;c.height=th;if(!G)return c;
+  const keep=[proj,view,viewAnim];proj=-1;viewAnim=null;
+  const b=bbox(G.pg),pad=Math.max(G.oh,0)+26,s=Math.max((b.w+2*pad)/tw,(b.h+2*pad)/th),vr=[b.x+b.w/2-tw*s/2,b.y+b.h/2-th*s/2,tw*s,th*s];
+  dOnly=i;draw(null,vr,tw,th);dOnly=null;c.getContext('2d').drawImage(cv,0,cv.height-th,tw,th,0,0,tw,th);
+  [proj,view,viewAnim]=keep;needFull=true;return c;
 }
 // the filmstrip: every piece photographed alone on bare paper, as a row of frames under the company name. A frame swaps the project in place.
 function filmstrip(){
@@ -1528,13 +1677,20 @@ function filmstrip(){
 }
 // the GitHub squares borrow the real emerald: the third piece photographed alone, used as the picture a square turns into
 function ghGem(){
-  const G=glasses[2],el=$('c-gh');if(!G||!el||!sceneReady||proj>=0||viewAnim)return;
-  const keep=[proj,view,viewAnim],tw=Math.min(200,cv.width),b=bbox(G.pg),pad=Math.max(G.oh,0)+10,s=Math.max(b.w+2*pad,b.h+2*pad)/tw,vr=[b.x+b.w/2-tw*s/2,b.y+b.h/2-tw*s/2,tw*s,tw*s];
-  const c=document.createElement('canvas');c.width=c.height=tw;dOnly=2;draw(null,vr,tw,tw);dOnly=null;const cx=c.getContext('2d');cx.drawImage(cv,0,cv.height-tw,tw,tw,0,0,tw,tw);
-  {const d=cx.getImageData(0,0,tw,tw),a=d.data,b=[a[0],a[1],a[2]];for(let i=0;i<a.length;i+=4){const df=Math.abs(a[i]-b[0])+Math.abs(a[i+1]-b[1])+Math.abs(a[i+2]-b[2]);a[i+3]=Math.min(255,df*9)}cx.putImageData(d,0,0)}
-  [proj,view,viewAnim]=keep;needFull=true;kick();
-  try{el.style.setProperty('--ghgem','url('+c.toDataURL('image/png')+')')}catch(e){}
+  // a square emerald is ray traced at ten depths, from a flat sliver to the full stone, into one strip of frames. A GitHub square plays the strip, so it really grows from flat to 3D
+  const el=$('c-gh');if(!el||!sceneReady||proj>=0||viewAnim||glasses.length<3)return;
+  const F=10,tw=128,keep=[proj,view,viewAnim],saved=glasses,th0=g.thick,ch0=g.cham,cx0=120,cy0=300,hs=33;
+  const sq=[[cx0-hs,cy0-hs],[cx0+hs,cy0-hs],[cx0+hs,cy0+hs],[cx0-hs,cy0+hs]],span=2*hs+30,vr=[cx0-span/2,cy0-span/2+3,span,span];
+  const strip=document.createElement('canvas');strip.width=tw*F;strip.height=tw;const sx=strip.getContext('2d');
+  noEtch=true;
+  try{for(let f=0;f<F;f++){const t=f/(F-1),e=t*t*(3-2*t);g.thick=.8+e*23;g.cham=Math.max(.3,Math.min(8.5,g.thick*.42));
+    const G=buildGlass(sq,0);if(!G)continue;G.panel=-99;G.pg=sq;G.oh=0;G.rest=[0,0];G.pose={tx:.02*e,ty:-.03*e,lift:e*2.5,vx:0,vy:0,vl:0};
+    glasses=[saved[0],saved[1],G];uploadGlass();dOnly=2;draw(null,vr,tw,tw);dOnly=null;sx.drawImage(cv,0,cv.height-tw,tw,tw,f*tw,0,tw,tw)}
+  }finally{g.thick=th0;g.cham=ch0;glasses=saved;noEtch=false;uploadGlass();[proj,view,viewAnim]=keep;needFull=true;kick()}
+  {const d=sx.getImageData(0,0,tw*F,tw),a=d.data,b=[a[0],a[1],a[2]];for(let i=0;i<a.length;i+=4){const df=Math.abs(a[i]-b[0])+Math.abs(a[i+1]-b[1])+Math.abs(a[i+2]-b[2]);a[i+3]=Math.min(255,df*10)}sx.putImageData(d,0,0)}
+  try{el.style.setProperty('--ghgem','url('+strip.toDataURL('image/png')+')')}catch(e){}
 }
+let noEtch=false;
 function swapProject(h){
   const G=glasses[h];if(!G||h===proj||proj<0||(viewAnim&&viewAnim.closing))return;
   proj=h;focus=h;glass=G;viewAnim=null;view=projView(G);hoverI=-1;G.pose.lift=26;G.pose.vl=0;   // the new piece drops onto the paper
@@ -1562,7 +1718,7 @@ function openProject(h){
   {const b=projView(G),c=[bb.x+bb.w/2,bb.y+bb.h/2],dx=(c[0]-b[0])/b[2]-c[0]/PW,dy=(c[1]-b[1])/b[3]-c[1]/PH,l=Math.hypot(dx,dy)||1;
   viewAnim={a:FULL(),b,c,d:[dx/l,dy/l],t0:performance.now(),dur:980};view=viewAnim.a}
   pressI=-1;tipAt(null,-1);
-  filmstrip();fillProject(h);const P=$('proj');
+  if(!COL)filmstrip();fillProject(h);const P=$('proj');
   P.classList.add('on');P.setAttribute('aria-hidden','false');$('p-body').scrollTop=0;cv.style.cursor='crosshair';
   if(COL){$('c-proj').appendChild($('p-body'));document.body.classList.add('pon');scrollTo({top:0,behavior:reduce?'auto':'smooth'})}
   needFull=true;kick();
