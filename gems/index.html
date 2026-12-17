@@ -166,14 +166,14 @@ body.colp #look span{font-size:10.5px;mix-blend-mode:normal}
 .col li b{font-weight:400;opacity:.55;font-variant-numeric:tabular-nums;white-space:nowrap}
 .col li b.tbc,.col li.tbc{opacity:.38}
 #c-gh{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:266px}
-#c-gh i{aspect-ratio:1;border-radius:5px;background:#2f9450;cursor:pointer;position:relative;transition:transform .45s cubic-bezier(.3,1.5,.5,1),border-radius .25s,box-shadow .3s}
+#c-gh i{aspect-ratio:1;border-radius:5px;background:#1fa348;cursor:pointer;position:relative;transition:transform .45s cubic-bezier(.3,1.5,.5,1),border-radius .25s,box-shadow .3s}
 /* a square under the cursor, or one that was clicked, is cut into a small emerald: a bright table, four bevels, a green cast on the paper */
-#c-gh i::after{content:"";position:absolute;inset:-46%;background:var(--ghgem,none) 0 0/1000% 100% no-repeat;opacity:0;transition:background-position .62s steps(9,end),opacity .16s .46s;pointer-events:none}
+#c-gh i::after{content:"";position:absolute;inset:-46%;background:var(--ghgem,none) 0 0/2000% 100% no-repeat;opacity:0;transition:background-position .5s steps(19,end),opacity .12s .38s;pointer-events:none}
 #c-gh i{transition:background-color .2s .42s,transform .6s cubic-bezier(.3,1.4,.5,1)}
 #c-gh i:hover,#c-gh i.gem,#c-gh i:focus-visible{opacity:1!important;outline:0;z-index:1;background-color:transparent!important;transform:translateY(-2px) scale(1.12);transition:background-color .2s,transform .6s cubic-bezier(.3,1.4,.5,1)}
-#c-gh i:hover::after,#c-gh i.gem::after,#c-gh i:focus-visible::after{opacity:1;background-position:100% 0;transition:background-position .62s steps(9,end),opacity .12s}
+#c-gh i:hover::after,#c-gh i.gem::after,#c-gh i:focus-visible::after{opacity:1;background-position:100% 0;transition:background-position .5s steps(19,end),opacity .1s}
 /* the more contributions that day, the deeper the stone */
-#c-gh i[data-l="0"]::after{filter:brightness(1.3) saturate(.45)}#c-gh i[data-l="1"]::after{filter:brightness(1.14) saturate(.8)}#c-gh i[data-l="3"]::after{filter:brightness(.8) saturate(1.1)}#c-gh i[data-l="4"]::after{filter:brightness(.62) saturate(1.2)}
+#c-gh i[data-l="0"]::after{filter:brightness(1.25) saturate(.6)}#c-gh i[data-l="1"]::after{filter:brightness(1.12) saturate(1)}#c-gh i[data-l="3"]::after{filter:brightness(.78) saturate(1.3)}#c-gh i[data-l="4"]::after{filter:brightness(.58) saturate(1.45)}
 #c-gh i[data-l="0"]{background:rgba(29,26,24,.07)}#c-gh i[data-l="1"]{opacity:.3}#c-gh i[data-l="2"]{opacity:.52}#c-gh i[data-l="3"]{opacity:.76}
 .col .note{margin:12px 0 0;font:500 10px/1.5 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.45}
 /* the iPod from the earlier portfolio, rebuilt without a framework: a stack of rounded layers in CSS 3D (steel back, anodised silver front), a lit screen and a working click wheel */
@@ -183,15 +183,20 @@ body.colp #look span{font-size:10.5px;mix-blend-mode:normal}
 .ipod-3d{position:absolute;inset:0;perspective:1300px}
 .ipod-body{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
 .ipod-slice{position:absolute;inset:0;backface-visibility:visible;background-image:linear-gradient(105deg,transparent calc(var(--sweep) - 14%),rgba(255,255,255,calc(var(--spec)*.9)) var(--sweep),transparent calc(var(--sweep) + 14%))}
-.ipod-slice.front{background-image:linear-gradient(105deg,transparent calc(var(--sweep) - 20%),rgba(255,255,255,.5) var(--sweep),transparent calc(var(--sweep) + 20%));box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08)}
+.ipod-slice.front{background-image:linear-gradient(105deg,transparent calc(var(--sweep) - 20%),rgba(255,255,255,.5) var(--sweep),transparent calc(var(--sweep) + 20%)),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,rgba(0,0,0,.03) 1px 2px);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.1),inset 0 0 0 1.5px rgba(255,255,255,.4)}
 .ipod-back{position:absolute;inset:0;backface-visibility:hidden;background:linear-gradient(115deg,transparent calc(var(--sweep) - 30%),rgba(255,255,255,var(--spec)) var(--sweep),transparent calc(var(--sweep) + 26%)),linear-gradient(172deg,#fdfdfe 0%,#e9ecef 16%,#b7bdc3 30%,#4b5157 44%,#2f3439 50%,#6f767d 58%,#d9dde1 72%,#f4f6f7 84%,#a9afb5 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),inset 0 -10px 30px rgba(0,0,0,.18)}
-.ipod-front{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden;outline:.75px solid rgba(18,20,23,.09);outline-offset:-.5px;
+.ipod-back{display:grid;place-content:center;justify-items:center;gap:1.6cqw}
+.ipod-back span{font:400 5.6cqw/1 "Hedvig Letters Serif",Georgia,serif;letter-spacing:-.04em;color:#3a3d42;opacity:.55;text-shadow:0 .5px 0 rgba(255,255,255,.7),0 -.5px 0 rgba(0,0,0,.35)}
+.ipod-back span.bk2{font:500 2.6cqw/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.5}
+.ipod-front{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden;outline:.75px solid rgba(18,20,23,.12);outline-offset:-.5px;
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,rgba(0,0,0,.022) 1px 2px),linear-gradient(160deg,#f4f5f7 0%,#dcdfe3 46%,#c3c7cd 100%);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
+/* a bright machined chamfer where the front meets the side, and a dark seam just inside it */
+.ipod-front::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),inset 0 0 0 1.6px rgba(0,0,0,.07),inset 0 -3px 4px rgba(0,0,0,.05)}
 .ipod-front::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;box-shadow:inset 0 1.5px 1px rgba(255,255,255,.95),inset 1px 0 1px rgba(255,255,255,.55),inset 0 -2px 3px rgba(0,0,0,.1),inset -1px 0 2px rgba(0,0,0,.06)}
 .ipod-gloss{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(150deg,rgba(255,255,255,calc(var(--gloss)*.85)) 0%,rgba(255,255,255,0) 38%),linear-gradient(105deg,transparent calc(var(--sweep) - 18%),rgba(255,255,255,calc(var(--tilt)*.4)) var(--sweep),transparent calc(var(--sweep) + 18%))}
 .ipod-floor{position:absolute;inset:6% 4% -3% 10%;z-index:-1;pointer-events:none;background:rgba(33,34,35,.3);filter:blur(15px);transform:translate(12px,14px)}
 .ipod-face{position:absolute;inset:0;z-index:1}
-.ipod-bezel{position:absolute;left:50%;transform:translateX(-50%);box-sizing:border-box;background:#202124;box-shadow:inset 0 1px 2px rgba(0,0,0,.5),0 .5px 0 rgba(255,255,255,.7)}
+.ipod-bezel{position:absolute;left:50%;transform:translateX(-50%);box-sizing:border-box;background:linear-gradient(160deg,#2c2d31,#101113 60%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 2px 4px rgba(0,0,0,.7),0 0 0 .75px rgba(0,0,0,.25),0 .5px 0 1px rgba(255,255,255,.75)}
 .ipod-screen{position:relative;width:100%;height:100%;overflow:hidden;color:#111;background:linear-gradient(180deg,#fff,var(--lcd));font:500 10px/1 -apple-system,"Helvetica Neue",Inter,sans-serif;letter-spacing:0}
 .ipod-screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 42%)}
 .ipod-status{display:flex;justify-content:space-between;align-items:center;height:15%;padding:0 6px;font-size:9.5px;font-weight:700;background:linear-gradient(#fdfdfd,#d8dde3);border-bottom:1px solid #a9b1ba}
@@ -216,12 +221,12 @@ body.colp #look span{font-size:10.5px;mix-blend-mode:normal}
 .ipod-bar i{display:block;height:100%;transform-origin:0 50%;background:linear-gradient(180deg,#89b9ea,var(--accent));transition:transform .25s linear}
 .ipod-times{display:flex;justify-content:space-between;font-size:8px;font-weight:600;color:#333;font-variant-numeric:tabular-nums}
 .ipod-empty{padding:9px;font-size:9.5px;line-height:1.35;color:#333}
-.ipod-wheel{position:absolute;left:50%;transform:translateX(-50%);display:grid;place-items:center;border-radius:50%;cursor:grab;touch-action:none;color:#8f949a;
-  background:radial-gradient(circle at 50% 32%,#fdfdfd,#eceef0 58%,#dcdfe2);box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -1px 2px rgba(0,0,0,.1),0 0 0 .5px rgba(0,0,0,.12),0 1px 0 rgba(255,255,255,.6)}
+.ipod-wheel{position:absolute;left:50%;transform:translateX(-50%);display:grid;place-items:center;border-radius:50%;cursor:grab;touch-action:none;color:#7d8288;
+  background:conic-gradient(from 20deg,rgba(255,255,255,.5),rgba(0,0,0,.035) 12%,rgba(255,255,255,.4) 27%,rgba(0,0,0,.03) 40%,rgba(255,255,255,.5) 52%,rgba(0,0,0,.035) 64%,rgba(255,255,255,.4) 77%,rgba(0,0,0,.03) 90%,rgba(255,255,255,.5)),radial-gradient(circle at 50% 32%,#fdfdfd,#eceef0 58%,#dcdfe2);box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1.5px 2.5px rgba(0,0,0,.12),inset 0 0 0 .5px rgba(0,0,0,.06),0 0 0 .5px rgba(0,0,0,.2),0 1px 0 .5px rgba(255,255,255,.7)}
 .ipod-wheel:active{cursor:grabbing}
 .ipod-wheel span{position:absolute;pointer-events:none;font:700 8px/1 -apple-system,"Helvetica Neue",Inter,sans-serif;letter-spacing:.08em}
 .ipod-wheel .w-menu{top:10%}.ipod-wheel .w-play{bottom:10%;letter-spacing:0;font-size:7px}.ipod-wheel .w-prev{left:9%;letter-spacing:0}.ipod-wheel .w-next{right:9%;letter-spacing:0}
-.ipod-center{border:0;padding:0;min-height:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 50% 28%,#e3e6ea,#b9bdc3);box-shadow:0 0 0 .5px rgba(0,0,0,.16),0 1px 2px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -2px 3px rgba(0,0,0,.08)}
+.ipod-center{border:0;padding:0;min-height:0;border-radius:50%;cursor:pointer;background:conic-gradient(from 30deg,#c9cdd3,#e6e8ec 14%,#b4b8be 30%,#dfe2e6 47%,#bfc3c9 64%,#e8eaee 80%,#c9cdd3);box-shadow:0 0 0 .5px rgba(0,0,0,.22),0 1px 1.5px rgba(0,0,0,.18),inset 0 1.5px 2.5px rgba(0,0,0,.16),inset 0 -1px 0 rgba(255,255,255,.95)}
 .ipod-center:hover{background:radial-gradient(circle at 50% 28%,#e3e6ea,#b9bdc3)}
 .ipod-center:active{filter:brightness(.95)}
 .ipod-mount{position:absolute;backface-visibility:visible}
@@ -1367,7 +1372,7 @@ function podBuild(){
   root.innerHTML=`<div class="ipod-floor" style="border-radius:${r}px"></div><div class="ipod-3d"><div class="ipod-body">${s}
     <div class="ipod-mount" style="left:${r}px;top:${H}px;width:${W-2*r}px;height:${T}px;transform-origin:top center;transform:translateZ(${T/2}px) rotateX(-90deg)"><div class="ipod-dock" style="width:${W*.34}px"><i></i></div></div>
     <div class="ipod-mount" style="left:${r}px;top:0;width:${W-2*r}px;height:${T}px;transform-origin:top center;transform:translateZ(${-T/2}px) rotateX(90deg)"><div class="ipod-hold" style="left:${W*.1}px;top:38%"><i></i></div><div class="ipod-jack" style="right:${W*.12}px;top:38%;width:${T*.42}px;height:${T*.42}px"></div></div>
-    <div class="ipod-back" style="border-radius:${r}px;transform:rotateY(180deg) translateZ(${T/2+.5}px)"></div>
+    <div class="ipod-back" style="border-radius:${r}px;transform:rotateY(180deg) translateZ(${T/2+.5}px)"><span class="bk1">Shaurya Narang</span><span class="bk2">shauryanarang.com</span></div>
     <div class="ipod-front" style="border-radius:${r}px;transform:translateZ(${T/2+.5}px)"><div class="ipod-gloss" style="border-radius:${r}px"></div>
       <div class="ipod-face"><div class="ipod-bezel" style="width:${x}px;height:${sh}px;top:${c0}px;border-radius:${br}px;padding:${pd}px"><div class="ipod-screen" style="border-radius:${Math.max(.75,br-pd)}px"></div></div>
       <div class="ipod-wheel" style="width:${wh}px;height:${wh}px;bottom:${W*.12}px" role="group" aria-label="Click wheel"><span class="w-menu">MENU</span><span class="w-play">&#9654;&#10074;&#10074;</span><span class="w-prev">&#9664;&#9664;</span><span class="w-next">&#9654;&#9654;</span>
@@ -1422,7 +1427,7 @@ function podBuild(){
   wheel.addEventListener('pointercancel',()=>{wd=null});
   root.querySelector('.ipod-center').addEventListener('click',e=>{e.stopPropagation();select()});
   // ----- the body as an object: it rests turned a little so its steel side shows, leans toward the pointer, and can be dragged round to see the back; it springs home on release
-  const REST=[7,-19];let rx=REST[0],ry=REST[1],vx=0,vy=0,tx=rx,ty=ry,raf=0,drag=null,last=0;
+  const REST=[0,0];let rx=REST[0],ry=REST[1],vx=0,vy=0,tx=rx,ty=ry,raf=0,drag=null,last=0;
   const put=()=>{body.style.transform=`rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;root.style.setProperty('--sweep',(50+(ry*2.2-rx*1.4)).toFixed(1)+'%');root.style.setProperty('--tilt',Math.min(1,Math.abs(rx)/30+Math.abs(ry)/40).toFixed(3))};
   const step=t=>{const dt=Math.min(.033,(t-last)/1000||.016);last=t;const k=drag?260:120,c=drag?26:15;
     for(let i=0;i<2;i++){vx+=((tx-rx)*k-vx*c)*dt/2;rx+=vx*dt/2;vy+=((ty-ry)*k-vy*c)*dt/2;ry+=vy*dt/2}
@@ -1701,7 +1706,7 @@ function filmstrip(){
 function ghGem(){
   // a square emerald is ray traced at ten depths, from a flat sliver to the full stone, into one strip of frames. A GitHub square plays the strip, so it really grows from flat to 3D
   const el=$('c-gh');if(!el||!sceneReady||proj>=0||viewAnim||glasses.length<3)return;
-  const F=10,tw=128,keep=[proj,view,viewAnim],saved=glasses,th0=g.thick,ch0=g.cham,cx0=120,cy0=300,hs=33;
+  const F=20,tw=128,keep=[proj,view,viewAnim],saved=glasses,th0=g.thick,ch0=g.cham,cx0=120,cy0=300,hs=33;
   const sq=[[cx0-hs,cy0-hs],[cx0+hs,cy0-hs],[cx0+hs,cy0+hs],[cx0-hs,cy0+hs]],span=2*hs+30,vr=[cx0-span/2,cy0-span/2+3,span,span];
   const strip=document.createElement('canvas');strip.width=tw*F;strip.height=tw;const sx=strip.getContext('2d');
   noEtch=true;
