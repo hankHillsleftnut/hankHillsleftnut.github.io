@@ -619,6 +619,12 @@ html.dark #c-stamp{mix-blend-mode:normal}
 .ipod[data-fin="I"]{--fe:#8e141c;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='208' height='347'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.9' numOctaves='2' seed='3'/%3E%3CfeColorMatrix values='0.34 0.34 0.34 0 -0.01 0.34 0.34 0.34 0 -0.01 0.34 0.34 0.34 0 -0.01 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");--f0:#f0554c;--f1:#cf2f2f;--f2:#a31a22;--ce:linear-gradient(180deg,#f36a60,#cc3232)}
 .ipod[data-fin="J"]{--fe:#aeb6c0;--grain:none;--ce:linear-gradient(180deg,#f7f9fb,#c5ccd5);--gl:0.25}
 .ipod[data-fin="J"] .ipod-front{background:linear-gradient(104deg,transparent calc(var(--sweep) - 9%),rgba(255,255,255,.85) var(--sweep),transparent calc(var(--sweep) + 12%)),radial-gradient(ellipse 240% 130% at 50% -65%,#f7fbff 0%,#dbe6f2 38%,#a7b6c8 61%,#eef4fa 71.5%,#fff 73.2%,#3a4048 74.6%,#5d646d 80%,#9aa2ab 90%,#c3c9d0 100%)}
+/* Next project flight */
+#nxold{z-index:0;pointer-events:none;overflow:hidden;will-change:transform,opacity}
+#nxold *{animation:none!important;transition:none!important}
+body.nxf #c-proj .pr>*{animation-duration:.42s;animation-timing-function:cubic-bezier(.2,.8,.2,1);animation-delay:calc(.26s + min(var(--i,0),5)*.06s)}
+body.nxf #proj.on .pl{transition-delay:.2s}
+body.nxf .stage{overflow:visible;z-index:6}
 /*BU0*/
 /* ---------- Bumble case study: live UI ---------- */
 #c-proj .pr .mono.k.tl{margin-top:0}
@@ -2473,10 +2479,40 @@ function layPon(){ // the case study begins 56px under the project header, whate
   if(!COL||!document.body.classList.contains('pon'))return;const pl=document.querySelector('#proj .pl');if(!pl)return;
   const s=$('stage').getBoundingClientRect(),p=pl.getBoundingClientRect();if(p.height)$('col').style.setProperty('--ponm',Math.round(p.bottom+56-s.bottom)+'px')}
 addEventListener('resize',()=>layPon());
+// Next project as one move: the page being left is held in a fixed layer and slides up and away, the gem that was
+// clicked at the foot grows and rises into the header on one curve (the live canvas, redrawn every frame), then the new text arrives.
+const NXE={move:'cubic-bezier(.22,1,.36,1)',out:'cubic-bezier(.4,0,1,1)',T:640};
+function nextFlight(h){
+  const G=glasses[h],B=document.body,cp=$('c-proj'),bt=cp.querySelector('.nxt'),th=bt&&bt.querySelector('canvas');
+  if(!G||!th){swapProject(h,true);scrollTo(0,0);layPon();return}
+  swapProject.busy=true;
+  const R0=th.getBoundingClientRect(),r=cp.getBoundingClientRect(),sr=cv.getBoundingClientRect();
+  const old=document.createElement('div');old.id='nxold';old.setAttribute('aria-hidden','true');
+  const cl=cp.cloneNode(true);cl.style.cssText+=`;display:block;position:absolute;margin:0;left:${r.left}px;top:${r.top}px;width:${r.width}px`;
+  const ca=cp.querySelectorAll('canvas'),cb=cl.querySelectorAll('canvas');let tc=null;
+  ca.forEach((c,i)=>{try{cb[i].getContext('2d').drawImage(c,0,0)}catch(e){}if(c===th)tc=cb[i]});
+  if(sr.bottom>0){const sn=document.createElement('canvas');sn.width=cv.width;sn.height=cv.height;try{sn.getContext('2d').drawImage(cv,0,0)}catch(e){}
+    sn.style.cssText=`position:absolute;left:${sr.left}px;top:${sr.top}px;width:${sr.width}px;height:${sr.height}px`;old.appendChild(sn)}
+  const wr=document.createElement('div');wr.className='col';wr.style.cssText='position:absolute;inset:0;width:auto;max-width:none;min-height:0;margin:0;padding:0;display:block;translate:none;transform:none';wr.appendChild(cl);old.appendChild(wr);
+  B.classList.add('swp','nxf');cv.style.visibility='hidden';
+  swapProject(h,true);cv.style.transition='none';cv.style.opacity=1;scrollTo(0,0);layPon();
+  {const st=$('stage'),q=st.getBoundingClientRect();old.style.cssText=`position:absolute;left:${-q.left}px;top:${-q.top}px;width:${innerWidth}px;height:${innerHeight}px`;st.insertBefore(old,$('xf'))}  // above the paper, under the gem
+  const cr=cv.getBoundingClientRect(),v=projView(G),b=bbox(G.pg);
+  const cx=cr.left+(b.x+b.w/2-v[0])/v[2]*cr.width,cy=cr.top+(b.y+b.h/2-v[1])/v[3]*cr.height,gw=b.w/v[2]*cr.width,gh=b.h/v[3]*cr.height;
+  const s0=Math.max(.05,Math.min(R0.width/gw,R0.height/gh)*.86),dx=R0.left+R0.width/2-cx,dy=R0.top+R0.height/2-cy;
+  let live=true,an=null,oa=null;const done=()=>{live=false;swapProject.busy=false;nextFlight.stop=null;cv.style.visibility='';cv.style.transformOrigin='';B.classList.remove('nxf');if(old.parentNode)old.remove();needFull=true;kick()};
+  nextFlight.stop=()=>{if(an)an.cancel();if(oa)oa.cancel();done()};
+  const spin=()=>{if(!live)return;kick();requestAnimationFrame(spin)};
+  requestAnimationFrame(()=>{if(!live)return;   // the new gem has been drawn by now: swap it in for the small one in the same frame
+    if(tc)tc.style.visibility='hidden';cv.style.visibility='';cv.style.transformOrigin=`${cx-cr.left}px ${cy-cr.top}px`;
+    an=cv.animate([{transform:`translate(${dx}px,${dy}px) scale(${s0})`},{transform:'translate(0,0) scale(1)'}],{duration:NXE.T,easing:NXE.move});
+    oa=old.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-14vh)',opacity:0}],{duration:300,easing:NXE.out,fill:'forwards'});
+    $('proj').querySelectorAll('.pl').forEach(e=>e.animate([{opacity:0,translate:'0 14px'},{opacity:0,translate:'0 14px',offset:.34},{opacity:1,translate:'0 0'}],{duration:NXE.T,easing:'cubic-bezier(.2,.8,.2,1)'}));
+    an.onfinish=done;spin()});
+}
 function swapProject(h,go){
   const G=glasses[h];if(!G||h===proj||proj<0||(viewAnim&&viewAnim.closing))return;
-  if(COL&&!reduce&&go!==true){if(swapProject.busy)return;swapProject.busy=true;const B=document.body;B.classList.add('lvp');cv.style.transition='opacity .15s ease-out';cv.style.opacity=0;
-    swapProject.t=setTimeout(()=>{swapProject.busy=false;B.classList.add('swp');swapProject(h,true);B.classList.remove('lvp');scrollTo(0,0);layPon()},150);return}
+  if(COL&&!reduce&&go!==true){if(swapProject.busy)return;nextFlight(h);return}
   proj=h;focus=h;glass=G;viewAnim=null;view=projView(G);hoverI=-1;G.pose.lift=18;G.pose.vl=0;if(!reduce){cv.style.transition='none';cv.style.opacity=0;cv.getBoundingClientRect();requestAnimationFrame(()=>requestAnimationFrame(()=>{cv.style.transition='opacity .3s ease-out';cv.style.opacity=1}))}   // the new piece drops onto the paper
   const P=$('proj');if(COL&&!reduce)fillProject(h);else{P.classList.remove('on');P.getBoundingClientRect();fillProject(h);P.classList.add('on')}$('p-body').scrollTop=0;if(COL){const c=$('c-proj');c.classList.add('sw0');c.getBoundingClientRect();c.classList.remove('sw0')}
   $('xf').style.transition='none';$('xf').style.opacity=0;needFull=true;kick();
@@ -2535,6 +2571,7 @@ function openProject(h){
   needFull=true;kick();
 }
 function closeProject(now){ // the piece flies back to its place while the page fades in under it; now = skip the flight
+  if(nextFlight.stop)nextFlight.stop();
   if(proj<0||(viewAnim&&viewAnim.closing&&now!==true))return;
   const P=$('proj'),xf=$('xf'),G=glasses[proj];P.classList.remove('on');P.setAttribute('aria-hidden','true');hoverI=-1;
   clearTimeout(openProject.t);clearTimeout(swapProject.t);swapProject.busy=false;cv.style.opacity=1;const fin=()=>{const B=document.body;B.classList.remove('pon','lv','lvp','swp');scrollTo({top:0,behavior:reduce||scrollY>innerHeight*.6?'auto':'smooth'});if(now!==true&&!reduce){B.classList.add('ret');clearTimeout(closeProject.t);closeProject.t=setTimeout(()=>B.classList.remove('ret'),450)}};clearTimeout(closeProject.t2);if(COL){if(now===true||reduce||!document.body.classList.contains('pon'))fin();else{document.body.classList.add('lvp');closeProject.t2=setTimeout(fin,150)}}
