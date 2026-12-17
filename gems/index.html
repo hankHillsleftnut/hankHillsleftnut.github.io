@@ -411,8 +411,8 @@ body.colp.pon .col{margin-top:-16.5%}
 /* ---------- layout, after Jakub Krehel's better-layout ---------- */
 /* one pair of edges at every width: the gem frame is always exactly as wide as the text column, so gems, name, lists and case study share a left and a right edge */
 body.colp .sheet{overflow-x:clip}
-body.colp .stage{width:calc(min(600px,max(45.8%,min(100% - 40px,520px)))/.458);margin-left:calc((100% - min(600px,max(45.8%,min(100% - 40px,520px)))/.458)/2)}
-body.colp .col{width:min(600px,max(45.8%,min(100% - 40px,520px)))}
+body.colp .stage{width:calc(min(max(520px,60vh),max(45.8%,min(100% - 40px,520px)))/.458);margin-left:calc((100% - min(max(520px,60vh),max(45.8%,min(100% - 40px,520px)))/.458)/2)}
+body.colp .col{width:min(max(520px,60vh),max(45.8%,min(100% - 40px,520px)))}
 body.colp #back{left:27.1%;transform:none}
 body.colp .pl{width:45.8cqw}
 /* the case study starts a fixed distance under the project header, measured, at every width */
@@ -469,10 +469,10 @@ body.colp .col,#c-proj,#tip,#ctip{font-kerning:normal;font-feature-settings:"ker
 #c-gh i:hover::after,#c-gh i.gem::after,#c-gh i:focus-visible::after{transition:opacity .08s ease-out,background-position .3s steps(31,end)}
 /* the iPod stands in the empty area to the right of the column, at the foot of the page */
 body.colp .sheet{position:relative;overflow:clip}body.colp .podsec{z-index:2}
-@media(min-width:1100px){body.colp:not(.pon) .podsec{position:absolute;margin:0;padding:0;bottom:56px;right:max(28px,calc((100% - min(600px,max(45.8%,520px)))/4 - 105px))}}
+@media(min-width:1100px){body.colp:not(.pon) .podsec{position:absolute;margin:0;padding:0;bottom:56px;right:max(28px,calc((100% - min(max(520px,60vh),max(45.8%,520px)))/4 - 105px))}}
 @media(prefers-reduced-motion:reduce){#c-name{filter:none}}
 /* the name sits closer to the gems: 44px from the frame to the stamp at every width */
-body.colp:not(.pon) .col{margin-top:calc(57px - min(600px,max(45.8%,min(100% - 40px,520px)))*.1873)}
+body.colp:not(.pon) .col{margin-top:calc(57px - min(max(520px,60vh),max(45.8%,min(100% - 40px,520px)))*.1873)}
 /* gem hover tag: a miniature of the stone before the number */
 #tip{display:flex;align-items:center;gap:7px}#tip .mg{width:26px;height:19px;object-fit:cover;mix-blend-mode:multiply;margin:-4px -2px -4px -4px}#tip b,#tip i{margin:0}
 /* footer options (temporary chooser) */
