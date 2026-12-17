@@ -402,6 +402,12 @@ body.colp.pon .col{margin-top:-16.5%}
 #c-proj .stats{margin:14px 0 24px}
 #c-proj .card.pay1{margin-top:0}
 #c-proj .nxt{margin-top:72px;padding-top:28px}
+/* hover glints: small four point stars that open, turn a little and close, one after another, then rest */
+#spark{position:absolute;inset:0;z-index:4;pointer-events:none}
+#spark i{position:absolute;width:var(--s,12px);height:var(--s,12px);margin:calc(var(--s,12px)/-2) 0 0 calc(var(--s,12px)/-2);opacity:0;animation:glint 3.2s cubic-bezier(.2,0,0,1) infinite;filter:drop-shadow(0 0 3px rgba(255,255,255,.9))}
+#spark svg{display:block;width:100%;height:100%;fill:#fff}
+@keyframes glint{0%{opacity:0;transform:scale(.25) rotate(-20deg)}9%{opacity:.95;transform:scale(1) rotate(0)}22%{opacity:0;transform:scale(.25) rotate(25deg)}100%{opacity:0;transform:scale(.25) rotate(25deg)}}
+@media(prefers-reduced-motion:reduce){#spark{display:none}}
 .study{display:none}body{background:var(--paper)}.sheet{max-width:none;box-shadow:none}
 </style>
 </head>
@@ -940,10 +946,12 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
   if(frosted){
     // etching: the mark is cut a little into the face. Its floor takes the opposite finish to the face around it
     // (ground matt in polished glass, polished in frosted glass) and its cut walls lean, so they catch the light
-    vec2 eu=(p.xy+uBnd[G].xy)/uPage,ed=vec2(.45)/uPage;
-    float et=texture(uEtch,eu).r;
-    vec2 eg=vec2(texture(uEtch,eu+vec2(ed.x,0.)).r-texture(uEtch,eu-vec2(ed.x,0.)).r,texture(uEtch,eu+vec2(0.,ed.y)).r-texture(uEtch,eu-vec2(0.,ed.y)).r);
-    float fq=mix(uFrost,uFrost>.12?.015:.2,et);
+    vec2 eu=(p.xy+uBnd[G].xy)/uPage,ed=vec2(.85)/uPage;
+    // the depth and its slope are read over a small neighbourhood, so grain in the artwork does not sparkle and the cut walls stay smooth
+    float e1=texture(uEtch,eu+vec2(ed.x,0.)).r,e2=texture(uEtch,eu-vec2(ed.x,0.)).r,e3=texture(uEtch,eu+vec2(0.,ed.y)).r,e4=texture(uEtch,eu-vec2(0.,ed.y)).r;
+    float et=smoothstep(.06,.9,(texture(uEtch,eu).r*2.+e1+e2+e3+e4)/6.);
+    vec2 eg=vec2(e1-e2,e3-e4)*.62;
+    float fq=mix(uFrost,uFrost>.12?.015:.07,et);
     float fr=min(fq*2.5,1.);
     float g=vnoise(p.xy*1.7)*.6+vnoise(p.xy*5.3)*.4;
     vec3 nn=normalize(n+vec3((vec2(vnoise(p.xy*3.1+7.),vnoise(p.xy*3.1+19.))-.5)*.1*fr+eg*mix(.3,.55,min(uFrost*8.,1.))*uEtchK,0.));
@@ -1869,8 +1877,21 @@ function swapProject(h){
   $('xf').style.transition='none';$('xf').style.opacity=0;needFull=true;kick();
 }
 // a printed tag that follows the cursor over a piece and names its project
+// a quiet glint or two on the edges of the piece under the cursor
+let sparkH=-2;
+function sparkAt(h){
+  if(h===sparkH)return;sparkH=h;
+  let S=$('spark');if(!S){S=document.createElement('div');S.id='spark';S.setAttribute('aria-hidden','true');$('stage').appendChild(S)}
+  S.innerHTML='';if(h<0||reduce||!glasses[h])return;
+  const pg=glasses[h].pg,r=$('stage').getBoundingClientRect(),n=pg.length,star='<svg viewBox="0 0 24 24"><path d="M12 0c.9 7.6 3.5 10.900 12 12-8.500 1.100-11.100 4.400-12 12-.9-7.600-3.500-10.900-12-12 8.500-1.100 11.100-4.400 12-12z"/></svg>';
+  let sd=(h+1)*7919;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const cy=pg.reduce((s,q)=>s+q[1],0)/n,up=[];for(let i=0;i<n;i++)if((pg[i][1]+pg[(i+1)%n][1])/2<cy)up.push(i);
+  for(let k=0;k<3;k++){const i=up.length?up[Math.floor(rnd()*up.length)]:Math.floor(rnd()*n),a=pg[i],b=pg[(i+1)%n],t=.15+rnd()*.7,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
+    const s=document.createElement('i');s.innerHTML=star;s.style.left=(x/PW*r.width)+'px';s.style.top=(y/PH*r.height)+'px';s.style.setProperty('--s',(9+rnd()*7).toFixed(1)+'px');s.style.animationDelay=(.12+k*.55+rnd()*.3).toFixed(2)+'s';S.appendChild(s)}
+}
 function tipAt(e,h){
   const T=$('tip');if(!T)return;
+  sparkAt(!e||proj>=0||!PROJECT_ON?-1:h);
   if(!e||h<0||proj>=0||!PROJECT_ON){T.classList.remove('on');return}
   const r=$('stage').getBoundingClientRect();T.style.transform=`translate(${Math.round(e.clientX-r.left+16)}px,${Math.round(e.clientY-r.top+18)}px)`;
   if(T.dataset.h!==String(h)){T.dataset.h=h;T.innerHTML=`<b>${String(h+1).padStart(2,'0')}</b>${projName(h)}<i>Open</i>`}
