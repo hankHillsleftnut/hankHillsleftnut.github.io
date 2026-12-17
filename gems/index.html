@@ -65,7 +65,7 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
   pointer-events:auto;mix-blend-mode:multiply;display:grid;place-items:center;transition:transform .5s cubic-bezier(.2,.9,.25,1.2),opacity .3s;transform:rotate(-8deg)}
 #back svg{width:max(4.4cqw,34px);height:max(4.4cqw,34px);overflow:visible;filter:url(#inkf)}
 #back:hover{background:none;transform:rotate(-14deg) scale(1.06)}#back:active{transform:rotate(-8deg) scale(.94)}
-.pl{position:absolute;left:5.6cqw;top:58%;width:23cqw;mix-blend-mode:multiply}
+.pl{position:absolute;left:5.6cqw;top:53%;width:23cqw;mix-blend-mode:multiply}
 .pl h2{font:400 max(3.3cqw,22px)/.98 var(--serif);letter-spacing:-.055em;margin:.7cqw 0 .8cqw;filter:url(#inkf)}
 .pr{position:absolute;left:32cqw;right:0;top:0;bottom:0;padding:6cqw 5.6cqw 6cqw 0;overflow-y:auto;pointer-events:auto;scrollbar-width:thin;scrollbar-color:rgba(195,52,46,.35) transparent;
   -webkit-mask-image:linear-gradient(#0000,#000 5cqw,#000 calc(100% - 5cqw),#0000);mask-image:linear-gradient(#0000,#000 5cqw,#000 calc(100% - 5cqw),#0000)}
@@ -107,6 +107,18 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
 .ui .stat .n{width:46%;height:4.4cqw;border-radius:.7cqw;background:#1b1b1f}
 .ui .stat .l{height:.9cqw;border-radius:1cqw;background:#e6e3e0}.ui .stat .l+.l{width:70%}
 .ui .stat .btn{height:3.5cqw;border-radius:1cqw;background:var(--gem);margin-top:.4cqw}
+#film{position:absolute;left:5.6cqw;bottom:5.4cqw;width:22.5cqw;display:grid;grid-template-columns:repeat(4,1fr);gap:.55cqw;pointer-events:auto;opacity:0}
+#proj.on #film{opacity:1;transition:opacity .6s .85s}
+#film button{position:relative;min-height:0;padding:0;border:0;border-radius:.5cqw;background:#fff;overflow:hidden;box-shadow:0 0 0 1px rgba(40,30,25,.14),0 .3cqw .7cqw -.2cqw rgba(40,30,25,.25);transition:transform .45s cubic-bezier(.2,1.3,.4,1),box-shadow .3s}
+#film button canvas{display:block;width:100%;height:auto}
+#film button span{position:absolute;left:.4cqw;top:.3cqw;font:500 max(.62cqw,8px)/1 "JetBrains Mono",monospace;letter-spacing:.06em;color:#1d1a18;opacity:.55}
+#film button:hover{background:#fff;transform:translateY(-.35cqw) rotate(-1.5deg)}
+#film button[aria-current=true]{box-shadow:0 0 0 max(.16cqw,1.5px) #1d1a18,0 .4cqw .9cqw -.2cqw rgba(40,30,25,.35)}
+#tip{position:absolute;left:0;top:0;z-index:5;pointer-events:none;display:flex;align-items:baseline;gap:.7em;white-space:nowrap;padding:.5em .85em .55em;border-radius:99px;background:#fff;color:#1d1a18;
+  font:400 max(1.25cqw,13px)/1 "Hedvig Letters Serif",Georgia,serif;letter-spacing:-.02em;box-shadow:0 0 0 1px rgba(40,30,25,.1),0 .5cqw 1.2cqw -.3cqw rgba(40,30,25,.35);opacity:0;transition:opacity .18s}
+#tip.on{opacity:1}
+#tip b,#tip i{font:500 max(.7cqw,9px)/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;font-style:normal;opacity:.55}
+#tip i{color:#d63662;opacity:1}
 #look{position:absolute;left:7.6cqw;top:78%;z-index:3;display:flex;align-items:center;gap:max(1cqw,9px);transition:opacity .3s;--h:max(3cqw,30px);--w:calc(var(--h)*2.15);--k:calc(var(--h)*1.12)}
 #proj.on~#look{opacity:0;pointer-events:none}
 #look span{font:500 max(.86cqw,10px)/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;color:#1d1a18;mix-blend-mode:multiply;cursor:pointer;opacity:.4;transition:opacity .3s;user-select:none}
@@ -126,7 +138,7 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
   box-shadow:0 calc(var(--h)*.1) calc(var(--h)*.14) rgba(20,30,30,.42),0 0 0 .5px rgba(40,70,70,.45),inset 0 calc(var(--h)*.05) calc(var(--h)*.04) #fff,inset 0 calc(var(--h)*-.09) calc(var(--h)*.1) rgba(40,90,90,.35)}
 .sw:active i{filter:brightness(.94)}
 @media(prefers-reduced-motion:reduce){#proj.on .pr>*,#proj.on .pl,#back,.card .ui,.sw i{transition:none}}
-/* website version: the sheet fills the window and the study tools are hidden */
+/* page only: the sheet fills the window and the study tools are hidden */
 .study{display:none}body{background:var(--paper)}.sheet{max-width:none;box-shadow:none}
 </style>
 </head>
@@ -140,6 +152,7 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
     <div id="proj" aria-hidden="true">
       <button id="back" type="button" aria-label="Back to all projects"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="20.5" stroke-width="2.6"/><circle cx="24" cy="24" r="16.6" stroke-width=".9" stroke-dasharray="1.4 2.6"/><path d="M33 24H16M22.5 17.2 15.6 24l6.9 6.8" stroke-width="3"/></svg></button>
       <div class="pl"><p class="mono" id="p-no"></p><h2 id="p-co"></h2><p class="mono" id="p-meta"></p></div>
+      <div id="film" role="group" aria-label="Projects"></div>
       <div class="pr" id="p-body" tabindex="-1"></div>
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="inkf" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="9" result="g"/><feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.62" result="h"/><feComposite in="d" in2="h" operator="in"/></filter><filter id="inkb" x="-2%" y="-10%" width="104%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".7" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="3" result="g"/><feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.42" result="h"/><feComposite in="d" in2="h" operator="in"/></filter></svg>
@@ -857,7 +870,7 @@ function rebuildGlass(){
   list.forEach(G=>{const a=G.panel*2.4+.6;G.rest=G.panel===home?[.03,-.022]:[Math.cos(a)*.024,Math.sin(a)*.024];
     G.pose=old.get(G.panel)||{tx:G.rest[0],ty:G.rest[1],lift:0,vx:0,vy:0,vl:0}});
   glasses=list;focus=Math.max(0,glasses.findIndex(G=>G.panel===panel));glass=glasses[focus]||null;if(glass)panel=glass.panel;
-  uploadGlass();needFull=true;
+  uploadGlass();needFull=true;if(typeof projList==='function'&&PROJECT_ON)projList();
 }
 
 /* ---------- pose: where a piece is and how it leans ---------- */
@@ -884,7 +897,7 @@ function poseAt(s){
 /* ---------- WebGL ---------- */
 const cv=$('gl');
 const gl=cv.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
-let paperTex=null,proj=-1,view=null,viewAnim=null,dOnly=null,dSkip=-1;
+let pressI=-1,paperTex=null,proj=-1,view=null,viewAnim=null,dOnly=null,dSkip=-1;
 let U={},sceneTex=null,planeTex=null,gridTex=null,inkTex=null,tpu=2;
 const gridData=new Uint8Array(64*64),VAL=[36,128,182,224,255];
 function initGL(){
@@ -1181,7 +1194,8 @@ function tick(now){
   glasses.forEach((G,i)=>{
     const p=G.pose;
     if(mode==='frames'&&i===focus){p.tx=cur.tx;p.ty=cur.ty;p.lift=cur.lift;p.vx=p.vy=p.vl=0;dirty.push(G);return}
-    const fly=viewAnim&&i===proj,on=!fly&&mode==='live'&&i===hoverI,[ttx,tty]=on?tiltToward(G,ptr[0],ptr[1],1):G.rest,tl=fly?16:on?10:0;
+    const fly=viewAnim&&i===proj,press=!fly&&i===pressI,on=!fly&&mode==='live'&&i===hoverI,tl=fly?16:press?1.5:on?(PROJECT_ON&&proj<0?13:10):0;
+    const[ttx,tty]=fly?tiltToward(G,G.C[0]+viewAnim.d[0]*G.maxR,G.C[1]+viewAnim.d[1]*G.maxR,.75):press?[0,0]:on?tiltToward(G,ptr[0],ptr[1],1):G.rest;
     const far=Math.abs(ttx-p.tx)+Math.abs(tty-p.ty)+Math.abs(p.vx)+Math.abs(p.vy)>2e-4||Math.abs(tl-p.lift)+Math.abs(p.vl)>.01;
     if(!far)return;
     dirty.push(G);
@@ -1251,9 +1265,9 @@ function toPage(e){const r=cv.getBoundingClientRect(),v=VIEW();return[v[0]+(e.cl
 cv.addEventListener('pointermove',e=>{
   const p=toPage(e),h=glassAt(p);
   if(mode==='frames'){if(h<0||playing)return;mode='live'}
-  ptr=p;hoverI=h;cv.style.cursor=h>=0?'pointer':'crosshair';kick();
+  ptr=p;hoverI=h;cv.style.cursor=h>=0?'pointer':'crosshair';tipAt(e,h);kick();
 });
-cv.addEventListener('pointerdown',e=>{const p=toPage(e),h=glassAt(p);if(h>=0){mode='live';playing=false;ptr=p;hoverI=h;kick()}});
+cv.addEventListener('pointerdown',e=>{const p=toPage(e),h=glassAt(p);if(h>=0){mode='live';playing=false;ptr=p;hoverI=h;if(PROJECT_ON&&proj<0)pressI=h;kick()}});
 cv.addEventListener('click',e=>{
   if(proj>=0)return;
   const p=toPage(e),h=glassAt(p);
@@ -1267,9 +1281,9 @@ cv.addEventListener('dblclick',e=>{
   const h=glassAt(toPage(e));if(h<0||glasses.length<2)return;
   glassSet=glassSet.filter(i=>i!==glasses[h].panel);hoverI=-1;rebuildGlass();save();thumbsSoon();kick();
 });
-const leave=()=>{hoverI=-1;kick()};
+const leave=()=>{hoverI=-1;pressI=-1;tipAt(null,-1);kick()};
 cv.addEventListener('pointerleave',leave);cv.addEventListener('pointercancel',leave);
-cv.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')leave()});
+cv.addEventListener('pointerup',e=>{pressI=-1;kick();if(e.pointerType!=='mouse')leave()});
 
 /* ---------- project view: click a gem and it glides to the left of a bare sheet, its case study at the right ---------- */
 const PROJECT_ON=GEMS_ON;
@@ -1303,17 +1317,8 @@ function projView(G){ // the page rectangle that puts this piece in the left col
   const z=Math.max(1.7,Math.min(4,Math.max(bw/(.215*PW),bh/(.27*PH)))),W=PW*z,H=PH*z; // always smaller than it lay on the page
   return[b.x+b.w/2-.165*W,b.y+b.h/2-.36*H,W,H];
 }
-function openProject(h){
-  const G=glasses[h];if(!G||proj>=0||!sceneReady)return;
-  // three layers: bare paper at the bottom, the page without this piece above it (it fades away), and this canvas on top holding only the piece
-  sizeCanvas();const w=cv.width,hh=cv.height;
-  dOnly=-2;draw(null,FULL(),w,hh);grab('pp');dOnly=null;
-  dSkip=h;draw(null,FULL(),w,hh);const xf=grab('xf');dSkip=-1;
-  xf.style.transition='none';xf.style.opacity=1;xf.getBoundingClientRect();
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{xf.style.transition=reduce?'none':'opacity .7s cubic-bezier(.4,0,.2,1) .08s';xf.style.opacity=0}));
-  proj=h;focus=h;glass=G;mode='live';playing=false;hoverI=-1;
-  const bb=bbox(G.pg);
-  viewAnim={a:FULL(),b:projView(G),c:[bb.x+bb.w/2,bb.y+bb.h/2],t0:performance.now(),dur:980};view=viewAnim.a;
+const projName=h=>PROJECTS[h]||'Project';
+function fillProject(h){
   const gem=g.look==='glass'?{n:'glass'}:GEMS[h%GEMS.length],n=String(h+1).padStart(2,'0'),tot=String(glasses.length).padStart(2,'0'),name=PROJECTS[h]||'Project';
   const P=$('proj');P.style.setProperty('--gem',GEMCSS[gem.n]);
   $('p-no').textContent=`${n} / ${tot}  ${gem.n}`;$('p-co').textContent=name;$('p-meta').innerHTML='Role goes here<br>Years go here';
@@ -1325,6 +1330,48 @@ function openProject(h){
     <div class="two" style="--i:4"><figure class="card"><div class="ui blank sm"></div><figcaption><b>FIG. 2</b>A detail of one component.</figcaption></figure>
       <figure class="card"><div class="ui blank sm"></div><figcaption><b>FIG. 3</b>A second detail, or a result.</figcaption></figure></div>
     <p class="t" style="--i:5">A closing paragraph for the outcome, with real numbers once they are in. Cards and paragraphs can keep going below; this column scrolls.</p>`;
+  [...$('film').children].forEach((b,i)=>b.setAttribute('aria-current',i===h?'true':'false'));
+}
+// the filmstrip: every piece photographed alone on bare paper, as a row of frames under the company name. A frame swaps the project in place.
+function filmstrip(){
+  const F=$('film');F.innerHTML='';const keep=[proj,view,viewAnim];proj=-1;viewAnim=null;
+  const tw=Math.min(220,cv.width),th=Math.round(tw*.72);
+  glasses.forEach((G,i)=>{
+    const b=bbox(G.pg),pad=Math.max(G.oh,0)+26,s=Math.max((b.w+2*pad)/tw,(b.h+2*pad)/th),vr=[b.x+b.w/2-tw*s/2,b.y+b.h/2-th*s/2,tw*s,th*s];
+    const bt=document.createElement('button');bt.type='button';bt.setAttribute('aria-label','Open '+projName(i));
+    bt.innerHTML=`<canvas width="${tw}" height="${th}"></canvas><span>${String(i+1).padStart(2,'0')}</span>`;
+    dOnly=i;draw(null,vr,tw,th);dOnly=null;bt.firstChild.getContext('2d').drawImage(cv,0,cv.height-th,tw,th,0,0,tw,th);
+    bt.onclick=()=>swapProject(i);F.appendChild(bt)});
+  [proj,view,viewAnim]=keep;needFull=true;
+}
+function swapProject(h){
+  const G=glasses[h];if(!G||h===proj||proj<0||(viewAnim&&viewAnim.closing))return;
+  proj=h;focus=h;glass=G;viewAnim=null;view=projView(G);hoverI=-1;G.pose.lift=26;G.pose.vl=0;   // the new piece drops onto the paper
+  const P=$('proj');P.classList.remove('on');P.getBoundingClientRect();fillProject(h);P.classList.add('on');$('p-body').scrollTop=0;
+  $('xf').style.transition='none';$('xf').style.opacity=0;needFull=true;kick();
+}
+// a printed tag that follows the cursor over a piece and names its project
+function tipAt(e,h){
+  const T=$('tip');if(!T)return;
+  if(!e||h<0||proj>=0||!PROJECT_ON){T.classList.remove('on');return}
+  const r=$('stage').getBoundingClientRect();T.style.transform=`translate(${Math.round(e.clientX-r.left+16)}px,${Math.round(e.clientY-r.top+18)}px)`;
+  if(T.dataset.h!==String(h)){T.dataset.h=h;T.innerHTML=`<b>${String(h+1).padStart(2,'0')}</b>${projName(h)}<i>Open</i>`}
+  T.classList.add('on');
+}
+function openProject(h){
+  const G=glasses[h];if(!G||proj>=0||!sceneReady)return;
+  // three layers: bare paper at the bottom, the page without this piece above it (it fades away), and this canvas on top holding only the piece
+  sizeCanvas();const w=cv.width,hh=cv.height;
+  dOnly=-2;draw(null,FULL(),w,hh);grab('pp');dOnly=null;
+  dSkip=h;draw(null,FULL(),w,hh);const xf=grab('xf');dSkip=-1;
+  xf.style.transition='none';xf.style.opacity=1;xf.getBoundingClientRect();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{xf.style.transition=reduce?'none':'opacity .7s cubic-bezier(.4,0,.2,1) .08s';xf.style.opacity=0}));
+  proj=h;focus=h;glass=G;mode='live';playing=false;hoverI=-1;
+  const bb=bbox(G.pg);
+  {const b=projView(G),c=[bb.x+bb.w/2,bb.y+bb.h/2],dx=(c[0]-b[0])/b[2]-c[0]/PW,dy=(c[1]-b[1])/b[3]-c[1]/PH,l=Math.hypot(dx,dy)||1;
+  viewAnim={a:FULL(),b,c,d:[dx/l,dy/l],t0:performance.now(),dur:980};view=viewAnim.a}
+  pressI=-1;tipAt(null,-1);
+  filmstrip();fillProject(h);const P=$('proj');
   P.classList.add('on');P.setAttribute('aria-hidden','false');$('p-body').scrollTop=0;cv.style.cursor='crosshair';
   needFull=true;kick();
 }
@@ -1333,11 +1380,17 @@ function closeProject(now){ // the piece flies back to its place while the page 
   const P=$('proj'),xf=$('xf'),G=glasses[proj];P.classList.remove('on');P.setAttribute('aria-hidden','true');hoverI=-1;
   if(now===true||reduce||!sceneReady||!G||xf.width!==cv.width){proj=-1;view=null;viewAnim=null;xf.style.transition='none';xf.style.opacity=0;needFull=true;kick();return}
   const bb=bbox(G.pg);
-  viewAnim={a:VIEW().slice(),b:FULL(),c:[bb.x+bb.w/2,bb.y+bb.h/2],t0:performance.now(),dur:820,closing:true};
+  {const a=VIEW().slice(),c=[bb.x+bb.w/2,bb.y+bb.h/2],dx=c[0]/PW-(c[0]-a[0])/a[2],dy=c[1]/PH-(c[1]-a[1])/a[3],l=Math.hypot(dx,dy)||1;
+  viewAnim={a,b:FULL(),c,d:[dx/l,dy/l],t0:performance.now(),dur:820,closing:true}}
   xf.style.transition='opacity .6s cubic-bezier(.4,0,.2,1) .15s';xf.style.opacity=1;
   needFull=true;kick();
 }
 $('back').onclick=()=>closeProject();
+if(PROJECT_ON){const t=document.createElement('div');t.id='tip';t.setAttribute('aria-hidden','true');$('stage').appendChild(t);
+  // keyboard: the pieces are also a list of buttons for Tab and Enter
+  const pl=document.createElement('div');pl.id='plist';pl.className='vh';$('stage').appendChild(pl)}
+function projList(){const pl=$('plist');if(!pl)return;pl.innerHTML='';glasses.forEach((G,i)=>{const b=document.createElement('button');b.type='button';b.textContent='Open '+projName(i)+' case study';
+  b.onfocus=()=>{if(proj>=0)return;mode='live';ptr=[G.C[0],G.C[1]];hoverI=i;kick()};b.onblur=()=>{if(hoverI===i){hoverI=-1;kick()}};b.onclick=()=>openProject(i);pl.appendChild(b)})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&proj>=0)closeProject()});
 
 /* ---------- controls ---------- */
