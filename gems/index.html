@@ -1368,8 +1368,10 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
     #define ED(u) (clamp((texture(uEtch,u).r-.2)*2.4,0.,1.)*uEtOn)
     float e1=ED(eu+vec2(ed.x,0.)),e2=ED(eu-vec2(ed.x,0.)),e3=ED(eu+vec2(0.,ed.y)),e4=ED(eu-vec2(0.,ed.y));
     float et=ED(eu);
-    vec2 eg=vec2(e1-e2,e3-e4)*1.7;eg*=min(1.,.62/max(length(eg),1e-4));
-    float fq=mix(uFrost,uFrost>.12?.015:.07,et);
+    vec2 eg=vec2(e1-e2,e3-e4)*1.9;eg*=min(1.,.62/max(length(eg),1e-4));
+    // the wall nearest the light throws a short shadow across the floor: the cue that the mark sits below the face
+    vec2 eL=normalize(uLight.xy+1e-4);float esh=et*(1.-.5*(ED(eu-eL*1.3/uPage)+ED(eu-eL*2.4/uPage)));
+    float fq=mix(uFrost,uFrost>.12?.015:.16,et); // the floor is etched: ground matt where the face is polished
     float fr=min(fq*2.5,1.);
     float g=vnoise(p.xy*1.7)*.6+vnoise(p.xy*5.3)*.4;
     vec3 nn=normalize(n+vec3((vec2(vnoise(p.xy*3.1+7.),vnoise(p.xy*3.1+19.))-.5)*.1*fr+eg*mix(.3,.55,min(uFrost*8.,1.))*uEtchK,0.));
@@ -1402,7 +1404,7 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
     vec3 veil=vec3(.9,.925,.95)*(.6+.85*lit);  // milky scatter of the room light in the frosted face
     tr=mix(tr,veil,(.075+.06*g)*fr+et*(uFrost>.12?0.:.1));
     col=tr*(1.-F)+env(reflect(dw,nw),mix(.012,.12,min(uFrost*8.,1.))+.3*fr)*F*mix(1.,.42,gemK);
-    {float eh=dot(eg,normalize(uLight.xy+1e-4))/.62;col*=1.-(.15*et+.44*max(eh,0.))*(uEtchK-1.)*.5;col+=.4*max(-eh,0.)*(uEtchK-1.)*.5;} // a deeper cut: a shaded floor, one wall in shadow and the facing wall lit
+    {float eh=dot(eg,normalize(uLight.xy+1e-4))/.62;col*=1.-(.1*et+.3*esh+.5*max(eh,0.))*(uEtchK-1.)*.5;col+=.5*max(-eh,0.)*(uEtchK-1.)*.5;} // a deeper cut: a shaded floor, one wall in shadow and the facing wall lit
     float sp=step(.9965,hash(floor(p.xy*2.2)))*fr;
     col+=sp*.22*lit;
   }else{
@@ -1686,7 +1688,7 @@ function drawEtch(){
     x.fillText('SN',cx,(f.y+em*.74)*k);x.fillText('LD',cx,(f.y+em*.74+em*.84)*k);
   }
   // chamfered deboss: the mark is softened by a set width, and the shader keeps only the middle of that ramp, which gives a flat floor, a flat face and a straight sloped wall between two hard creases
-  const c2=document.createElement('canvas');c2.width=w;c2.height=h;const x2=c2.getContext('2d'),sg=.56*k;x2.fillStyle='#000';x2.fillRect(0,0,w,h);
+  const c2=document.createElement('canvas');c2.width=w;c2.height=h;const x2=c2.getContext('2d'),sg=.66*k;x2.fillStyle='#000';x2.fillRect(0,0,w,h);
   if('filter' in x2){x2.filter=`blur(${sg.toFixed(2)}px)`;x2.drawImage(c,0,0);x2.filter='none'}
   else{x2.globalCompositeOperation='lighter';const N=24;x2.globalAlpha=1/(N+1);x2.drawImage(c,0,0);for(let i=0;i<N;i++){const a=i/N*6.2832,r=sg*(i%2?1.25:.6);x2.drawImage(c,Math.cos(a)*r,Math.sin(a)*r)}x2.globalAlpha=1}
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,etchTex);
