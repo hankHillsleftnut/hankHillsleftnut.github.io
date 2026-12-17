@@ -106,6 +106,11 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
 .ui .stat .n{width:46%;height:4.4cqw;border-radius:.7cqw;background:#1b1b1f}
 .ui .stat .l{height:.9cqw;border-radius:1cqw;background:#e6e3e0}.ui .stat .l+.l{width:70%}
 .ui .stat .btn{height:3.5cqw;border-radius:1cqw;background:var(--gem);margin-top:.4cqw}
+#look{position:absolute;left:7.6cqw;top:78.4%;z-index:3;display:flex;gap:.5cqw;mix-blend-mode:multiply;transition:opacity .3s}
+#proj.on~#look{opacity:0;pointer-events:none}
+#look button{font:500 max(.86cqw,10px)/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.09em;text-transform:uppercase;min-height:max(2.6cqw,32px);padding:0 max(1cqw,10px);border:1.2px solid #c3342e;border-radius:99px;background:none;color:#c3342e}
+#look button:hover{background:rgba(195,52,46,.08)}
+#look button[aria-pressed=true]{background:#c3342e;color:#f7f7f4}
 @media(prefers-reduced-motion:reduce){#proj.on .pr>*,#proj.on .pl,#back,.card .ui{transition:none}}
 /* website version: the sheet fills the window and the study tools are hidden */
 .study{display:none}body{background:var(--paper)}.sheet{max-width:none;box-shadow:none}
@@ -718,8 +723,8 @@ void main(){
 
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
-const KEY='glasspaper.gem.v3';
-const GDEF={thick:44,cham:16,frost:0,ior:2.05,disp:100,tilt:18,over:30,pal:'sea',graph:true};
+const KEY='glasspaper.gem.v4';
+const GDEF={thick:44,cham:16,frost:0,ior:2.05,disp:100,tilt:18,over:30,pal:'sea',graph:true,look:'gem'};
 const START={seed:5857,sky:4};
 let g={...GDEF},seed=START.seed,skySeed=START.sky,home=-1,panel=-1,glassSet=[];
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){Object.assign(g,s.g||{});if(s.seed){seed=s.seed;skySeed=s.sky;home=s.home;panel=s.panel;glassSet=s.set||[]}}}catch(e){}
@@ -737,7 +742,7 @@ let gridPanel=-1,grid=null,namePanel=-1,nTop=0,seedB=1;
 // On the comic page the triangle the glass started on stays a sky window and the name panel stays paper.
 const TOPH=625,BOTH=235;
 const base=()=>({...DEF,weight:1.4,bleed:0,insets:0,fro:0,frost:false,plus:true});
-const pageOpts=()=>({...base(),ratio:'0.625',style:'tiers',tiers:3,sky:false,win:35,pal:g.pal,nolines:!!g.nolines,forceWin:home,forcePaper:[namePanel,g.graph?gridPanel:-1]});
+const pageOpts=()=>({...base(),ratio:'0.625',style:'tiers',tiers:3,sky:g.look==='glass',win:35,pal:g.pal,nolines:!!g.nolines,forceWin:home,forcePaper:[namePanel,g.graph?gridPanel:-1]});
 const botOpts=()=>({...base(),ratio:'0.235',style:'tiers',sky:false,blank:true});
 function fullLayout(s,sb,o){
   const T=layout(s,o),B=layout(sb,botOpts());
@@ -923,7 +928,7 @@ function uploadGlass(){
   gl.activeTexture(gl.TEXTURE1);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,44,MAXG,gl.RGBA,gl.FLOAT,P);gl.activeTexture(gl.TEXTURE0);
   gl.uniform1i(U.uNG,glasses.length);gl.uniform1iv(U.uNPs,np);gl.uniform4fv(U.uBnd,bnd);
   const ab=new Float32Array(MAXG*3),gm=new Float32Array(MAXG*3);
-  glasses.forEach((G,k)=>{const c=GEMS_ON?GEMS[k%GEMS.length]:null;ab.set(c?c.a:[.0017,.0014,.0016],k*3);gm.set(c?c.c:[0,0,0],k*3)});
+  glasses.forEach((G,k)=>{const c=GEMS_ON&&g.look!=='glass'?GEMS[k%GEMS.length]:null;ab.set(c?c.a:[.0017,.0014,.0016],k*3);gm.set(c?c.c:[0,0,0],k*3)});
   gl.uniform3fv(U.uAbs,ab);gl.uniform3fv(U.uGem,gm);
 }
 const pivs=new Float32Array(MAXG*3),rots=new Float32Array(MAXG*9);
@@ -1096,7 +1101,7 @@ function inkDetails(x,k){
     SOCIAL.forEach(([n,c],j)=>{const by=grid.oy+fp*(j+.5)+4;put(n.toUpperCase(),fx,by);
       x.save();x.font=`400 ${(c?17:S)*k}px ${c?SERIF:'"JetBrains Mono",monospace'}`;try{x.letterSpacing=(c?-.04*17*k:S*.08*k)+'px'}catch(e){}x.textAlign='left';x.globalAlpha=c?1:.55;x.fillText(c||'TBC',(fx+74)*k,(by+(c?1.5:0))*k);x.restore()})}
   put('SN LD  SHEET 01',78,47);put('2 INKS  RED + GREEN',PW-78,47,true);
-  put('16:10 PAGE',78,TOPH-43);put('CUT GEMS ON PAPER',PW-78,TOPH-43,true);
+  put('16:10 PAGE',78,TOPH-43);put(g.look==='glass'?'CUT GLASS ON PAPER':'CUT GEMS ON PAPER',PW-78,TOPH-43,true);
   x.restore();
 }
 function inkName(){
@@ -1251,9 +1256,21 @@ cv.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')leave()});
 
 /* ---------- project view: click a gem and it glides to the left of a bare sheet, its case study at the right ---------- */
 const PROJECT_ON=GEMS_ON;
+// two looks for the same page: cut gems, or clear prism glass over the gradient. The switch is printed on the sheet.
+function setLook(v){
+  if(proj>=0)closeProject(true);
+  g.look=v;g.ior=v==='glass'?2.2:2.05;syncUI();
+  [...$('look').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  uploadGlass();inkName();printPage();save();thumbsSoon();
+}
+if(GEMS_ON){
+  const d=document.createElement('div');d.id='look';d.setAttribute('role','group');d.setAttribute('aria-label','Material');
+  d.innerHTML='<button type="button" data-v="gem">Gems</button><button type="button" data-v="glass">Glass</button>';
+  $('stage').appendChild(d);[...d.children].forEach(b=>{b.onclick=()=>setLook(b.dataset.v);b.setAttribute('aria-pressed',b.dataset.v===(g.look||'gem'))});
+}
 // The companies are the ones named in the portfolio bio; which gem stands for which, and every line of copy, is a placeholder.
 const PROJECTS=['AnswersAI','Duolingo','DoorDash','Bumble','Retrospect','Project six','Project seven','Project eight','Project nine','Project ten','Project eleven','Project twelve'];
-const GEMCSS={ruby:'#e0264a',sapphire:'#2a4bea',emerald:'#16b058',amethyst:'#8a3fe8',topaz:'#f08a12'};
+const GEMCSS={glass:'#1f9c93',ruby:'#e0264a',sapphire:'#2a4bea',emerald:'#16b058',amethyst:'#8a3fe8',topaz:'#f08a12'};
 function grab(id){const c=$(id);c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);return c}
 function projView(G){ // the page rectangle that puts this piece in the left column of the stage
   const b=bbox(G.pg),pad=Math.max(G.oh,0)+6,bw=b.w+2*pad,bh=b.h+2*pad;
@@ -1271,7 +1288,7 @@ function openProject(h){
   proj=h;focus=h;glass=G;mode='live';playing=false;hoverI=-1;
   const bb=bbox(G.pg);
   viewAnim={a:FULL(),b:projView(G),c:[bb.x+bb.w/2,bb.y+bb.h/2],t0:performance.now(),dur:980};view=viewAnim.a;
-  const gem=GEMS[h%GEMS.length],n=String(h+1).padStart(2,'0'),tot=String(glasses.length).padStart(2,'0'),name=PROJECTS[h]||'Project';
+  const gem=g.look==='glass'?{n:'glass'}:GEMS[h%GEMS.length],n=String(h+1).padStart(2,'0'),tot=String(glasses.length).padStart(2,'0'),name=PROJECTS[h]||'Project';
   const P=$('proj');P.style.setProperty('--gem',GEMCSS[gem.n]);
   $('p-no').textContent=`${n} / ${tot}  ${gem.n}`;$('p-co').textContent=name;$('p-meta').innerHTML='Role goes here<br>Years go here';
   $('p-body').innerHTML=`<p class="mono" style="--i:0">Case study ${n}</p>
