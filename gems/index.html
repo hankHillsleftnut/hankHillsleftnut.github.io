@@ -2047,7 +2047,7 @@ function colStamp(){
 // ---------- the iPod: layered CSS 3D body, silver finish, working click wheel. Songs are added by the visitor (menu or drop) and live only in this tab ----------
 function podBuild(){
   const root=$('ipod');if(!root||root.firstChild)return;
-  {const f=new URLSearchParams(location.search).get('ipod');if(f&&/^[a-j]$/i.test(f))root.dataset.fin=f.toUpperCase();const t=+new URLSearchParams(location.search).get('tex');const mp=new URLSearchParams(location.search).get('map');if(mp&&/^[bc]$/i.test(mp))document.documentElement.dataset.map=mp.toLowerCase();if(t>=1&&t<=10)root.dataset.tex=t}
+  {const f=new URLSearchParams(location.search).get('ipod');root.dataset.fin=f&&/^[a-j]$/i.test(f)?f.toUpperCase():'J';const t=+new URLSearchParams(location.search).get('tex');const mp=new URLSearchParams(location.search).get('map');if(mp&&/^[bc]$/i.test(mp))document.documentElement.dataset.map=mp.toLowerCase();root.dataset.tex=t>=1&&t<=10?t:10}
   const W=208,H=Math.round(W*1.667),T=34,r=W*.09,S=36,PD=.32;
   root.style.width=W+'px';root.style.height=H+'px';
   const ZP=[[0,[252,253,254]],[.08,[214,219,224]],[.3,[128,135,143]],[.5,[50,55,61]],[.64,[126,133,140]],[.8,[238,241,244]],[.9,[205,210,215]],[1,[112,119,127]]];
@@ -2191,7 +2191,7 @@ function podBuild(){
 // iPod lab: the iPod alone, with switches for colour, texture and angle
 function ipodLab(root){
   const B=document.body;B.classList.add('ilab');
-  const FIN=[['','Current'],['A','Silver'],['B','Bead silver'],['C','Polar white'],['D','Space black'],['E','Graphite'],['F','Champagne'],['G','Rose copper'],['H','Glass blue'],['I','Red'],['J','Mirror']];
+  const FIN=[['','Plain'],['A','Silver'],['B','Bead silver'],['C','Polar white'],['D','Space black'],['E','Graphite'],['F','Champagne'],['G','Rose copper'],['H','Glass blue'],['I','Red'],['J','Mirror']];
   const TEX=[['','None'],['1','Hairline brushed'],['2','Vertical brushed'],['3','Bead blasted'],['4','Spun'],['5','Metal flake'],['6','Worn mirror'],['7','CNC ridges'],['8','Orange peel'],['9','Cross brushed'],['10','Anodised satin']];
   const VIEW=[['Front',7,19],['Straight',0,0],['Edge',5,96],['Back',6,205],['Back, low',-14,160],['Top down',38,24]];
   const P=document.createElement('aside');P.id='ilab';
@@ -2200,7 +2200,7 @@ function ipodLab(root){
   B.appendChild(P);
   let spin=0,ang=19;const out=P.querySelector('#il-out');
   const mark=()=>{P.querySelectorAll('.fin button').forEach((b,i)=>b.classList.toggle('on',(root.dataset.fin||'')===FIN[i][0]));P.querySelectorAll('.tex button').forEach((b,i)=>b.classList.toggle('on',(root.dataset.tex||'')===TEX[i][0]));
-    out.textContent='Colour '+(root.dataset.fin||'current')+', texture '+(root.dataset.tex||'none')};
+    out.textContent='Colour '+(root.dataset.fin||'plain')+', texture '+(root.dataset.tex||'none')};
   P.querySelector('.fin').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=FIN[b.dataset.i][0];if(v)root.dataset.fin=v;else delete root.dataset.fin;mark()};
   P.querySelector('.tex').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=TEX[b.dataset.i][0];if(v)root.dataset.tex=v;else delete root.dataset.tex;mark()};
   P.querySelector('.vw').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=VIEW[b.dataset.i];spin=0;P.querySelector('#il-spin').classList.remove('on');ang=v[2];root._rest(v[1],v[2])};
