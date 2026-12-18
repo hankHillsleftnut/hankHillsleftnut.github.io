@@ -672,6 +672,8 @@ body.ilab .ipod{zoom:1.9}
 .ipod-pt i{position:absolute;box-sizing:border-box;border-radius:999px}
 .ipod-front::before,.ipod[data-tex="10"] .ipod-front::before{box-shadow:inset 0 0 0 .6px rgba(0,0,0,.1),inset 0 1px .8px rgba(255,255,255,.5),inset 0 -1.4px 1.6px rgba(0,0,0,.1)}
 .ipod-front{outline:none}
+/* phones and tablets: the baked wash was squeezed to the screen width, which crushed its paper grain into wrinkle lines. Below 1100px it is drawn as plain soft gradients, full strength at the page foot */
+@media(max-width:1099px){.fo.fi::before{background:radial-gradient(95% 78% at 26% 100%,#9dbcf0 0,#9dbcf0a6 36%,#9dbcf000 74%),radial-gradient(85% 60% at 92% 100%,#f1dfbe 0,#f1dfbeb0 38%,#f1dfbe00 74%),linear-gradient(#cfdcf400 8%,#cfdcf480 78%);width:100vw;height:470px;bottom:-140px}}
 /*BU0*/
 /* ---------- Bumble case study: live UI ---------- */
 #c-proj .pr .mono.k.tl{margin-top:0}
