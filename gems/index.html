@@ -964,7 +964,9 @@ html[data-map="c"] .col .bu-jm ul li:last-child:nth-child(odd) span{flex:1 1 0;a
 
 /*BU1*/
 /*BH0*/
-/* ---------- BHMC case study: the frame uses Shaurya's Figma system (Inter, zinc greys, 4px radius, 4px spacing); the product keeps its own nautical navy and coral ---------- */
+/* ---------- BHMC case study ----------
+   Two layers. The frame (controls, notes, curve) uses Shaurya's Figma system: text-sm 13/16 medium, fg #18181b, subtle #52525b, border #e4e4e7, fill #f4f4f5, 4px control radius, 4px spacing steps; diagram cards and buttons wear the site's raised chip (var(--chip)), red #e5484d problem / green #2fa35f fix, same as Bumble.
+   The product mocks keep BHMC's own brand: navy --bn for structure and primary actions, coral --bo for the current place and links only. */
 .bh{--bn:#182865;--bo:#ff8159;--bt:#18181b;--bs:#52525b;--bl:#e4e4e7;--bf:#f4f4f5;font-family:var(--body);color:var(--bt);letter-spacing:-.01em;text-align:left;-webkit-tap-highlight-color:transparent}
 .bh button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;min-height:0;min-width:0;letter-spacing:inherit;text-transform:none;border-radius:0;box-shadow:none}
 .bh button:focus-visible,.bh-tests button:focus-visible,.bh-curve button:focus-visible{outline:2px solid #18181b;outline-offset:2px}
@@ -1043,7 +1045,7 @@ html[data-map="c"] .col .bu-jm ul li:last-child:nth-child(odd) span{flex:1 1 0;a
 .bh-btns .bh-pin{right:-10px;top:-10px}
 .bh-tx .bh-pin{right:-10px;top:4px}
 .bh-notes{list-style:none;margin:0;padding:0;width:100%;max-width:440px;display:grid;gap:8px}
-.col .bh-notes li{border:0;justify-content:normal;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:12px 14px;border-radius:8px;background:#fcfcfc;box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 1px 1.5px rgba(0,0,0,.13),0 2px 4px -2px rgba(0,0,0,.08),inset 0 1px 0 #fff;font:400 13px/1.5 var(--body);color:#52525b;transition:box-shadow .2s}
+.col .bh-notes li{border:0;justify-content:normal;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:12px 16px;border-radius:8px;background:#fcfcfc;box-shadow:var(--chip);font:400 13px/1.5 var(--body);color:#52525b;transition:box-shadow .2s}
 .col .bh-notes li i{width:8px;height:8px;margin-top:6px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2.5px rgba(229,72,77,.16)}
 .bh-notes li.g i{background:#2fa35f;box-shadow:0 0 0 2.5px rgba(47,163,95,.16)}
 .col .bh-notes li span{display:block}.bh-notes strong{display:block;font-weight:600;color:#18181b;margin-bottom:2px}
@@ -1093,7 +1095,7 @@ html[data-map="c"] .col .bu-jm ul li:last-child:nth-child(odd) span{flex:1 1 0;a
 .bh-curve text{font-size:11px;fill:#52525b;text-anchor:middle}
 .bh-curve .sk-l{font-weight:600;fill:#18181b}
 .bh-segs{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
-.bh-segs button{min-height:0;font:500 12px/1 var(--body);height:28px;padding:0 10px;border:0;border-radius:4px;background:#fcfcfc;color:#52525b;cursor:pointer;box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 1px 1.5px rgba(0,0,0,.13),inset 0 1px 0 #fff;transition:scale .15s ease-out}
+.bh-segs button{min-height:0;font:500 13px/16px var(--body);height:32px;padding:0 12px;border:0;border-radius:4px;background:#fcfcfc;color:#52525b;cursor:pointer;box-shadow:var(--chip);transition:scale .15s ease-out}
 .bh-segs button:active{scale:.96}
 .bh-segs button[aria-pressed=true]{background:#18181b;color:#fff;box-shadow:none}
 #c-proj .pr .bh-quote{margin:4px 0 0;font:italic 400 18px/1.35 var(--serif);text-align:center;color:#18181b;max-width:28em;min-height:2.7em}
@@ -1144,6 +1146,7 @@ html[data-map="c"] .col .bu-jm ul li:last-child:nth-child(odd) span{flex:1 1 0;a
 .bh-curve .rl{text-anchor:start;font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-family:var(--mono,ui-monospace,monospace)}
 .bh-curve .rl2{fill:#52525b}
 .bh-quote{text-wrap:balance}
+.lyc.bh-tests,.lyc.bh-curve{--chip:0 0 0 .5px rgba(0,0,0,.14),0 1px 1.5px rgba(0,0,0,.13),0 2px 4px -2px rgba(0,0,0,.08),inset 0 1px 0 #fff}/* same chip as the Bumble diagrams */
 /*BH1*/
 
 .study{display:none}body{background:var(--paper)}.sheet{max-width:none;box-shadow:none}
