@@ -1796,6 +1796,7 @@ uniform vec4 uBnd[MAXG];               // centre xy, radius, chamfer
 uniform float uIor,uDisp,uFrost,uTpu,uPxU,uLod0;
 out vec4 outC;
 int G=0,uNP=0;vec3 uPivot;mat3 uR;     // the piece being shaded
+float gEL=0.,gS=0.;                     // the mark's mip level, set once a pixel, and which ray of the pixel this is
 vec4 pl(int i){return texelFetch(uPl,ivec2(i,G),0);}
 void setGlass(int g){G=g;uNP=uNPs[g];uPivot=uPiv[g];uR=uRs[g];}
 
@@ -1936,7 +1937,7 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
     // (ground matt in polished glass, polished in frosted glass) and its cut walls lean, so they catch the light
     vec2 eu=(p.xy+uBnd[G].xy)/uPage,ed=vec2(.2)/uPage;
     // chamfered deboss: depth is the middle of the softened mark's ramp, so the floor and the face are flat and the wall between them is one straight slope with a hard crease at each end
-    #define ED(u) (edp(texture(uEtch,u).r)*uEtOn)
+    #define ED(u) (edp(textureLod(uEtch,u,gEL).r)*uEtOn)
     float e1=ED(eu+vec2(ed.x,0.)),e2=ED(eu-vec2(ed.x,0.)),e3=ED(eu+vec2(0.,ed.y)),e4=ED(eu-vec2(0.,ed.y));
     float et=ED(eu);
     vec2 eg=vec2(e1-e2,e3-e4)*uEp.z;eg*=min(1.,.62/max(length(eg),1e-4))*uEr.z;
@@ -1949,7 +1950,7 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
     float F=F0+(1.-F0)*pow(1.-max(-dot(d,nn),0.),5.);
     vec3 tr;
     if(fq<.02&&uDisp>1e-4){ // a polished face: the same spectrum as the cut edges, so the pavilion facets under it throw rainbows
-      float u0=fract(ign(px)+.5*hash(px*.37));vec3 acc=vec3(0.),ws=vec3(1e-4);
+      float u0=fract(ign(px)+.5*hash(px*.37)+gS*.61803);vec3 acc=vec3(0.),ws=vec3(1e-4);
       for(int k=0;k<5;k++){if(k>=uNW)break;float l=(float(k)+u0)/float(uNW);
         vec3 w=vec3(exp(-pow((l-.12)/.2,2.))+.25*exp(-pow((l-1.)/.12,2.)),exp(-pow((l-.47)/.19,2.)),exp(-pow((l-.8)/.19,2.)));
         acc+=clearPath(p,d,nn,uIor+uDisp*2.2*l)*w;ws+=w;}
@@ -1964,7 +1965,7 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
       float t=-pw.z/dxw.z;vec2 h=pw.xy+t*dxw.xy;
       float rad=fq*(len/uIor+t);            // scatter cone times distance to the paper
       float lod=max(uLod0,log2(max(rad*uTpu*.5,1.)));
-      float a0=ign(px)*6.2832;vec3 acc=vec3(0.);float ws=0.;
+      float a0=(ign(px)+gS*.61803)*6.2832;vec3 acc=vec3(0.);float ws=0.;
       for(int k=0;k<10;k++){float fk=float(k)+.5,rr=sqrt(fk/10.),a=a0+fk*2.39996,w=exp(-1.6*rr*rr);
         acc+=tex(h+rad*rr*vec2(cos(a),sin(a)),lod)*w;ws+=w;}
       tr=acc/ws*lightAt(h,0.);
@@ -1985,7 +1986,7 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
       // a prism's spectrum: five wavelengths per sample, red bent least and violet most, weighted so that they add up to white.
       // Flat areas stay neutral and every edge seen through the glass opens into a rainbow.
       // The wavelengths are jittered per sample, so the bands blend into a continuous spectrum instead of five steps
-      float u0=fract(ign(px)+.5*hash(px*.37));vec3 acc=vec3(0.),ws=vec3(1e-4);
+      float u0=fract(ign(px)+.5*hash(px*.37)+gS*.61803);vec3 acc=vec3(0.),ws=vec3(1e-4);
       for(int k=0;k<5;k++){if(k>=uNW)break;float l=(float(k)+u0)/float(uNW);
         vec3 w=vec3(exp(-pow((l-.12)/.2,2.))+.25*exp(-pow((l-1.)/.12,2.)),exp(-pow((l-.47)/.19,2.)),exp(-pow((l-.8)/.19,2.)));
         acc+=clearPath(p,d,n,uIor+uDisp*2.2*l)*w;ws+=w;}
@@ -2017,12 +2018,15 @@ float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
     if(hitGlass((cam-uPivot)*uR,dw*uR,tN,id)&&tN<best){best=tN;bg=g;bid=id;hit=true;}
   }
   vec3 c;
-  if(hit){setGlass(bg);c=tmL(shadeGlass((cam-uPivot)*uR,dw*uR,best,bid,gl_FragCoord.xy+s*17.3));acc+=c;nh+=1.;}
+  if(hit){setGlass(bg);gS=s;c=tmL(shadeGlass((cam-uPivot)*uR,dw*uR,best,bid,gl_FragCoord.xy));acc+=c;nh+=1.;}
   else if(uCut>.5){c=lightAt(P,1.);accL+=c;}
   else{c=tmL(tex(P,uLod0)*lightAt(P,1.));acc+=c;}
   return dot(c,vec3(.3,.55,.15));
 }
 void main(){
+  // the carved mark is read at a set level of its texture, never the one the GPU would guess: inside these loops and branches
+  // that guess is undefined, and it used to pick blurry levels at random, which showed as speckle and stepped curves in the marks
+  gEL=max(0.,log2(uPxU*float(textureSize(uEtch,0).x)/uPage.x)-1.);
   vec3 acc=vec3(0.),accL=vec3(0.);float nh=0.,n=0.,lo=9.,hi=-9.;
   for(int s=0;s<4;s++){
     if(s>=uSS)break;
