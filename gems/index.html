@@ -2888,7 +2888,7 @@ function podBuild(){
   const fl=n=>{const s=String(+n.toFixed(4));return/[.e]/.test(s)?s:s+'.'},chain=(t,x)=>`float f=${fl(t[0][1])};`+t.slice(1).map((p,i)=>`f=mix(f,${fl(p[1])},smoothstep(${fl(t[i][0])},${fl(p[0])},${x}));`).join('')+'return f;';
   const VS=`attribute vec3 aP;attribute vec4 aN;attribute vec3 aO;uniform mat3 uR;uniform float uE,uLift;uniform vec2 uHalf;varying vec3 vP,vN,vO;varying float vM;
 void main(){vec3 p=aP;p.y+=aO.z*uE*.5;vP=p;vN=aN.xyz;vM=aN.w;vO=aO;vec3 q=uR*p;q.z+=uLift;float w=(1300.-q.z)/1300.;gl_Position=vec4(q.x/uHalf.x,-q.y/uHalf.y,-q.z/600.*w,w);}`;
-  const FS=`precision highp float;uniform mat3 uR;uniform vec3 uV,uFe;uniform float uE,uPx,uGrain;uniform vec4 uB;uniform vec2 uBk;varying vec3 vP,vN,vO;varying float vM;
+  const FS=`precision highp float;uniform mat3 uR;uniform vec3 uV,uFe;uniform float uE,uPx,uGrain,uPlg;uniform vec4 uB;uniform vec2 uBk;varying vec3 vP,vN,vO;varying float vM;
 float LH(float x){${chain(HZ,'x')}}float LV(float x){${chain(EL,'x')}}
 vec3 steel(vec3 n){float Rx=2.*n.z*n.x,el=-2.*n.z*n.y,Rz=2.*n.z*n.z-1.,az=abs(atan(Rx,Rz))*57.29578,Lh=LH(az);
  Lh=mix(Lh,.5,.3*smoothstep(0.,.12,Rx)*(1.-smoothstep(56.,66.,az)));float L=mix(Lh,LV(el),smoothstep(.12,.5,abs(el)));return vec3(22.+L*230.,26.+L*227.,33.+L*221.)/255.;}
@@ -2900,9 +2900,10 @@ vec3 over(vec3 c,vec3 w,float a){return mix(c,w,clamp(a,0.,1.));}
 // an opening in the top or bottom wall, with real depth: the ray is followed into the hole to its floor, its side, or a part standing inside it
 vec3 port(vec3 col,vec2 p,vec2 d2){float e=uPx*1.2;
  if(vO.y<0.){ // top: headphone jack, hold switch
-  vec2 q=p-vec2(57.6,0.);float d=length(q)-4.3;
+  vec2 q=p-vec2(57.6,0.);float d=length(q)-5.9;
   if(d<1.3+e){vec3 c=vec3(.70,.72,.745)*(.82+.3*smoothstep(-5.,5.,q.y));
-   if(d<0.){c=vec3(.02);float hit=5.6;for(int k=1;k<=8;k++){float t=5.6*float(k)/8.;if(length(q+d2*t)>4.3){hit=t;break;}}
+   if(d<0.&&uPlg>.5){float sh=smoothstep(-5.9,0.,d);c=mix(vec3(.62,.64,.67),vec3(.2,.21,.22),sh*sh);}
+   else if(d<0.){c=vec3(.02);float hit=5.6;for(int k=1;k<=8;k++){float t=5.6*float(k)/8.;if(length(q+d2*t)>5.9){hit=t;break;}}
     if(hit<5.6){vec2 w=q+d2*hit;c=vec3(.30,.31,.32)*(1.-hit/5.6*.8)*(.75+.5*smoothstep(-4.,4.,w.y));}else{float l=length(q+d2*5.6);c=mix(vec3(.54,.48,.29),vec3(.02),smoothstep(.9,1.5,l));}
     c=mix(c,vec3(.70,.72,.745),smoothstep(-e,0.,d));}
    return mix(c,col,smoothstep(1.3-e,1.3+e,d));}
@@ -2951,16 +2952,16 @@ void main(){vec3 c;
  else{c=steel(normalize(uR*vN));
   if(vM<1.5&&abs(vO.y)>.999){float k=uV.y*vO.y;if(k>.02)c=port(c,vec2(vP.x,vP.z-2.25),-vec2(uV.x,uV.z)/max(k,.2));}}
  gl_FragColor=vec4(c,1.);}`;
-  let gl=null,U=null,glw=0,glh=0;
+  let gl=null,U=null,BP=null,glw=0,glh=0;
   const glInit=()=>{try{gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'})}catch(e){gl=null}
     if(!gl){root.classList.add('nogl');return}
     const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn('ipod shader',gl.getShaderInfoLog(o));return o};
     const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.warn('ipod program',gl.getProgramInfoLog(pr));gl=null;root.classList.add('nogl');return}
-    gl.useProgram(pr);U={};for(const n of['uR','uV','uFe','uE','uLift','uHalf','uPx','uGrain','uB','uBk'])U[n]=gl.getUniformLocation(pr,n);
-    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,G.v,gl.STATIC_DRAW);
-    [['aP',3,0],['aN',4,3],['aO',3,7]].forEach(([n,k,o])=>{const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,k,gl.FLOAT,false,40,o*4)});
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,G.ix,gl.STATIC_DRAW);
+    gl.useProgram(pr);U={};for(const n of['uR','uV','uFe','uE','uLift','uHalf','uPx','uGrain','uB','uBk','uPlg'])U[n]=gl.getUniformLocation(pr,n);
+    const vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,G.v,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,G.ix,gl.STATIC_DRAW);
+    const at=[['aP',3,0],['aN',4,3],['aO',3,7]].map(([n,k,o])=>[gl.getAttribLocation(pr,n),k,o]);
+    BP={bind(){gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);for(const[l,k,o]of at){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,k,gl.FLOAT,false,40,o*4)}}};BP.bind();
     gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);look()};
   let fe=[.68,.71,.75],grain=0;
   const look=()=>{const cs=getComputedStyle(root),m=/^#([0-9a-f]{6})$/i.exec(cs.getPropertyValue('--fe').trim());if(m)fe=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)/255);grain=root.dataset.tex? .5:0};
@@ -3035,6 +3036,102 @@ void main(){vec3 c;
   wheel.addEventListener('pointerup',e=>{const t=wd;wd=null;if(!t||t.moved>8)return;const a=ang(t.cx,t.cy,e);if(a>-135&&a<-45)menu();else if(a>=-45&&a<=45)next();else if(a>45&&a<135)toggle();else prev();render()});
   wheel.addEventListener('pointercancel',()=>{wd=null});
   root.querySelector('.ipod-center').addEventListener('click',e=>{e.stopPropagation();select()});
+  // ----- the headphones. Dec 20 2026, Shaurya: "If the music is playing, the headphones are plugged in. If the music is not playing, the headphones are not plugged in ... as soon as
+  // the music starts playing, the headphones plug in", "it should be 3D", glossy plug, "the same kind of matte, really premium rubber" as the remote's wire, and while playing with the iPod
+  // "you should be able to see the wire kind of like jiggle around according to the motion". A real EarPods plug and cable, drawn in this canvas with the body's own camera, so it turns with it.
+  // Sizes: the iPod classic is 61.8 mm wide (Apple's spec), drawn 208 wide, so 1 mm = 3.366 units. The jack is a standard 3.5 mm one; the plug is measured from Apple's own product photo of the EarPods plug, scaled so its 3.5 mm sleeve is 3.5 mm (21.4 px a mm):
+  // housing 5.1 mm across and 11.8 mm long with square ends, a 3.2 mm strain relief 5.5 mm long, a 2 mm cable, a 13.9 mm metal plug with a pointed tip and three light grey insulating rings. Cylinder on cylinder, no tapers.
+  const PLR=gl?96:0,MM=W/61.8,JX=57.6,JZ=2.25,JR=1.75*MM;
+  // the plug's outline, bottom (tip, inside the jack) to top, as [mm along the plug from the jack's mouth, radius mm, material]. 0 metal, 1 light grey insulating ring, 2 gloss white, 3 matte rubber
+  const PROF=[[-13.559,0.0,0],[-13.559,0.513,0],[-12.579,1.493,0],[-9.639,1.26,0],[-9.639,1.283,1],[-9.219,1.61,1],[-9.219,1.61,0],[-8.846,1.61,0],[-8.846,1.587,1],[-8.146,1.587,1],[-8.146,1.75,0],[-5.86,1.75,0],[-5.86,1.727,1],[-5.16,1.727,1],[-5.16,1.75,0],[-2.92,1.75,0],[-2.92,1.727,1],[-2.22,1.727,1],[-2.22,1.75,0],[0.3,1.75,0],[0.3,1.75,2],[0.3,2.45,2],[0.393,2.543,2],[12.059,2.543,2],[12.153,2.45,2],[12.153,1.61,2],[12.153,1.61,3],[17.612,1.61,3],[17.612,1.003,3],[22.605,1.003,3]];
+  const CR=1.0*MM,TAIL=22.605*MM,TIP=13.559*MM,SEG=36;
+  // each piece of the outline is its own band with its own normal, so a step between two cylinders is a crisp edge, not a blend
+  const lathe=(()=>{const v=[],ix=[];
+    for(let i=0;i<PROF.length-1;i++){const[s0,r0]=PROF[i],[s1,r1,m]=PROF[i+1],ds=s1-s0,dr=r1-r0,l=Math.hypot(ds,dr);if(l<1e-6)continue;const nr=ds/l,ns=-dr/l,b=v.length/7;
+      for(const[s,rr]of[[s0,r0],[s1,r1]])for(let j=0;j<=SEG;j++){const t=j/SEG*Math.PI*2;v.push(Math.cos(t),Math.sin(t),s*MM,rr*MM,nr,ns,m)}
+      for(let j=0;j<SEG;j++){const a=b+j,c=a+SEG+1;ix.push(a,c,a+1,a+1,c,c+1)}}
+    return{v,ix,n:v.length/7}})();
+  // the wire: a chain of points that keeps its length, swings under its own weight and inertia, and is pushed out of the body. Its far end is held above the top of the screen
+  const RN=26;let rope=null,rLen=0,pu=0,pT=0,pOff=0,unT=0,plA=1,PW=null,pb=null,pi=null,wb=null,wi=null;
+  const rot=(x,y,z,c)=>[x*c[0]+y*c[3]+z*c[6],x*c[1]+y*c[4]+z*c[7],x*c[2]+y*c[5]+z*c[8]];
+  const unrot=(q,c)=>[q[0]*c[0]+q[1]*c[1]+q[2]*c[2],q[0]*c[3]+q[1]*c[4]+q[2]*c[5],q[0]*c[6]+q[1]*c[7]+q[2]*c[8]];
+  const mat=()=>{const cX=Math.cos(rx*D),sX=Math.sin(rx*D),cY=Math.cos(ry*D),sY=Math.sin(ry*D);return[cY,sX*sY,-cX*sY,0,cX,sX,sY,-sX*cY,cX*cY]};
+  const pEase=u=>1-Math.pow(1-u,3);              // fast from above, slowing right down into the seat; played backwards it eases out of the jack and then speeds away. No overshoot
+  const travel=()=>{const top=(cvU()[1]/2);return Math.max(TIP+40,top-hh+TAIL+60)}; // from seated to clear of the top of the screen
+  // where the plug is: its base point (the jack's mouth when seated) and its axis, in the camera's space
+  const plugAt=c=>{const off=(1-pEase(pu))*travel(),l=lift(),o=rot(JX,-hh-eNow/2-off,JZ,c),a=rot(0,-1,0,c);o[2]+=l;return{o,a}};
+  const inBody=(q,c)=>{const l=lift(),p=unrot([q[0],q[1],q[2]-l],c),h=[hw,hh+eNow/2,T/2],R=Math.min(r,hw),dx=Math.abs(p[0])-(h[0]-R),dy=Math.abs(p[1])-(h[1]-R),dz=Math.abs(p[2])-h[2];
+    const ex=Math.max(dx,0),ey=Math.max(dy,0),d2=Math.hypot(ex,ey)-R,d=Math.max(d2,dz),m=CR+1.2;if(d>=m)return null;
+    // push straight out through the nearest face of the rounded slab
+    let n;if(dz>d2){n=[0,0,Math.sign(p[2])||1]}else{const L=Math.hypot(ex,ey);n=L>1e-6?[ex/L*Math.sign(p[0]),ey/L*Math.sign(p[1]),0]:dx>dy?[Math.sign(p[0]),0,0]:[0,Math.sign(p[1]),0]}
+    const k=m-d,pp=[p[0]+n[0]*k,p[1]+n[1]*k,p[2]+n[2]*k],w=rot(pp[0],pp[1],pp[2],c);w[2]+=l;return w};
+  const anchor=()=>{const u=cvU();return[JX,-u[1]/2-60,0]};
+  const ropeInit=c=>{const P=plugAt(c),t=[P.o[0]+P.a[0]*TAIL,P.o[1]+P.a[1]*TAIL,P.o[2]+P.a[2]*TAIL],A=anchor();rope=[];
+    rLen=Math.hypot(A[0]-t[0],A[1]-t[1],A[2]-t[2])*1.025;for(let i=0;i<RN;i++){const f=i/(RN-1);const q=[t[0]+(A[0]-t[0])*f,t[1]+(A[1]-t[1])*f,t[2]+(A[2]-t[2])*f];rope.push({p:q,o:q.slice()})}};
+  const ropeStep=(dt,c)=>{if(!rope)ropeInit(c);const P=plugAt(c),t=[P.o[0]+P.a[0]*TAIL,P.o[1]+P.a[1]*TAIL,P.o[2]+P.a[2]*TAIL],A=anchor();
+    const dl=Math.hypot(A[0]-t[0],A[1]-t[1],A[2]-t[2]);rLen=Math.max(rLen+(dl*1.02-rLen)*Math.min(1,dt*7),dl*1.005); // pulled tight it pays out from off screen; slack is taken back in slowly
+    const sg=rLen/(RN-1),G=4200,dmp=Math.pow(.22,dt);
+    for(let i=2;i<RN-1;i++){const n=rope[i],p=n.p,o=n.o,vx=(p[0]-o[0])*dmp,vy=(p[1]-o[1])*dmp,vz=(p[2]-o[2])*dmp;n.o=p.slice();p[0]+=vx;p[1]+=vy+G*dt*dt;p[2]+=vz}
+    rope[0].p=t;rope[1].p=[t[0]+P.a[0]*sg,t[1]+P.a[1]*sg,t[2]+P.a[2]*sg];rope[RN-1].p=A;
+    for(let it=0;it<18;it++){
+      for(let i=0;i<RN-1;i++){const a=rope[i].p,b=rope[i+1].p,dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz)||1e-6,k=(L-sg)/L,fa=i<2?0:i+1>=RN-1?1:.5,fb=i+1>=RN-1?0:i<2?1:.5;
+        a[0]+=dx*k*fa;a[1]+=dy*k*fa;a[2]+=dz*k*fa;b[0]-=dx*k*fb;b[1]-=dy*k*fb;b[2]-=dz*k*fb}
+      // a little stiffness, so it curves like a cable rather than folding like a string
+      for(let i=1;i<RN-2;i++){const a=rope[i-1].p,b=rope[i+1].p,m=rope[i].p,cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2,cz=(a[2]+b[2])/2,s=i<2?0:i<5||i>RN-5?.5:.4;m[0]+=(cx-m[0])*s;m[1]+=(cy-m[1])*s;m[2]+=(cz-m[2])*s}
+      for(let i=2;i<RN-1;i++){const w=inBody(rope[i].p,c);if(w)rope[i].p=w}}};
+  // the wire as a smooth tube: a Catmull-Rom curve through the chain, rings carried along it without twisting
+  const tube=()=>{const pts=[],S=5,n=rope.length,P=i=>rope[Math.max(0,Math.min(n-1,i))].p;
+    for(let i=0;i<n-1;i++)for(let k=0;k<S;k++){const t=k/S,t2=t*t,t3=t2*t,a=P(i-1),b=P(i),c=P(i+1),d=P(i+2);pts.push([0,1,2].map(j=>.5*(2*b[j]+(-a[j]+c[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t2+(-a[j]+3*b[j]-3*c[j]+d[j])*t3)))}
+    pts.push(P(n-1).slice());const v=[],ix=[],RS=14;let nx=null;
+    for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let tg=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...tg)||1;tg=tg.map(x=>x/l);
+      if(!nx){nx=Math.abs(tg[2])<.9?[0,0,1]:[1,0,0]}let d=nx[0]*tg[0]+nx[1]*tg[1]+nx[2]*tg[2];nx=[nx[0]-tg[0]*d,nx[1]-tg[1]*d,nx[2]-tg[2]*d];l=Math.hypot(...nx)||1;nx=nx.map(x=>x/l);
+      const bx=[tg[1]*nx[2]-tg[2]*nx[1],tg[2]*nx[0]-tg[0]*nx[2],tg[0]*nx[1]-tg[1]*nx[0]];
+      for(let j=0;j<=RS;j++){const th=j/RS*Math.PI*2,cs=Math.cos(th),sn=Math.sin(th),N=[nx[0]*cs+bx[0]*sn,nx[1]*cs+bx[1]*sn,nx[2]*cs+bx[2]*sn],p=pts[i];v.push(p[0]+N[0]*CR,p[1]+N[1]*CR,p[2]+N[2]*CR,N[0],N[1],N[2],3)}}
+    for(let i=0;i<pts.length-1;i++)for(let j=0;j<RS;j++){const a=i*(RS+1)+j,b=a+1,c=a+RS+1,d=c+1;ix.push(a,c,b,b,c,d)}
+    return{v,ix}};
+  const PVS=`attribute vec3 aP,aN;attribute float aM;uniform vec2 uHalf;varying vec3 vN,vQ;varying float vM;
+void main(){vN=aN;vM=aM;vQ=aP;float w=(1300.-aP.z)/1300.;gl_Position=vec4(aP.x/uHalf.x,-aP.y/uHalf.y,-aP.z/600.*w,w);}`;
+  const PFS=`precision highp float;uniform float uA;varying vec3 vN,vQ;varying float vM;
+float LH(float x){${chain(HZ,'x')}}float LV(float x){${chain(EL,'x')}}
+vec3 steel(vec3 n){float Rx=2.*n.z*n.x,el=-2.*n.z*n.y,Rz=2.*n.z*n.z-1.,az=abs(atan(Rx,Rz))*57.29578,Lh=LH(az);
+ Lh=mix(Lh,.5,.3*smoothstep(0.,.12,Rx)*(1.-smoothstep(56.,66.,az)));float L=mix(Lh,LV(el),smoothstep(.12,.5,abs(el)));return vec3(22.+L*230.,26.+L*227.,33.+L*221.)/255.;}
+void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=max(0.,dot(n,L)),rim=1.-n.z;vec3 c;
+ if(vM<.5)c=steel(n);
+ else if(vM<1.5)c=vec3(.84,.85,.86)*(.72+.3*dl)-vec3(.12)*pow(rim,2.);
+ else if(vM<2.5){vec3 e=steel(n);float el=(e.g-.1)/.9,fr=.04+.96*pow(rim,5.);
+  c=vec3(.975)*(.7+.32*dl)-vec3(.11,.1,.08)*pow(rim,2.2);
+  c=mix(c,vec3(1.),clamp(.55*fr+.22*smoothstep(.55,1.,el),0.,1.));c+=vec3(.5)*pow(max(0.,dot(reflect(-L,n),vec3(0.,0.,1.))),60.);}
+ else{c=vec3(.955)*(.72+.3*dl)-vec3(.13,.12,.1)*pow(rim,2.);c+=vec3(.05)*pow(rim,3.);}
+ gl_FragColor=vec4(clamp(c,0.,1.)*uA,uA);}`;
+  const pwInit=()=>{const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn('plug shader',gl.getShaderInfoLog(o));return o};
+    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,PVS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,PFS));gl.linkProgram(pr);
+    if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.warn('plug program',gl.getProgramInfoLog(pr));return null}
+    const o={gl,pr,aP:gl.getAttribLocation(pr,'aP'),aN:gl.getAttribLocation(pr,'aN'),aM:gl.getAttribLocation(pr,'aM'),uHalf:gl.getUniformLocation(pr,'uHalf'),uA:gl.getUniformLocation(pr,'uA'),b:gl.createBuffer(),i:gl.createBuffer()};return o};
+  // plug on screen: only in zoom mode, faded in over the last of the zoom so its wire never shows a cut end while the canvas is still small
+  const plugOn=()=>fs&&pu>0&&gl&&!root.classList.contains('nogl');
+  const drawPlug=(half)=>{if(!plugOn())return;if(!PW||PW.gl!==gl)PW=pwInit();if(!PW)return;const c=mat(),P=plugAt(c),L=lathe,v=new Float32Array(L.n*7+(RN-1)*5*15*7+15*7),ix=[];let k=0;
+    const ax=P.a,e1=rot(1,0,0,c),e2=rot(0,0,1,c);
+    for(let i=0;i<L.n;i++){const cs=L.v[i*7],sn=L.v[i*7+1],s=L.v[i*7+2],rr=L.v[i*7+3],nr=L.v[i*7+4],ns=L.v[i*7+5],m=L.v[i*7+6];
+      const rd=[e1[0]*cs+e2[0]*sn,e1[1]*cs+e2[1]*sn,e1[2]*cs+e2[2]*sn];
+      v[k++]=P.o[0]+ax[0]*s+rd[0]*rr;v[k++]=P.o[1]+ax[1]*s+rd[1]*rr;v[k++]=P.o[2]+ax[2]*s+rd[2]*rr;v[k++]=rd[0]*nr+ax[0]*ns;v[k++]=rd[1]*nr+ax[1]*ns;v[k++]=rd[2]*nr+ax[2]*ns;v[k++]=m}
+    for(const j of L.ix)ix.push(j);
+    if(rope){const t=tube(),b0=L.n;for(let i=0;i<t.v.length;i++)v[k++]=t.v[i];for(const j of t.ix)ix.push(j+b0)}
+    gl.useProgram(PW.pr);gl.bindBuffer(gl.ARRAY_BUFFER,PW.b);gl.bufferData(gl.ARRAY_BUFFER,v.subarray(0,k),gl.DYNAMIC_DRAW);
+    gl.vertexAttribPointer(PW.aP,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(PW.aN,3,gl.FLOAT,false,28,12);gl.vertexAttribPointer(PW.aM,1,gl.FLOAT,false,28,24);
+    for(const a of[PW.aP,PW.aN,PW.aM])gl.enableVertexAttribArray(a);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,PW.i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ix),gl.DYNAMIC_DRAW);
+    gl.uniform2f(PW.uHalf,half[0],half[1]);const a=Math.max(0,Math.min(1,(fp-.86)/.14));gl.uniform1f(PW.uA,a);
+    if(a<1){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
+    gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0);gl.disable(gl.BLEND);
+    for(const a of[PW.aP,PW.aN,PW.aM])gl.disableVertexAttribArray(a)};
+  // the music decides: in the moment it plays; out only once it has stayed stopped for 400 ms, because a new song briefly reads as a pause while it loads
+  const playing=()=>!au.paused&&!au.ended;
+  const plugAim=()=>{clearTimeout(unT);if(playing()){pT=1;wake()}else unT=setTimeout(()=>{if(!playing()){pT=0;wake()}},400)};
+  for(const ev of['play','playing','pause','ended','emptied'])au.addEventListener(ev,plugAim);
+  const plugStep=dt=>{if(pu!==pT){if(reduce)pu=pT;else{pu+=(pT>pu?1/.65:-1/.45)*dt;pu=Math.max(0,Math.min(1,pu));if(Math.abs(pu-pT)<1e-4)pu=pT}}
+    if(!plugOn()){rope=null;return}const c=mat();let t=dt;while(t>1e-6){const h=Math.min(1/240,t);t-=h;ropeStep(h,c)}};
+  const plugBusy=()=>{if(pu!==pT)return true;if(!plugOn()||!rope)return false;let m=0;for(const n of rope)m=Math.max(m,Math.abs(n.p[0]-n.o[0])+Math.abs(n.p[1]-n.o[1])+Math.abs(n.p[2]-n.o[2]));return m>.02};
+
   miniPlayer({au,root,get tracks(){return tracks},get idx(){return idx},toggle,next,prev,play,render});
   // the shuffle key beside the name: every press starts another song picked at random, with shuffle on, and the iPod's screen shows it
   const shuf=()=>{if(!tracks.length)return;shuffle=true;load(tracks.length>1?idx+1+Math.floor(Math.random()*(tracks.length-1)):0);play();stack=[{id:'main',sel:1},{id:'now',sel:0}];render()};
@@ -3046,15 +3143,18 @@ void main(){vec3 c;
   let rx=REST[0],ry=REST[1],vx=0,vy=0,tx=rx,ty=ry,raf=0,drag=null,last=0,soft=0,hov=0,hx=0,hy=0,gx=.34,gy=.22,eNow=0;
   let fsOn=0,fs=0,fp=0,fv=0,ft=0,fq=0,ph=null,ov=null,hold=null,show=null,rz=0,cab=null,pg=0,z0=1,zf=1,eF=0,zp=1;const sec=root.closest('.podsec')||document.body,rez=()=>{const c=getComputedStyle(root);zp=parseFloat(c.getPropertyValue('--pz'))||parseFloat(c.zoom)||1};rez();
   const bez=root.querySelector('.ipod-bezel'),D=Math.PI/180;
-  const size=()=>{const dpr=Math.min(3,window.devicePixelRatio||1),z=fs?zf:zp,k=Math.min(z*dpr,3000/(H+eF+2*M)),w=Math.round((W+2*M)*k),h=Math.round((H+(fs?eF:0)+2*M)*k);
+  const cvU=()=>{let w=W+2*M,h=H+(fs?eF:0)+2*M;if(fs&&ov&&pu>0){w=Math.max(w,Math.ceil(ov.clientWidth/zf)+8);h=Math.max(h,Math.ceil(ov.clientHeight/zf)+PLR+8)}return[w,h]};
+  let cvK='';const size=()=>{const u=cvU(),dpr=Math.min(3,window.devicePixelRatio||1),z=fs?zf:zp,k=Math.min(z*dpr,3000/Math.max(u[0],u[1])),w=Math.round(u[0]*k),h=Math.round(u[1]*k);
+    const ck=u.join();if(ck!==cvK){cvK=ck;cv.style.width=u[0]+'px';cv.style.height=u[1]+'px';cv.style.margin=`${-u[1]/2}px 0 0 ${-u[0]/2}px`}
     if(w!==glw||h!==glh){cv.width=glw=w;cv.height=glh=h}};
   let drawn='';  // what the canvas shows now: a frame that would come out the same is not drawn again (an untouched canvas keeps its picture)
-  const draw=()=>{if(!gl)return;size();const key=[rx,ry,eNow,lift(),gx,gy,glw,glh,fs?eF:0,fe[0],fe[1],fe[2],grain].join();if(key===drawn)return;drawn=key;const cX=Math.cos(rx*D),sX=Math.sin(rx*D),cY=Math.cos(ry*D),sY=Math.sin(ry*D),rb=((ry-180)%360+540)%360-180,ch=H+(fs?eF:0)+2*M;
+  const draw=()=>{if(!gl)return;size();let pk='';if(plugOn()){pk=pu.toFixed(4)+fp.toFixed(3);if(rope){let a=0;for(const n of rope)a+=n.p[0]*1.3+n.p[1]*.7+n.p[2];pk+=a.toFixed(2)}}const key=[rx,ry,eNow,lift(),gx,gy,glw,glh,fs?eF:0,fe[0],fe[1],fe[2],grain,pk].join();if(key===drawn)return;drawn=key;const cX=Math.cos(rx*D),sX=Math.sin(rx*D),cY=Math.cos(ry*D),sY=Math.sin(ry*D),rb=((ry-180)%360+540)%360-180,cu=cvU(),ch=cu[1];
+    BP.bind();
     gl.viewport(0,0,glw,glh);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix3fv(U.uR,false,[cY,sX*sY,-cX*sY,0,cX,sX,sY,-sX*cY,cX*cY]);gl.uniform3f(U.uV,-cX*sY,sX,cX*cY);gl.uniform3f(U.uFe,fe[0],fe[1],fe[2]);
-    gl.uniform1f(U.uE,eNow);gl.uniform1f(U.uLift,lift());gl.uniform2f(U.uHalf,(W+2*M)/2,ch/2);gl.uniform1f(U.uPx,(W+2*M)/glw);gl.uniform1f(U.uGrain,grain);
+    gl.uniform1f(U.uE,eNow);gl.uniform1f(U.uLift,lift());gl.uniform2f(U.uHalf,cu[0]/2,ch/2);gl.uniform1f(U.uPx,cu[0]/glw);gl.uniform1f(U.uGrain,grain);gl.uniform1f(U.uPlg,plugOn()&&(1-pEase(pu))*travel()<TIP?1:0);
     gl.uniform4f(U.uB,(50-rb*2.4-rx*1.2)/100,Math.max(0,Math.min(100,50+rx*1.5-rb*.35))/100,gx,gy);gl.uniform2f(U.uBk,hw-RI,hh-RI);
-    gl.drawElements(gl.TRIANGLES,G.ix.length,gl.UNSIGNED_SHORT,0)};
+    gl.drawElements(gl.TRIANGLES,G.ix.length,gl.UNSIGNED_SHORT,0);drawPlug([cu[0]/2,ch/2])};
   // how far it is off the page: nothing lying flat, most when it stands on edge half way through a turn
   // gz is the height it is held at: a little under the pointer, more once it has been picked up and is being turned by hand; it rises and settles on its own spring, so the shadow never jumps
   let gz=0,gv=0;const gT=()=>LAB||fsOn?0:drag&&!hold?24:hov||drag?5:0;
@@ -3081,11 +3181,11 @@ void main(){vec3 c;
   const turnTo=y=>{ry-=Math.round((ry-y)/360)*360}; // the same pose, counted from the nearest full turn, so it never unwinds more than half a turn
   // A click on the iPod lifts it out of the page to fill the screen (first a double tap, then press and hold, now a plain click); on a phone the body takes the screen's proportions.
   // It is laid out at its full size from the first frame and scaled down to start, so it is sharp the whole way and only transforms change while it moves.
-  const fsDim=()=>{const vw=ov.clientWidth,vh=ov.clientHeight,m=Math.max(10,Math.min(vw,vh)*.03),aw=vw-2*m,ah=vh-2*m,z=Math.min(aw/W,ah/H);return{z,e:0}}; // Dec 20 2026, Shaurya: on a tall phone "I'd like for it to stay proportionate to its original size, like the way that it shows up on web": it is never stretched, only scaled to fit
+  const fsDim=()=>{const vw=ov.clientWidth,vh=ov.clientHeight,m=Math.max(10,Math.min(vw,vh)*.03),aw=vw-2*m,ah=vh-2*m,z=Math.min(aw/W,ah/(H+PLR));return{z,e:0}}; // Dec 20 2026, Shaurya: on a tall phone "I'd like for it to stay proportionate to its original size, like the way that it shows up on web": it is never stretched, only scaled to fit
   const fsPut=()=>{const b=ph.getBoundingClientRect(),q=fp,k=z0/zf,hd=root.parentNode;setE(eF*q);sty(ov.firstChild,'opacity',Math.max(0,Math.min(1,q)).toFixed(3));
     document.body.classList.toggle('podz',!!fsOn&&q>.995);if(cab){sty(cab,'opacity',pg.toFixed(3));sty(cab,'transform',`translateY(${(-(1-pg)*46*zf).toFixed(2)}px)`)}
-    hd.style.transform=`translate(-50%,-50%) translate(${((b.left+b.width/2-ov.clientWidth/2)*(1-q)).toFixed(2)}px,${((b.top+b.height/2-ov.clientHeight/2)*(1-q)).toFixed(2)}px) rotate(${(TILT*(1-q)+rz).toFixed(3)}deg) scale(${(k+(1-k)*q).toFixed(5)})`};
-  const cvH=e=>{cv.style.height=H+e+2*M+'px';cv.style.marginTop=-(H+e+2*M)/2+'px'},fsFit=()=>{const d=fsDim();zf=d.z;eF=d.e;root.style.zoom=zf;cvH(eF);if(cab){const up=ov.clientHeight>ov.clientWidth*1.15;cab.style.display=up?'':'none';cab.style.width=90*zf+'px';cab.style.height=1100*zf+'px';cab.style.margin=`0 0 ${-4*zf}px ${(57.6-45)*zf}px`}};
+    hd.style.transform=`translate(-50%,-50%) translateY(${(PLR/2*zf*q).toFixed(2)}px) translate(${((b.left+b.width/2-ov.clientWidth/2)*(1-q)).toFixed(2)}px,${((b.top+b.height/2-ov.clientHeight/2)*(1-q)).toFixed(2)}px) rotate(${(TILT*(1-q)+rz).toFixed(3)}deg) scale(${(k+(1-k)*q).toFixed(5)})`};
+  const cvH=e=>{cvK='';size()},fsFit=()=>{const d=fsDim();zf=d.z;eF=d.e;root.style.zoom=zf;cvH(eF);if(cab){const up=!gl&&ov.clientHeight>ov.clientWidth*1.15;cab.style.display=up?'':'none';cab.style.width=90*zf+'px';cab.style.height=1100*zf+'px';cab.style.margin=`0 0 ${-4*zf}px ${(57.6-45)*zf}px`}};
   const fsEnd=()=>{document.body.classList.remove('podz');cab=null;pg=0;ph.replaceWith(root);ov.remove();sec.classList.remove('fson');ph=ov=null;fs=0;root.classList.remove('fs');root.style.zoom='';eF=0;cvH(0);setE(0);rez();put()};
   const fsOpen=()=>{if(fsOn)return;fsOn=1;hov=0;drag=null;
     if(!fs){rez();z0=zp;ph=document.createElement('div');ph.className='ipod-ph';ph.style.cssText=`width:${W*z0}px;height:${H*z0}px`;root.before(ph);
@@ -3112,16 +3212,16 @@ void main(){vec3 c;
   // "When they first do the click to get the zoom mode, the iPod should do a little rotation on all axes, like a little round ... and then get back to 2D": as it comes up it
   // rolls once round its three axes and settles flat. It starts and ends at rest (the swing is shaped by sin squared), and a grab takes over at once
   const SHOW=1350;
-  const step=t=>{let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
+  const step=t=>{let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;const dt0=dt;
     if(show){if(drag||!fsOn)show=null;else{show.t+=dt*1000;const u=(show.t-90)/SHOW;if(u>=1){show=null;tx=ty=rz=0}else if(u>0){const en=Math.sin(Math.PI*u)**2,a=2*Math.PI*u;tx=21*en*Math.sin(a);ty=-24*en*Math.cos(a);rz=4.5*en*Math.sin(a+.9);soft=0}}}
     if(!show&&rz){rz*=Math.exp(-dt*16);if(Math.abs(rz)<.02)rz=0}
-    const pt=cab&&fsOn&&!show&&!drag&&fp>.97&&Math.abs(rx)+Math.abs(ry)<3?1:0;if(pg!==pt){pg+=(pt-pg)*Math.min(1,dt*(pt?7:14));if(Math.abs(pt-pg)<.004)pg=pt}
+    const pt=cab&&pT&&fsOn&&!show&&!drag&&fp>.97&&Math.abs(rx)+Math.abs(ry)<3?1:0;if(pg!==pt){pg+=(pt-pg)*Math.min(1,dt*(pt?7:14));if(Math.abs(pt-pg)<.004)pg=pt}
     const gt=gT(),k=drag?300:soft?70:120,c=drag?30:soft?17:20;
     while(dt>1e-6){const h=Math.min(.004,dt);dt-=h;vx+=((tx-rx)*k-vx*c)*h;rx+=vx*h;vy+=((ty-ry)*k-vy*c)*h;ry+=vy*h;gv+=((gt-gz)*120-gv*21.9)*h;gz+=gv*h;if(fs){fq+=(ft-fq)*Math.min(1,h*16);fv+=((fq-fp)*230-fv*30.4)*h;fp+=fv*h}}
-    if(fs)fsPut();put();
+    plugStep(dt0);if(fs)fsPut();put();
     // it is at rest once what is left of the turn would move no point of the body by a tenth of a screen pixel: the last frames of a spring's tail change nothing anyone can see
     const pd=D*Math.hypot(W,H)*.5*(fs?zf:zp)*Math.min(3,window.devicePixelRatio||1),dg=Math.abs(tx-rx)+Math.abs(ty-ry),vg=Math.abs(vx)+Math.abs(vy);
-    if(show||rz||pg!==pt||dg+vg>.01&&(dg*pd>.1||vg*pd*.008>.1)||fs&&Math.abs(ft-fp)+Math.abs(fv)>.0004||Math.abs(gt-gz)+Math.abs(gv)*.05>.03)raf=requestAnimationFrame(step);
+    if(show||rz||pg!==pt||plugBusy()||dg+vg>.01&&(dg*pd>.1||vg*pd*.008>.1)||fs&&Math.abs(ft-fp)+Math.abs(fv)>.0004||Math.abs(gt-gz)+Math.abs(gv)*.05>.03)raf=requestAnimationFrame(step);
     else{raf=0;rx=tx;ry=ty;vx=vy=0;gz=gt;gv=0;if(fs){fp=fq=ft;fv=0;if(ft)fsPut();else{fsEnd();return}}put()}};
   const wake=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(step)}};
   put();
