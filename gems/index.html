@@ -621,6 +621,10 @@ body.shut #tip i{padding:5px 10px;margin:-5px -2px -5px -4px;border-radius:99px}
 .col .rec footer{margin-top:8px;font-size:13px;opacity:.55;padding:0;border:0}
 .col .rec footer .nw,.fo .fmade .nw{white-space:nowrap}
 .col .rec footer svg.ico{display:inline-block;width:.95em;height:.95em;margin:0 0 0 .3em;vertical-align:-.1em;fill:currentColor}
+/* Dec 20: the logo stamp pressed again at the footer's bottom right, signing off the "Made in 2026" line */
+.fo.fi.ff .fmade{padding-right:76px;box-sizing:border-box}
+.fo .fstamp{position:absolute;right:-6px;bottom:-14px;width:64px;height:64px;rotate:9deg;mix-blend-mode:multiply;pointer-events:none}
+html.dark .fo .fstamp{mix-blend-mode:normal}
 .fo .fmade svg.tub{display:inline-block;width:1.1em;height:1.1em;margin:0 0 0 .25em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .fo.fi::before{background:radial-gradient(52% 70% at 50% 74%,#9dbcf0 0,#9dbcf0b0 38%,#0000 74%),radial-gradient(58% 55% at 12% 84%,#8fb4ee 0,#8fb4ee99 40%,#0000 74%),radial-gradient(66% 58% at 78% 80%,#f1dfbe 0,#f1dfbecc 42%,#0000 76%),radial-gradient(34% 44% at 56% 86%,#f4e6cc 0,#f4e6cc99 40%,#0000 72%),linear-gradient(#0000 30%,#cfdcf4 72%);-webkit-mask-image:radial-gradient(78% 78% at 50% 100%,#000 52%,#0000 100%);mask-image:radial-gradient(78% 78% at 50% 100%,#000 52%,#0000 100%)}
 /* the wash is one baked picture: Safari cut the live SVG filter into hard tiles */
@@ -2551,11 +2555,12 @@ function inkDetails(x,k){
   put('16:10 PAGE',78,TOPH-43);put(g.look==='glass'?'CUT GLASS ON PAPER':'CUT GEMS ON PAPER',PW-78,TOPH-43,true);
   x.restore();
 }
+let stampDone=false;
 function colStamp(){
-  const c=$('c-stamp');if(!c)return;const N=440,t=document.createElement('canvas');t.width=t.height=N;const x=t.getContext('2d');
+  const cs=[$('c-stamp'),...document.querySelectorAll('canvas.fstamp')].filter(Boolean);if(!cs.length)return;const N=440,t=document.createElement('canvas');t.width=t.height=N;const x=t.getContext('2d');
   x.fillStyle='#000';x.fillRect(0,0,N,N);drawStamp(x,{x:N/2,y:N/2,S:N*.86},1);
   const d=x.getImageData(0,0,N,N),a=d.data;for(let i=0;i<a.length;i+=4){const v=a[i+1];a[i]=214;a[i+1]=54;a[i+2]=98;a[i+3]=v}
-  c.width=c.height=N;c.getContext('2d').putImageData(d,0,0);
+  for(const c of cs){c.width=c.height=N;c.getContext('2d').putImageData(d,0,0)}stampDone=true;
 }
 // ---------- now playing mini player: the album cover with an EarPods cable wrapped round it; the remote on the cable is the control (one raymarched scene, drawn only when something changes) ----------
 function miniPlayer(api){
@@ -2957,9 +2962,9 @@ function colFill(){
       ['G','One quiet line',`<div class="fo fg">${SOCIAL.map(([n,c])=>n+(c?' '+c:'')).join(' \u00b7 ')} \u00b7 ${site}</div>`],
       ['H','Icons only on the left, site on the right',`<div class="fo fh"><div class="acs">${SOCIAL.map(([n])=>`<span class="ac" title="${n}">${ic(n)}</span>`).join('')}</div>${site}</div>`],
       ['I','Watercolor rising from the foot, glass blue and cream',`<div class="fo fi"><div><strong>${nm}</strong><div class="acs" style="margin-top:10px">${acc()}</div></div>${site}</div>`],
-      ['J','F\u2019s raised chips on I\u2019s watercolor',`<div class="fo fi ff"><div class="acs">${acc()}</div><span class="ac st">${site}</span><p class="fmade">Shaurya Narang. Made in 2026 with love and many trips to the hot <span class="nw">tub<svg class="ico tub" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12.5h19v3a4 4 0 0 1-4 4h-11a4 4 0 0 1-4-4z"/><path d="M6.5 19.5l-1 2M17.5 19.5l1 2" fill="none"/><path d="M8 10c-1-1.2 1-2.3 0-3.5S8 4.2 8 3.2M12 10c-1-1.2 1-2.3 0-3.5s0-2.3 0-3.3M16 10c-1-1.2 1-2.3 0-3.5s0-2.3 0-3.3" fill="none"/></svg>.</span></p></div>`]];
+      ['J','F\u2019s raised chips on I\u2019s watercolor',`<div class="fo fi ff"><div class="acs">${acc()}</div><span class="ac st">${site}</span><p class="fmade">Shaurya Narang. Made in 2026 with love and many trips to the hot <span class="nw">tub<svg class="ico tub" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12.5h19v3a4 4 0 0 1-4 4h-11a4 4 0 0 1-4-4z"/><path d="M6.5 19.5l-1 2M17.5 19.5l1 2" fill="none"/><path d="M8 10c-1-1.2 1-2.3 0-3.5S8 4.2 8 3.2M12 10c-1-1.2 1-2.3 0-3.5s0-2.3 0-3.3M16 10c-1-1.2 1-2.3 0-3.5s0-2.3 0-3.3" fill="none"/></svg>.</span></p><canvas class="fstamp" aria-hidden="true"></canvas></div>`]];
     const d=document.createElement('div');d.id='fopts';
-    const setF=k=>{const o=O.find(o=>o[0]===k)||O[9];$('c-foot').innerHTML=o[2];d.querySelectorAll('.fsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===o[0]));const c=d.querySelector('.fcap');if(c)c.textContent='Footer '+o[0]+': '+o[1]};
+    const setF=k=>{const o=O.find(o=>o[0]===k)||O[9];$('c-foot').innerHTML=o[2];if(stampDone)colStamp();d.querySelectorAll('.fsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===o[0]));const c=d.querySelector('.fcap');if(c)c.textContent='Footer '+o[0]+': '+o[1]};
     d.innerHTML=''; // Dec 19 2026, Shaurya: the "Try:" line is gone; ?layout=b and ?theme=dark still work from the address bar
     $('col').appendChild(d);setF('J');
     d.addEventListener('click',e=>{const f=e.target.closest('button[data-f]');if(f){setF(f.dataset.f);let p;try{p=new URLSearchParams(window.name||'')}catch(x){p=new URLSearchParams()}p.set('footer',f.dataset.f);window.name=p.toString();return}
