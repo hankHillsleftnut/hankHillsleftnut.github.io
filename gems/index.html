@@ -822,22 +822,24 @@ body.colp .podsec.fson{z-index:90}
 #mini .k1 svg{fill:var(--mi-pp);stroke:var(--mi-pp)}
 #mini .k:active svg{transform:scale(.92);opacity:.8}
 #mini .k0 svg{translate:-9% 0}#mini .k2 svg{translate:9% 0}
-#mini .al{position:absolute;left:27.69%;top:-.18%;width:26.06%;aspect-ratio:1;translate:var(--mi-ax) var(--mi-ay);rotate:var(--mi-tilt);scale:var(--mi-as);transform-origin:50% 50%}
+#mini .al{position:absolute;left:27.69%;top:calc(-.18% - 34px);width:26.06%;aspect-ratio:1;translate:var(--mi-ax) var(--mi-ay);rotate:var(--mi-tilt);scale:var(--mi-as);transform-origin:50% 50%}
 #mini .al .fr{opacity:var(--mi-fr)}
 #mini .al .cvb{position:absolute;left:18.1%;top:18.1%;width:63.8%;height:63.8%;rotate:6deg;border-radius:var(--mi-cr);overflow:hidden;background:#d9dadc}
 #mini .al .cvb img{display:block;width:100%;height:100%;object-fit:cover}
 #mini .al .cvb::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
-#mini .tag{position:absolute;right:10px;top:-12%;display:inline-flex;align-items:center;gap:7px;height:30px;max-width:calc(100% - 20px);padding:0 12px 0 9px;border-radius:8px;background:#fcfcfc;color:#2b2b2d;
+/* Dec 20 2026, Shaurya: the song tag was "in an awkward location" and should be "persistent". It now sits beside the album, level with its middle, for as long as the mini player shows. */
+/* 2:45 AM, Shaurya: "have the tag for the song be above the player, and then on top of that, the album art ... so you can see the entire title". A stack: album, tag, remote, sharing the album's left edge. */
+#mini .tag{position:absolute;left:30.5%;bottom:calc(49.65% + 8px);display:inline-flex;align-items:center;gap:7px;height:30px;max-width:calc(69.5% - 10px);padding:0 12px 0 9px;border-radius:8px;background:#fcfcfc;color:#2b2b2d;
   box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 1px 1.5px rgba(0,0,0,.13),0 2px 4px -2px rgba(0,0,0,.08),inset 0 1px 0 #fff;font:500 13px/1 var(--body);letter-spacing:-.01em;white-space:nowrap;
   opacity:0;translate:0 6px;transition:opacity .2s,translate .35s cubic-bezier(.22,1,.36,1);pointer-events:none}
-#mini .tag em{font:500 10px/1 var(--mono);font-style:normal;opacity:.5}
+#mini .tag em{font:500 10px/1 var(--mono);font-style:normal;opacity:.5;flex:none}
 #mini .tag b{font-weight:500;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
-#mini .tag span{color:#8d8d8d;font-weight:400;overflow:hidden;text-overflow:ellipsis;flex:0 6 auto;min-width:0}
-#mini:hover .tag,#mini:focus-within .tag,#mini.show .tag{opacity:1;translate:0 0}
+#mini .tag span{color:#8d8d8d;font-weight:400;overflow:hidden;text-overflow:ellipsis;flex:0 1000 auto;min-width:0}
+#mini.on .tag{opacity:1;translate:0 0}
 html.dark #mini .tag{background:#2a2928;color:#f2f1ef;box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 2px 4px -2px rgba(0,0,0,.5)}
 html.dark #mini .tag span{color:#a3a09c}
 html.dark #mini .sh{opacity:calc(var(--mi-sh)*1.3)}
-@media(max-width:640px){#mini{--mw:300px}#mini .tag{top:-16%}}
+@media(max-width:640px){#mini{--mw:300px}#mini .tag{height:26px;padding:0 9px 0 7px;gap:5px;font-size:12px;left:auto;right:10px;max-width:calc(100% - 20px)}}
 @media(prefers-reduced-motion:reduce){#mini,#mini.on{transform:none;transition:opacity .2s}#mini .tag{transition:none;translate:0 0}#mini .k svg{transition:none}}
 /*BU0*/
 /* ---------- Bumble case study: live UI ---------- */
@@ -1439,6 +1441,15 @@ html{overflow-x:hidden}
 .fo .fmade{flex:1 0 100%;margin:6px 0 0;font:400 12px/1.5 var(--body);letter-spacing:0;text-transform:none;color:rgba(29,26,24,.62);text-wrap:balance}
 /* the phone wash is a painting again, not three gradients: its own tall picture (wash-phone.webp, 780x940, made with footer-watercolor/wash.py), shown at its own shape so the paper grain is never squeezed */
 @media(max-width:1099px){.fo.fi::before{background:url(wash-phone.webp) center top/cover no-repeat}}
+/* progressive blur at the bottom (Dec 20 2026, Shaurya): a thin sticky strip, content scrolling into it blurs more the lower it goes; slides away over the last few px of scroll so the footer reads (translate, not opacity: opacity < 1 would cut the backdrop) */
+#pblur{--pb-h:clamp(36px,6vh,56px);position:fixed;left:0;right:0;bottom:0;height:calc(var(--pb-h) + env(safe-area-inset-bottom,0px));z-index:50;pointer-events:none;transform:translateY(var(--pb-y,0px))}
+#pblur i{position:absolute;inset:0;-webkit-backdrop-filter:blur(var(--b));backdrop-filter:blur(var(--b));-webkit-mask-image:linear-gradient(to bottom,transparent var(--a),#000 var(--c),#000 var(--d),transparent var(--e));mask-image:linear-gradient(to bottom,transparent var(--a),#000 var(--c),#000 var(--d),transparent var(--e))}
+#pblur i:nth-child(1){--b:.5px;--a:0%;--c:20%;--d:40%;--e:60%}
+#pblur i:nth-child(2){--b:1px;--a:20%;--c:40%;--d:60%;--e:80%}
+#pblur i:nth-child(3){--b:2px;--a:40%;--c:60%;--d:80%;--e:100%}
+#pblur i:nth-child(4){--b:4px;--a:60%;--c:80%;--d:100%;--e:101%}
+#pblur i:nth-child(5){--b:8px;--a:80%;--c:100%;--d:101%;--e:102%}
+@media print{#pblur{display:none}}
 </style>
 </head>
 <body>
@@ -3785,5 +3796,7 @@ window.__glass={etch:o=>{Object.assign(EV,o);drawEtch();needFull=true;kick()},ge
   open:h=>openProject(h),close:()=>closeProject(true),snap:()=>{sizeCanvas();draw(null,VIEW(),cv.width,cv.height);needFull=false;return cv.toDataURL('image/jpeg',.9)}};
 }
 </script>
+<div id="pblur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<script>(()=>{const b=document.getElementById('pblur'),e=document.scrollingElement||document.documentElement;let o=-1;const f=()=>{const h=b.offsetHeight||1,r=e.scrollHeight-scrollY-innerHeight,v=Math.max(0,Math.min(1,r/h));const q=Math.round((1-v)*h);if(q!==o){o=q;b.style.setProperty('--pb-y',q+'px')}};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);addEventListener('load',f);f()})()</script>
 </body>
 </html>
