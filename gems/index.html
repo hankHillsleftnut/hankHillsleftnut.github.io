@@ -607,14 +607,6 @@ body.shut #tip{height:44px;box-sizing:border-box}
 #pwd .fld input:not(:placeholder-shown)+.ph{display:none}
 @media(max-width:640px){#pwd{gap:9px;padding-left:9px}}
 #pwd .g{position:relative;perspective:80px}
-#pwd .g canvas{transition:transform .14s ease-out}
-#pwd.on .g{animation:pwsway 5.2s cubic-bezier(.45,0,.55,1) infinite}
-#pwd .g .gl{position:absolute;left:50%;top:50%;translate:-50% -50%;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;mix-blend-mode:plus-lighter;opacity:.9;
-  background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.95) 50%,transparent 62%) no-repeat;background-size:300% 100%;background-position:120% 0}
-#pwd.on .g .gl{animation:pwglint 3.6s cubic-bezier(.4,0,.2,1) .35s infinite}
-@keyframes pwsway{0%,100%{transform:perspective(80px) rotateY(-22deg) rotateX(8deg)}50%{transform:perspective(80px) rotateY(22deg) rotateX(-8deg)}}
-@keyframes pwglint{0%{background-position:120% 0}32%,100%{background-position:-20% 0}}
-@media(prefers-reduced-motion:reduce){#pwd.on .g,#pwd.on .g .gl{animation:none}}
 body.shut #tip i{padding:5px 10px;margin:-5px -2px -5px -4px;border-radius:99px}
 /* Dec 17, 10:24: name a hair looser and less inked; role line; cut gem in the hover tag */
 #c-name{letter-spacing:-.045em}
@@ -3341,6 +3333,7 @@ function tick(now){
   const gh=$('ghost');
   if(mode==='frames'&&cur){gh.style.display='block';gh.style.left=cur.cx/PW*100+'%';gh.style.top=cur.cy/PH*100+'%'}else gh.style.display='none';
   markFrame();
+  if(lastWork&&pwI>=0)pgLive(); // the row's small gem shows this new frame of its stone
   moving=busy;if(busy)kick();
 }
 function markFrame(){
@@ -3392,8 +3385,9 @@ cv.addEventListener('pointermove',e=>{
   const T=isT(e);if(T&&!tch)return;
   const p=toPage(e),h=gemAt(p,T);
   if(mode==='frames'){if(h<0||playing)return;mode='live'}
-  if(T){if(Math.hypot(e.clientX-tch.x,e.clientY-tch.y)>8){tch.moved=true;pressI=-1}if(h<0||proj>=0||pwI>=0){kick();return}heldI=h;ptr=p;hoverI=h;tipAt(e,h,true);kick();return}
-  ptr=p;hoverI=h;cv.style.cursor=h>=0&&!NOCASE?'pointer':'crosshair';pwHover(e,h);pwTilt(e,h);tipAt(e,h);kick();
+  if(T){if(Math.hypot(e.clientX-tch.x,e.clientY-tch.y)>8){tch.moved=true;pressI=-1}if(pwI>=0&&h===pwI&&proj<0){ptr=p;hoverI=h;kick();return} // the row is open: a finger dragged over its gem tilts it, as a mouse does (the row's small gem follows)
+    if(h<0||proj>=0||pwI>=0){kick();return}heldI=h;ptr=p;hoverI=h;tipAt(e,h,true);kick();return}
+  ptr=p;hoverI=h;cv.style.cursor=h>=0&&!NOCASE?'pointer':'crosshair';pwHover(e,h);tipAt(e,h);kick();
 });
 cv.addEventListener('pointerdown',e=>{const T=isT(e);if(proj>=0)heldI=-1;const p=toPage(e),h=gemAt(p,T);
   if(T)tch={x:e.clientX,y:e.clientY,h,was:heldI,moved:false};
@@ -3903,10 +3897,21 @@ function pwCard(){let P=$('pwd');if(P)return P;P=document.createElement('form');
 var pwT=0,pwEsc=-1;
 function pwHover(e,h){if(!SHUT||e.pointerType!=='mouse')return;if(h!==pwEsc)pwEsc=-1;
   if(h>=0&&h!==pwEsc){clearTimeout(pwT);if(pwI!==h)pwOpen(h)}else if(pwI>=0)pwLater()}
-// the row's small gem leans toward the pointer, as the hover tag's did
-function pwTilt(e,h){const P=$('pwd');if(!P||pwI<0||h!==pwI||reduce)return;const c=P.querySelector('.g canvas');if(!c)return;const G=glasses[h],r=$('stage').getBoundingClientRect(),b=bbox(G.pg);
-  const u=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width*PW-(b.x+b.w/2))/(b.w/2||1))),v=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height*PH-(b.y+b.h/2))/(b.h/2||1)));
-  c.style.transform=`rotateX(${(-v*20).toFixed(1)}deg) rotateY(${(u*20).toFixed(1)}deg)`}
+// Dec 20, 1:04 PM, "super high res, no anti-aliasing, no artifacting", and 1:21 / 1:47 PM: no looping glimmer; the small gem should move and catch the light
+// exactly as the big gem does under the pointer. So it is not a separate animation at all: it is the big stone itself, read straight off the page's canvas
+// (kept between frames) each time the page draws a new frame, cut to the stone's outline and painted into a canvas of exactly the screen's pixels,
+// a high quality downscale from a much larger source. When the big gem is still, nothing is drawn; when it tilts, lifts or its light slides, the small one shows the same
+const PG={h:-1,c:null};
+function pwGem(h){const P=$('pwd'),box=P.querySelector('.g');box.innerHTML='';
+  const dp=Math.min(4,Math.max(1,window.devicePixelRatio||1)),css=24,n=Math.round(css*dp),c=document.createElement('canvas');c.width=c.height=n;c.style.width=c.style.height=css+'px';
+  try{c.style.setProperty('--gc',GEMCSS[g.look==='glass'?'glass':GEMS[gemOf(h)].n])}catch(x){}box.appendChild(c);
+  PG.h=h;PG.c=c;pgLive()}
+function pgLive(){const c=PG.c,G=glasses[PG.h];if(pwI<0||!c||!c.isConnected||!G)return;
+  const FP=(G.foot&&G.C)?G.foot.map(f=>[G.C[0]+f[0]*.985,G.C[1]+f[1]*.985]):G.pg,b=bbox(FP),v=VIEW(),W=cv.width,H=cv.height,sx=W/v[2],sy=H/v[3];
+  const x=c.getContext('2d'),n=c.width,fit=Math.min(n*20/24/b.w,n*20/24/b.h),w=b.w*fit,h=b.h*fit,ox=(n-w)/2,oy=(n-h)/2;
+  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,n,n);x.save();x.beginPath();FP.forEach((q,k)=>{const X=ox+(q[0]-b.x)*fit,Y=oy+(q[1]-b.y)*fit;k?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();x.clip();
+  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  try{x.drawImage(cv,(b.x-v[0])*sx,(b.y-v[1])*sy,b.w*sx,b.h*sy,ox,oy,w,h)}catch(e){}x.restore()}
 function pwLater(){clearTimeout(pwT);pwT=setTimeout(()=>{const P=$('pwd');if(!P||pwI<0)return;if(P.matches(':hover')||P.querySelector('input').value)return;pwClose()},280)}
 function pwOpen(h){
   const G=glasses[h];if(!G)return;const P=pwCard(),T=$('tip'),r=$('stage').getBoundingClientRect(),I0=P.querySelector('input');
@@ -3918,11 +3923,8 @@ function pwOpen(h){
   pwI=h;P.dataset.h=h;P.classList.remove('bad');P.querySelector('.msg').textContent='';const I=P.querySelector('input');I.value='';
   I.setAttribute('aria-label','Password for the '+projName(h)+' case study');
   P.querySelector(':scope>b').textContent=String(h+1).padStart(2,'0');P.querySelector('.nm').textContent=projName(h);
-  // the same small cut gem as the hover tag, copied from it when it is there
-  const g=P.querySelector('.g');g.innerHTML='';const tc=T&&T.dataset.h===String(h)&&T.querySelector('.mgs canvas');
-  if(tc){const c=document.createElement('canvas');c.width=tc.width;c.height=tc.height;c.style.width=tc.style.width;c.style.height=tc.style.height;c.style.setProperty('--gc',tc.style.getPropertyValue('--gc'));c.getContext('2d').drawImage(tc,0,0);g.appendChild(c);
-    // Dec 20, 12:43 PM: the small gem keeps moving in the row (on a phone too): a slow sway, and a glint that sweeps across it, cut to the gem's own outline
-    const gl=document.createElement('i');gl.className='gl';try{const m=`url(${c.toDataURL()})`;gl.style.webkitMaskImage=m;gl.style.maskImage=m}catch(x){}gl.style.width=c.style.width;gl.style.height=c.style.height;g.appendChild(gl)}
+  // the row's small gem: the big stone itself, live
+  pwGem(h);
   if(T)tipOff(T);sparkAt(-1);
   // centred on the gem and straddling its lower edge, kept inside the stage and the screen
   const was=P.classList.contains('on'),ox=parseFloat(P.style.left)||0,oy=parseFloat(P.style.top)||0;
