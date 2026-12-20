@@ -731,19 +731,27 @@ body.colp .podsec{display:block;position:relative;padding:0 0 88px;z-index:2}
    Safari will not let zoom take type under 9px, so the screen text stayed big while the body shrank. It is now shrunk with a transform (--pz), which scales everything alike; on a desktop it is full size */
 body:not(.ilab) .podhold{--pz:.62;width:calc(208px*var(--pz));height:calc(347px*var(--pz))}
 @media(min-width:900px){body:not(.ilab) .podhold{--pz:1;right:26px}}
-body:not(.ilab) .podhold .ipod{position:absolute;left:50%;top:50%;margin:-173.5px 0 0 -104px;scale:var(--pz);rotate:-7deg}
+body:not(.ilab) .podhold .ipod{position:absolute;left:50%;top:50%;margin:-173.5px 0 0 -104px;scale:var(--pz);rotate:7deg}
 body.ilab .podhold .ipod{rotate:none}
 body:not(.ilab) .podhold .ipod.fs,.ipod.fs{position:relative;left:auto;top:auto;margin:0;scale:none;rotate:none;touch-action:none}
 /* Dec 20 2026, Shaurya: light from the top left, the shadow "as if the iPod itself was on a desk", "more realistic and more creamy": five warm layers falling down and to the right, tight and dark at the edge, wide and faint far out */
 body:not(.ilab) .ipod .ipod-floor{inset:.6%;height:auto;filter:none;background:none;box-shadow:none;border-radius:18.7px!important;transform-origin:50% 50%;will-change:transform,opacity}
 /* Dec 20 2026, Shaurya: the shadow "shows up as this like plate behind the iPod ... a gray plate". The shadow was one filled shape that the body normally hides; when the iPod was lifted and turned,
    that shape showed, hard edged (and an older rule made it an oval). It is now two layers: the crisp one for an iPod lying on the page, and a soft blurred one that takes over as it lifts (--k, 0 flat to 1 lifted) */
-body:not(.ilab) .ipod .ipod-floor::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(40,31,22,.36);opacity:calc(1 - var(--k,0));will-change:opacity;box-shadow:.8px 1.6px 1.6px rgba(40,31,22,.3),3px 5.5px 6px rgba(40,31,22,.2),8px 14px 18px rgba(40,31,22,.15),17px 30px 42px rgba(40,31,22,.11),32px 56px 88px rgba(40,31,22,.07)}
-body:not(.ilab) .ipod .ipod-floor::after{content:"";position:absolute;inset:3%;border-radius:inherit;background:rgba(40,31,22,.4);filter:blur(18px);opacity:var(--k,0);will-change:opacity}
+body:not(.ilab) .ipod .ipod-floor::before,body:not(.ilab) .ipod .ipod-floor::after{content:none}
+/* Dec 20 2026, Shaurya: the shadow should "smoothly transition between iPod on a tabletop to iPod floating in space that I am playing around with". Three copies of the shadow, each softer than the last,
+   cross-fade by how high the iPod is off the page (i0 lying on it, i1 just lifted, i2 floating); the whole shadow also slides away from the light (top left) and fades a little as the iPod rises.
+   The iPod now leans to the right, so the offsets are turned to keep the shadow falling down and to the right on the page */
+.ipod-floor i{display:none}
+body:not(.ilab) .ipod .ipod-floor i{display:block;position:absolute;border-radius:inherit;will-change:opacity}
+body:not(.ilab) .ipod .ipod-floor .i0{inset:0;background:rgba(40,31,22,.36);box-shadow:1.2px 1.3px 1.6px rgba(40,31,22,.3),4.3px 4.5px 6px rgba(40,31,22,.2),11px 11.5px 18px rgba(40,31,22,.15),23.5px 24.5px 42px rgba(40,31,22,.11),44.5px 46.5px 88px rgba(40,31,22,.07)}
+body:not(.ilab) .ipod .ipod-floor .i1{inset:1.5%;background:rgba(40,31,22,.4);filter:blur(9px);opacity:0}
+body:not(.ilab) .ipod .ipod-floor .i2{inset:5%;background:rgba(40,31,22,.3);filter:blur(22px);opacity:0}
 html.dark body.colp .podsec>h2,html.dark body.colp .podsec>ul{filter:invert(1) hue-rotate(180deg)}
 body.ilab .podsec>h2,body.ilab .podsec>ul{display:none}body.ilab .podhold{position:static;translate:none}
 /* full screen (press and hold): a sheet of the page colour comes up behind; only transforms and one opacity change while it moves */
-.ipod-fs{position:fixed;inset:0;z-index:2147483000;touch-action:none;overscroll-behavior:contain;cursor:zoom-out;background:color-mix(in srgb,var(--paper,#f1f1f1) calc(var(--o,0)*100%),transparent)}
+.ipod-fs{position:fixed;inset:0;z-index:2147483000;touch-action:none;overscroll-behavior:contain;cursor:zoom-out}
+.ipod-fs>b{position:absolute;inset:0;background:var(--paper,#f1f1f1);opacity:0;will-change:opacity}
 .ipod-fs>div{position:absolute;left:50%;top:50%;width:max-content;will-change:transform}
 body.colp .podsec.fson{z-index:90}
 /* with the wash gone the footer needs no room for it: the links sit one section gap under the iPod at every width */
@@ -2590,7 +2598,7 @@ function podBuild(){
   // 240 small CSS 3D layers, each repainted every frame. It is now one WebGL surface (the rim, the fold into the back, the mirror back, the ports) drawn in one call a frame,
   // sharp at any size. The front face and the engraving on the back stay HTML, laid over it with the same perspective, and never repaint while the iPod moves.
   const x=W*.86,sh=W*.66,c0=(W-x)/2,pd=Math.max(2.5,W*.014),br=Math.max(1.5,W*.09-c0),wh=W*.62,ce=wh*.36;
-  root.innerHTML=`<div class="ipod-floor" style="border-radius:${r}px"></div><div class="ipod-3d"><canvas class="ipod-gl" aria-hidden="true" style="left:50%;top:50%;width:${W+2*M}px;height:${H+2*M}px;margin:${-(H+2*M)/2}px 0 0 ${-(W+2*M)/2}px"></canvas><div class="ipod-body">
+  root.innerHTML=`<div class="ipod-floor" style="border-radius:${r}px"><i class="i0"></i><i class="i1"></i><i class="i2"></i></div><div class="ipod-3d"><canvas class="ipod-gl" aria-hidden="true" style="left:50%;top:50%;width:${W+2*M}px;height:${H+2*M}px;margin:${-(H+2*M)/2}px 0 0 ${-(W+2*M)/2}px"></canvas><div class="ipod-body">
     <div class="ipod-back" style="inset:${RI}px;border-radius:${r-RI}px;transform:rotateY(180deg) translateZ(${T/2+.05}px)"><span class="bk2">shauryanarang.com</span></div>
     <div class="ipod-front" style="border-radius:${r}px;transform:translateZ(${T/2+.05}px)"><div class="ipod-gloss" style="border-radius:${r}px"></div><svg class="ipod-edge" aria-hidden="true"><path/></svg>
       <div class="ipod-face"><div class="ipod-bezel" style="width:${x}px;height:${sh}px;top:${c0}px;border-radius:${br}px;padding:${pd}px"><div class="ipod-screen" style="border-radius:${Math.max(.75,br-pd)}px"></div></div>
@@ -2766,9 +2774,9 @@ void main(){vec3 c;
   // ----- the body as an object. Dec 20 2026, Shaurya: "Have it be flat on the page, like it's resting on a desk, and the page is the desk ... slightly tilted". It lies face up,
   // turned a few degrees in the plane of the page. As it scrolls into view it starts face down (the chrome back up) and is turned over, lifting off the page as it goes.
   // It leans a little under the pointer, can be dragged round by hand, and springs home with no bounce.
-  const LAB=!!(window.IPODLAB||/[?&]lab=ipod/.test(location.search)),SCR=!reduce&&!LAB,TILT=LAB?0:-7,REST=LAB?[7,19]:[0,0];
+  const LAB=!!(window.IPODLAB||/[?&]lab=ipod/.test(location.search)),SCR=!reduce&&!LAB,TILT=LAB?0:7,REST=LAB?[7,19]:[0,0];
   let rx=REST[0],ry=REST[1],vx=0,vy=0,tx=rx,ty=ry,raf=0,drag=null,last=0,soft=0,hov=0,hx=0,hy=0,gx=.34,gy=.22,eNow=0;
-  let fsOn=0,fs=0,fp=0,fv=0,ft=0,ph=null,ov=null,hold=null,z0=1,zf=1,eF=0,zp=1;const sec=root.closest('.podsec')||document.body,rez=()=>{const c=getComputedStyle(root);zp=parseFloat(c.getPropertyValue('--pz'))||parseFloat(c.zoom)||1};rez();
+  let fsOn=0,fs=0,fp=0,fv=0,ft=0,fq=0,ph=null,ov=null,hold=null,z0=1,zf=1,eF=0,zp=1;const sec=root.closest('.podsec')||document.body,rez=()=>{const c=getComputedStyle(root);zp=parseFloat(c.getPropertyValue('--pz'))||parseFloat(c.zoom)||1};rez();
   const bez=root.querySelector('.ipod-bezel'),D=Math.PI/180;
   const size=()=>{const dpr=Math.min(3,window.devicePixelRatio||1),z=fs?zf:zp,k=Math.min(z*dpr,3000/(H+eF+2*M)),w=Math.round((W+2*M)*k),h=Math.round((H+(fs?eF:0)+2*M)*k);
     if(w!==glw||h!==glh){cv.width=glw=w;cv.height=glh=h}};
@@ -2780,11 +2788,15 @@ void main(){vec3 c;
     gl.uniform4f(U.uB,(50-rb*2.4-rx*1.2)/100,Math.max(0,Math.min(100,50+rx*1.5-rb*.35))/100,gx,gy);gl.uniform2f(U.uBk,hw-RI,hh-RI);
     gl.drawElements(gl.TRIANGLES,G.ix.length,gl.UNSIGNED_SHORT,0)};
   // how far it is off the page: nothing lying flat, most when it stands on edge half way through a turn
-  const lift=()=>LAB?0:(1-fp)*(44*Math.min(1,Math.hypot(Math.sin(ry*D),Math.sin(rx*D)))+(hov||drag?5:0));
+  // gz is the height it is held at: a little under the pointer, more once it has been picked up and is being turned by hand; it rises and settles on its own spring, so the shadow never jumps
+  let gz=0,gv=0;const gT=()=>LAB||fsOn?0:drag&&!hold?24:hov||drag?5:0;
+  const lift=()=>LAB?0:(1-fp)*(44*Math.min(1,Math.hypot(Math.sin(ry*D),Math.sin(rx*D)))+gz);
+  const fls=[...floor.children],c01=v=>Math.max(0,Math.min(1,v));
   const sty=(e,k,v)=>{if(e['_'+k]!==v){e['_'+k]=v;e.style[k]=v}}; // a style is written only when it changes, so a still frame costs no style work
-  const put=()=>{const l=lift(),fk=Math.min(1,l/12),c=Math.max(.14+.3*fk,Math.abs(Math.cos(ry*D)));if(!LAB&&floor._k!==fk){floor._k=fk;floor.style.setProperty('--k',fk.toFixed(3))}
+  const put=()=>{const l=lift(),o0=c01(1-l/16),o2=c01((l-12)/26),c=Math.max(.14+.3*(1-o0),Math.abs(Math.cos(ry*D))),cy=Math.max(.5,Math.abs(Math.cos(rx*D))),g=1+l*.002;
     sty(body,'transform',`translateZ(${l.toFixed(2)}px) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`);
-    if(!LAB){sty(floor,'transform',`translate(${(l*.2).toFixed(2)}px,${(l*.36).toFixed(2)}px) scale(${(c*(1+l*.0016)).toFixed(4)},${(1+l*.0016).toFixed(4)})`);sty(floor,'opacity',((1-fp)*(1-l*.008)).toFixed(3))}
+    if(!LAB){sty(floor,'transform',`translate(${(l*.36).toFixed(2)}px,${(l*.38).toFixed(2)}px) scale(${(c*g).toFixed(4)},${(cy*g).toFixed(4)})`);sty(floor,'opacity',((1-fp)*(1-l*.0045)).toFixed(3));
+      sty(fls[0],'opacity',o0.toFixed(3));sty(fls[1],'opacity',c01(1-o0-o2).toFixed(3));sty(fls[2],'opacity',o2.toFixed(3))}
     draw()};
   // full screen: the body grows taller by e (the side walls lengthen; corners, ports, screen and wheel keep their size)
   const fr=root.querySelector('.ipod-front'),edge=fr.querySelector('.ipod-edge path');
@@ -2802,19 +2814,22 @@ void main(){vec3 c;
   // Shaurya: "Hold on the iPod. Not a double tap". Pressing and holding lifts it out of the page to fill the screen; on a phone the body takes the screen's proportions.
   // It is laid out at its full size from the first frame and scaled down to start, so it is sharp the whole way and only transforms change while it moves.
   const fsDim=()=>{const vw=ov.clientWidth,vh=ov.clientHeight,m=Math.max(10,Math.min(vw,vh)*.03),aw=vw-2*m,ah=vh-2*m,a=Math.min(2.5,ah/aw);return a>H/W?{z:aw/W,e:W*a-H}:{z:ah/H,e:0}};
-  const fsPut=()=>{const b=ph.getBoundingClientRect(),q=fp,k=z0/zf,hd=root.parentNode;setE(eF*q);ov.style.setProperty('--o',Math.max(0,Math.min(1,q)).toFixed(3));
+  const fsPut=()=>{const b=ph.getBoundingClientRect(),q=fp,k=z0/zf,hd=root.parentNode;setE(eF*q);sty(ov.firstChild,'opacity',Math.max(0,Math.min(1,q)).toFixed(3));
     hd.style.transform=`translate(-50%,-50%) translate(${((b.left+b.width/2-ov.clientWidth/2)*(1-q)).toFixed(2)}px,${((b.top+b.height/2-ov.clientHeight/2)*(1-q)).toFixed(2)}px) rotate(${(TILT*(1-q)).toFixed(3)}deg) scale(${(k+(1-k)*q).toFixed(5)})`};
   const cvH=e=>{cv.style.height=H+e+2*M+'px';cv.style.marginTop=-(H+e+2*M)/2+'px'},fsFit=()=>{const d=fsDim();zf=d.z;eF=d.e;root.style.zoom=zf;cvH(eF)};
   const fsEnd=()=>{ph.replaceWith(root);ov.remove();sec.classList.remove('fson');ph=ov=null;fs=0;root.classList.remove('fs');root.style.zoom='';eF=0;cvH(0);setE(0);rez();put()};
   const fsOpen=()=>{if(fsOn)return;fsOn=1;hov=0;drag=null;
     if(!fs){rez();z0=zp;ph=document.createElement('div');ph.className='ipod-ph';ph.style.cssText=`width:${W*z0}px;height:${H*z0}px`;root.before(ph);
-      ov=document.createElement('div');ov.className='ipod-fs';const hd=document.createElement('div');ov.appendChild(hd);sec.appendChild(ov);sec.classList.add('fson');hd.appendChild(root);root.classList.add('fs');fs=1;fsFit();
-      ov.addEventListener('click',e=>{if(e.target===ov)fsClose()});ov.addEventListener('wheel',e=>e.preventDefault(),{passive:false})}
-    ft=1;REST[0]=REST[1]=0;turnTo(0);tx=ty=0;soft=1;if(reduce){fp=1;fv=0;rx=ry=0}fsPut();put();wake()};
-  const fsClose=()=>{if(!fsOn)return;fsOn=0;hov=0;drag=null;ft=0;REST[0]=LAB?7:0;REST[1]=LAB?19:SCR?scrollPose():0;turnTo(REST[1]);tx=REST[0];ty=REST[1];soft=1;if(reduce){fp=0;fv=0;rx=tx;ry=ty}wake()};
+      ov=document.createElement('div');ov.className='ipod-fs';const bk=document.createElement('b'),hd=document.createElement('div');ov.appendChild(bk);ov.appendChild(hd);sec.appendChild(ov);sec.classList.add('fson');hd.appendChild(root);root.classList.add('fs');fs=1;fsFit();
+      ov.addEventListener('click',e=>{if(e.target===ov||e.target===bk)fsClose()});ov.addEventListener('wheel',e=>e.preventDefault(),{passive:false})}
+    ft=1;REST[0]=REST[1]=0;turnTo(0);tx=ty=0;soft=1;if(reduce){fp=fq=1;fv=0;rx=ry=0}fsPut();put();
+    // the first frame after the move into the overlay is a heavy one (new size, new canvas); the motion starts on the frame after it, so that cost is not part of the animation
+    if(raf){cancelAnimationFrame(raf);raf=0}requestAnimationFrame(()=>requestAnimationFrame(wake))};
+  const fsClose=()=>{if(!fsOn)return;fsOn=0;hov=0;drag=null;ft=0;REST[0]=LAB?7:0;REST[1]=LAB?19:SCR?scrollPose():0;turnTo(REST[1]);tx=REST[0];ty=REST[1];soft=1;if(reduce){fp=fq=0;fv=0;rx=tx;ry=ty}wake()};
   addEventListener('keydown',e=>{if(e.key==='Escape'&&fsOn)fsClose()});
   let held=0; // press and hold, anywhere on the iPod; the release that follows is not a tap
-  const unhold=()=>{if(hold){clearTimeout(hold.t);hold=null;root.classList.remove('hold')}};
+  const unhold=()=>{if(hold){clearTimeout(hold.t);hold=null;root.classList.remove('hold');wake()}};
+  document.addEventListener('selectstart',e=>{if(drag||hold)e.preventDefault()});
   root.addEventListener('pointerdown',e=>{if(e.button)return;unhold();held=0;root.classList.add('hold');
     hold={x:e.clientX,y:e.clientY,t:setTimeout(()=>{hold=null;root.classList.remove('hold');held=1;wd=null;drag=null;fsOn?fsClose():fsOpen()},420)}},true);
   root.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>9)unhold()},true);
@@ -2822,13 +2837,13 @@ void main(){vec3 c;
   root.addEventListener('click',e=>{if(held){held=0;e.stopPropagation();e.preventDefault()}},true);
   root.addEventListener('contextmenu',e=>e.preventDefault());
   // one clock for everything that moves: real elapsed time, cut into steps of at most 4 ms, so the motion is the same at 60 and 120 frames a second
-  const step=t=>{let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;const k=drag?300:soft?70:120,c=drag?30:soft?17:20;
-    while(dt>1e-6){const h=Math.min(.004,dt);dt-=h;vx+=((tx-rx)*k-vx*c)*h;rx+=vx*h;vy+=((ty-ry)*k-vy*c)*h;ry+=vy*h;if(fs){fv+=((ft-fp)*150-fv*24.5)*h;fp+=fv*h}}
+  const step=t=>{let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;const gt=gT(),k=drag?300:soft?70:120,c=drag?30:soft?17:20;
+    while(dt>1e-6){const h=Math.min(.004,dt);dt-=h;vx+=((tx-rx)*k-vx*c)*h;rx+=vx*h;vy+=((ty-ry)*k-vy*c)*h;ry+=vy*h;gv+=((gt-gz)*120-gv*21.9)*h;gz+=gv*h;if(fs){fq+=(ft-fq)*Math.min(1,h*16);fv+=((fq-fp)*230-fv*30.4)*h;fp+=fv*h}}
     if(fs)fsPut();put();
     // it is at rest once what is left of the turn would move no point of the body by a tenth of a screen pixel: the last frames of a spring's tail change nothing anyone can see
     const pd=D*Math.hypot(W,H)*.5*(fs?zf:zp)*Math.min(3,window.devicePixelRatio||1),dg=Math.abs(tx-rx)+Math.abs(ty-ry),vg=Math.abs(vx)+Math.abs(vy);
-    if(dg+vg>.01&&(dg*pd>.1||vg*pd*.008>.1)||fs&&Math.abs(ft-fp)+Math.abs(fv)>.0004)raf=requestAnimationFrame(step);
-    else{raf=0;rx=tx;ry=ty;vx=vy=0;if(fs){fp=ft;fv=0;if(ft)fsPut();else{fsEnd();return}}put()}};
+    if(dg+vg>.01&&(dg*pd>.1||vg*pd*.008>.1)||fs&&Math.abs(ft-fp)+Math.abs(fv)>.0004||Math.abs(gt-gz)+Math.abs(gv)*.05>.03)raf=requestAnimationFrame(step);
+    else{raf=0;rx=tx;ry=ty;vx=vy=0;gz=gt;gv=0;if(fs){fp=fq=ft;fv=0;if(ft)fsPut();else{fsEnd();return}}put()}};
   const wake=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(step)}};
   put();
   if(!reduce){
