@@ -588,7 +588,8 @@ body.shut #tip{padding:10px 12px 10px 10px}
 @media(max-width:640px){#pwd{width:min(272px,calc(100vw - 32px))}#pwd input{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#pwd,#pwd.on{transition:opacity .16s ease-out,visibility 0s}#pwd{scale:1}}
 /* Dec 20, 2:15 AM: one long row, fewer pieces: gem, number, name, a field with a lock in it, and an Enter key */
-#pwd{display:flex;align-items:center;gap:10px;width:340px;padding:7px 7px 7px 10px}
+#pwd{display:flex;align-items:center;gap:10px;width:340px;height:44px;overflow:hidden;padding:7px 7px 7px 10px}
+body.shut #tip{height:44px;box-sizing:border-box}
 #pwd>b{font:500 11px/1 var(--body);color:#8b8b8b;flex:none}#pwd .nm{flex:none;white-space:nowrap;margin-right:2px}
 #pwd .g canvas{display:block;filter:drop-shadow(0 .5px .5px rgba(0,0,0,.22)) drop-shadow(0 1.5px 2px color-mix(in srgb,var(--gc,#888) 30%,rgba(0,0,0,.12)))}
 #pwd .fld{position:relative;flex:1;min-width:0;display:flex}
@@ -3178,13 +3179,13 @@ function toPage(e){const r=cv.getBoundingClientRect(),v=VIEW();return[v[0]+(e.cl
 cv.addEventListener('pointermove',e=>{
   const p=toPage(e),h=glassAt(p);
   if(mode==='frames'){if(h<0||playing)return;mode='live'}
-  ptr=p;hoverI=h;cv.style.cursor=h>=0&&!NOCASE?'pointer':'crosshair';tipAt(e,h);kick();
+  ptr=p;hoverI=h;cv.style.cursor=h>=0&&!NOCASE?'pointer':'crosshair';pwHover(e,h);tipAt(e,h);kick();
 });
 cv.addEventListener('pointerdown',e=>{const p=toPage(e),h=glassAt(p);if(h>=0){mode='live';playing=false;ptr=p;hoverI=h;if(PROJECT_ON&&!NOCASE&&proj<0)pressI=h;kick()}});
 cv.addEventListener('click',e=>{
   if(proj>=0)return;
   const p=toPage(e),h=glassAt(p);
-  if(PROJECT_ON&&h>=0){if(SHUT)pwOpen(h,e);else if(!NOCASE)openProject(h);return}
+  if(PROJECT_ON&&h>=0){if(SHUT)pwOpen(h);else if(!NOCASE)openProject(h);return}
   if(h>=0){if(h!==focus){focus=h;glass=glasses[h];panel=glass.panel;save();thumbsSoon()}return}
   const i=L.polys.findIndex((poly,k)=>k<nTop&&k!==namePanel&&!glassSet.includes(k)&&inside(poly,p)&&buildGlass(poly,-3.5));
   if(i>=0&&glassSet.length<MAXG){glassSet.push(i);panel=i;mode='live';rebuildGlass();const G=glasses.find(G=>G.panel===i);if(G)G.pose.lift=14;save();thumbsSoon();kick()}
@@ -3661,14 +3662,23 @@ function pwCard(){let P=$('pwd');if(P)return P;P=document.createElement('form');
     B.getAnimations().forEach(a=>{if(a.id==='bad')a.cancel()});
     const a=B.animate(reduce?[Object.assign({},red),Object.assign({offset:.6},red),{}]:[{translate:'0 0'},Object.assign({translate:'-4px 0',offset:.08},red),{translate:'3.5px 0',offset:.17},{translate:'-2.5px 0',offset:.26},{translate:'1.5px 0',offset:.35},Object.assign({translate:'0 0',offset:.42},red),Object.assign({offset:.7},red),{translate:'0 0'}],{duration:1000,easing:'cubic-bezier(.3,0,.25,1)'});a.id='bad';
     I.focus()});
-    P.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();pwClose(true)}});
+    P.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();pwEsc=pwI;pwClose(true)}});
+  P.addEventListener('pointerenter',()=>clearTimeout(pwT));P.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')pwLater()});
+  cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')pwLater()});
   // a press anywhere else puts it away (a press on another gem opens that gem's card instead)
   document.addEventListener('pointerdown',e=>{if(pwI>=0&&!P.contains(e.target)&&(e.target!==cv||glassAt(toPage(e))<0))pwClose()},true);
   addEventListener('resize',()=>pwClose());
   return P}
-function pwOpen(h,e){
-  const G=glasses[h];if(!G)return;const P=pwCard(),T=$('tip'),r=$('stage').getBoundingClientRect();
-  if(!e){const c=cv.getBoundingClientRect(),v=VIEW();e={clientX:c.left+(G.C[0]-v[0])/v[2]*c.width-16,clientY:c.top+(G.C[1]-v[1])/v[3]*c.height-18}}
+// Dec 20, 2:41 AM: the row shows on hover, no click needed. It is pinned across the gem's lower edge (not to the pointer), so the pointer can travel from the gem onto it
+var pwT=0,pwEsc=-1;
+function pwHover(e,h){if(!SHUT||e.pointerType!=='mouse')return;if(h!==pwEsc)pwEsc=-1;
+  if(h>=0&&h!==pwEsc){clearTimeout(pwT);if(pwI!==h)pwOpen(h)}else if(pwI>=0)pwLater()}
+function pwLater(){clearTimeout(pwT);pwT=setTimeout(()=>{const P=$('pwd');if(!P||pwI<0)return;if(P.matches(':hover')||P.querySelector('input').value)return;pwClose()},280)}
+function pwOpen(h){
+  const G=glasses[h];if(!G)return;const P=pwCard(),T=$('tip'),r=$('stage').getBoundingClientRect(),I0=P.querySelector('input');
+  if(pwI===h&&P.classList.contains('on')){clearTimeout(pwT);try{I0.focus({preventScroll:true})}catch(x){}return}
+  const b=bbox(G.pg),cx=(b.x+b.w/2)/PW*r.width,cy=(b.y+b.h/2)/PH*r.height,by=(b.y+b.h)/PH*r.height;
+  const e={clientX:r.left+cx,clientY:r.top+cy};
   // a phone never hovered, so build the tag (and its small gem) first
   if(T&&T.dataset.h!==String(h)){pwI=-1;tipAt(e,h)}
   pwI=h;P.dataset.h=h;P.classList.remove('bad');P.querySelector('.msg').textContent='';const I=P.querySelector('input');I.value='';
@@ -3678,11 +3688,18 @@ function pwOpen(h,e){
   const g=P.querySelector('.g');g.innerHTML='';const tc=T&&T.dataset.h===String(h)&&T.querySelector('.mgs canvas');
   if(tc){const c=document.createElement('canvas');c.width=tc.width;c.height=tc.height;c.style.width=tc.style.width;c.style.height=tc.style.height;c.style.setProperty('--gc',tc.style.getPropertyValue('--gc'));c.getContext('2d').drawImage(tc,0,0);g.appendChild(c)}
   if(T)tipOff(T);sparkAt(-1);
-  // where the tag was, kept inside the stage; flipped above the pointer if it would run off the foot
-  P.style.translate='0 0';const w=P.offsetWidth||248,hh=P.offsetHeight||96;
-  let x=Math.round(e.clientX-r.left+16-10),y=Math.round(e.clientY-r.top+18-10);
-  {const lo=Math.max(8,8-r.left),hi=Math.min(r.width,innerWidth-r.left)-w-8;x=Math.max(lo,Math.min(x,hi))}if(y+hh>r.height-8)y=Math.max(8,Math.round(e.clientY-r.top-hh-14));
-  P.style.left=x+'px';P.style.top=y+'px';P.style.transformOrigin=Math.max(0,Math.min(w,e.clientX-r.left-x))+'px 0';
+  // centred on the gem and straddling its lower edge, kept inside the stage and the screen
+  const was=P.classList.contains('on'),ox=parseFloat(P.style.left)||0,oy=parseFloat(P.style.top)||0;
+  P.getAnimations().forEach(a=>{if(a.id==='pwm')a.cancel()});
+  P.style.translate='0 0';const w=Math.min(340,innerWidth-24),hh=44;
+  let x=Math.round(cx-w/2),y=Math.round(by-hh/2);
+  {const lo=Math.max(8,8-r.left),hi=Math.min(r.width,innerWidth-r.left)-w-8;x=Math.max(lo,Math.min(x,hi))}y=Math.max(8,Math.min(y,r.height-hh-8));
+  P.style.left=x+'px';P.style.top=y+'px';P.style.transformOrigin=Math.max(0,Math.min(w,cx-x))+'px 50%';
+  // Dec 20, 3:07 AM: one height (44px, the hover tag's) and no pop. Opening, the row grows sideways out of a tag sized box; moving to another gem, it glides there
+  if(!reduce){const E='cubic-bezier(.3,0,.25,1)';let a;
+    if(was)a=P.animate([{translate:`${ox-x}px ${oy-y}px`},{translate:'0 0'}],{duration:260,easing:E});
+    else{const nm=P.querySelector('.nm'),sw=Math.min(w,nm.offsetLeft+nm.offsetWidth+96);a=P.animate([{width:sw+'px',translate:`${Math.round((w-sw)/2)}px 0`},{width:w+'px',translate:'0 0'}],{duration:320,easing:E})}
+    a.id='pwm'}
   P.classList.add('on');
   const L=$('tipsay');if(L)L.textContent=projName(h)+' is locked. Enter a password.';
   // a phone keyboard only opens on a real tap; desktop focuses straight away
@@ -3746,7 +3763,7 @@ if(PROJECT_ON){const t=document.createElement('div');t.id='tip';t.setAttribute('
   const pl=document.createElement('div');pl.id='plist';pl.className='vh';$('stage').appendChild(pl);
   const say=document.createElement('div');say.id='tipsay';say.className='vh';say.setAttribute('role','status');$('stage').appendChild(say)}
 function projList(){const pl=$('plist');if(!pl||NOCASE)return;pl.innerHTML='';glasses.forEach((G,i)=>{const b=document.createElement('button');b.type='button';b.textContent=SHUT?projName(i)+' case study, password needed':'Open '+projName(i)+' case study';
-  b.onfocus=()=>{if(proj>=0)return;mode='live';ptr=[G.C[0],G.C[1]];hoverI=i;kick()};b.onblur=()=>{if(hoverI===i){hoverI=-1;kick()}};b.onclick=()=>SHUT?pwOpen(i,null):openProject(i);pl.appendChild(b)})}
+  b.onfocus=()=>{if(proj>=0)return;mode='live';ptr=[G.C[0],G.C[1]];hoverI=i;kick()};b.onblur=()=>{if(hoverI===i){hoverI=-1;kick()}};b.onclick=()=>SHUT?pwOpen(i):openProject(i);pl.appendChild(b)})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&proj>=0)closeProject()});
 
 /* ---------- controls ---------- */
