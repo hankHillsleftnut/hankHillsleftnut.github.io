@@ -838,6 +838,7 @@ body.ilab .ipod{zoom:1.9}
 .ipod-bar u{display:block;position:absolute;inset:.5px;border-radius:3px;overflow:hidden;text-decoration:none}
 .ipod-bar i{position:absolute;inset:0;width:auto;height:auto;border-radius:3px;transform-origin:50% 50%;transition:transform .25s linear;
   background:linear-gradient(180deg,#d3e9ff 0%,#7ab8f4 42%,#2d7dd6 56%,#4f9eea 100%);box-shadow:inset 0 0 0 .5px rgba(8,55,125,.7),inset 0 1px .5px rgba(255,255,255,.55)}
+.ipod-screen.wscrub .ipod-bar i{transition:none}
 .ipod-bar u::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset .5px 0 0 rgba(8,55,125,.7)}
 /* Dec 20 2026, Shaurya: "the G inside the menu item is like cut off". The rows clipped their text to a line exactly as tall as the type, which cut the tails of g, y and p */
 .col .ipod-menu li span,.ipod-meta b,.ipod-meta span{line-height:1.4}.ipod-meta{gap:0}
@@ -3005,17 +3006,20 @@ void main(){vec3 c;
   // the played share of the song, for the bar: always between 0 and 1, and while a song simply plays it never steps back (a browser may revise its guess of a song's length as it loads,
   // which made the bar twitch); it may only go back after a seek, a new song, or a restart. barT slides the full-length fill in from the left, so it cannot reach past the track
   let bp=0,bk='',bs=1;au.addEventListener('seeking',()=>{bs=1});
-  const barP=key=>{const D=au.duration,t=au.currentTime;let p=D>0&&Number.isFinite(D)?Math.max(0,Math.min(1,t/D)):0;if(key!==bk||bs||t<.6){bk=key;bs=0}else if(p<bp)p=bp;return bp=p};
+  // sc = a scrub in progress: the time the wheel has turned to. The screen shows it at once; the audio is sent there a few times a second and exactly on release, and the screen keeps
+  // showing it until the audio has arrived (a seek on a phone is not instant, and reading the audio's own clock mid seek gave the old time, so the bar stuck, then jumped)
+  let sc=null;const pos=()=>sc?sc.t:au.currentTime;
+  const barP=key=>{const D=au.duration,t=pos();let p=D>0&&Number.isFinite(D)?Math.max(0,Math.min(1,t/D)):0;if(key!==bk||bs||t<.6){bk=key;bs=0}else if(p<bp)p=bp;return bp=p};
   const barT=p=>`translateX(${(-(1-p)*100).toFixed(3)}%) translateX(${((1-p)*6).toFixed(3)}px)`;
   function render(){
     const d=cur(),title=d.id==='main'?'iPod':d.id==='songs'?'Songs':d.id==='settings'?'Settings':'Now Playing';
     // while one song stays on screen only the bar, the times and the play mark change, so the cover never reloads and the bar glides
     const key=d.id==='now'&&tracks[idx]?idx+'/'+tracks.length+'/'+tracks[idx].url:'';
-    if(key&&scr._k===key&&scr.querySelector('.ipod-bar i')){scr.querySelector('.ipod-bar i').style.transform=barT(barP(key));const ts=scr.querySelectorAll('.ipod-times span');ts[0].textContent=fmt(au.currentTime);ts[1].textContent='-'+fmt(Math.max(0,(au.duration||0)-au.currentTime));scr.querySelector('.ipod-status>span').innerHTML=au.paused?'&#10074;&#10074;':'&#9654;';return}
+    if(key&&scr._k===key&&scr.querySelector('.ipod-bar i')){scr.querySelector('.ipod-bar i').style.transform=barT(barP(key));const ts=scr.querySelectorAll('.ipod-times span');ts[0].textContent=fmt(pos());ts[1].textContent='-'+fmt(Math.max(0,(au.duration||0)-pos()));scr.querySelector('.ipod-status>span').innerHTML=au.paused?'&#10074;&#10074;':'&#9654;';return}
     scr._k=key;
     let b='';
     if(d.id==='now'){const t=tracks[idx];
-      b=t?`<div class="ipod-now"><div class="ipod-count">${idx+1} of ${tracks.length}</div><div class="ipod-np"><div class="ipod-art" style="background:linear-gradient(135deg,hsl(${t.hue} 70% 62%),hsl(${(t.hue+50)%360} 65% 42%))">${t.art?`<img src="${t.art}" alt="" onerror="this.remove()">`:''}<span>${esc(t.title.slice(0,1))}</span></div><div class="ipod-meta"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div></div><div class="ipod-bar"><u><i style="transform:${barT(barP(key))}"></i></u></div><div class="ipod-times"><span>${fmt(au.currentTime)}</span><span>-${fmt(Math.max(0,(au.duration||0)-au.currentTime))}</span></div></div>`
+      b=t?`<div class="ipod-now"><div class="ipod-count">${idx+1} of ${tracks.length}</div><div class="ipod-np"><div class="ipod-art" style="background:linear-gradient(135deg,hsl(${t.hue} 70% 62%),hsl(${(t.hue+50)%360} 65% 42%))">${t.art?`<img src="${t.art}" alt="" onerror="this.remove()">`:''}<span>${esc(t.title.slice(0,1))}</span></div><div class="ipod-meta"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div></div><div class="ipod-bar"><u><i style="transform:${barT(barP(key))}"></i></u></div><div class="ipod-times"><span>${fmt(pos())}</span><span>-${fmt(Math.max(0,(au.duration||0)-pos()))}</span></div></div>`
         :'<div class="ipod-empty">No songs yet. Drop audio files on the iPod, or choose Add Music.</div>';
     }else{const it=items(),o=Math.max(0,Math.min(d.sel-4,it.length-6));
       b='<ul class="ipod-menu ipod-list">'+it.slice(o,o+6).map((e,i)=>`<li class="${o+i===d.sel?'on':''}"><span>${esc(e)}</span>${d.id!=='settings'?'<b>&rsaquo;</b>':''}</li>`).join('')+'</ul>'}
@@ -3039,7 +3043,7 @@ void main(){vec3 c;
   root.addEventListener('dragover',e=>{e.preventDefault();root.classList.add('drop')});root.addEventListener('dragleave',()=>root.classList.remove('drop'));
   root.addEventListener('drop',e=>{e.preventDefault();root.classList.remove('drop');add(e.dataTransfer.files)});
   // ----- click wheel: turning it scrolls, a tap on a quarter is menu / next / play / previous
-  const ang=(cx,cy,e)=>Math.atan2(e.clientY-cy,e.clientX-cx)*180/Math.PI;let wd=null;
+  const ang=(cx,cy,e)=>Math.atan2(e.clientY-cy,e.clientX-cx)*180/Math.PI;let wd=null,fsc=1; // fsc: an extra scale fsPut may give the zoom holder (read by rbox, so the wheel's middle follows); fY is its extra drop
   // where the wheel's middle is on screen. Dec 20 2026, Shaurya (phone, zoom mode): "I can no longer use the menu like circular or selector ... I can't scroll around or scrub".
   // In zoom mode the iPod is sized with CSS zoom, and WebKit has reported a zoomed element's box at the wrong place (its x and y divided by the zoom), which put the wheel's middle
   // off to one side, so a circle drawn with a finger read as no turn. There the middle is worked out from the overlay (never zoomed) and the iPod's own measures instead
@@ -3050,10 +3054,25 @@ void main(){vec3 c;
   const wmid=()=>{if(!fs||!ov||!ph){const b=wheel.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]}
     const[l,t,w,h]=rbox(),sc=w/W,a=(TILT*(1-Math.max(0,Math.min(1,fp)))+rz)*Math.PI/180,oy=sc*((H+eNow)/2-(W*.12+eNow*.3)-wh/2);
     return[l+w/2-Math.sin(a)*oy,t+h/2+Math.cos(a)*oy]};
-  wheel.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.closest('.ipod-center'))return;wheel.setPointerCapture(e.pointerId);const[cx,cy]=wmid();wd={a:ang(cx,cy,e),acc:0,moved:0,cx,cy}});
-  wheel.addEventListener('pointermove',e=>{if(!wd)return;const a=ang(wd.cx,wd.cy,e);let d=a-wd.a;if(d>180)d-=360;if(d<-180)d+=360;wd.a=a;wd.acc+=d;wd.moved+=Math.abs(d);while(Math.abs(wd.acc)>=18){const k=Math.sign(wd.acc);wd.acc-=k*18;scroll(k)}});
-  wheel.addEventListener('pointerup',e=>{const t=wd;wd=null;if(!t||t.moved>8)return;const a=ang(t.cx,t.cy,e);if(a>-135&&a<-45)menu();else if(a>=-45&&a<=45)next();else if(a>45&&a<135)toggle();else prev();render()});
-  wheel.addEventListener('pointercancel',()=>{wd=null});
+  // Dec 20 2026, Shaurya (iPhone): the wheel "gets stuck and kind of like extends further", "I can scroll back and forth and it's accurately depicting the progress ... accurately connected to
+  // the scroll bar. Like it should feel continuous". On Now Playing the wheel used to jump the song 5 s for every 18 degrees, counted from the audio's own clock (which on a phone still
+  // reads the old time while a seek is under way, so turns were lost), and the bar then slid a quarter second behind. Now the turn maps straight onto the bar: two full turns cross
+  // the whole song, at any speed and in either direction, with no easing on the bar while the finger is on the wheel, and nothing moves after it lets go.
+  // In menus a step is still 18 degrees (the real wheel has detents), but the remainder carries over in both directions, so turning back undoes exactly what turning forward did.
+  // A finger passing through the middle of the wheel would swing the angle wildly; turns that close to the middle are not counted
+  const SCRUB=720,seekTo=(t,now)=>{if(now||performance.now()-sc.ls>90){sc.ls=performance.now();try{au.currentTime=t}catch(e){}}};
+  const scrubEnd=()=>{if(!sc||sc.end)return;const s=sc;s.end=1;seekTo(s.t,1);bs=0;bk=scr._k||'';bp=au.duration>0?s.t/au.duration:0;
+    const done=()=>{if(sc!==s)return;sc=null;au.removeEventListener('seeked',done);requestAnimationFrame(()=>{scr.classList.remove('wscrub');render()})};
+    au.addEventListener('seeked',done);setTimeout(done,1500)};
+  wheel.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.closest('.ipod-center'))return;wheel.setPointerCapture(e.pointerId);const[cx,cy]=wmid();wd={a:ang(cx,cy,e),acc:0,moved:0,cx,cy,r:Math.hypot(e.clientX-cx,e.clientY-cy)}});
+  wheel.addEventListener('pointermove',e=>{if(!wd)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const q of evs.length?evs:[e])turn(q)});
+  const turn=e=>{const a=ang(wd.cx,wd.cy,e);let d=a-wd.a;if(d>180)d-=360;if(d<-180)d+=360;wd.a=a;if(Math.hypot(e.clientX-wd.cx,e.clientY-wd.cy)<wd.r*.3)return;wd.moved+=Math.abs(d);if(wd.moved<=8&&!sc){wd.acc+=d;return}
+    const D=au.duration;
+    if(cur().id==='now'){if(!(D>0&&Number.isFinite(D)))return;if(!sc){sc={t:au.currentTime,ls:0};scr.classList.add('wscrub');d+=wd.acc;wd.acc=0}else if(sc.end){sc={t:sc.t,ls:0};scr.classList.add('wscrub')}
+      sc.t=Math.max(0,Math.min(D-.05,sc.t+d*D/SCRUB));bs=1;seekTo(sc.t);render();return}
+    wd.acc+=d;while(Math.abs(wd.acc)>=18){const k=Math.sign(wd.acc);wd.acc-=k*18;scroll(k)}};
+  wheel.addEventListener('pointerup',e=>{const t=wd;wd=null;scrubEnd();if(!t||t.moved>8)return;const a=ang(t.cx,t.cy,e);if(a>-135&&a<-45)menu();else if(a>=-45&&a<=45)next();else if(a>45&&a<135)toggle();else prev();render()});
+  wheel.addEventListener('pointercancel',()=>{wd=null;scrubEnd()});
   root.querySelector('.ipod-center').addEventListener('click',e=>{e.stopPropagation();select()});
   // ----- the headphones. Dec 20 2026, Shaurya: "If the music is playing, the headphones are plugged in. If the music is not playing, the headphones are not plugged in ... as soon as
   // the music starts playing, the headphones plug in", "it should be 3D", glossy plug, "the same kind of matte, really premium rubber" as the remote's wire, and while playing with the iPod
