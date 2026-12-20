@@ -2686,13 +2686,13 @@ function toPage(e){const r=cv.getBoundingClientRect(),v=VIEW();return[v[0]+(e.cl
 cv.addEventListener('pointermove',e=>{
   const p=toPage(e),h=glassAt(p);
   if(mode==='frames'){if(h<0||playing)return;mode='live'}
-  ptr=p;hoverI=h;cv.style.cursor=h>=0?'pointer':'crosshair';tipAt(e,h);kick();
+  ptr=p;hoverI=h;cv.style.cursor=h>=0&&!NOCASE?'pointer':'crosshair';tipAt(e,h);kick();
 });
-cv.addEventListener('pointerdown',e=>{const p=toPage(e),h=glassAt(p);if(h>=0){mode='live';playing=false;ptr=p;hoverI=h;if(PROJECT_ON&&proj<0)pressI=h;kick()}});
+cv.addEventListener('pointerdown',e=>{const p=toPage(e),h=glassAt(p);if(h>=0){mode='live';playing=false;ptr=p;hoverI=h;if(PROJECT_ON&&!NOCASE&&proj<0)pressI=h;kick()}});
 cv.addEventListener('click',e=>{
   if(proj>=0)return;
   const p=toPage(e),h=glassAt(p);
-  if(PROJECT_ON&&h>=0){openProject(h);return}
+  if(PROJECT_ON&&h>=0){if(!NOCASE)openProject(h);return}
   if(h>=0){if(h!==focus){focus=h;glass=glasses[h];panel=glass.panel;save();thumbsSoon()}return}
   const i=L.polys.findIndex((poly,k)=>k<nTop&&k!==namePanel&&!glassSet.includes(k)&&inside(poly,p)&&buildGlass(poly,-3.5));
   if(i>=0&&glassSet.length<MAXG){glassSet.push(i);panel=i;mode='live';rebuildGlass();const G=glasses.find(G=>G.panel===i);if(G)G.pose.lift=14;save();thumbsSoon();kick()}
@@ -2708,6 +2708,8 @@ cv.addEventListener('pointerup',e=>{pressI=-1;kick();if(e.pointerType!=='mouse')
 
 /* ---------- project view: click a gem and it glides to the left of a bare sheet, its case study at the right ---------- */
 const PROJECT_ON=GEMS_ON;
+// gems/simple/ (or ?cases=off): same page, but the gems are not links and there are no case studies
+const NOCASE=!!window.NOCASE||new URLSearchParams(location.search).get('cases')==='off';
 // two looks for the same page: cut gems, or clear prism glass over the gradient. The switch is printed on the sheet.
 function setLook(v){
   if(proj>=0)closeProject(true);
@@ -3090,7 +3092,7 @@ function tipAt(e,h){
   sparkAt(!e||proj>=0||!PROJECT_ON?-1:h);
   if(!e||h<0||proj>=0||!PROJECT_ON){T.classList.remove('on');return}
   const r=$('stage').getBoundingClientRect();T.style.transform=`translate(${Math.round(e.clientX-r.left+16)}px,${Math.round(e.clientY-r.top+18)}px)`;
-  if(T.dataset.h!==String(h)){T.dataset.h=h;const st=COL?(PSTATE[projName(h)]||'Coming soon'):'Open';const mg=COL&&glasses[h]?'<span class="mgs"></span>':'';T.innerHTML=`${mg}<b>${String(h+1).padStart(2,'0')}</b>${projName(h)}<i>${st}</i>`}
+  if(T.dataset.h!==String(h)){T.dataset.h=h;const st=COL?(PSTATE[projName(h)]||'Coming soon'):'Open';const mg=COL&&glasses[h]?'<span class="mgs"></span>':'';T.innerHTML=`${mg}<b>${String(h+1).padStart(2,'0')}</b>${projName(h)}${NOCASE?'':`<i>${st}</i>`}`}
   if(COL&&glasses[h])mgDraw(T,h,e,r);
   T.classList.add('on');
 }
@@ -3146,7 +3148,7 @@ if(COL){const T=document.createElement('div');T.id='ctip';T.setAttribute('aria-h
 if(PROJECT_ON){const t=document.createElement('div');t.id='tip';t.setAttribute('aria-hidden','true');$('stage').appendChild(t);
   // keyboard: the pieces are also a list of buttons for Tab and Enter
   const pl=document.createElement('div');pl.id='plist';pl.className='vh';$('stage').appendChild(pl)}
-function projList(){const pl=$('plist');if(!pl)return;pl.innerHTML='';glasses.forEach((G,i)=>{const b=document.createElement('button');b.type='button';b.textContent='Open '+projName(i)+' case study';
+function projList(){const pl=$('plist');if(!pl||NOCASE)return;pl.innerHTML='';glasses.forEach((G,i)=>{const b=document.createElement('button');b.type='button';b.textContent='Open '+projName(i)+' case study';
   b.onfocus=()=>{if(proj>=0)return;mode='live';ptr=[G.C[0],G.C[1]];hoverI=i;kick()};b.onblur=()=>{if(hoverI===i){hoverI=-1;kick()}};b.onclick=()=>openProject(i);pl.appendChild(b)})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&proj>=0)closeProject()});
 
