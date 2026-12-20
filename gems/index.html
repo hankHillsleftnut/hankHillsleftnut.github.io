@@ -1439,6 +1439,15 @@ html{overflow-x:hidden}
 .fo .fmade{flex:1 0 100%;margin:6px 0 0;font:400 12px/1.5 var(--body);letter-spacing:0;text-transform:none;color:rgba(29,26,24,.62);text-wrap:balance}
 /* the phone wash is a painting again, not three gradients: its own tall picture (wash-phone.webp, 780x940, made with footer-watercolor/wash.py), shown at its own shape so the paper grain is never squeezed */
 @media(max-width:1099px){.fo.fi::before{background:url(wash-phone.webp) center top/cover no-repeat}}
+/* progressive blur at the bottom (Dec 20 2026, Shaurya): a thin sticky strip, content scrolling into it blurs more the lower it goes; slides away over the last few px of scroll so the footer reads (translate, not opacity: opacity < 1 would cut the backdrop) */
+#pblur{--pb-h:clamp(36px,6vh,56px);position:fixed;left:0;right:0;bottom:0;height:calc(var(--pb-h) + env(safe-area-inset-bottom,0px));z-index:50;pointer-events:none;transform:translateY(var(--pb-y,0px))}
+#pblur i{position:absolute;inset:0;-webkit-backdrop-filter:blur(var(--b));backdrop-filter:blur(var(--b));-webkit-mask-image:linear-gradient(to bottom,transparent var(--a),#000 var(--c),#000 var(--d),transparent var(--e));mask-image:linear-gradient(to bottom,transparent var(--a),#000 var(--c),#000 var(--d),transparent var(--e))}
+#pblur i:nth-child(1){--b:.5px;--a:0%;--c:20%;--d:40%;--e:60%}
+#pblur i:nth-child(2){--b:1px;--a:20%;--c:40%;--d:60%;--e:80%}
+#pblur i:nth-child(3){--b:2px;--a:40%;--c:60%;--d:80%;--e:100%}
+#pblur i:nth-child(4){--b:4px;--a:60%;--c:80%;--d:100%;--e:101%}
+#pblur i:nth-child(5){--b:8px;--a:80%;--c:100%;--d:101%;--e:102%}
+@media print{#pblur{display:none}}
 </style>
 </head>
 <body>
@@ -3776,5 +3785,7 @@ window.__glass={etch:o=>{Object.assign(EV,o);drawEtch();needFull=true;kick()},ge
   open:h=>openProject(h),close:()=>closeProject(true),snap:()=>{sizeCanvas();draw(null,VIEW(),cv.width,cv.height);needFull=false;return cv.toDataURL('image/jpeg',.9)}};
 }
 </script>
+<div id="pblur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<script>(()=>{const b=document.getElementById('pblur'),e=document.scrollingElement||document.documentElement;let o=-1;const f=()=>{const h=b.offsetHeight||1,r=e.scrollHeight-scrollY-innerHeight,v=Math.max(0,Math.min(1,r/h));const q=Math.round((1-v)*h);if(q!==o){o=q;b.style.setProperty('--pb-y',q+'px')}};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);addEventListener('load',f);f()})()</script>
 </body>
 </html>
