@@ -811,8 +811,7 @@ body.ilab .podsec>h2,body.ilab .podsec>ul{display:none}body.ilab .podhold{positi
 /* faint words in the Music row, with a finger, right beside the iPod: how to open it (Shaurya: "inside the music bar, not below the iPod ... a little like finger touch icon"; then "right next to the iPod ... shouldn't be under the added most recently"). fit() sets how far in from the right it sits, so it ends just short of the iPod's left edge */
 .col ul.musr li{position:relative}
 .col .ghl .podhint{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:5px;white-space:pre;font:500 10px/1.35 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;text-align:right;color:var(--ink);opacity:.45;pointer-events:none}
-.podhint svg{width:13px;height:13px;flex:none}.podhint::after{content:"Tap to zoom"}@media(hover:hover) and (pointer:fine){.podhint::after{content:"Click to zoom"}}
-@media(max-width:899px){.col .ghl .podhint{flex-direction:column;align-items:flex-end;gap:4px}.podhint::after{content:"Tap to\A zoom"}}@media(max-width:899px) and (hover:hover) and (pointer:fine){.podhint::after{content:"Click to\A zoom"}}body.ilab .podhint{display:none}
+.podhint svg{width:16px;height:16px;flex:none}body.ilab .podhint{display:none}
 /* full screen (a click on the iPod): a sheet of the page colour comes up behind; only transforms and one opacity change while it moves */
 .ipod-fs{position:fixed;inset:0;z-index:2147483000;touch-action:none;overscroll-behavior:contain;cursor:zoom-out}
 .ipod-fs>b{position:absolute;inset:0;background:var(--paper,#f1f1f1);opacity:0;will-change:opacity}
