@@ -803,7 +803,7 @@ body.colp .podsec.fson{z-index:90}
 @media(max-width:1099px){.fo.fi::before{background:radial-gradient(95% 78% at 26% 100%,#9dbcf0 0,#9dbcf0a6 36%,#9dbcf000 74%),radial-gradient(85% 60% at 92% 100%,#f1dfbe 0,#f1dfbeb0 38%,#f1dfbe00 74%),linear-gradient(#cfdcf400 8%,#cfdcf480 78%);width:100vw;height:470px;bottom:-140px}}
 /*MINI*/
 /* now playing mini player (Dec 20 2026, Shaurya): once a song plays on the iPod and the iPod leaves the screen, the EarPods remote sits in the bottom right corner of the page, its wires running off the right and bottom edges, the album in a white frame above it. The remote is a Blender render in layers (mini/*.webp): left end back, grey middle play/pause, right end next. Every --mi-* value can be tuned in the lab. */
-#mini{--mw:400px;--mi-sh:1;--mi-np:#a9abaf;--mi-pp:#96989c;--mi-is:1;--mi-ir:2;--mi-as:1;--mi-tilt:0deg;--mi-ax:0%;--mi-ay:0%;--mi-fr:1;--mi-cr:5.6%;
+#mini{--mw:400px;--mi-sh:1;--mi-np:#a9abaf;--mi-pp:#96989c;--mi-is:1;--mi-ir:2;--mi-as:1;--mi-tilt:0deg;--mi-ax:0%;--mi-ay:0%;--mi-fr:1;--mi-cr:8.5%;
   position:fixed;right:0;bottom:0;z-index:60;width:var(--mw);aspect-ratio:2160/1130;font-family:var(--body);
   opacity:0;transform:translate(18px,22px);pointer-events:none;transition:opacity .22s ease-out,transform .5s cubic-bezier(.22,1,.36,1)}
 #mini.on{opacity:1;transform:none}
@@ -840,6 +840,8 @@ body.colp .podsec.fson{z-index:90}
 html.dark #mini .tag{background:#2a2928;color:#f2f1ef;box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 2px 4px -2px rgba(0,0,0,.5)}
 html.dark #mini .tag span{color:#a3a09c}
 html.dark #mini .sh{opacity:calc(var(--mi-sh)*1.3)}
+/* 4:02 AM, Shaurya: "squircle corners on everything". The remote, its recess and the frame are rendered that way; the cover and the tag use corner-shape where the browser has it (plain rounded corners elsewhere). */
+@supports (corner-shape:squircle){#mini .al .cvb{corner-shape:squircle;border-radius:calc(var(--mi-cr)*1.9)}#mini .tag{corner-shape:squircle;border-radius:14px}}
 @media(max-width:640px){#mini{--mw:300px}#mini .tag{height:26px;padding:0 9px 0 7px;gap:5px;font-size:12px;left:auto;right:10px;max-width:calc(100% - 20px)}}
 @media(prefers-reduced-motion:reduce){#mini,#mini.on{transform:none;transition:opacity .2s}#mini .tag{transition:none;translate:0 0}#mini .k svg{transition:none}}
 /*BU0*/
