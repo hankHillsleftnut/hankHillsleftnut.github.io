@@ -502,7 +502,7 @@ body.colp:not(.pon) .col{margin-top:calc(57px - min(max(300px,calc(var(--vh,1vh)
 .fo.fh .acs{gap:18px}.fo.fh svg.lg{width:16px;height:16px}
 /* ---------- dark, by the clock (class set in the script): the paper goes near black; the column is the light design inverted with hues kept, and photographs are turned back ---------- */
 html.dark body.colp{--paper:#161616;background:#161616;color-scheme:dark}
-html.dark body.colp .col>*:not(.podsec),html.dark #ctip,html.dark #tip,html.dark #back,html.dark #proj .pl{filter:invert(1) hue-rotate(180deg)}
+html.dark body.colp .col>*:not(.podsec),html.dark #ctip,html.dark #tip,html.dark #pwd,html.dark #back,html.dark #proj .pl{filter:invert(1) hue-rotate(180deg)}
 html.dark #proj .pl,html.dark #proj .mono{mix-blend-mode:normal}
 html.dark .col .lyc .sh.im img,html.dark .col .pay,html.dark #c-proj .nxt canvas,html.dark #tip .mg{filter:invert(1) hue-rotate(180deg)}
 html.dark .col .pay .sh.im img{filter:none}
@@ -566,6 +566,32 @@ html.dark #c-stamp{mix-blend-mode:normal}
 }
 /* Dec 20, 1:30 AM: the state word sits in a pill that is clear until a click fades it grey; the tag gets a little more room */
 body.shut #tip{padding:10px 12px 10px 10px}
+/* Dec 20, 1:50 AM: a gem click asks for a password in a raised card, the same white key surface as the hover tag and the footer chips */
+#pwd{position:absolute;left:0;top:0;z-index:6;width:248px;box-sizing:border-box;padding:12px;border-radius:10px;background:#f9f9f9;color:#1d1a18;font:500 12px/1 var(--body);
+  box-shadow:0 0 0 .5px rgba(0,0,0,.13),0 1px 1.5px rgba(0,0,0,.13),0 6px 14px -4px rgba(0,0,0,.14),0 18px 32px -14px rgba(0,0,0,.18),inset 0 1px 0 #fff;
+  opacity:0;scale:.96;visibility:hidden;pointer-events:none;transition:opacity .16s ease-out,scale .2s cubic-bezier(.3,0,.25,1),visibility 0s .2s;-webkit-font-smoothing:antialiased}
+#pwd.on{opacity:1;scale:1;visibility:visible;pointer-events:auto;transition:opacity .16s ease-out,scale .24s cubic-bezier(.3,0,.25,1),visibility 0s}
+#pwd .hd{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:0 2px 0 0}
+#pwd .hd canvas{display:block;filter:drop-shadow(0 .5px .5px rgba(0,0,0,.22)) drop-shadow(0 1.5px 2px color-mix(in srgb,var(--gc,#888) 30%,rgba(0,0,0,.12)))}
+#pwd .g{width:24px;height:24px;display:grid;place-items:center;flex:none}
+#pwd .hd b{font:500 11px/1 var(--body);color:#8b8b8b}
+#pwd .hd .lk{margin-left:auto;display:flex;align-items:center;gap:5px;font:500 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#8b8b8b}
+#pwd .hd .lk svg{width:11px;height:11px}
+#pwd .row{display:flex;align-items:center;gap:6px}#pwd .row>*{min-height:0;min-width:0}
+#pwd input{flex:1;min-width:0;height:30px;box-sizing:border-box;margin:0;padding:0 10px;border:0;border-radius:7px;background:#efefef;color:#1d1a18;font:500 13px/1 var(--body);letter-spacing:.02em;outline:none;
+  box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12),inset 0 1px 2px rgba(0,0,0,.08);transition:box-shadow .15s ease-out,background-color .15s ease-out}
+#pwd input::placeholder{color:#9a9a9a}
+#pwd input:focus{background:#f4f4f4;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.2),inset 0 1px 2px rgba(0,0,0,.08),0 0 0 3px rgba(0,0,0,.06)}
+#pwd button{flex:none;height:30px;margin:0;padding:0 10px;border:0;border-radius:7px;background:#f9f9f9;color:#323232;cursor:pointer;display:flex;align-items:center;gap:6px;
+  font:500 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.13),0 1px 1.5px rgba(0,0,0,.13),0 2px 4px -2px rgba(0,0,0,.08),inset 0 1px 0 #fff;transition:scale .12s ease-out,box-shadow .12s ease-out}
+#pwd button:hover{box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 1px 1.5px rgba(0,0,0,.15),0 3px 6px -2px rgba(0,0,0,.1),inset 0 1px 0 #fff}
+#pwd button:active{scale:.96}
+#pwd button:focus-visible{outline:2px solid #1d1a18;outline-offset:2px}
+#pwd .msg{margin:0;height:0;overflow:hidden;font:500 11px/1.3 var(--body);color:#8b8b8b;transition:height .2s cubic-bezier(.3,0,.25,1),margin .2s cubic-bezier(.3,0,.25,1)}
+#pwd.bad .msg{height:15px;margin-top:9px}
+@media(max-width:640px){#pwd{width:min(272px,calc(100vw - 32px))}#pwd input{font-size:16px}}
+@media(prefers-reduced-motion:reduce){#pwd,#pwd.on{transition:opacity .16s ease-out,visibility 0s}#pwd{scale:1}}
 body.shut #tip i{padding:5px 10px;margin:-5px -2px -5px -4px;border-radius:99px}
 /* Dec 17, 10:24: name a hair looser and less inked; role line; cut gem in the hover tag */
 #c-name{letter-spacing:-.045em}
@@ -3205,7 +3231,7 @@ cv.addEventListener('pointerdown',e=>{const p=toPage(e),h=glassAt(p);if(h>=0){mo
 cv.addEventListener('click',e=>{
   if(proj>=0)return;
   const p=toPage(e),h=glassAt(p);
-  if(PROJECT_ON&&h>=0){if(SHUT)nope(h,e);else if(!NOCASE)openProject(h);return}
+  if(PROJECT_ON&&h>=0){if(SHUT)pwOpen(h,e);else if(!NOCASE)openProject(h);return}
   if(h>=0){if(h!==focus){focus=h;glass=glasses[h];panel=glass.panel;save();thumbsSoon()}return}
   const i=L.polys.findIndex((poly,k)=>k<nTop&&k!==namePanel&&!glassSet.includes(k)&&inside(poly,p)&&buildGlass(poly,-3.5));
   if(i>=0&&glassSet.length<MAXG){glassSet.push(i);panel=i;mode='live';rebuildGlass();const G=glasses.find(G=>G.panel===i);if(G)G.pose.lift=14;save();thumbsSoon();kick()}
@@ -3625,9 +3651,10 @@ function sparkAt(h){
   P.slice(0,3).forEach((q,k)=>{const s=document.createElement('i');s.style.left=(q.x/PW*r.width)+'px';s.style.top=(q.y/PH*r.height)+'px';
     s.style.setProperty('--s',(q.c?9+6*Math.min(1,q.w):6+4*q.w).toFixed(1)+'px');s.style.setProperty('--o',Math.min(1,.45+.5*q.w).toFixed(2));s.style.animationDelay=(.08+k*.7).toFixed(2)+'s';S.appendChild(s)})
 }
-const PSTATE=SHUT?{Serval:'NDA'}:{Bumble:'Open',Sentra:'Open',Serval:'NDA'}; // what the hover tag says a click gives; anything else: Coming soon
+const PSTATE=SHUT?new Proxy({},{get:()=>'Password'}):{Bumble:'Open',Sentra:'Open',Serval:'NDA'}; // what the hover tag says a click gives; anything else: Coming soon
 function tipAt(e,h){
   const T=$('tip');if(!T)return;
+  if(pwI>=0){if(T.classList.contains('on'))tipOff(T);sparkAt(-1);return} // the password card is open: no hover tag over it
   sparkAt(!e||proj>=0||!PROJECT_ON?-1:h);
   if(!e||h<0||proj>=0||!PROJECT_ON){if(!T.classList.contains('tap')||h>=0)tipOff(T);return}
   const r=$('stage').getBoundingClientRect(),tx=Math.round(e.clientX-r.left+16),ty=Math.round(e.clientY-r.top+18);T.style.transform=`translate(${tx}px,${ty}px)`;T.style.transformOrigin=`${tx+12}px ${ty+6}px`;
@@ -3665,6 +3692,47 @@ function nope(h,e){
   // on a phone there is no hover, so the tag stays a moment and then goes
   clearTimeout(nopeT);if(touch)nopeT=setTimeout(()=>tipOff(T),Math.max(1600,(id||0)+200));
 }
+// Dec 20, 1:50 AM: clicking a gem asks for a password in a card where the tag was. No password opens anything yet: every try is answered "Wrong password". Nothing typed is kept or sent anywhere
+var pwI=-1;
+function pwCard(){let P=$('pwd');if(P)return P;P=document.createElement('form');P.id='pwd';P.autocomplete='off';P.noValidate=true;
+  P.innerHTML='<div class="hd"><span class="g"></span><b></b><span class="nm"></span><span class="lk"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3.25" y="7.25" width="9.5" height="6.5" rx="1.5"/><path d="M5.5 7.25V5a2.5 2.5 0 0 1 5 0v2.25"/></svg>Locked</span></div>'
+   +'<div class="row"><input type="password" name="pw" autocomplete="off" spellcheck="false" placeholder="Password"><button type="submit">Enter<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3v5.5H3.5M6.5 5.5l-3 3 3 3"/></svg></button></div>'
+   +'<p class="msg" role="status" aria-live="polite"></p>';
+  $('stage').appendChild(P);
+  const I=P.querySelector('input'),M=P.querySelector('.msg');
+  P.addEventListener('submit',e=>{e.preventDefault();if(!I.value){I.focus();return}
+    I.value='';P.classList.add('bad');M.textContent='Wrong password';
+    if(!reduce)P.animate([{translate:'0 0'},{translate:'-6px 0',offset:.2},{translate:'5px 0',offset:.42},{translate:'-3px 0',offset:.64},{translate:'1.5px 0',offset:.84},{translate:'0 0'}],{duration:360,easing:'cubic-bezier(.3,0,.25,1)'});
+    I.focus()});
+  I.addEventListener('input',()=>{if(P.classList.contains('bad')&&I.value)P.classList.remove('bad')});
+  P.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();pwClose(true)}});
+  // a press anywhere else puts it away (a press on another gem opens that gem's card instead)
+  document.addEventListener('pointerdown',e=>{if(pwI>=0&&!P.contains(e.target)&&(e.target!==cv||glassAt(toPage(e))<0))pwClose()},true);
+  addEventListener('resize',()=>pwClose());
+  return P}
+function pwOpen(h,e){
+  const G=glasses[h];if(!G)return;const P=pwCard(),T=$('tip'),r=$('stage').getBoundingClientRect();
+  if(!e){const c=cv.getBoundingClientRect(),v=VIEW();e={clientX:c.left+(G.C[0]-v[0])/v[2]*c.width-16,clientY:c.top+(G.C[1]-v[1])/v[3]*c.height-18}}
+  // a phone never hovered, so build the tag (and its small gem) first
+  if(T&&T.dataset.h!==String(h)){pwI=-1;tipAt(e,h)}
+  pwI=h;P.dataset.h=h;P.classList.remove('bad');P.querySelector('.msg').textContent='';const I=P.querySelector('input');I.value='';
+  I.setAttribute('aria-label','Password for the '+projName(h)+' case study');
+  P.querySelector('.hd b').textContent=String(h+1).padStart(2,'0');P.querySelector('.nm').textContent=projName(h);
+  // the same small cut gem as the hover tag, copied from it when it is there
+  const g=P.querySelector('.g');g.innerHTML='';const tc=T&&T.dataset.h===String(h)&&T.querySelector('.mgs canvas');
+  if(tc){const c=document.createElement('canvas');c.width=tc.width;c.height=tc.height;c.style.width=tc.style.width;c.style.height=tc.style.height;c.style.setProperty('--gc',tc.style.getPropertyValue('--gc'));c.getContext('2d').drawImage(tc,0,0);g.appendChild(c)}
+  if(T)tipOff(T);sparkAt(-1);
+  // where the tag was, kept inside the stage; flipped above the pointer if it would run off the foot
+  P.style.translate='0 0';const w=P.offsetWidth||248,hh=P.offsetHeight||96;
+  let x=Math.round(e.clientX-r.left+16-10),y=Math.round(e.clientY-r.top+18-10);
+  {const lo=Math.max(8,8-r.left),hi=Math.min(r.width,innerWidth-r.left)-w-8;x=Math.max(lo,Math.min(x,hi))}if(y+hh>r.height-8)y=Math.max(8,Math.round(e.clientY-r.top-hh-14));
+  P.style.left=x+'px';P.style.top=y+'px';P.style.transformOrigin=Math.max(0,Math.min(w,e.clientX-r.left-x))+'px 0';
+  P.classList.add('on');
+  const L=$('tipsay');if(L)L.textContent=projName(h)+' is locked. Enter a password.';
+  // a phone keyboard only opens on a real tap; desktop focuses straight away
+  setTimeout(()=>{try{I.focus({preventScroll:true})}catch(x){}},reduce?0:60);
+}
+function pwClose(back){const P=$('pwd');if(!P||pwI<0)return;const h=pwI;pwI=-1;P.classList.remove('on','bad');if(document.activeElement&&P.contains(document.activeElement)){document.activeElement.blur();if(back){const b=$('plist')&&$('plist').children[h];if(b)b.focus({preventScroll:true})}}}
 // the small gem in the hover tag: the real piece, ray traced alone with no engraving, pulled toward a square, cut to its outline. It turns with the pointer's place on the gem on the page
 function mgDraw(T,h,e,r){
   const w=T.querySelector('.mgs');if(!w||!glasses[h])return;const b=bbox(glasses[h].pg);
@@ -3721,8 +3789,8 @@ if(PROJECT_ON){const t=document.createElement('div');t.id='tip';t.setAttribute('
   // keyboard: the pieces are also a list of buttons for Tab and Enter
   const pl=document.createElement('div');pl.id='plist';pl.className='vh';$('stage').appendChild(pl);
   const say=document.createElement('div');say.id='tipsay';say.className='vh';say.setAttribute('role','status');$('stage').appendChild(say)}
-function projList(){const pl=$('plist');if(!pl||NOCASE)return;pl.innerHTML='';glasses.forEach((G,i)=>{const b=document.createElement('button');b.type='button';b.textContent=SHUT?projName(i)+' case study, '+(PSTATE[projName(i)]||'Coming soon'):'Open '+projName(i)+' case study';
-  b.onfocus=()=>{if(proj>=0)return;mode='live';ptr=[G.C[0],G.C[1]];hoverI=i;kick()};b.onblur=()=>{if(hoverI===i){hoverI=-1;kick()}};b.onclick=()=>SHUT?nope(i,null):openProject(i);pl.appendChild(b)})}
+function projList(){const pl=$('plist');if(!pl||NOCASE)return;pl.innerHTML='';glasses.forEach((G,i)=>{const b=document.createElement('button');b.type='button';b.textContent=SHUT?projName(i)+' case study, password needed':'Open '+projName(i)+' case study';
+  b.onfocus=()=>{if(proj>=0)return;mode='live';ptr=[G.C[0],G.C[1]];hoverI=i;kick()};b.onblur=()=>{if(hoverI===i){hoverI=-1;kick()}};b.onclick=()=>SHUT?pwOpen(i,null):openProject(i);pl.appendChild(b)})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&proj>=0)closeProject()});
 
 /* ---------- controls ---------- */
