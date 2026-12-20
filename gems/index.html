@@ -621,6 +621,11 @@ body.shut #tip i{padding:5px 10px;margin:-5px -2px -5px -4px;border-radius:99px}
 .col .rec footer{margin-top:8px;font-size:13px;opacity:.55;padding:0;border:0}
 .col .rec footer .nw,.fo .fmade .nw{white-space:nowrap}
 .col .rec footer svg.ico{display:inline-block;width:.95em;height:.95em;margin:0 0 0 .3em;vertical-align:-.1em;fill:currentColor}
+/* Dec 20: the quote is a message from the left, a white card like the gem tooltip with an iOS style curved tail at its bottom left */
+.col .rec{padding-left:8px}
+.col .rec p{position:relative;width:fit-content;text-wrap:balance;max-width:min(26em,100%);box-sizing:border-box;padding:12px 16px 13px;border-radius:20px 20px 20px 6px;background:#fbfbfb;filter:drop-shadow(0 0 .5px rgba(0,0,0,.3)) drop-shadow(0 1px 1px rgba(0,0,0,.07)) drop-shadow(0 6px 10px rgba(0,0,0,.05))}
+.col .rec p::before{content:"";position:absolute;z-index:-1;left:-8px;bottom:0;width:30px;height:30px;background:inherit;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 0H22V22H14.5C12 22 9.6 21.2 7.9 19.9C6 21.3 3.2 22 0 21.9C3.9 20.4 6 17.6 6 13Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 0H22V22H14.5C12 22 9.6 21.2 7.9 19.9C6 21.3 3.2 22 0 21.9C3.9 20.4 6 17.6 6 13Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.col .rec footer{margin:10px 0 0 16px}
 /* Dec 20: the logo stamp pressed again at the footer's bottom right, signing off the "Made in 2026" line */
 /* Dec 20 PM: stamp raised 12px so it sits beside the "Made in 2026" lines, not below them */
 .fo.fi.ff .fmade{padding-right:76px;box-sizing:border-box}
@@ -3984,5 +3989,11 @@ window.__glass={etch:o=>{Object.assign(EV,o);drawEtch();needFull=true;kick()},ge
 </script>
 <div id="pblur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <script>(()=>{const b=document.getElementById('pblur'),e=document.scrollingElement||document.documentElement;let o=-1;const f=()=>{const t=b.offsetHeight||1,h=t-160,r=e.scrollHeight-scrollY-innerHeight,v=Math.max(0,Math.min(1,r/Math.max(h,1)));const q=Math.round((1-v)*t);if(q!==o){o=q;b.style.setProperty('--pb-y',q+'px')}};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);addEventListener('load',f);f()})()</script>
+<script>
+// Dec 20: the quote bubble hugs its longest line, so the balanced lines leave no empty strip on the right
+(()=>{const fit=()=>{const p=document.querySelector('.col .rec p');if(!p)return;p.style.width='';const r=document.createRange();r.selectNodeContents(p);
+  let w=0;for(const q of r.getClientRects())w=Math.max(w,q.right);if(!w)return;const b=p.getBoundingClientRect();p.style.width=Math.min(b.width,Math.ceil(w-b.left+parseFloat(getComputedStyle(p).paddingRight)+1))+'px'};
+  let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(fit,80)});(document.fonts?document.fonts.ready:Promise.resolve()).then(fit);addEventListener('load',fit)})();
+</script>
 </body>
 </html>
