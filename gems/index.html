@@ -3049,7 +3049,7 @@ void main(){vec3 c;
       for(let j=0;j<SEG;j++){const a=b+j,c=a+SEG+1;ix.push(a,c,a+1,a+1,c,c+1)}}
     return{v,ix,n:v.length/7}})();
   // the wire: a chain of points that keeps its length, swings under its own weight and inertia, and is pushed out of the body. Its far end is held above the top of the screen
-  const RN=26;let rope=null,rLen=0,pu=0,pT=0,pOff=0,unT=0,plA=1,PW=null,pb=null,pi=null,wb=null,wi=null;
+  const RN=40,SLK=1.1;let rope=null,rLen=0,pu=0,pT=0,pOff=0,unT=0,plA=1,PW=null,pb=null,pi=null,wb=null,wi=null;
   const rot=(x,y,z,c)=>[x*c[0]+y*c[3]+z*c[6],x*c[1]+y*c[4]+z*c[7],x*c[2]+y*c[5]+z*c[8]];
   const unrot=(q,c)=>[q[0]*c[0]+q[1]*c[1]+q[2]*c[2],q[0]*c[3]+q[1]*c[4]+q[2]*c[5],q[0]*c[6]+q[1]*c[7]+q[2]*c[8]];
   const mat=()=>{const cX=Math.cos(rx*D),sX=Math.sin(rx*D),cY=Math.cos(ry*D),sY=Math.sin(ry*D);return[cY,sX*sY,-cX*sY,0,cX,sX,sY,-sX*cY,cX*cY]};
@@ -3062,19 +3062,23 @@ void main(){vec3 c;
     // push straight out through the nearest face of the rounded slab
     let n;if(dz>d2){n=[0,0,Math.sign(p[2])||1]}else{const L=Math.hypot(ex,ey);n=L>1e-6?[ex/L*Math.sign(p[0]),ey/L*Math.sign(p[1]),0]:dx>dy?[Math.sign(p[0]),0,0]:[0,Math.sign(p[1]),0]}
     const k=m-d,pp=[p[0]+n[0]*k,p[1]+n[1]*k,p[2]+n[2]*k],w=rot(pp[0],pp[1],pp[2],c);w[2]+=l;return w};
-  const anchor=()=>{const u=cvU();return[JX,-u[1]/2-60,0]};
+  const anchor=()=>{const u=cvU();return[JX+Math.min(110,u[0]*.3),-u[1]/2-140,-30]};
   const ropeInit=c=>{const P=plugAt(c),t=[P.o[0]+P.a[0]*TAIL,P.o[1]+P.a[1]*TAIL,P.o[2]+P.a[2]*TAIL],A=anchor();rope=[];
-    rLen=Math.hypot(A[0]-t[0],A[1]-t[1],A[2]-t[2])*1.025;for(let i=0;i<RN;i++){const f=i/(RN-1);const q=[t[0]+(A[0]-t[0])*f,t[1]+(A[1]-t[1])*f,t[2]+(A[2]-t[2])*f];rope.push({p:q,o:q.slice()})}};
+    rLen=Math.hypot(A[0]-t[0],A[1]-t[1],A[2]-t[2])*SLK;for(let i=0;i<RN;i++){const f=i/(RN-1);const q=[t[0]+(A[0]-t[0])*f,t[1]+(A[1]-t[1])*f,t[2]+(A[2]-t[2])*f];rope.push({p:q,o:q.slice()})}};
+  // Dec 20 2026, Shaurya on the live wire: "have much more natural wire movement" (it kinked above the strain relief, then ran off as a straight rod). Now the cable has real slack, so it
+  // drapes under its own weight; it leaves the plug straight and bends gradually (a stiff first few centimetres, like a real cable coming out of a strain relief); and it swings freely, settling softly
   const ropeStep=(dt,c)=>{if(!rope)ropeInit(c);const P=plugAt(c),t=[P.o[0]+P.a[0]*TAIL,P.o[1]+P.a[1]*TAIL,P.o[2]+P.a[2]*TAIL],A=anchor();
-    const dl=Math.hypot(A[0]-t[0],A[1]-t[1],A[2]-t[2]);rLen=Math.max(rLen+(dl*1.02-rLen)*Math.min(1,dt*7),dl*1.005); // pulled tight it pays out from off screen; slack is taken back in slowly
-    const sg=rLen/(RN-1),G=4200,dmp=Math.pow(.22,dt);
+    const dl=Math.hypot(A[0]-t[0],A[1]-t[1],A[2]-t[2]);rLen=Math.max(rLen+(dl*SLK-rLen)*Math.min(1,dt*1.2),dl*1.01); // pulled tight it pays out from off screen at once; slack is taken back in slowly
+    const sg=rLen/(RN-1),G=2600,dmp=Math.pow(.4,dt);
     for(let i=2;i<RN-1;i++){const n=rope[i],p=n.p,o=n.o,vx=(p[0]-o[0])*dmp,vy=(p[1]-o[1])*dmp,vz=(p[2]-o[2])*dmp;n.o=p.slice();p[0]+=vx;p[1]+=vy+G*dt*dt;p[2]+=vz}
     rope[0].p=t;rope[1].p=[t[0]+P.a[0]*sg,t[1]+P.a[1]*sg,t[2]+P.a[2]*sg];rope[RN-1].p=A;
-    for(let it=0;it<18;it++){
+    for(let it=0;it<24;it++){
       for(let i=0;i<RN-1;i++){const a=rope[i].p,b=rope[i+1].p,dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz)||1e-6,k=(L-sg)/L,fa=i<2?0:i+1>=RN-1?1:.5,fb=i+1>=RN-1?0:i<2?1:.5;
         a[0]+=dx*k*fa;a[1]+=dy*k*fa;a[2]+=dz*k*fa;b[0]-=dx*k*fb;b[1]-=dy*k*fb;b[2]-=dz*k*fb}
-      // a little stiffness, so it curves like a cable rather than folding like a string
-      for(let i=1;i<RN-2;i++){const a=rope[i-1].p,b=rope[i+1].p,m=rope[i].p,cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2,cz=(a[2]+b[2])/2,s=i<2?0:i<5||i>RN-5?.5:.4;m[0]+=(cx-m[0])*s;m[1]+=(cy-m[1])*s;m[2]+=(cz-m[2])*s}
+      // stiff where it leaves the plug: the first points lean toward the plug's own line, less and less further out, so the bend starts gently instead of at a kink
+      for(let k=2;k<10;k++){const w=.3*Math.pow(1-(k-2)/8,2),m=rope[k].p;for(let d=0;d<3;d++)m[d]+=(t[d]+P.a[d]*sg*k-m[d])*w}
+      // bending stiffness all along, so it curves like a cable rather than folding like a string
+      for(let i=2;i<RN-1;i++){const a=rope[i-1].p,b=rope[i+1].p,m=rope[i].p;for(let d=0;d<3;d++)m[d]+=((a[d]+b[d])/2-m[d])*.3}
       for(let i=2;i<RN-1;i++){const w=inBody(rope[i].p,c);if(w)rope[i].p=w}}};
   // the wire as a smooth tube: a Catmull-Rom curve through the chain, rings carried along it without twisting
   const tube=()=>{const pts=[],S=5,n=rope.length,P=i=>rope[Math.max(0,Math.min(n-1,i))].p;
@@ -3125,9 +3129,10 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
   const playing=()=>!au.paused&&!au.ended;
   const plugAim=()=>{clearTimeout(unT);if(playing()){pT=1;wake()}else unT=setTimeout(()=>{if(!playing()){pT=0;wake()}},400)};
   for(const ev of['play','playing','pause','ended','emptied'])au.addEventListener(ev,plugAim);
-  const plugStep=dt=>{if(pu!==pT){if(reduce)pu=pT;else{pu+=(pT>pu?1/.65:-1/.45)*dt;pu=Math.max(0,Math.min(1,pu));if(Math.abs(pu-pT)<1e-4)pu=pT}}
+  const plugStep=dt=>{if(pu!==pT){if(reduce||!fsOn)pu=pT;else{pu+=(pT>pu?1/.65:-1/.45)*dt;pu=Math.max(0,Math.min(1,pu));if(Math.abs(pu-pT)<1e-4)pu=pT}}
     if(!plugOn()){rope=null;return}const c=mat();let t=dt;while(t>1e-6){const h=Math.min(1/240,t);t-=h;ropeStep(h,c)}};
-  const plugBusy=()=>{if(pu!==pT)return true;if(!plugOn()||!rope)return false;let m=0;for(const n of rope)m=Math.max(m,Math.abs(n.p[0]-n.o[0])+Math.abs(n.p[1]-n.o[1])+Math.abs(n.p[2]-n.o[2]));return m>.02};
+  const plugBusy=()=>{if(!fsOn)return false; // closing: the wire never holds the zoom layer up (it kept the page covered after a zoom out)
+    if(pu!==pT)return true;if(!plugOn()||!rope)return false;let m=0;for(const n of rope)m=Math.max(m,Math.abs(n.p[0]-n.o[0])+Math.abs(n.p[1]-n.o[1])+Math.abs(n.p[2]-n.o[2]));return m>.02};
 
   miniPlayer({au,root,get tracks(){return tracks},get idx(){return idx},toggle,next,prev,play,render});
   // the shuffle key beside the name: every press starts another song picked at random, with shuffle on, and the iPod's screen shows it
