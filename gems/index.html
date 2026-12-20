@@ -571,12 +571,7 @@ body.shut #tip{padding:10px 12px 10px 10px}
   box-shadow:0 0 0 .5px rgba(0,0,0,.13),0 1px 1.5px rgba(0,0,0,.13),0 6px 14px -4px rgba(0,0,0,.14),0 18px 32px -14px rgba(0,0,0,.18),inset 0 1px 0 #fff;
   opacity:0;scale:.96;visibility:hidden;pointer-events:none;transition:opacity .16s ease-out,scale .2s cubic-bezier(.3,0,.25,1),visibility 0s .2s;-webkit-font-smoothing:antialiased}
 #pwd.on{opacity:1;scale:1;visibility:visible;pointer-events:auto;transition:opacity .16s ease-out,scale .24s cubic-bezier(.3,0,.25,1),visibility 0s}
-#pwd .hd{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:0 2px 0 0}
-#pwd .hd canvas{display:block;filter:drop-shadow(0 .5px .5px rgba(0,0,0,.22)) drop-shadow(0 1.5px 2px color-mix(in srgb,var(--gc,#888) 30%,rgba(0,0,0,.12)))}
 #pwd .g{width:24px;height:24px;display:grid;place-items:center;flex:none}
-#pwd .hd b{font:500 11px/1 var(--body);color:#8b8b8b}
-#pwd .hd .lk{margin-left:auto;display:flex;align-items:center;gap:5px;font:500 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:#8b8b8b}
-#pwd .hd .lk svg{width:11px;height:11px}
 #pwd .row{display:flex;align-items:center;gap:6px}#pwd .row>*{min-height:0;min-width:0}
 #pwd input{flex:1;min-width:0;height:30px;box-sizing:border-box;margin:0;padding:0 10px;border:0;border-radius:7px;background:#efefef;color:#1d1a18;font:500 13px/1 var(--body);letter-spacing:.02em;outline:none;
   box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12),inset 0 1px 2px rgba(0,0,0,.08);transition:box-shadow .15s ease-out,background-color .15s ease-out}
@@ -592,6 +587,15 @@ body.shut #tip{padding:10px 12px 10px 10px}
 #pwd.bad .msg{height:15px;margin-top:9px}
 @media(max-width:640px){#pwd{width:min(272px,calc(100vw - 32px))}#pwd input{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#pwd,#pwd.on{transition:opacity .16s ease-out,visibility 0s}#pwd{scale:1}}
+/* Dec 20, 2:15 AM: one long row, fewer pieces: gem, number, name, a field with a lock in it, and an Enter key */
+#pwd{display:flex;align-items:center;gap:10px;width:340px;padding:7px 7px 7px 10px}
+#pwd>b{font:500 11px/1 var(--body);color:#8b8b8b;flex:none}#pwd .nm{flex:none;white-space:nowrap;margin-right:2px}
+#pwd .g canvas{display:block;filter:drop-shadow(0 .5px .5px rgba(0,0,0,.22)) drop-shadow(0 1.5px 2px color-mix(in srgb,var(--gc,#888) 30%,rgba(0,0,0,.12)))}
+#pwd .fld{position:relative;flex:1;min-width:0;display:flex}
+#pwd .fld svg{position:absolute;left:9px;top:50%;width:12px;height:12px;margin-top:-6px;color:#9a9a9a;pointer-events:none}
+#pwd .fld input{width:100%;padding-left:27px;min-height:0}
+#pwd button{width:30px;padding:0;justify-content:center;min-height:0}
+@media(max-width:640px){#pwd{width:min(340px,calc(100vw - 24px))}}
 body.shut #tip i{padding:5px 10px;margin:-5px -2px -5px -4px;border-radius:99px}
 /* Dec 17, 10:24: name a hair looser and less inked; role line; cut gem in the hover tag */
 #c-name{letter-spacing:-.045em}
@@ -3620,17 +3624,20 @@ function nope(h,e){
 // Dec 20, 1:50 AM: clicking a gem asks for a password in a card where the tag was. No password opens anything yet: every try is answered "Wrong password". Nothing typed is kept or sent anywhere
 var pwI=-1;
 function pwCard(){let P=$('pwd');if(P)return P;P=document.createElement('form');P.id='pwd';P.autocomplete='off';P.noValidate=true;
-  P.innerHTML='<div class="hd"><span class="g"></span><b></b><span class="nm"></span><span class="lk"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3.25" y="7.25" width="9.5" height="6.5" rx="1.5"/><path d="M5.5 7.25V5a2.5 2.5 0 0 1 5 0v2.25"/></svg>Locked</span></div>'
-   +'<div class="row"><input type="password" name="pw" autocomplete="off" spellcheck="false" placeholder="Password"><button type="submit">Enter<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3v5.5H3.5M6.5 5.5l-3 3 3 3"/></svg></button></div>'
-   +'<p class="msg" role="status" aria-live="polite"></p>';
+  P.innerHTML='<span class="g"></span><b></b><span class="nm"></span>'
+   +'<label class="fld"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3.25" y="7.25" width="9.5" height="6.5" rx="1.5"/><path d="M5.5 7.25V5a2.5 2.5 0 0 1 5 0v2.25"/></svg><input type="password" name="pw" autocomplete="off" spellcheck="false" placeholder="Password"></label>'
+   +'<button type="submit" aria-label="Enter"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3v5.5H3.5M6.5 5.5l-3 3 3 3"/></svg></button>'
+   +'<p class="msg vh" role="status" aria-live="polite"></p>';
   $('stage').appendChild(P);
   const I=P.querySelector('input'),M=P.querySelector('.msg');
   P.addEventListener('submit',e=>{e.preventDefault();if(!I.value){I.focus();return}
-    I.value='';P.classList.add('bad');M.textContent='Wrong password';
-    if(!reduce)P.animate([{translate:'0 0'},{translate:'-6px 0',offset:.2},{translate:'5px 0',offset:.42},{translate:'-3px 0',offset:.64},{translate:'1.5px 0',offset:.84},{translate:'0 0'}],{duration:360,easing:'cubic-bezier(.3,0,.25,1)'});
+    I.value='';M.textContent='';M.textContent='Wrong password';
+    // wrong: the Enter key shakes and flushes red, then eases back to white
+    const B=P.querySelector('button'),red={background:'#fdeceb',color:'#d4382c',boxShadow:'0 0 0 .5px rgba(212,56,44,.45),0 1px 1.5px rgba(212,56,44,.2),0 2px 4px -2px rgba(212,56,44,.15),inset 0 1px 0 #fff'};
+    B.getAnimations().forEach(a=>{if(a.id==='bad')a.cancel()});
+    const a=B.animate(reduce?[Object.assign({},red),Object.assign({offset:.6},red),{}]:[{translate:'0 0'},Object.assign({translate:'-4px 0',offset:.08},red),{translate:'3.5px 0',offset:.17},{translate:'-2.5px 0',offset:.26},{translate:'1.5px 0',offset:.35},Object.assign({translate:'0 0',offset:.42},red),Object.assign({offset:.7},red),{translate:'0 0'}],{duration:1000,easing:'cubic-bezier(.3,0,.25,1)'});a.id='bad';
     I.focus()});
-  I.addEventListener('input',()=>{if(P.classList.contains('bad')&&I.value)P.classList.remove('bad')});
-  P.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();pwClose(true)}});
+    P.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();pwClose(true)}});
   // a press anywhere else puts it away (a press on another gem opens that gem's card instead)
   document.addEventListener('pointerdown',e=>{if(pwI>=0&&!P.contains(e.target)&&(e.target!==cv||glassAt(toPage(e))<0))pwClose()},true);
   addEventListener('resize',()=>pwClose());
@@ -3642,7 +3649,7 @@ function pwOpen(h,e){
   if(T&&T.dataset.h!==String(h)){pwI=-1;tipAt(e,h)}
   pwI=h;P.dataset.h=h;P.classList.remove('bad');P.querySelector('.msg').textContent='';const I=P.querySelector('input');I.value='';
   I.setAttribute('aria-label','Password for the '+projName(h)+' case study');
-  P.querySelector('.hd b').textContent=String(h+1).padStart(2,'0');P.querySelector('.nm').textContent=projName(h);
+  P.querySelector(':scope>b').textContent=String(h+1).padStart(2,'0');P.querySelector('.nm').textContent=projName(h);
   // the same small cut gem as the hover tag, copied from it when it is there
   const g=P.querySelector('.g');g.innerHTML='';const tc=T&&T.dataset.h===String(h)&&T.querySelector('.mgs canvas');
   if(tc){const c=document.createElement('canvas');c.width=tc.width;c.height=tc.height;c.style.width=tc.style.width;c.style.height=tc.style.height;c.style.setProperty('--gc',tc.style.getPropertyValue('--gc'));c.getContext('2d').drawImage(tc,0,0);g.appendChild(c)}
