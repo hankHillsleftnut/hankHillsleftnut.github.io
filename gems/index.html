@@ -1270,13 +1270,16 @@ html[data-map="c"] .col .bu-jm ul li:last-child:nth-child(odd) span{flex:1 1 0;a
 html{overflow-x:hidden}
 @media(max-width:640px){
   body.colp .sheet{overflow:hidden}
-  /* less air under the iPod: the footer starts 24px under it and the wash rises behind the links instead of 150px above them */
-  .col #c-foot{margin-top:16px}
-  .fo.fi.ff{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:8px;padding:64px 0 4px}
-  .fo.fi.ff::before{height:400px}
+  /* less air under the iPod: the links start about 36px under it and the wash rises right behind them instead of 150px above them */
+  .col #c-foot{margin-top:0}
+  .fo.fi.ff{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:8px;padding:28px 0 4px}
+  .fo.fi.ff::before{height:440px}
   .fo.fi.ff .acs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .fo.fi.ff .ac{height:40px;justify-content:center;padding:0 10px}
 }
+/* a quiet signature line under the footer links */
+.fo .fmade{flex:1 0 100%;margin:6px 0 0;font:400 12px/1.5 var(--body);letter-spacing:0;text-transform:none;color:rgba(29,26,24,.62);text-wrap:balance}
+@media(max-width:640px){.fo .fmade{margin-top:8px;text-align:center}}
 /* the phone wash is a painting again, not three gradients: its own tall picture (wash-phone.webp, 780x940, made with footer-watercolor/wash.py), shown at its own shape so the paper grain is never squeezed */
 @media(max-width:1099px){.fo.fi::before{background:url(wash-phone.webp) center top/cover no-repeat}}
 </style>
@@ -2576,7 +2579,7 @@ function colFill(){
       ['G','One quiet line',`<div class="fo fg">${SOCIAL.map(([n,c])=>n+(c?' '+c:'')).join(' \u00b7 ')} \u00b7 ${site}</div>`],
       ['H','Icons only on the left, site on the right',`<div class="fo fh"><div class="acs">${SOCIAL.map(([n])=>`<span class="ac" title="${n}">${ic(n)}</span>`).join('')}</div>${site}</div>`],
       ['I','Watercolor rising from the foot, glass blue and cream',`<div class="fo fi"><div><strong>${nm}</strong><div class="acs" style="margin-top:10px">${acc()}</div></div>${site}</div>`],
-      ['J','F\u2019s raised chips on I\u2019s watercolor',`<div class="fo fi ff"><div class="acs">${acc()}</div><span class="ac st">${site}</span></div>`]];
+      ['J','F\u2019s raised chips on I\u2019s watercolor',`<div class="fo fi ff"><div class="acs">${acc()}</div><span class="ac st">${site}</span><p class="fmade">Shaurya Narang. Made in 2026 with love and many trips to the hot tub.</p></div>`]];
     const d=document.createElement('div');d.id='fopts';
     const setF=k=>{const o=O.find(o=>o[0]===k)||O[9];$('c-foot').innerHTML=o[2];d.querySelectorAll('.fsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===o[0]));const c=d.querySelector('.fcap');if(c)c.textContent='Footer '+o[0]+': '+o[1]};
     d.innerHTML=''; // Dec 19 2026, Shaurya: the "Try:" line is gone; ?layout=b and ?theme=dark still work from the address bar
