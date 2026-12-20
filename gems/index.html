@@ -3125,9 +3125,10 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
   const playing=()=>!au.paused&&!au.ended;
   const plugAim=()=>{clearTimeout(unT);if(playing()){pT=1;wake()}else unT=setTimeout(()=>{if(!playing()){pT=0;wake()}},400)};
   for(const ev of['play','playing','pause','ended','emptied'])au.addEventListener(ev,plugAim);
-  const plugStep=dt=>{if(pu!==pT){if(reduce)pu=pT;else{pu+=(pT>pu?1/.65:-1/.45)*dt;pu=Math.max(0,Math.min(1,pu));if(Math.abs(pu-pT)<1e-4)pu=pT}}
+  const plugStep=dt=>{if(pu!==pT){if(reduce||!fsOn)pu=pT;else{pu+=(pT>pu?1/.65:-1/.45)*dt;pu=Math.max(0,Math.min(1,pu));if(Math.abs(pu-pT)<1e-4)pu=pT}}
     if(!plugOn()){rope=null;return}const c=mat();let t=dt;while(t>1e-6){const h=Math.min(1/240,t);t-=h;ropeStep(h,c)}};
-  const plugBusy=()=>{if(pu!==pT)return true;if(!plugOn()||!rope)return false;let m=0;for(const n of rope)m=Math.max(m,Math.abs(n.p[0]-n.o[0])+Math.abs(n.p[1]-n.o[1])+Math.abs(n.p[2]-n.o[2]));return m>.02};
+  const plugBusy=()=>{if(!fsOn)return false; // closing: the wire never holds the zoom layer up (it kept the page covered after a zoom out)
+    if(pu!==pT)return true;if(!plugOn()||!rope)return false;let m=0;for(const n of rope)m=Math.max(m,Math.abs(n.p[0]-n.o[0])+Math.abs(n.p[1]-n.o[1])+Math.abs(n.p[2]-n.o[2]));return m>.02};
 
   miniPlayer({au,root,get tracks(){return tracks},get idx(){return idx},toggle,next,prev,play,render});
   // the shuffle key beside the name: every press starts another song picked at random, with shuffle on, and the iPod's screen shows it
