@@ -2844,10 +2844,11 @@ void main(){vec3 c;
   addEventListener('resize',()=>{if(fs){fsFit();wake()}else{rez();put()}});
   {const n=$('c-musn');if(n)n.textContent=tracks.length+' songs'}
   // the Music row is exactly as tall as the GitHub row, and the iPod is centred on it, overhanging both of its lines
-  // the Music row is as tall as the GitHub row and the iPod is centred on it. The section makes room for the part of the iPod that hangs over the row: below it always, above it too when the iPod is full size (desktop)
+  // the Music row is as tall as the GitHub row. On a phone the iPod is centred on the row. Full size (desktop) it is too tall for that, and Shaurya asked for it "resting a little bit lower" with no extra gap
+  // between GitHub and Music: its top sits level with the Music heading and it hangs down past the row; the section makes room below for the part that hangs over
   const fit=()=>{const g=document.querySelector('ul.ghr:not(.musr) li'),m=document.querySelector('ul.musr li'),h=root.closest('.podhold');if(LAB||!m||!h||fs)return;if(g)m.style.minHeight=g.offsetHeight+'px';rez();
-    const a=7*Math.PI/180,half=(H*Math.cos(a)+W*Math.sin(a))*zp/2,big=zp>.8,p0=parseFloat(sec.style.paddingTop)||0,cy=m.offsetTop-p0+m.offsetHeight/2,pt=big?Math.max(0,Math.round(half-cy-16)):0;
-    sec.style.paddingTop=pt?pt+'px':'';h.style.top=cy+pt+'px';sec.style.paddingBottom=Math.round(Math.max(0,half-m.offsetHeight/2)+(big?64:23))+'px';put()};
+    const a=7*Math.PI/180,half=(H*Math.cos(a)+W*Math.sin(a))*zp/2,big=zp>.8,mid=m.offsetTop+m.offsetHeight/2,cy=big?Math.max(mid,half-6):mid;
+    sec.style.paddingTop='';h.style.top=cy+'px';sec.style.paddingBottom=Math.round(Math.max(0,cy+half-m.offsetTop-m.offsetHeight)+(big?56:23))+'px';put()};
   fit();addEventListener('resize',fit);addEventListener('load',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
   render();
   root._pose=(x,y)=>{REST[0]=tx=rx=x;REST[1]=ty=ry=y;vx=vy=0;put()};
