@@ -802,12 +802,16 @@ body.colp .podsec.fson{z-index:90}
 @media(max-width:1099px){.fo.fi::before{background:radial-gradient(95% 78% at 26% 100%,#9dbcf0 0,#9dbcf0a6 36%,#9dbcf000 74%),radial-gradient(85% 60% at 92% 100%,#f1dfbe 0,#f1dfbeb0 38%,#f1dfbe00 74%),linear-gradient(#cfdcf400 8%,#cfdcf480 78%);width:100vw;height:470px;bottom:-140px}}
 /*MINI*/
 /* now playing mini player (Dec 20 2026, Shaurya): once a song plays on the iPod and the iPod leaves the screen, the EarPods remote sits in the bottom right corner of the page, its wires running off the right and bottom edges, the album in a white frame above it. The remote is a Blender render in layers (mini/*.webp): left end back, grey middle play/pause, right end next. Every --mi-* value can be tuned in the lab. */
-#mini{--mw:400px;--mi-sh:.62;--mi-np:#a9abaf;--mi-pp:#96989c;--mi-is:1;--mi-ir:2;--mi-as:1;--mi-tilt:0deg;--mi-ax:0%;--mi-ay:0%;--mi-fr:1;--mi-cr:5.6%;
+#mini{--mw:400px;--mi-sh:1;--mi-np:#a9abaf;--mi-pp:#96989c;--mi-is:1;--mi-ir:2;--mi-as:1;--mi-tilt:0deg;--mi-ax:0%;--mi-ay:0%;--mi-fr:1;--mi-cr:5.6%;
   position:fixed;right:0;bottom:0;z-index:60;width:var(--mw);aspect-ratio:2160/1130;font-family:var(--body);
   opacity:0;transform:translate(18px,22px);pointer-events:none;transition:opacity .22s ease-out,transform .5s cubic-bezier(.22,1,.36,1)}
 #mini.on{opacity:1;transform:none}
 #mini .ly{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
 #mini .sh{opacity:var(--mi-sh)}
+/* Dec 20 2026, Shaurya: "have the wire move a little bit as I scroll, like sway up and down, not too much". Each wire is its own layer (drawn on a frame wider than the corner, so its cut end never shows), hinged where it leaves its sleeve; --sw is set by the scroll spring in miniPlayer. */
+#mini .wr{position:absolute;left:0;top:0;width:118.52%;height:126.55%;pointer-events:none}
+#mini .wl{clip-path:inset(0 50% 0 0);transform-origin:20.27% 46.85%;transform:rotate(var(--sw,0deg))}
+#mini .wrr{clip-path:inset(0 0 0 50%);transform-origin:78.13% 46.85%;transform:rotate(calc(var(--sw,0deg)*-1))}
 #mini .fl{-webkit-mask:var(--mi-fm) 0 0/100% 100% no-repeat;mask:var(--mi-fm) 0 0/100% 100% no-repeat}
 #mini button{position:absolute;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:0;min-width:0;pointer-events:none;display:grid;place-items:center}
 #mini.on button{pointer-events:auto}
@@ -2550,7 +2554,8 @@ function miniPlayer(api){
     play:'<svg viewBox="0 0 23.5 27.6" aria-hidden="true"><path d="M3 1v25.6l19.5-12.8z"/></svg>'};
   const el=document.createElement('div');el.id='mini';el.setAttribute('role','region');el.setAttribute('aria-label','Now playing');el.inert=true;
   el.style.setProperty('--mi-fm',`url(${B}floor.webp)`);
-  el.innerHTML=`<img class="ly sh" src="${B}shadow.webp" alt="">${api.lab?`<img class="ly mt" src="${B}matte.webp" alt="">`:''}<img class="ly gl" src="${B}gloss.webp" alt="">${api.lab?`<img class="ly xg" src="${B}xgloss.webp" alt="" style="opacity:0"><div class="ly fl"></div>`:''}
+  const wire=c=>`<div class="wr ${c}"><img class="ly sh" src="${B}cableshadow.webp" alt=""><img class="ly" src="${B}cable.webp" alt=""></div>`;
+  el.innerHTML=`${wire('wl')}${wire('wrr')}<img class="ly sh" src="${B}shadow.webp" alt="">${api.lab?`<img class="ly mt" src="${B}matte.webp" alt="">`:''}<img class="ly gl" src="${B}gloss.webp" alt="">${api.lab?`<img class="ly xg" src="${B}xgloss.webp" alt="" style="opacity:0"><div class="ly fl"></div>`:''}
     <div class="al"><img class="ly sh" src="${B}frameshadow.webp" alt=""><img class="ly fr" src="${B}frame.webp" alt=""><button type="button" class="cvb" aria-label="Show the iPod"><img alt=""></button></div>
     <button type="button" class="k k0" aria-label="Previous song">${I.prev}</button><button type="button" class="k k1" aria-label="Pause">${I.pause}</button><button type="button" class="k k2" aria-label="Next song">${I.next}</button>
     <div class="tag" aria-live="polite"><em></em><b></b><span></span></div>`;
@@ -2572,6 +2577,15 @@ function miniPlayer(api){
   bs.forEach((b,k)=>b.addEventListener('click',()=>{act[k]();api.render();sync()}));
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   cvb.addEventListener('click',()=>api.root&&api.root.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'center'}));
+  // the wires sway with the scroll: a soft spring chases the scroll speed (at most about 2.6 degrees) and rings out once the page stops
+  {let y0=scrollY,t0=performance.now(),tgt=0,ang=0,vel=0,raf=0,tp=0;
+    const step=t=>{const dt=Math.min(.034,(t-tp)/1000||.016);tp=t;tgt*=Math.exp(-dt*9);vel+=(-70*(ang-tgt)-5.2*vel)*dt;ang+=vel*dt;
+      el.style.setProperty('--sw',ang.toFixed(3)+'deg');
+      if(Math.abs(ang)<.01&&Math.abs(vel)<.05&&Math.abs(tgt)<.01){raf=0;el.style.removeProperty('--sw');ang=vel=tgt=0;return}
+      raf=requestAnimationFrame(step)};
+    addEventListener('scroll',()=>{const t=performance.now(),y=scrollY,dt=Math.max(8,t-t0),v=(y-y0)/dt;y0=y;t0=t;
+      if(reduce.matches||!el.classList.contains('on'))return;
+      tgt=Math.max(-2.6,Math.min(2.6,v*1.3));if(!raf){tp=t;raf=requestAnimationFrame(step)}},{passive:true})}
   sync();return{el,sync};
 }
 // ---------- the iPod: layered CSS 3D body, silver finish, working click wheel. Songs are added by the visitor (menu or drop) and live only in this tab ----------
