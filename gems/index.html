@@ -2972,10 +2972,15 @@ void main(){vec3 c;
   const hue=e=>[...e].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
   const cur=()=>stack[stack.length-1];
   const items=()=>{const d=cur();return d.id==='main'?MAIN:d.id==='songs'?(tracks.length?tracks.map(t=>t.title):['No songs yet']):d.id==='settings'?['Shuffle: '+(shuffle?'On':'Off'),'Remove current song']:[]};
-  const load=i=>{if(!tracks.length)return;idx=(i%tracks.length+tracks.length)%tracks.length;if(tracks[idx].url)au.src=tracks[idx].url;else{au.pause();au.removeAttribute('src')}};
-  const play=()=>{if(!tracks.length||!tracks[idx].url)return;if(!au.src)au.src=tracks[idx].url;au.play().catch(()=>{})};
-  const toggle=()=>{au.paused?play():au.pause()};
-  const go=i=>{const p=!au.paused;load(i);if(p)play();render()};
+  // Dec 20 2026, Shaurya: "when I start playing a song and I hit next, it pauses the song ... and it like removes the headphone jack ... If it's like just next song, it should not change anything".
+  // want = the listener means music to be playing. Only a real pause (or the end of the list, or a failure) clears it; changing songs never does. While a new song loads the browser may report a
+  // pause and may refuse the play that follows (Safari aborts it); want carries the intent across, and the song is started again as soon as it can play
+  let want=false,switching=false,swT=0;
+  const load=i=>{if(!tracks.length)return;switching=true;clearTimeout(swT);swT=setTimeout(()=>{switching=false},2500);idx=(i%tracks.length+tracks.length)%tracks.length;if(tracks[idx].url)au.src=tracks[idx].url;else{au.pause();au.removeAttribute('src')}};
+  const play=()=>{if(!tracks.length||!tracks[idx].url)return;want=true;if(!au.src)au.src=tracks[idx].url;
+    au.play().catch(e=>{if(!want)return;if(e&&e.name==='NotAllowedError'){want=false;au.dispatchEvent(new Event('wantchange'));return}au.addEventListener('canplay',()=>{if(want&&au.paused)au.play().catch(()=>{})},{once:true})})};
+  const toggle=()=>{if(au.paused)play();else{want=false;au.pause();au.dispatchEvent(new Event('wantchange'))}};
+  const go=i=>{const p=want||!au.paused;load(i);if(p)play();render()};
   const next=()=>{if(tracks.length)go(shuffle&&tracks.length>1?idx+1+Math.floor(Math.random()*(tracks.length-1)):idx+1)};
   const prev=()=>{if(au.currentTime>3){au.currentTime=0}else if(tracks.length)go(idx-1)};
   const add=fl=>{const f=[...fl].filter(e=>e.type.startsWith('audio/')||/\.(mp3|m4a|aac|wav|ogg|oga|flac|webm)$/i.test(e.name));if(!f.length)return;const n0=tracks.length;
@@ -3012,7 +3017,10 @@ void main(){vec3 c;
   const menu=()=>{if(stack.length>1)stack.pop();render()};
   let lt=0;au.addEventListener('timeupdate',()=>{const t=performance.now();if(t-lt>240&&cur().id==='now'){lt=t;render()}});
   for(const ev of['play','pause','loadedmetadata'])au.addEventListener(ev,render);
-  au.addEventListener('ended',()=>{if(shuffle||idx<tracks.length-1){next();play()}});
+  au.addEventListener('ended',()=>{if(shuffle||idx<tracks.length-1){next();play()}else want=false});
+  au.addEventListener('playing',()=>{switching=false;want=true});
+  au.addEventListener('pause',()=>{if(!switching&&!au.ended)want=false}); // a pause from anywhere else (the system's media keys, the headphones' own button) counts
+  au.addEventListener('error',()=>{want=false;au.dispatchEvent(new Event('wantchange'))});
   file.onchange=e=>{if(e.target.files)add(e.target.files);e.target.value=''};
   root.addEventListener('dragover',e=>{e.preventDefault();root.classList.add('drop')});root.addEventListener('dragleave',()=>root.classList.remove('drop'));
   root.addEventListener('drop',e=>{e.preventDefault();root.classList.remove('drop');add(e.dataTransfer.files)});
@@ -3122,9 +3130,9 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
     gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0);gl.disable(gl.BLEND);
     for(const a of[PW.aP,PW.aN,PW.aM])gl.disableVertexAttribArray(a)};
   // the music decides: in the moment it plays; out only once it has stayed stopped for 400 ms, because a new song briefly reads as a pause while it loads
-  const playing=()=>!au.paused&&!au.ended;
+  const playing=()=>want;
   const plugAim=()=>{clearTimeout(unT);if(playing()){pT=1;wake()}else unT=setTimeout(()=>{if(!playing()){pT=0;wake()}},400)};
-  for(const ev of['play','playing','pause','ended','emptied'])au.addEventListener(ev,plugAim);
+  for(const ev of['play','playing','pause','ended','emptied','wantchange'])au.addEventListener(ev,plugAim);
   const plugStep=dt=>{if(pu!==pT){if(reduce||!fsOn)pu=pT;else{pu+=(pT>pu?1/.65:-1/.45)*dt;pu=Math.max(0,Math.min(1,pu));if(Math.abs(pu-pT)<1e-4)pu=pT}}
     if(!plugOn()){rope=null;return}const c=mat();let t=dt;while(t>1e-6){const h=Math.min(1/240,t);t-=h;ropeStep(h,c)}};
   const plugBusy=()=>{if(!fsOn)return false; // closing: the wire never holds the zoom layer up (it kept the page covered after a zoom out)
