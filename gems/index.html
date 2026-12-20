@@ -2109,7 +2109,7 @@ if(CARVE)for(const c of CARVE)if(c&&c.u){c.img=new Image();c.img.onload=()=>{try
 function gemOf(k){return COL?(LAYB?[4,2,3,0,1,5,6][k%7]:[4,2,3,0,1,5][k%6]):k%6} // centre column: Bumble topaz, Duolingo emerald, Serval amethyst, AnswersAi ruby, Sentra sapphire, BHMC diamond
 function drawEtch(){
   if(!etchTex)return;
-  const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE)/2,ETCH_W),h=Math.round(w*PH/PW),k=w/PW;
+  const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),ETCH_W),h=Math.round(w*PH/PW),k=w/PW;
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
   x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.textBaseline='alphabetic';x.textAlign='center';
   for(const G of glasses){
@@ -2216,7 +2216,7 @@ let printJob=0;
 function status(t){$('status').textContent=t;$('status').classList.toggle('on',!!t)}
 function printPage(){
   const job=++printJob;status('Printing the page');
-  const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE)/2,innerWidth<700?1536:3072),h=Math.round(w*PH/PW),ht=Math.round(w*TOPH/PW);
+  const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),innerWidth<700?3072:4096),h=Math.round(w*PH/PW),ht=Math.round(w*TOPH/PW);
   const parts=[svgString(seed,skySeed,pageOpts(),'export').svg,svgString(seedB,1,botOpts(),'export').svg],imgs=[];let left=2;
   const done=()=>{
     if(job!==printJob)return;
@@ -2587,13 +2587,13 @@ function newLayout(){
 }
 
 /* ---------- frame loop: the page is painted once, then only the pieces that move are repainted ---------- */
-let raf=0,last=0,qual=3,slow=0;
+let raf=0,last=0;
 let hz=17,late=0,fastSS=2,moving=false;
 const FULL=()=>[0,0,PW,PH],VIEW=()=>view||FULL();
 function kick(){if(!raf)raf=requestAnimationFrame(tick)}
 function sizeCanvas(){
-  const r=cv.getBoundingClientRect(),d=Math.min(qual,devicePixelRatio||1);
-  const w=Math.max(2,Math.min(innerWidth<=640?1500:3072,gl.getParameter(gl.MAX_TEXTURE_SIZE),Math.round(r.width*d))),h=Math.round(w*PH/PW);
+  const r=cv.getBoundingClientRect(),d=devicePixelRatio||1; // always the screen's own pixel density, phones included: the gems are never drawn smaller and stretched
+  const w=Math.max(2,Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0],Math.round(r.width*d))),h=Math.round(w*PH/PW);
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;needFull=true}
 }
 function bez(x1,y1,x2,y2){ // a CSS style cubic bezier as a function of time
@@ -2605,8 +2605,7 @@ function tick(now){
   raf=0;if(last&&now-last<3){kick();return} // drawn at the display's own rate: 120 a second on a 120Hz screen
   const gap=now-last,dt=Math.min(.034,gap/1000||.016);last=now;
   // the display's frame time is the shortest gap seen; when moving frames keep missing it, moving pieces go back to one sample a pixel (resting pieces are still redrawn in full)
-  if(gap>3&&gap<40){hz=Math.min(hz,gap);if(moving){late=gap>hz*1.6?late+1:Math.max(0,late-.5);if(late>14&&fastSS>1){fastSS=1;late=0}}}
-  if(gap>48&&gap<80){if(++slow>24&&qual>1.5){qual=Math.max(1.5,qual-.5);slow=0}}else slow=Math.max(0,slow-1);
+  if(gap>3&&gap<40){hz=Math.min(hz,gap);if(moving){late=gap>Math.max(hz*1.6,24)?late+1:Math.max(0,late-.5);if(late>14&&fastSS>1){fastSS=1;late=0}}}
   let busy=false,cur;const dirty=[];
   if(playing){scrub=Math.min(5,scrub+dt/.95);$('scrub').value=scrub;if(scrub>=5){playing=false;$('play').textContent='Play'}else busy=true}
   if(mode==='frames'&&glass)cur=poseAt(scrub);
