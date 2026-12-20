@@ -692,6 +692,8 @@ body.ilab .ipod{zoom:1.9}
 /*POD*/
 /* the iPod's metal is one WebGL canvas under the HTML faces; the back plate keeps only its engraving, and nothing on the faces repaints while it moves */
 .ipod-gl{position:absolute;pointer-events:none}.ipod[data-fin] .ipod-gl{filter:var(--sf,none)}
+/* Dec 20 2026, Shaurya: "the name that's etched in the back to feel a little bit more etched". Cut in, lit from the top left: a dark upper wall inside each letter, a bright lip on the lower right edge */
+.ipod .ipod-back span.bk2{font-weight:600;font-size:5.5px;color:rgba(12,14,18,.72);text-shadow:.35px .65px 0 rgba(255,255,255,.72),.7px 1.1px .5px rgba(255,255,255,.22),-.3px -.5px .25px rgba(0,0,0,.5)}
 .ipod .ipod-back{display:block;overflow:visible;background:none!important;filter:none!important;box-shadow:none!important}.ipod .ipod-back::after{content:none!important}
 .ipod.nogl .ipod-back{background:linear-gradient(172deg,#f7fbff,#a7b6c8 45%,#22262c 52%,#8f969e)!important}
 .ipod .ipod-gloss{background:linear-gradient(150deg,rgba(255,255,255,calc(var(--gloss)*.85)) 0%,rgba(255,255,255,0) 38%)}
@@ -2708,7 +2710,10 @@ vec3 back(){vec2 hf=vec2(uBk.x,uBk.y+uE*.5),s=hf*2.,p=vec2(hf.x-vP.x,hf.y+vP.y);
  float L=s.x*.9703+s.y*.2419,g=dot(p-hf,vec2(.9703,.2419))/L+.5-uB.x;
  c=over(c,vec3(1.),.38*(1.-abs(g-.34)/.03));
  c=over(c,vec3(1.),g<-.006?.9*(g+.07)/.064:g<.024?mix(.9,.22,(g+.006)/.03):.22*(1.-(g-.024)/.106));
- vec2 hc=uB.zw*s;t=length(p-hc)/length(max(hc,s-hc));c=over(c,vec3(1.),t<.03?mix(.95,.4,t/.03):t<.11?mix(.4,.1,(t-.03)/.08):.1*(1.-(t-.11)/.13));
+ // the light under the pointer: no bright dot with a ring any more. A soft patch with no edge (a lamp seen in satin metal), slightly taller than wide and a touch warm, inside a much wider faint bloom,
+ // with a thin vertical smear through it the way brushed steel drags a highlight. The grain below breaks it up further
+ vec2 hc=uB.zw*s,dq=(p-hc)/s.x,de=dq*vec2(1.,.66);float g1=exp(-dot(de,de)/.011),g2=exp(-dot(dq,dq)/.12),g3=exp(-dq.x*dq.x/.0012)*exp(-dq.y*dq.y/.35);
+ c=over(c,vec3(1.,.985,.955),.4*g1+.12*g2+.07*g3);
  if(uGrain>0.){float n=.5+(vn(vP.xy*2.3)*.6+vn(vP.xy*5.1)*.4-.5)*.34;vec3 o=mix(2.*c*n,1.-2.*(1.-c)*(1.-n),step(.5,c));c=mix(c,o,uGrain);}
  float d=vN.x;
  c=over(c,vec3(0.),.4*(1.-smoothstep(-6.,7.,s.x-p.x)));c=over(c,vec3(1.),.6*(1.-smoothstep(-6.,7.,p.x)));
