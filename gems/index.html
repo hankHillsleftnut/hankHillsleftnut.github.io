@@ -562,6 +562,7 @@ html.dark #c-stamp{mix-blend-mode:normal}
   .lyc.wide{aspect-ratio:16/10}.lyc.wide img{width:78%}
   .col footer .fsoc{gap:8px 16px}
   #tip,#spark{display:none}
+  #tip.tap{display:flex}
 }
 /* Dec 17, 10:24: name a hair looser and less inked; role line; cut gem in the hover tag */
 #c-name{letter-spacing:-.045em}
@@ -3150,7 +3151,7 @@ cv.addEventListener('pointerdown',e=>{const p=toPage(e),h=glassAt(p);if(h>=0){mo
 cv.addEventListener('click',e=>{
   if(proj>=0)return;
   const p=toPage(e),h=glassAt(p);
-  if(PROJECT_ON&&h>=0){if(!NOCASE)openProject(h);return}
+  if(PROJECT_ON&&h>=0){if(SHUT)nope(h,e);else if(!NOCASE)openProject(h);return}
   if(h>=0){if(h!==focus){focus=h;glass=glasses[h];panel=glass.panel;save();thumbsSoon()}return}
   const i=L.polys.findIndex((poly,k)=>k<nTop&&k!==namePanel&&!glassSet.includes(k)&&inside(poly,p)&&buildGlass(poly,-3.5));
   if(i>=0&&glassSet.length<MAXG){glassSet.push(i);panel=i;mode='live';rebuildGlass();const G=glasses.find(G=>G.panel===i);if(G)G.pose.lift=14;save();thumbsSoon();kick()}
@@ -3168,6 +3169,9 @@ cv.addEventListener('pointerup',e=>{pressI=-1;kick();if(e.pointerType!=='mouse')
 const PROJECT_ON=GEMS_ON;
 // gems/simple/ (or ?cases=off): same page, but the gems are not links and there are no case studies
 const NOCASE=!!window.NOCASE||new URLSearchParams(location.search).get('cases')==='off';
+// Dec 20 2026: case studies are shut for now. A click answers with the hover tag (NDA or Coming soon) instead of opening. ?cases=on opens them again
+const SHUT=!NOCASE&&new URLSearchParams(location.search).get('cases')!=='on';
+if(SHUT)cv.setAttribute('aria-label','Gems, one for each project. Case studies are coming soon.');
 // two looks for the same page: cut gems, or clear prism glass over the gradient. The switch is printed on the sheet.
 function setLook(v){
   if(proj>=0)closeProject(true);
@@ -3567,15 +3571,44 @@ function sparkAt(h){
   P.slice(0,3).forEach((q,k)=>{const s=document.createElement('i');s.style.left=(q.x/PW*r.width)+'px';s.style.top=(q.y/PH*r.height)+'px';
     s.style.setProperty('--s',(q.c?9+6*Math.min(1,q.w):6+4*q.w).toFixed(1)+'px');s.style.setProperty('--o',Math.min(1,.45+.5*q.w).toFixed(2));s.style.animationDelay=(.08+k*.7).toFixed(2)+'s';S.appendChild(s)})
 }
-const PSTATE={Bumble:'Open',Sentra:'Open',Serval:'NDA'}; // what the hover tag says a click gives; anything else: Coming soon
+const PSTATE=SHUT?{Serval:'NDA'}:{Bumble:'Open',Sentra:'Open',Serval:'NDA'}; // what the hover tag says a click gives; anything else: Coming soon
 function tipAt(e,h){
   const T=$('tip');if(!T)return;
   sparkAt(!e||proj>=0||!PROJECT_ON?-1:h);
-  if(!e||h<0||proj>=0||!PROJECT_ON){T.classList.remove('on');return}
-  const r=$('stage').getBoundingClientRect();T.style.transform=`translate(${Math.round(e.clientX-r.left+16)}px,${Math.round(e.clientY-r.top+18)}px)`;
+  if(!e||h<0||proj>=0||!PROJECT_ON){if(!T.classList.contains('tap')||h>=0)tipOff(T);return}
+  const r=$('stage').getBoundingClientRect(),tx=Math.round(e.clientX-r.left+16),ty=Math.round(e.clientY-r.top+18);T.style.transform=`translate(${tx}px,${ty}px)`;T.style.transformOrigin=`${tx+12}px ${ty+6}px`;
   if(T.dataset.h!==String(h)){T.dataset.h=h;const st=COL?(PSTATE[projName(h)]||'Coming soon'):'Open';const mg=COL&&glasses[h]?'<span class="mgs"></span>':'';T.innerHTML=`${mg}<b>${String(h+1).padStart(2,'0')}</b>${projName(h)}${NOCASE?'':`<i>${st}</i>`}`}
   if(COL&&glasses[h])mgDraw(T,h,e,r);
   T.classList.add('on');
+}
+// closed version: clicking a gem answers in the hover tag. It grows and the state turns into a dark chip (NDA or Coming soon). ?tag= picks another motion: pop, shake, hop, wobble, badge, badgeshake
+const TAGK=(()=>{const E='cubic-bezier(.3,0,.25,1)',chip=[{background:'rgba(29,26,24,0)',color:'#616161',padding:'0px 0px',margin:'0px 0px 0px 0px'},{background:'#1d1a18',color:'#fff',padding:'5px 7px',margin:'-5px -6px -5px 0px',offset:.35,easing:E},{background:'#1d1a18',color:'#fff',padding:'5px 7px',margin:'-5px -6px -5px 0px'}],
+  dark=[{color:'#616161'},{color:'#1d1a18',offset:.3},{color:'#1d1a18'}];
+  const K={pop:[520,[{scale:1},{scale:1.16,offset:.32,easing:E},{scale:.97,offset:.64,easing:E},{scale:1.01,offset:.84},{scale:1}],dark],
+    shake:[560,[{scale:1,translate:'0 0'},{scale:1.1,translate:'-8px 0',offset:.16},{translate:'7px 0',offset:.34},{translate:'-6px 0',offset:.5},{translate:'4px 0',offset:.66},{scale:1.1,translate:'-2px 0',offset:.82},{scale:1,translate:'0 0'}],dark],
+    hop:[640,[{scale:'1 1',translate:'0 0'},{scale:'1.04 .94',translate:'0 1px',offset:.1,easing:'cubic-bezier(.2,.6,.4,1)'},{scale:'1.06 1.1',translate:'0 -13px',offset:.38,easing:'cubic-bezier(.6,0,.8,.4)'},{scale:'1.12 .9',translate:'0 0',offset:.58,easing:E},{scale:'1.02 1.03',translate:'0 -4px',offset:.78},{scale:'1 1',translate:'0 0'}],dark],
+    wobble:[640,[{scale:1,rotate:'0deg'},{scale:1.12,rotate:'-6deg',offset:.18},{rotate:'5deg',offset:.38},{rotate:'-3deg',offset:.56},{scale:1.08,rotate:'1.5deg',offset:.74},{scale:1,rotate:'0deg'}],dark],
+    badge:[600,[{scale:1},{scale:1.1,offset:.3,easing:E},{scale:.98,offset:.62},{scale:1}],chip]};
+  K.badgeshake=[600,K.shake[1],chip];
+  return K[new URLSearchParams(location.search).get('tag')]||K.badge})();
+let nopeT=0;
+// hiding the tag also undoes the click answer, so the next hover starts plain
+function tipOff(T){T.classList.remove('on','tap');(T.getAnimations?T.getAnimations({subtree:true}):[]).forEach(a=>{if(a.id==='nope')a.cancel()})}
+function nope(h,e){
+  const T=$('tip');if(!T||!glasses[h])return;
+  if(!e){const r=cv.getBoundingClientRect(),v=VIEW(),G=glasses[h];e={clientX:r.left+(G.C[0]-v[0])/v[2]*r.width-16,clientY:r.top+(G.C[1]-v[1])/v[3]*r.height-18}}
+  const touch=!e.pointerType||e.pointerType!=='mouse';
+  tipAt(e,h);if(touch){T.classList.add('tap');
+    // keep the whole tag inside the stage on a narrow screen
+    const r=$('stage').getBoundingClientRect(),w=T.offsetWidth,m=/translate\((-?\d+)px,\s*(-?\d+)px\)/.exec(T.style.transform);
+    if(m&&w){const tx=Math.max(8,Math.min(+m[1],r.width-w-8)),ty=+m[2];T.style.transform=`translate(${tx}px,${ty}px)`;T.style.transformOrigin=`${tx+12}px ${ty+6}px`}}
+  const i=T.querySelector('i'),[d,k,ik]=TAGK;
+  (T.getAnimations?T.getAnimations({subtree:true}):[]).forEach(a=>{if(a.id==='nope')a.cancel()});
+  if(!reduce){const a=T.animate(k,{duration:d});a.id='nope'}
+  if(i){const a=i.animate(ik,{duration:reduce?1:d,fill:'forwards'});a.id='nope'}
+  const L=$('tipsay');if(L)L.textContent=projName(h)+': '+(PSTATE[projName(h)]||'Coming soon');
+  // on a phone there is no hover, so the tag stays a moment and then goes
+  clearTimeout(nopeT);if(touch)nopeT=setTimeout(()=>tipOff(T),1600);
 }
 // the small gem in the hover tag: the real piece, ray traced alone with no engraving, pulled toward a square, cut to its outline. It turns with the pointer's place on the gem on the page
 function mgDraw(T,h,e,r){
@@ -3631,9 +3664,10 @@ if(COL){const T=document.createElement('div');T.id='ctip';T.setAttribute('aria-h
   $('col').addEventListener('pointerleave',()=>T.classList.remove('on'));addEventListener('scroll',()=>T.classList.remove('on'),{passive:true})}
 if(PROJECT_ON){const t=document.createElement('div');t.id='tip';t.setAttribute('aria-hidden','true');$('stage').appendChild(t);
   // keyboard: the pieces are also a list of buttons for Tab and Enter
-  const pl=document.createElement('div');pl.id='plist';pl.className='vh';$('stage').appendChild(pl)}
-function projList(){const pl=$('plist');if(!pl||NOCASE)return;pl.innerHTML='';glasses.forEach((G,i)=>{const b=document.createElement('button');b.type='button';b.textContent='Open '+projName(i)+' case study';
-  b.onfocus=()=>{if(proj>=0)return;mode='live';ptr=[G.C[0],G.C[1]];hoverI=i;kick()};b.onblur=()=>{if(hoverI===i){hoverI=-1;kick()}};b.onclick=()=>openProject(i);pl.appendChild(b)})}
+  const pl=document.createElement('div');pl.id='plist';pl.className='vh';$('stage').appendChild(pl);
+  const say=document.createElement('div');say.id='tipsay';say.className='vh';say.setAttribute('role','status');$('stage').appendChild(say)}
+function projList(){const pl=$('plist');if(!pl||NOCASE)return;pl.innerHTML='';glasses.forEach((G,i)=>{const b=document.createElement('button');b.type='button';b.textContent=SHUT?projName(i)+' case study, '+(PSTATE[projName(i)]||'Coming soon'):'Open '+projName(i)+' case study';
+  b.onfocus=()=>{if(proj>=0)return;mode='live';ptr=[G.C[0],G.C[1]];hoverI=i;kick()};b.onblur=()=>{if(hoverI===i){hoverI=-1;kick()}};b.onclick=()=>SHUT?nope(i,null):openProject(i);pl.appendChild(b)})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&proj>=0)closeProject()});
 
 /* ---------- controls ---------- */
