@@ -907,6 +907,15 @@ body.colp .podsec.fson{z-index:90}
 #mini .al .fr{opacity:var(--mi-fr)}
 #mini .al .cvb{position:absolute;left:18.1%;top:18.1%;width:63.8%;height:63.8%;rotate:6deg;border-radius:var(--mi-cr);overflow:hidden;background:#d9dadc}
 #mini .al .cvb img{display:block;width:100%;height:100%;object-fit:cover}
+/* Dec 20 2026 12:44 PM, Shaurya: "add an X button on top of the album art ... so the user can get rid of that if they don't want that there". A small chip in the tag's material on the frame's top right corner. It pauses the music and puts the player away; playing again (iPod or the shuffle key) brings it back. Its size is divided by the album's scale so it stays 22px, and its tap area reaches 11px past it. */
+#mini .al .cx{left:86.4%;top:20.4%;width:calc(22px/var(--mi-as));height:calc(22px/var(--mi-as));translate:-50% -50%;border-radius:50%;background:#fcfcfc;
+  box-shadow:0 0 0 calc(.5px/var(--mi-as)) rgba(0,0,0,.14),0 calc(1px/var(--mi-as)) calc(1.5px/var(--mi-as)) rgba(0,0,0,.13),0 calc(2px/var(--mi-as)) calc(5px/var(--mi-as)) calc(-1px/var(--mi-as)) rgba(0,0,0,.12),inset 0 calc(1px/var(--mi-as)) 0 #fff;transition:transform .12s ease-out}
+#mini .al .cx::before{content:"";position:absolute;inset:calc(-11px/var(--mi-as))}
+#mini .al .cx svg{display:block;width:36%;height:36%;overflow:visible;fill:none;stroke:#8a8b8f;stroke-width:2.1;stroke-linecap:round}
+#mini .al .cx:active{transform:scale(.9)}
+@media(hover:hover){#mini .al .cx:hover svg{stroke:#2b2b2d}}
+html.dark #mini .al .cx{background:#2a2928;box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 2px 4px -2px rgba(0,0,0,.5)}
+html.dark #mini .al .cx svg{stroke:#a3a09c}
 #mini .al .cvb::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
 /* Dec 20 2026, Shaurya: the song tag was "in an awkward location" and should be "persistent". It now sits beside the album, level with its middle, for as long as the mini player shows. */
 /* 2:45 AM, Shaurya: "have the tag for the song be above the player, and then on top of that, the album art ... so you can see the entire title". A stack: album, tag, remote, sharing the album's left edge. */
@@ -2719,22 +2728,24 @@ function miniPlayer(api){
   const wl=document.createElement('div');wl.id='miniw';wl.setAttribute('aria-hidden','true');wl.innerHTML=wire('wl','<i class="wx s"></i><i class="wx c"></i>')+wire('wrr');
   const wv=(k,v)=>{for(const n of[el,wl])v==null?n.style.removeProperty(k):n.style.setProperty(k,v)};
   el.innerHTML=`<img class="ly sh" src="${B}shadow.webp" alt="">${api.lab?`<img class="ly mt" src="${B}matte.webp" alt="">`:''}<img class="ly gl" src="${B}gloss.webp" alt="">${api.lab?`<img class="ly xg" src="${B}xgloss.webp" alt="" style="opacity:0"><div class="ly fl"></div>`:''}
-    <div class="al"><img class="ly sh" src="${B}frameshadow.webp" alt=""><img class="ly fr" src="${B}frame.webp" alt=""><button type="button" class="cvb" aria-label="Show the iPod"><img alt=""></button></div>
+    <div class="al"><img class="ly sh" src="${B}frameshadow.webp" alt=""><img class="ly fr" src="${B}frame.webp" alt=""><button type="button" class="cvb" aria-label="Show the iPod"><img alt=""></button><button type="button" class="cx" aria-label="Close the player and pause the music"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1l-8 8"/></svg></button></div>
     <button type="button" class="k k0" aria-label="Previous song">${I.prev}</button><button type="button" class="k k1" aria-label="Pause">${I.pause}</button><button type="button" class="k k2" aria-label="Next song">${I.next}</button>
     <div class="tag" aria-live="polite"><em></em><b></b><span></span></div>`;
   document.body.appendChild(wl);document.body.appendChild(el);
   const bs=[...el.querySelectorAll('.k')],cvb=el.querySelector('.cvb'),ci=cvb.querySelector('img'),tn=el.querySelector('.tag em'),tb=el.querySelector('.tag b'),ta=el.querySelector('.tag span');
-  let shownIdx=-1,started=false,inView=!api.always,to=0,wasPaused=null;
+  let shownIdx=-1,started=false,inView=!api.always,to=0,wasPaused=null,gone=false;
   const tag=()=>{el.classList.add('show');clearTimeout(to);to=setTimeout(()=>el.classList.remove('show'),2600)};
   const sync=()=>{const t=api.tracks[api.idx];if((!au.paused||api.always)&&t)started=true;
-    const on=started&&!!t&&!inView;
+    const on=started&&!!t&&!inView&&!gone;
     if(on!==el.classList.contains('on')){el.classList.toggle('on',on);wl.classList.toggle('on',on);el.inert=!on;if(on){shownIdx=-1;tag()}}
     if(!t)return;
     if(shownIdx!==api.idx){const first=shownIdx<0;shownIdx=api.idx;tn.textContent=String(api.idx+1).padStart(2,'0');tb.textContent=t.title;ta.textContent=t.artist;
       if(t.art){ci.src=t.art;ci.style.visibility=''}else{ci.removeAttribute('src');ci.style.visibility='hidden';cvb.style.background=`hsl(${t.hue||0} 55% 55%)`}
       if(!first&&on)tag()}
     if(wasPaused!==au.paused){wasPaused=au.paused;bs[1].innerHTML=au.paused?I.play:I.pause;bs[1].setAttribute('aria-label',au.paused?'Play':'Pause')}};
+  au.addEventListener('play',()=>{gone=false});   // closed with the X: any new play brings it back
   for(const ev of['play','pause','emptied','loadedmetadata'])au.addEventListener(ev,sync);
+  el.querySelector('.cx').addEventListener('click',()=>{gone=true;if(!au.paused)api.toggle();api.render();sync()});
   if(!api.always)new IntersectionObserver(es=>{for(const e of es)inView=e.isIntersecting;sync()}).observe(api.root);
   const act=[()=>api.prev(),()=>api.toggle(),()=>api.next()];
   bs.forEach((b,k)=>b.addEventListener('click',()=>{act[k]();api.render();sync()}));
