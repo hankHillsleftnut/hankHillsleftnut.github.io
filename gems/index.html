@@ -2651,9 +2651,10 @@ function buildGrid(T){
 
 /* ---------- the printed page becomes one texture ---------- */
 let printJob=0;
-function status(t){$('status').textContent=t;$('status').classList.toggle('on',!!t)}
+// Dec 20 2026, Shaurya saw "Printing the page" flash on every reload. A working note only shows if the job runs long (over 1.5 s); errors show at once
+let stT=0;function status(t,slow){clearTimeout(stT);const put=()=>{$('status').textContent=t;$('status').classList.toggle('on',!!t)};if(slow&&t)stT=setTimeout(put,1500);else put()}
 function printPage(){
-  const job=++printJob;status('Printing the page');
+  const job=++printJob;status('Printing the page',true);
   const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),innerWidth<700?3072:4096),h=Math.round(w*PH/PW),ht=Math.round(w*TOPH/PW);
   const parts=[svgString(seed,skySeed,pageOpts(),'export').svg,svgString(seedB,1,botOpts(),'export').svg],imgs=[];let left=2;
   const done=()=>{
