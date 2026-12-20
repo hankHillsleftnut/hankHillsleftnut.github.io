@@ -2254,7 +2254,7 @@ function printPage(){
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-    tpu=w/PW;sceneReady=true;needFull=true;status('');thumbsSoon();kick();if(COL)setTimeout(ghGem,900);
+    tpu=w/PW;sceneReady=true;needFull=true;status('');thumbsSoon();kick();if(COL){setTimeout(ghGem,900);setTimeout(warmCuts,1600)}
   };
   parts.forEach((svg,k)=>{
     const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})),img=new Image();imgs[k]=img;
@@ -2630,21 +2630,65 @@ let raf=0,last=0;
 let hz=17,late=0,fastSS=2,moving=false;
 const FULL=()=>[0,0,PW,PH],VIEW=()=>view||FULL();
 function kick(){if(!raf)raf=requestAnimationFrame(tick)}
+let CAPW=0;
 function sizeCanvas(){
   const r=cv.getBoundingClientRect(),d=devicePixelRatio||1; // always the screen's own pixel density, phones included: the gems are never drawn smaller and stretched
-  const w=Math.max(2,Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0],Math.round(r.width*d))),h=Math.round(w*PH/PW);
+  if(!CAPW)CAPW=Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0]);
+  const w=Math.max(2,Math.min(CAPW,Math.round(r.width*d))),h=Math.round(w*PH/PW);
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;needFull=true}
 }
+/* ---------- frame budget: moving frames scale with the device, resting frames are always full quality ----------
+   A frame that moves is drawn at the best step of LAD that keeps up with the display (120 a second where the screen allows).
+   Steps are [resolution, samples a pixel], dearest first; a step below full resolution is traced into a smaller buffer and
+   stretched into place, which is invisible while the stone is in motion. Once something comes to rest, its area is traced again
+   at full resolution with four samples and five wavelengths, a band at a time, so finishing the picture never stalls a frame. */
+const LAD=[[1,2],[.85,2],[1,1],[.85,1],[.72,1],[.6,1],[.5,1]];
+let lvl=0,okRun=0,lastWork=0,band=0,fbo=null,fbr=null,fbw=0,fbh=0,fixPx=null,xfAfter=false;
+const pend=[]; // page rectangles still to be traced at full quality
+const boxOf=G=>{const b=bbox(G.pg),m=Math.max(G.oh,0)+G.h*2.6+130;return[b.x-m,b.y-m,b.x+b.w+m,b.y+b.h+m]}; // everything a piece can change as it moves: itself, its shadow, its glow
+function pxRect(sc,vw,w,h){return[Math.max(0,Math.floor((sc[0]-vw[0])/vw[2]*w)),Math.max(0,Math.floor((sc[1]-vw[1])/vw[3]*h)),Math.min(w,Math.ceil((sc[2]-vw[0])/vw[2]*w)),Math.min(h,Math.ceil((sc[3]-vw[1])/vw[3]*h))]}
+function drawMoving(sc){
+  const vw=VIEW(),W=cv.width,H=cv.height,r=sc||[vw[0],vw[1],vw[0]+vw[2],vw[1]+vw[3]],[s,ss]=LAD[lvl];fastSS=ss;
+  if(s>=1){draw(null,vw,W,H,r,true);return}
+  const w=Math.max(2,Math.round(W*s)),h=Math.max(2,Math.round(H*s));
+  if(!fbo){fbo=gl.createFramebuffer();fbr=gl.createRenderbuffer()}
+  if(w!==fbw||h!==fbh){gl.bindRenderbuffer(gl.RENDERBUFFER,fbr);gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA8,w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,fbr);fbw=w;fbh=h}
+  const pd=3*vw[2]/w; // a few source pixels past the edge, so the stretch never reads an unpainted pixel
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);draw(null,vw,w,h,[r[0]-pd,r[1]-pd,r[2]+pd,r[3]+pd],true);
+  const q=pxRect(r,vw,W,H);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  if(q[2]>q[0]&&q[3]>q[1]){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fbo);gl.enable(gl.SCISSOR_TEST);gl.scissor(q[0],H-q[3],q[2]-q[0],q[3]-q[1]);
+    gl.blitFramebuffer(0,0,w,h,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.LINEAR);gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null)}
+}
+function later(r){ // queue a page rectangle for full quality; overlapping requests merge when that saves work
+  const v=VIEW();r=[Math.max(r[0],v[0]),Math.max(r[1],v[1]),Math.min(r[2],v[0]+v[2]),Math.min(r[3],v[1]+v[3])];if(r[2]<=r[0]||r[3]<=r[1])return;
+  const A=q=>(q[2]-q[0])*(q[3]-q[1]);
+  for(let i=0;i<pend.length;i++){const o=pend[i],u=[Math.min(o[0],r[0]),Math.min(o[1],r[1]),Math.max(o[2],r[2]),Math.max(o[3],r[3])];if(A(u)<=1.15*(A(o)+A(r))){pend.splice(i,1);later(u);return}}
+  pend.push(r);
+}
+function refineStep(){ // one band of the oldest request, as tall as this frame can afford
+  const v=VIEW(),W=cv.width,H=cv.height,k=W/v[2];if(!band)band=Math.max(W*24,Math.round(W*H/10));
+  const r=pend[0],wp=Math.max(1,(r[2]-r[0])*k),hu=Math.max(2/k,band/wp/k),y1=Math.min(r[3],r[1]+hu);
+  draw(null,v,W,H,[r[0],r[1],r[2],y1],false);r[1]=y1;if(r[1]>=r[3]-1e-6)pend.shift();
+}
+function refineAll(){while(pend.length){const r=pend.shift();draw(null,VIEW(),cv.width,cv.height,r,false)}}
+function mend(w,h){fixPx=[Math.max(fixPx?fixPx[0]:0,w),Math.max(fixPx?fixPx[1]:0,h)];kick()} // a helper drew a small picture in the canvas corner: put that corner back
 function bez(x1,y1,x2,y2){ // a CSS style cubic bezier as a function of time
   const cx=3*x1,bx=3*(x2-x1)-cx,ax=1-cx-bx,cy=3*y1,by=3*(y2-y1)-cy,ay=1-cy-by;
   return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<6;i++){const f=((ax*t+bx)*t+cx)*t-x,d=(3*ax*t+2*bx)*t+cx;if(Math.abs(f)<1e-5||!d)break;t-=f/d}return((ay*t+by)*t+cy)*t}}
 const FLY=bez(.5,0,.1,1);
-let flyView=null;
+let flyView=null,flyEnd=null;
 function tick(now){
   raf=0;if(last&&now-last<3){kick();return} // drawn at the display's own rate: 120 a second on a 120Hz screen
-  const gap=now-last,dt=Math.min(.034,gap/1000||.016);last=now;
-  // the display's frame time is the shortest gap seen; when moving frames keep missing it, moving pieces go back to one sample a pixel (resting pieces are still redrawn in full)
-  if(gap>3&&gap<40){hz=Math.min(hz,gap);if(moving){late=gap>Math.max(hz*1.6,24)?late+1:Math.max(0,late-.5);if(late>14&&fastSS>1){fastSS=1;late=0}}}
+  const gap=last?now-last:0;last=now;
+  // the display's frame time is the shortest gap seen. After a pause the first step is one display frame, so nothing jumps
+  if(gap>3&&gap<40)hz=Math.min(hz,gap);
+  const dt=gap>3&&gap<100?Math.min(.034,gap/1000):hz/1000;
+  // was the last frame's work on time? Moving work steps down LAD after a few late frames and back up after a long run of on-time ones; refine bands grow and shrink the same way
+  if(gap>3&&gap<100){const lt=gap>hz*1.5,ok=gap<=hz*1.2;
+    if(lastWork===1){if(lt){okRun=0;if(++late>=3&&lvl<LAD.length-1){lvl++;late=0}}else{late=Math.max(0,late-.34);if(ok&&++okRun>=90&&lvl>0){lvl--;okRun=0}}}
+    else if(lastWork===2&&band){band=lt?Math.max(cv.width*8,band*.6):ok?Math.min(cv.width*cv.height,band*1.15):band}}
+  lastWork=0;
   let busy=false,cur;const dirty=[];
   if(playing){scrub=Math.min(5,scrub+dt/.95);$('scrub').value=scrub;if(scrub>=5){playing=false;$('play').textContent='Play'}else busy=true}
   if(mode==='frames'&&glass)cur=poseAt(scrub);
@@ -2668,26 +2712,36 @@ function tick(now){
     const A=viewAnim,t=reduce?1:Math.min(1,(now-A.t0)/A.dur),e=FLY(t),z=Math.pow(A.b[2]/A.a[2],e)*A.a[2],H=z*PH/PW;
     const fa=[(A.c[0]-A.a[0])/A.a[2],(A.c[1]-A.a[1])/A.a[3]],fb=[(A.c[0]-A.b[0])/A.b[2],(A.c[1]-A.b[1])/A.b[3]];
     view=[A.c[0]-(fa[0]+(fb[0]-fa[0])*e)*z,A.c[1]-(fa[1]+(fb[1]-fa[1])*e)*H,z,H];needFull=true;
-    if(t<1)busy=true;else{if(A.closing){proj=-1;view=null;endClose=true}else view=A.b;viewAnim=null}}
+    if(t<1)busy=true;else{flyEnd={i:proj};if(A.closing){proj=-1;view=null;endClose=true}else view=A.b;viewAnim=null}}
   sizeCanvas();
-  // moving pieces are drawn fast (one sample a pixel, three wavelengths) inside their own box; once a piece rests its box is drawn again at full quality
-  const box=G=>{const b=bbox(G.pg),m=Math.max(G.oh,0)+G.h*2.6+130;return[b.x-m,b.y-m,b.x+b.w+m,b.y+b.h+m]};
-  if(needFull){const fast=!!viewAnim;let sc;
-    if(fast&&proj>=0&&glasses[proj]&&flyView){const b0=box(glasses[proj]),g2=60,b=[b0[0]-g2,b0[1]-g2,b0[2]+g2,b0[3]+g2],v=VIEW(),pv=flyView,q=[v[0]+(b[0]-pv[0])/pv[2]*v[2],v[1]+(b[1]-pv[1])/pv[3]*v[3],v[0]+(b[2]-pv[0])/pv[2]*v[2],v[1]+(b[3]-pv[1])/pv[3]*v[3]];sc=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]}
-    flyView=fast&&VIEW()?VIEW().slice():null;
-    draw(null,VIEW(),cv.width,cv.height,sc,fast);needFull=false;glasses.forEach(G=>G.rough=false)}
+  // moving pieces are drawn at the frame budget's step inside their own box; once a piece rests its box joins the full quality queue
+  const box=boxOf;
+  if(needFull&&(viewAnim||flyEnd)){ // the flight: only the flying piece's area changes, so only that is traced, at the moving step
+    let sc;
+    if(proj>=0&&glasses[proj]&&flyView){const b0=box(glasses[proj]),g2=60,b=[b0[0]-g2,b0[1]-g2,b0[2]+g2,b0[3]+g2],v=VIEW(),pv=flyView,q=[v[0]+(b[0]-pv[0])/pv[2]*v[2],v[1]+(b[1]-pv[1])/pv[3]*v[3],v[0]+(b[2]-pv[0])/pv[2]*v[2],v[1]+(b[3]-pv[1])/pv[3]*v[3]];sc=[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[2]),Math.max(b[3],q[3])]}
+    else if(endClose&&glasses[flyEnd.i]){const b=box(glasses[flyEnd.i]),g2=60;sc=[b[0]-g2,b[1]-g2,b[2]+g2,b[3]+g2]}
+    flyView=viewAnim?VIEW().slice():null;pend.length=0;
+    drawMoving(sc);lastWork=1;needFull=false;
+    if(!viewAnim){later(VIEW());if(endClose)xfAfter=true;flyEnd=null} // landed: the whole view is finished at full quality, band by band; the page snapshot stays under the canvas until then
+    for(const G of glasses)G.rough=false}
+  else if(needFull){pend.length=0;fixPx=null;draw(null,VIEW(),cv.width,cv.height,undefined,false);needFull=false;glasses.forEach(G=>G.rough=false);if(xfAfter){xfAfter=false;const xf=$('xf');xf.style.transition='none';xf.style.opacity=0}}
   else{
-    for(const G of dirty){draw(null,VIEW(),cv.width,cv.height,box(G),true);G.rough=true}
-    for(const G of glasses)if(G.rough&&!dirty.includes(G)){draw(null,VIEW(),cv.width,cv.height,box(G));G.rough=false}
+    // pieces that move this frame share one box where their boxes overlap, so no pixel is traced twice
+    const bs=[];for(const G of dirty){const b=box(G),A=q=>(q[2]-q[0])*(q[3]-q[1]);let m=false;for(let i=0;i<bs.length;i++){const o=bs[i],u=[Math.min(o[0],b[0]),Math.min(o[1],b[1]),Math.max(o[2],b[2]),Math.max(o[3],b[3])];if(A(u)<=1.1*(A(o)+A(b))){bs[i]=u;m=true;break}}if(!m)bs.push(b);G.rough=true}
+    for(const b of bs)drawMoving(b);if(bs.length)lastWork=1;
+    for(const G of glasses)if(G.rough&&!dirty.includes(G)){later(box(G));G.rough=false}
+    if(!bs.length&&pend.length){refineStep();lastWork=2}
+    if(!pend.length&&xfAfter){xfAfter=false;const xf=$('xf');xf.style.transition='none';xf.style.opacity=0}
+    if(fixPx){const v=VIEW(),W=cv.width,H=cv.height;draw(null,v,W,H,[v[0],v[1]+(H-fixPx[1]-2)/H*v[3],v[0]+(fixPx[0]+2)/W*v[2],v[1]+v[3]],false);fixPx=null}
   }
-  if(endClose){const xf=$('xf');xf.style.transition='none';xf.style.opacity=0}
+  if(pend.length||xfAfter)busy=true;
   const gh=$('ghost');
   if(mode==='frames'&&cur){gh.style.display='block';gh.style.left=cur.cx/PW*100+'%';gh.style.top=cur.cy/PH*100+'%'}else gh.style.display='none';
   markFrame();
   moving=busy;if(busy)kick();
 }
 function markFrame(){
-  const k=mode==='frames'?Math.round(scrub):-1;
+  const k=mode==='frames'?Math.round(scrub):-1;if(k===markFrame.k)return;markFrame.k=k; // the study strip is touched only when its frame changes, so no frame pays for a page layout
   [...$('frames').children].forEach((b,i)=>b.setAttribute('aria-current',i===k?'true':'false'));
   $('cap').textContent=mode==='frames'?`Frame ${String(k+1).padStart(2,'0')}. ${CAPS[k]}`:'Live. Move the cursor over a piece of glass, or touch one.';
 }
@@ -3009,13 +3063,19 @@ function fillProject(h){
     bt.onclick=()=>{swapProject(nx);if(reduce){scrollTo(0,0);layPon()}};$('p-body').appendChild(bt)}
   [...$('film').children].forEach((b,i)=>b.setAttribute('aria-current',i===h?'true':'false'));
 }
+// the hover tag's small gems are traced ahead of time, one per idle moment, so a first hover never waits for one
+function warmCuts(i){i=i||0;
+  if(!COL||!sceneReady||i>=glasses.length)return;
+  const go=()=>{if(proj<0&&!viewAnim&&!moving&&!pend.length){const K=mgDraw.K||(mgDraw.K={}),key=[i,g.look,glasses.length,cv.width,LAYB].join('|');if(!K[key])try{K[key]=gemCut(i,40,.8)}catch(e){}warmCuts(i+1)}else setTimeout(()=>warmCuts(i),400)};
+  if(window.requestIdleCallback)requestIdleCallback(go,{timeout:1500});else setTimeout(go,60);
+}
 // one piece ray traced alone and cut out along its own outline: the real gem, small, on nothing
 function gemCut(i,S,sq){ // sq: how far the outline is pulled toward a square (0 true shape, 1 square)
   const G=glasses[i],px=Math.min(Math.round(S*6),cv.width,cv.height),c=document.createElement('canvas');c.width=c.height=px;if(!G)return c;
   const keep=[proj,view,viewAnim,noEtch],kp=G.pose,kf=focus;proj=-1;viewAnim=null;noEtch=true;focus=-1;G.pose={tx:0,ty:0,lift:0,vx:0,vy:0,vl:0}; // lying flat and still, so the outline cut matches the stone
   const FP=(G.foot&&G.C)?G.foot.map(f=>[G.C[0]+f[0]*.985,G.C[1]+f[1]*.985]):G.pg; // the stone's own outline, a hair inside so no paper shows at the rim
   const b=bbox(FP),pad=3,s=Math.max(b.w+2*pad,b.h+2*pad)/px,vr=[b.x+b.w/2-px*s/2,b.y+b.h/2-px*s/2,px*s,px*s];
-  try{dOnly=i;draw(null,vr,px,px)}finally{dOnly=null;[proj,view,viewAnim,noEtch]=keep;G.pose=kp;focus=kf;needFull=true}
+  try{dOnly=i;draw(null,vr,px,px)}finally{dOnly=null;[proj,view,viewAnim,noEtch]=keep;G.pose=kp;focus=kf;mend(px,px)}
   const x=c.getContext('2d');x.beginPath();FP.forEach((q,k)=>{const X=(q[0]-vr[0])/s,Y=(q[1]-vr[1])/s;k?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();x.clip();
   x.drawImage(cv,0,cv.height-px,px,px,0,0,px,px);
   const a=Math.pow(b.w/b.h,1-(sq||0)),ow=Math.round((a>=1?px:px*a)/2),oh=Math.round((a>=1?px/a:px)/2),o=document.createElement('canvas');o.width=ow;o.height=oh;
@@ -3027,7 +3087,7 @@ function gemThumb(i){
   const keep=[proj,view,viewAnim];proj=-1;viewAnim=null;
   const b=bbox(G.pg),pad=Math.max(G.oh,0)+26,s=Math.max((b.w+2*pad)/tw,(b.h+2*pad)/th),vr=[b.x+b.w/2-tw*s/2,b.y+b.h/2-th*s/2,tw*s,th*s];
   dOnly=i;draw(null,vr,tw,th);dOnly=null;c.getContext('2d').drawImage(cv,0,cv.height-th,tw,th,0,0,tw,th);
-  [proj,view,viewAnim]=keep;needFull=true;return c;
+  [proj,view,viewAnim]=keep;mend(tw,th);return c;
 }
 // the filmstrip: every piece photographed alone on bare paper, as a row of frames under the company name. A frame swaps the project in place.
 function filmstrip(){
@@ -3039,7 +3099,7 @@ function filmstrip(){
     bt.innerHTML=`<canvas width="${tw}" height="${th}"></canvas><span>${String(i+1).padStart(2,'0')}</span>`;
     dOnly=i;draw(null,vr,tw,th);dOnly=null;bt.firstChild.getContext('2d').drawImage(cv,0,cv.height-th,tw,th,0,0,tw,th);
     bt.onclick=()=>swapProject(i);F.appendChild(bt)});
-  [proj,view,viewAnim]=keep;needFull=true;
+  [proj,view,viewAnim]=keep;mend(tw,th);
 }
 // the GitHub squares borrow the real emerald: the third piece photographed alone, used as the picture a square turns into
 function ghGem(){
@@ -3052,7 +3112,7 @@ function ghGem(){
   try{for(let f=0;f<F;f++){const t=f/(F-1),e=t*t*(3-2*t);g.thick=.8+e*23;g.cham=Math.max(.3,Math.min(8.5,g.thick*.42));
     const G=buildGlass(sq,0);if(!G)continue;G.panel=-99;G.pg=sq;G.oh=0;G.rest=[0,0];G.pose={tx:.02*e,ty:-.03*e,lift:e*2.5,vx:0,vy:0,vl:0};
     glasses=COL?[saved[0],G,saved[2]]:[saved[0],saved[1],G];uploadGlass();dOnly=COL?1:2;draw(null,vr,tw,tw);dOnly=null;sx.drawImage(cv,0,cv.height-tw,tw,tw,f*tw,0,tw,tw)}
-  }finally{g.thick=th0;g.cham=ch0;glasses=saved;noEtch=false;uploadGlass();[proj,view,viewAnim]=keep;needFull=true;kick()}
+  }finally{g.thick=th0;g.cham=ch0;glasses=saved;noEtch=false;uploadGlass();[proj,view,viewAnim]=keep;mend(tw,tw)}
   {const d=sx.getImageData(0,0,tw*F,tw),a=d.data,b=[a[0],a[1],a[2]];for(let i=0;i<a.length;i+=4){const df=Math.abs(a[i]-b[0])+Math.abs(a[i+1]-b[1])+Math.abs(a[i+2]-b[2]);a[i+3]=Math.min(255,df*10)}sx.putImageData(d,0,0)}
   try{el.style.setProperty('--ghgem','url('+strip.toDataURL('image/png')+')')}catch(e){}
 }
@@ -3151,8 +3211,11 @@ function openProject(h){
   const G=glasses[h];if(!G||proj>=0||!sceneReady)return;
   // three layers: bare paper at the bottom, the page without this piece above it (it fades away), and this canvas on top holding only the piece
   sizeCanvas();const w=cv.width,hh=cv.height;
-  dOnly=-2;draw(null,FULL(),w,hh);grab('pp');dOnly=null;
-  dSkip=h;draw(null,FULL(),w,hh);const xf=grab('xf');dSkip=-1;openProject.xfFor=h;
+  // the page without this piece is the canvas as it stands, with only this piece's box traced again without it (not two whole pages, which stalled the click)
+  if(pend.length)refineAll();
+  const xf=$('xf');xf.width=w;xf.height=hh;const xc=xf.getContext('2d');xc.drawImage(cv,0,0);
+  {const bx=boxOf(G),q=pxRect(bx,FULL(),w,hh);dSkip=h;fastSS=LAD[lvl][1];draw(null,FULL(),w,hh,bx,true);dSkip=-1;if(q[2]>q[0]&&q[3]>q[1])xc.drawImage(cv,q[0],q[1],q[2]-q[0],q[3]-q[1],q[0],q[1],q[2]-q[0],q[3]-q[1])}
+  dOnly=-2;draw(null,FULL(),w,hh);grab('pp');dOnly=null;openProject.xfFor=h;
   xf.style.transition='none';xf.style.opacity=1;xf.getBoundingClientRect();
   requestAnimationFrame(()=>requestAnimationFrame(()=>{xf.style.transition=reduce?'none':'opacity .45s cubic-bezier(.2,0,0,1)';xf.style.opacity=0}));
   proj=h;focus=h;glass=G;mode='live';playing=false;hoverI=-1;
@@ -3170,7 +3233,7 @@ function closeProject(now){ // the piece flies back to its place while the page 
   if(proj<0||(viewAnim&&viewAnim.closing&&now!==true))return;
   const P=$('proj'),xf=$('xf'),G=glasses[proj];P.classList.remove('on');P.setAttribute('aria-hidden','true');hoverI=-1;
   clearTimeout(openProject.t);clearTimeout(swapProject.t);swapProject.busy=false;cv.style.opacity=1;const fin=()=>{const B=document.body;B.classList.remove('pon','lv','lvp','swp');scrollTo({top:0,behavior:reduce||scrollY>innerHeight*.6?'auto':'smooth'});if(now!==true&&!reduce){B.classList.add('ret');clearTimeout(closeProject.t);closeProject.t=setTimeout(()=>B.classList.remove('ret'),450)}};clearTimeout(closeProject.t2);if(COL){if(now===true||reduce||!document.body.classList.contains('pon'))fin();else{document.body.classList.add('lvp');closeProject.t2=setTimeout(fin,150)}}
-  if(now!==true&&!reduce&&sceneReady&&G&&(xf.width!==cv.width||openProject.xfFor!==proj)){try{openProject.xfFor=proj;const kp=proj,kv=view,ka=viewAnim;proj=-1;view=null;viewAnim=null;sizeCanvas();dOnly=-2;draw(null,FULL(),cv.width,cv.height);grab('pp');dOnly=null;dSkip=kp;draw(null,FULL(),cv.width,cv.height);grab('xf');dSkip=-1;proj=kp;view=kv;viewAnim=ka;xf.style.transition='none';xf.style.opacity=0;xf.getBoundingClientRect()}catch(e){}}
+  if(now!==true&&!reduce&&sceneReady&&G&&(xf.width!==cv.width||openProject.xfFor!==proj)){try{openProject.xfFor=proj;const kp=proj,kv=view,ka=viewAnim;proj=-1;view=null;viewAnim=null;sizeCanvas();dOnly=-2;draw(null,FULL(),cv.width,cv.height);grab('pp');dOnly=null;dSkip=kp;fastSS=LAD[lvl][1];draw(null,FULL(),cv.width,cv.height,undefined,true);grab('xf');dSkip=-1;proj=kp;view=kv;viewAnim=ka;xf.style.transition='none';xf.style.opacity=0;xf.getBoundingClientRect()}catch(e){}}
   if(now===true||reduce||!sceneReady||!G||xf.width!==cv.width){proj=-1;view=null;viewAnim=null;xf.style.transition='none';xf.style.opacity=0;needFull=true;kick();return}
   const bb=bbox(G.pg);
   {const a=VIEW().slice(),c=[bb.x+bb.w/2,bb.y+bb.h/2],dx=c[0]/PW-(c[0]-a[0])/a[2],dy=c[1]/PH-(c[1]-a[1])/a[3],l=Math.hypot(dx,dy)||1;
