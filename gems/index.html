@@ -199,7 +199,7 @@ html.dark #c-gh i[data-l="0"]{--c:rgba(255,255,255,.08)}
 #c-gh i:focus-visible::before{border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--ink,#161514)}
 /* the more contributions that day, the deeper the stone */
 #c-gh b s{filter:brightness(calc(var(--gb,1)*var(--db,1))) saturate(calc(var(--gs,1)*var(--ds,1)))}
-#c-gh i[data-l="0"]{--gb:1.12;--gs:.7}#c-gh i[data-l="1"]{--gb:1.06}#c-gh i[data-l="3"]{--gb:.88;--gs:1.15}#c-gh i[data-l="4"]{--gb:.76;--gs:1.3}
+#c-gh i[data-l="0"]{--gb:1.05;--gs:.88}#c-gh i[data-l="1"]{--gb:1.02}#c-gh i[data-l="3"]{--gb:.93;--gs:1.1}#c-gh i[data-l="4"]{--gb:.86;--gs:1.2}
 /* on the dark page the stone was cut from dark paper, so it is lifted a little to read as an emerald, not smoked glass */
 html.dark #c-gh{--db:1.3;--ds:1.25}
 .col .note{margin:12px 0 0;font:500 10px/1.5 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.45}
@@ -4004,7 +4004,7 @@ function ghGem(){
   const sq=[[cx0-hs,cy0-hs],[cx0+hs,cy0-hs],[cx0+hs,cy0+hs],[cx0-hs,cy0+hs]],span=2*hs+30,vr=[cx0-span/2,cy0-span/2+3,span,span];
   const strip=document.createElement('canvas');strip.width=tw*F;strip.height=tw;const sx=strip.getContext('2d');
   // the small stone has a short light path, so at the page's own depth it reads as pale mint: the strip is cut with the emerald's colour run deeper
-  const EM=GEMS[2],ek0=EM.k,ea0=EM.a,ec0=EM.c;EM.k=1.5;EM.a=[.2,.012,.032];EM.c=[.02,.75,.42]; // blue let through a little more: emerald, not lime
+  const EM=GEMS[2],ek0=EM.k,ea0=EM.a,ec0=EM.c;EM.k=1.5;EM.a=[.2,.012,.032];EM.c=[.02,.78,.34]; // blue let through a little more: emerald, not lime
   noEtch=true;
   try{for(let f=0;f<F;f++){const t=f/(F-1),e=t*t*(3-2*t);g.thick=.8+e*23;g.cham=Math.max(.3,Math.min(8.5,g.thick*.42));EM.k=1.5*Math.pow(Math.min(6,23.8/g.thick),.6); // thin frames get a deeper colour per unit of path, so the sliver is already as green as the square it takes over from
     const G=buildGlass(sq,0);if(!G)continue;G.panel=-99;G.pg=sq;G.oh=0;G.rest=[0,0];G.pose={tx:.02*e,ty:-.03*e,lift:e*2.5,vx:0,vy:0,vl:0};
