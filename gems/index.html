@@ -706,11 +706,12 @@ body.ilab .ipod{zoom:1.9}
 .ipod-bar i{background:linear-gradient(180deg,#cfe7ff 0%,#7ab8f4 42%,#2d7dd6 56%,#4f9eea 100%);box-shadow:inset 0 0 0 .5px rgba(8,55,125,.65)}
 .ipod-times{color:#2c2f33}
 /* Music row: the label and line like the GitHub row; the iPod lies on the page at the right, a few degrees round, over the row's two lines */
-body.colp .podsec{display:block;position:relative;padding:0 0 44px;z-index:2}
-.col ul.musr li{min-height:152px;padding:14px 0}
-.podhold{position:absolute;right:14px;top:calc(50% - 11px);translate:0 -50%;z-index:1}
+body.colp .podsec{display:block;position:relative;padding:0 0 88px;z-index:2}
+.col ul.musr li{min-height:98px;padding:14px 0}
+.podhold{position:absolute;right:14px;top:72px;translate:0 -50%;z-index:1}
 .podhold .ipod{zoom:.62;rotate:-7deg}.podhold .ipod.fs,.ipod.fs{rotate:none;touch-action:none}
-body:not(.ilab) .ipod .ipod-floor{inset:1.5%;height:auto;background:rgba(16,18,22,.42);box-shadow:0 0 12px 3px rgba(16,18,22,.3);filter:blur(4px);transform-origin:50% 50%;will-change:transform,opacity}
+/* Dec 20 2026, Shaurya: light from the top left, the shadow "as if the iPod itself was on a desk", "more realistic and more creamy": five warm layers falling down and to the right, tight and dark at the edge, wide and faint far out */
+body:not(.ilab) .ipod .ipod-floor{inset:.6%;height:auto;filter:none;background:rgba(40,31,22,.36);transform-origin:50% 50%;will-change:transform,opacity;box-shadow:.8px 1.6px 1.6px rgba(40,31,22,.3),3px 5.5px 6px rgba(40,31,22,.2),8px 14px 18px rgba(40,31,22,.15),17px 30px 42px rgba(40,31,22,.11),32px 56px 88px rgba(40,31,22,.07)}
 body:not(.ilab) .ipod .ipod-floor::after{content:none}
 html.dark body.colp .podsec>h2,html.dark body.colp .podsec>ul{filter:invert(1) hue-rotate(180deg)}
 body.ilab .podsec>h2,body.ilab .podsec>ul{display:none}body.ilab .podhold{position:static;translate:none}
@@ -718,6 +719,8 @@ body.ilab .podsec>h2,body.ilab .podsec>ul{display:none}body.ilab .podhold{positi
 .ipod-fs{position:fixed;inset:0;z-index:2147483000;touch-action:none;overscroll-behavior:contain;cursor:zoom-out;background:color-mix(in srgb,var(--paper,#f1f1f1) calc(var(--o,0)*100%),transparent)}
 .ipod-fs>div{position:absolute;left:50%;top:50%;width:max-content;will-change:transform}
 body.colp .podsec.fson{z-index:90}
+/* with the wash gone the footer needs no room for it: the links sit one section gap under the iPod at every width */
+.col #c-foot{margin-top:0}.col .fo.fi.ff{padding-top:10px}
 /* Dec 20 2026, Shaurya: "the area below it, remove the watercolor. I actually don't like that." */
 .fo.fi::before{display:none!important}
 /* phones and tablets: the baked wash was squeezed to the screen width, which crushed its paper grain into wrinkle lines. Below 1100px it is drawn as plain soft gradients, full strength at the page foot */
@@ -2738,7 +2741,7 @@ void main(){vec3 c;
   const lift=()=>LAB?0:(1-fp)*(44*Math.min(1,Math.hypot(Math.sin(ry*D),Math.sin(rx*D)))+(hov||drag?5:0));
   const put=()=>{const l=lift(),c=Math.max(.14,Math.abs(Math.cos(ry*D)));
     body.style.transform=`translateZ(${l.toFixed(2)}px) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`;
-    if(!LAB){floor.style.transform=`translate(${(2+l*.16).toFixed(2)}px,${(5+l*.34).toFixed(2)}px) scale(${(c*(1+l*.0016)).toFixed(4)},${(1+l*.0016).toFixed(4)})`;floor.style.opacity=((1-fp)*(1-l*.008)).toFixed(3)}
+    if(!LAB){floor.style.transform=`translate(${(l*.2).toFixed(2)}px,${(l*.36).toFixed(2)}px) scale(${(c*(1+l*.0016)).toFixed(4)},${(1+l*.0016).toFixed(4)})`;floor.style.opacity=((1-fp)*(1-l*.008)).toFixed(3)}
     draw()};
   // full screen: the body grows taller by e (the side walls lengthen; corners, ports, screen and wheel keep their size)
   const setE=e=>{if(e===eNow)return;eNow=e;root.style.height=H+e+'px';bez.style.top=c0+e*.2+'px';wheel.style.bottom=W*.12+e*.3+'px'};
@@ -2790,6 +2793,9 @@ void main(){vec3 c;
   if(SCR){addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync);addEventListener('load',()=>sync(true));sync(true)}
   addEventListener('resize',()=>{if(fs){fsFit();wake()}else{rez();put()}});
   {const n=$('c-musn');if(n)n.textContent=tracks.length+' songs'}
+  // the Music row is exactly as tall as the GitHub row, and the iPod is centred on it, overhanging both of its lines
+  const fit=()=>{const g=document.querySelector('ul.ghr:not(.musr) li'),m=document.querySelector('ul.musr li'),h=root.closest('.podhold');if(LAB||!m||!h)return;if(g)m.style.minHeight=g.offsetHeight+'px';h.style.top=m.offsetTop+m.offsetHeight/2+'px'};
+  fit();addEventListener('resize',fit);addEventListener('load',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
   render();
   root._pose=(x,y)=>{REST[0]=tx=rx=x;REST[1]=ty=ry=y;vx=vy=0;put()};
   root._rest=(x,y)=>{REST[0]=x;REST[1]=y;if(!drag){tx=x;ty=y;wake()}};
