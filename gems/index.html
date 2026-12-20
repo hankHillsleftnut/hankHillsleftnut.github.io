@@ -727,7 +727,13 @@ body.ilab .ipod{zoom:1.9}
 body.colp .podsec{display:block;position:relative;padding:0 0 88px;z-index:2}
 .col ul.musr li{min-height:98px;padding:14px 0}
 .podhold{position:absolute;right:14px;top:72px;translate:0 -50%;z-index:1}
-.podhold .ipod{zoom:.62;rotate:-7deg}.podhold .ipod.fs,.ipod.fs{rotate:none;touch-action:none}
+/* Dec 20 2026, Shaurya (desktop Safari): "the menu items are way bigger than the actual iPod", "make the iPod bigger ... everything proportional". The iPod on the page was shrunk with zoom, and
+   Safari will not let zoom take type under 9px, so the screen text stayed big while the body shrank. It is now shrunk with a transform (--pz), which scales everything alike; on a desktop it is full size */
+body:not(.ilab) .podhold{--pz:.62;width:calc(208px*var(--pz));height:calc(347px*var(--pz))}
+@media(min-width:900px){body:not(.ilab) .podhold{--pz:1;right:26px}}
+body:not(.ilab) .podhold .ipod{position:absolute;left:50%;top:50%;margin:-173.5px 0 0 -104px;scale:var(--pz);rotate:-7deg}
+body.ilab .podhold .ipod{rotate:none}
+body:not(.ilab) .podhold .ipod.fs,.ipod.fs{position:relative;left:auto;top:auto;margin:0;scale:none;rotate:none;touch-action:none}
 /* Dec 20 2026, Shaurya: light from the top left, the shadow "as if the iPod itself was on a desk", "more realistic and more creamy": five warm layers falling down and to the right, tight and dark at the edge, wide and faint far out */
 body:not(.ilab) .ipod .ipod-floor{inset:.6%;height:auto;filter:none;background:none;box-shadow:none;border-radius:18.7px!important;transform-origin:50% 50%;will-change:transform,opacity}
 /* Dec 20 2026, Shaurya: the shadow "shows up as this like plate behind the iPod ... a gray plate". The shadow was one filled shape that the body normally hides; when the iPod was lifted and turned,
@@ -2762,7 +2768,7 @@ void main(){vec3 c;
   // It leans a little under the pointer, can be dragged round by hand, and springs home with no bounce.
   const LAB=!!(window.IPODLAB||/[?&]lab=ipod/.test(location.search)),SCR=!reduce&&!LAB,TILT=LAB?0:-7,REST=LAB?[7,19]:[0,0];
   let rx=REST[0],ry=REST[1],vx=0,vy=0,tx=rx,ty=ry,raf=0,drag=null,last=0,soft=0,hov=0,hx=0,hy=0,gx=.34,gy=.22,eNow=0;
-  let fsOn=0,fs=0,fp=0,fv=0,ft=0,ph=null,ov=null,hold=null,z0=1,zf=1,eF=0,zp=1;const sec=root.closest('.podsec')||document.body,rez=()=>{zp=parseFloat(getComputedStyle(root).zoom)||1};rez();
+  let fsOn=0,fs=0,fp=0,fv=0,ft=0,ph=null,ov=null,hold=null,z0=1,zf=1,eF=0,zp=1;const sec=root.closest('.podsec')||document.body,rez=()=>{const c=getComputedStyle(root);zp=parseFloat(c.getPropertyValue('--pz'))||parseFloat(c.zoom)||1};rez();
   const bez=root.querySelector('.ipod-bezel'),D=Math.PI/180;
   const size=()=>{const dpr=Math.min(3,window.devicePixelRatio||1),z=fs?zf:zp,k=Math.min(z*dpr,3000/(H+eF+2*M)),w=Math.round((W+2*M)*k),h=Math.round((H+(fs?eF:0)+2*M)*k);
     if(w!==glw||h!==glh){cv.width=glw=w;cv.height=glh=h}};
@@ -2838,7 +2844,10 @@ void main(){vec3 c;
   addEventListener('resize',()=>{if(fs){fsFit();wake()}else{rez();put()}});
   {const n=$('c-musn');if(n)n.textContent=tracks.length+' songs'}
   // the Music row is exactly as tall as the GitHub row, and the iPod is centred on it, overhanging both of its lines
-  const fit=()=>{const g=document.querySelector('ul.ghr:not(.musr) li'),m=document.querySelector('ul.musr li'),h=root.closest('.podhold');if(LAB||!m||!h)return;if(g)m.style.minHeight=g.offsetHeight+'px';h.style.top=m.offsetTop+m.offsetHeight/2+'px'};
+  // the Music row is as tall as the GitHub row and the iPod is centred on it. The section makes room for the part of the iPod that hangs over the row: below it always, above it too when the iPod is full size (desktop)
+  const fit=()=>{const g=document.querySelector('ul.ghr:not(.musr) li'),m=document.querySelector('ul.musr li'),h=root.closest('.podhold');if(LAB||!m||!h||fs)return;if(g)m.style.minHeight=g.offsetHeight+'px';rez();
+    const a=7*Math.PI/180,half=(H*Math.cos(a)+W*Math.sin(a))*zp/2,big=zp>.8,p0=parseFloat(sec.style.paddingTop)||0,cy=m.offsetTop-p0+m.offsetHeight/2,pt=big?Math.max(0,Math.round(half-cy-16)):0;
+    sec.style.paddingTop=pt?pt+'px':'';h.style.top=cy+pt+'px';sec.style.paddingBottom=Math.round(Math.max(0,half-m.offsetHeight/2)+(big?64:23))+'px';put()};
   fit();addEventListener('resize',fit);addEventListener('load',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
   render();
   root._pose=(x,y)=>{REST[0]=tx=rx=x;REST[1]=ty=ry=y;vx=vy=0;put()};
