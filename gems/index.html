@@ -3140,7 +3140,7 @@ function introArm(){
   if(reduce||!glasses.length||proj>=0||r.bottom<40||r.top>innerHeight-40)return; // no motion wanted, or the stones are not on screen: they are simply there
   const ord=glasses.map((G,i)=>i).sort((a,b)=>(glasses[a].C[1]+glasses[a].C[0]*.55)-(glasses[b].C[1]+glasses[b].C[0]*.55)); // a wave from the top left corner
   const gr=2*INTRO.h0/(INTRO.fall*INTRO.fall);
-  intro={t:0,gr,st:[]};
+  intro={t:0,gr,st:[],w0:performance.now(),slow:0};
   ord.forEach((i,k)=>{
     const G=glasses[i],j=Math.sin((i+1)*91.7)*43758.5,u=j-Math.floor(j),a=u*6.283,tl=.2+.08*Math.sin(i*5.1); // each stone its own lean and turn, the same on every visit
     G.vis=0;G.shd=0;
@@ -3220,7 +3220,12 @@ function tick(now){
     if(t<1)busy=true;else{flyEnd={i:proj};if(A.closing){proj=-1;view=null;endClose=true}else view=A.b;viewAnim=null}}
   sizeCanvas();
   if(intro){ // the entrance: stones move all over the square at once, and their shadows and size reach past their own boxes, so the whole view is traced at the moving step
-    const more=introStep(dt);pend.length=0;fixPx=null;needFull=false;drawMoving();lastWork=1;
+    // Dec 20 2026: on Safari the stones never arrived. tick's dt falls back to one display frame (~8 ms) whenever a frame takes over 100 ms, so where the whole view
+    // traced each frame is that slow the entrance crawled and the page stayed bare. The entrance now runs on real time, and if the frames are slow or it
+    // has run 3 s it finishes at once: the stones are simply there, as if there were no intro
+    if(gap>=70)intro.slow++;
+    if(intro.slow>=3||now-intro.w0>3000){introEnd();return}
+    const more=introStep(gap>3?Math.min(.05,gap/1000):dt);pend.length=0;fixPx=null;needFull=false;drawMoving();lastWork=1;
     if(more)busy=true;else introEnd();
     moving=true;kick();return}
   // moving pieces are drawn at the frame budget's step inside their own box; once a piece rests its box joins the full quality queue
