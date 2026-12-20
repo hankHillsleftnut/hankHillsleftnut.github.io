@@ -443,6 +443,9 @@ html[data-glint] :where(#spark,#landg) b::before,html[data-glint] :where(#spark,
 html[data-glint] b::after{transform:rotate(90deg)}
 /* 1: four point star, long cross rays and a short faint diagonal pair */
 html[data-glint="1"]{--k:10}
+/* Shaurya, 10:56 AM: "a 4-point star ... almost completely white. I don't want them to be like warm glimmers": white core, white rays, a white aura with only a breath of cool at its edge */
+html[data-glint="1"] #spark i::before,html[data-glint="1"] #landg i::before{background:radial-gradient(closest-side,#fff 0,#fff 4%,rgba(255,255,255,.9) 8%,rgba(255,255,255,.5) 17%,rgba(252,253,255,.24) 34%,rgba(246,249,255,.1) 56%,rgba(246,249,255,0) 100%)}
+html[data-glint="1"] :where(#spark,#landg) b::before,html[data-glint="1"] :where(#spark,#landg) b::after{background:radial-gradient(closest-side,#fff 0,rgba(255,255,255,.97) 16%,rgba(255,255,255,.55) 48%,rgba(255,255,255,0) 100%)}
 html[data-glint="1"] b:nth-child(2){transform:rotate(45deg) scale(.45);opacity:calc(var(--o,.9)*.6)}
 /* 2: anamorphic: one long horizontal streak with a cool edge, a short vertical, the aura stretched a little */
 html[data-glint="2"]{--k:15}
@@ -1961,7 +1964,8 @@ uniform vec3 uPiv[MAXG];uniform mat3 uRs[MAXG]; // glass local -> page space
 const float uEtchK=3.6;
 uniform vec3 uAbs[MAXG],uGem[MAXG];     // per piece: absorption per unit of path, and the gem's own colour (zero for plain glass)
 uniform vec4 uBnd[MAXG];               // centre xy, radius, chamfer
-uniform float uVis[MAXG],uShd[MAXG];   // how present each piece is, and its shadow: 0 not there yet, 1 fully there (only the intro uses the values between)
+uniform vec4 uVS[6];                   // how present each piece is (uVS[0..2]) and its shadow (uVS[3..5]), four pieces to a vec4: 0 not there yet, 1 fully there (only the intro uses the values between)
+float visOf(int g){return uVS[g>>2][g&3];}float shdOf(int g){return uVS[3+(g>>2)][g&3];}
 uniform float uIor,uDisp,uFrost,uTpu,uPxU,uLod0;
 out vec4 outC;
 int G=0,uNP=0;vec3 uPivot;mat3 uR;     // the piece being shaded
@@ -2015,7 +2019,7 @@ vec3 tex(vec2 p,float lod){
 // and the thin bright line the chamfer throws inward
 vec3 lightAt(vec2 p,float detail){
   vec3 m=vec3(1.);
-  for(int g=0;g<uNG;g++){if((uOnly!=-1&&g!=uOnly)||g==uSkip||uVis[g]<=0.)continue;
+  for(int g=0;g<uNG;g++){if((uOnly!=-1&&g!=uOnly)||g==uSkip||visOf(g)<=0.)continue;
     vec4 b=uBnd[g];vec3 piv=uPiv[g];
     if(distance(p,b.xy)>b.z+piv.z*1.2+12.)continue;
     mat3 R=uRs[g];
@@ -2032,7 +2036,7 @@ vec3 lightAt(vec2 p,float detail){
     vec3 k=mix(vec3(1.),mix(vec3(.85,.87,.92),.5+.62*gc,gk*.8),sh);   // a gem's shadow is filled with its own colour
     k*=1.-.26*rim*mix(.5,1.,detail);
     k+=(.14+uDisp*2.2)*hot*detail*mix(vec3(1.),.6+1.6*gc,gk);
-    m*=mix(vec3(1.),k,uShd[g]);
+    m*=mix(vec3(1.),k,shdOf(g));
   }
   return m;
 }
@@ -2180,18 +2184,19 @@ float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
   vec3 dw=normalize(vec3(P,0.)-cam);
   bool hit=false;
   float best=1e9;int bg=0,bid=0;
-  for(int g=0;g<uNG;g++){if((uOnly!=-1&&g!=uOnly)||g==uSkip||uVis[g]<=0.)continue;
+  for(int g=0;g<uNG;g++){if((uOnly!=-1&&g!=uOnly)||g==uSkip||visOf(g)<=0.)continue;
     vec4 b=uBnd[g];float tz=(uPiv[g].z-cam.z)/dw.z;
     if(distance(cam.xy+dw.xy*tz,b.xy)>b.z*1.12+uPiv[g].z+8.)continue;
     setGlass(g);float tN;int id;
     if(hitGlass((cam-uPivot)*uR,dw*uR,tN,id)&&tN<best){best=tN;bg=g;bid=id;hit=true;}
   }
-  vec3 c;
-  if(hit){setGlass(bg);gS=s;c=tmL(shadeGlass((cam-uPivot)*uR,dw*uR,best,bid,gl_FragCoord.xy));
-    if(uVis[bg]<1.)c=mix(tmL(tex(P,uLod0)*lightAt(P,1.)),c,uVis[bg]); // a stone still arriving: the page shows through it
-    acc+=c;nh+=1.;}
-  else if(uCut>.5){c=lightAt(P,1.);accL+=c;}
-  else{c=tmL(tex(P,uLod0)*lightAt(P,1.));acc+=c;}
+  vec3 c=vec3(0.);float vv=0.;
+  if(hit){setGlass(bg);gS=s;c=tmL(shadeGlass((cam-uPivot)*uR,dw*uR,best,bid,gl_FragCoord.xy));vv=visOf(bg);}
+  if(vv<1.){ // the paper, or the paper showing through a stone that is still arriving: one place lights it, so the shader stays as small as it was
+    vec3 L=lightAt(P,1.);
+    if(!hit&&uCut>.5){accL+=L;return dot(L,vec3(.3,.55,.15));}
+    vec3 pc=tmL(tex(P,uLod0)*L);c=hit?mix(pc,c,vv):pc;}
+  acc+=c;if(hit)nh+=1.;
   return dot(c,vec3(.3,.55,.15));
 }
 // while pieces move, uMov is the set of moving ones, and a pixel none of them can change is left exactly as it was drawn at rest:
@@ -2413,7 +2418,7 @@ function initGL(){
   gl.useProgram(pr);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   const loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  for(const n of['uScene','uPl','uInk','uGrid','uGridG','uRes','uPage','uView','uCam','uLight','uNG','uNPs','uPiv','uRs','uBnd','uIor','uDisp','uFrost','uTpu','uPxU','uLod0','uAbs','uGem','uEtch','uEtOn','uEp','uEq','uEr','uPaper','uOnly','uPlain','uPaperV','uSS','uNW','uSkip','uCut','uMov','uVis','uShd'])U[n]=gl.getUniformLocation(pr,n);
+  for(const n of['uScene','uPl','uInk','uGrid','uGridG','uRes','uPage','uView','uCam','uLight','uNG','uNPs','uPiv','uRs','uBnd','uIor','uDisp','uFrost','uTpu','uPxU','uLod0','uAbs','uGem','uEtch','uEtOn','uEp','uEq','uEr','uPaper','uOnly','uPlain','uPaperV','uSS','uNW','uSkip','uCut','uMov','uVS'])U[n]=gl.getUniformLocation(pr,n);
   const nearest=()=>{for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};
   gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
   planeTex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,planeTex);
@@ -2491,7 +2496,7 @@ function uploadGlass(){
   glasses.forEach((G,k)=>{const c=GEMS_ON&&g.look!=='glass'?GEMS[gemOf(k)]:null;ab.set(c?c.a.map(v=>v*(c.k||GEMK)):[.0017,.0014,.0016],k*3);gm.set(c?c.c:[0,0,0],k*3)});
   gl.uniform3fv(U.uAbs,ab);gl.uniform3fv(U.uGem,gm);
 }
-const pivs=new Float32Array(MAXG*3),rots=new Float32Array(MAXG*9),viss=new Float32Array(MAXG).fill(1),shds=new Float32Array(MAXG).fill(1);
+const pivs=new Float32Array(MAXG*3),rots=new Float32Array(MAXG*9),viss=new Float32Array(MAXG).fill(1),shds=new Float32Array(MAXG).fill(1),vss=new Float32Array(24).fill(1);
 // fp: a pose that replaces the focus piece's own, for the frame strip. sc: page rectangle to repaint, or none for all of it
 function draw(fp,vw,w,h,sc,fast){
   glasses.forEach((G,i)=>{
@@ -2509,7 +2514,7 @@ function draw(fp,vw,w,h,sc,fast){
     if(x1<=x0||y1<=y0)return;gl.enable(gl.SCISSOR_TEST);gl.scissor(x0,h-y1,x1-x0,y1-y0)}
   else gl.disable(gl.SCISSOR_TEST);
   gl.uniform2f(U.uRes,w,h);gl.uniform4fv(U.uView,vw);gl.uniform2f(U.uPage,PW,PH);
-  gl.uniform3fv(U.uPiv,pivs);gl.uniformMatrix3fv(U.uRs,false,rots);gl.uniform1fv(U.uVis,viss);gl.uniform1fv(U.uShd,shds);
+  gl.uniform3fv(U.uPiv,pivs);gl.uniformMatrix3fv(U.uRs,false,rots);vss.set(viss.subarray(0,12),0);vss.set(shds.subarray(0,12),12);gl.uniform4fv(U.uVS,vss);
   const pxu=vw[2]/w;
   gl.uniform1f(U.uIor,g.ior);gl.uniform1f(U.uDisp,g.disp/100*.045*Math.min(1,(g.ior-1)*4));
   gl.uniform1f(U.uFrost,g.frost/100*1.05);gl.uniform1f(U.uTpu,tpu);
@@ -3285,56 +3290,41 @@ function bez(x1,y1,x2,y2){ // a CSS style cubic bezier as a function of time
 const FLY=bez(.5,0,.1,1);
 let flyView=null,flyEnd=null;
 /* ---------- the entrance (Dec 20 2026, Shaurya: "a really beautiful intro animation for when someone lands on the website and the gems appear") ----------
-   On a visitor's first view the page is laid out bare, then the stones arrive. The first version (a drop with a hop, a rock
-   and a flash) was "tacky"; these are quieter ones to choose from, at ?intro=1 to 5. Each stone follows eased curves, no physics:
-   1 settle: all together, they fade in a little above the paper and come down onto it
-   2 cascade: one after another from the top left, from a little higher
-   3 develop: in place, they appear the way a print comes up in the tray, the shadow a beat behind
-   4 light roll: in place, tipped toward the lamp, they turn flat, so the light runs across every facet
-   5 surface: from the middle outward, they rise up out of the paper and grow to size
-   The stones are traced live all the way. */
-const GLINT_V=Math.min(4,Math.max(0,+OPT('glint')||0));if(GLINT_V)document.documentElement.dataset.glint=GLINT_V;
-const INTRO_V=Math.min(5,Math.max(1,+OPT('intro')||1));
+   On a visitor's first view the page shows bare, then the stones arrive in place, tipped, and turn flat, so the lamp's light runs
+   across every facet as they settle (the "light roll" Shaurya picked from five, 10:55 AM). No glint in the intro: glints are for hover.
+   Variants at ?roll=1 to 5: 1 wave from the top left; 2 all together, one sweep; 3 tipped away from the middle, from the middle out;
+   4 swirl, the tilt turns round as it fades so the light circles each stone; 5 slow deep wave. The stones are traced live all the way. */
+const GLINT_V=Math.min(4,Math.max(0,OPT('glint')===null?1:+OPT('glint')||0)); // 1, the white four point star, unless ?glint= asks for another (0 = the old small dot)if(GLINT_V)document.documentElement.dataset.glint=GLINT_V;
+const ROLL_V=Math.min(5,Math.max(1,+OPT('roll')||1));
 const EO=bez(.16,1,.3,1),EIO=bez(.45,0,.2,1),SS=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
+const ROLL=[null,{gap:.06,D:1.25,k:.34,lift:12,e:EIO},{gap:0,D:1.5,k:.4,lift:10,e:EO},{gap:.05,D:1.3,k:.34,lift:12,e:EIO},{gap:.05,D:1.6,k:.36,lift:12,e:EO,swirl:4.7},{gap:.12,D:1.6,k:.5,lift:20,e:EO}][ROLL_V];
 let intro=null,introUsed=false;const introQ=[];
 function introAfter(f){if(intro)introQ.push(f);else f()}
 function introArm(){
   if(introUsed)return;introUsed=true;
   const r=cv.getBoundingClientRect();
   if(reduce||!glasses.length||proj>=0||r.bottom<40||r.top>innerHeight-40)return; // no motion wanted, or the stones are not on screen: they are simply there
-  const n=glasses.length,idx=glasses.map((G,i)=>i),cx=PW/2,cy=PH/2;
+  const idx=glasses.map((G,i)=>i),cx=PW/2,cy=PH/2;
   const wave=idx.slice().sort((a,b)=>(glasses[a].C[1]+glasses[a].C[0]*.55)-(glasses[b].C[1]+glasses[b].C[0]*.55)),       // from the top left corner
-        mid=idx.slice().sort((a,b)=>Math.hypot(glasses[a].C[0]-cx,glasses[a].C[1]-cy)-Math.hypot(glasses[b].C[0]-cx,glasses[b].C[1]-cy)),
-        mix=idx.slice().sort((a,b)=>((a*7+3)%n)-((b*7+3)%n));                                                              // a fixed shuffle
-  const V=INTRO_V,ord=V===2||V===4?wave:V===5?mid:V===3?mix:idx,gap=[0,0,.07,.11,.06,.06][V],dur=[0,.95,.85,1.15,1.25,.95][V];
+        mid=idx.slice().sort((a,b)=>Math.hypot(glasses[a].C[0]-cx,glasses[a].C[1]-cy)-Math.hypot(glasses[b].C[0]-cx,glasses[b].C[1]-cy));
+  const ord=ROLL_V===3?mid:wave;
   intro={t:0,st:[]};
-  ord.forEach((i,k)=>{glasses[i].vis=0;glasses[i].shd=0;intro.st[i]={d:k*gap,D:dur,lit:false,done:false}});
-}
-function introLand(i){ // one catch of light on the bevel, at the stone's most lit corner
-  const G=glasses[i];if(!G)return;const q=glintPts(G)[0];if(!q)return;
-  let S=$('landg');if(!S){S=document.createElement('div');S.id='landg';S.setAttribute('aria-hidden','true');$('stage').appendChild(S)}
-  const r=$('stage').getBoundingClientRect(),e=document.createElement('i');
-  e.style.left=(q.x/PW*r.width)+'px';e.style.top=(q.y/PH*r.height)+'px';e.style.setProperty('--s',(12+7*Math.min(1,q.w)).toFixed(1)+'px');e.style.setProperty('--o','1');
-  e.innerHTML='<b></b><b></b>';e.addEventListener('animationend',ev=>{if(ev.target===e)e.remove()});S.appendChild(e);
+  ord.forEach((i,k)=>{const G=glasses[i];let dx=.6,dy=.8;
+    if(ROLL_V===3){dx=G.C[0]-cx;dy=G.C[1]-cy;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l}
+    G.vis=0;G.shd=0;intro.st[i]={d:k*ROLL.gap,dx,dy,a0:Math.atan2(dy,dx),done:false}});
 }
 function introEnd(){ // finish at once: everything at rest and fully there
   if(!intro)return;glasses.forEach(G=>{const p=G.pose;p.tx=G.rest[0];p.ty=G.rest[1];p.lift=0;p.vx=p.vy=p.vl=0;p.sp=0;G.vis=G.shd=1});
   intro=null;later(VIEW());while(introQ.length)introQ.shift()();kick();
 }
 function introStep(dt){ // true while anything still moves
-  intro.t+=dt;let any=false;const V=INTRO_V;
+  intro.t+=dt;let any=false;
   glasses.forEach((G,i)=>{
     const s=intro.st[i],p=G.pose;if(!s||s.done)return;any=true;
     const t=intro.t-s.d;if(t<0){G.vis=G.shd=0;return}
-    const x=Math.min(1,t/s.D),e=V===3?SS(x):V===4?EIO(x):EO(x);
-    let lift=0,ox=0,oy=0,vis=1,shd=1;
-    if(V===1){vis=SS(t/.5);lift=60*(1-e);shd=vis*e}
-    else if(V===2){vis=SS(t/.35);lift=140*(1-e);shd=vis*Math.exp(-lift/60)}
-    else if(V===3){vis=SS(t/(s.D*.85));shd=SS((t-.25)/(s.D*.75))}
-    else if(V===4){vis=SS(t/.3);const k=.34*(1-e);ox=.6*k;oy=.8*k;lift=12*(1-e);shd=vis}
-    else{vis=SS(t/.45);lift=-220*(1-e);shd=vis*e*e}
-    G.vis=vis;G.shd=shd;p.lift=lift;p.tx=G.rest[0]+ox;p.ty=G.rest[1]+oy;p.sp=0;p.vx=p.vy=p.vl=0;
-    if(!s.lit&&x>.82){s.lit=true;introLand(i)}
+    const x=Math.min(1,t/ROLL.D),e=ROLL.e(x),k=ROLL.k*(1-e);
+    let dx=s.dx,dy=s.dy;if(ROLL.swirl){const a=s.a0+ROLL.swirl*(1-e);dx=Math.cos(a);dy=Math.sin(a)}
+    G.vis=SS(t/.3);G.shd=G.vis;p.lift=ROLL.lift*(1-e);p.tx=G.rest[0]+dx*k;p.ty=G.rest[1]+dy*k;p.sp=0;p.vx=p.vy=p.vl=0;
     if(x>=1){s.done=true;p.tx=G.rest[0];p.ty=G.rest[1];p.lift=0;G.vis=G.shd=1}
   });
   return any;
@@ -3384,7 +3374,9 @@ function tick(now){
     if(t<1)busy=true;else{flyEnd={i:proj};if(A.closing){proj=-1;view=null;endClose=true}else view=A.b;viewAnim=null}}
   sizeCanvas();
   if(intro){ // the entrance: stones move all over the square at once, and their shadows and size reach past their own boxes, so the whole view is traced at the moving step
-    const more=introStep(dt);pend.length=0;fixPx=null;needFull=false;drawMoving();lastWork=1;
+    if(!intro.w0)intro.w0=now;
+    const more=introStep(gap>3?Math.min(.1,gap/1000):hz/1000);pend.length=0; // wall clock time, so a slow device sees it at the right speed, just with fewer frames
+    if(now-intro.w0>4500){introEnd();moving=true;kick();return} // a device too slow to show it: the stones are simply therefixPx=null;needFull=false;drawMoving();lastWork=1;
     if(more)busy=true;else introEnd();
     moving=true;kick();return}
   // moving pieces are drawn at the frame budget's step inside their own box; once a piece rests its box joins the full quality queue
