@@ -602,6 +602,19 @@ body.shut #tip{height:44px;box-sizing:border-box}
 #pwd .fld input{width:100%;padding-left:27px;min-height:0}
 #pwd button{width:30px;padding:0;justify-content:center;min-height:0}
 @media(max-width:640px){#pwd{width:min(340px,calc(100vw - 24px))}}
+/* Dec 20, 12:43 PM, phones: the field keeps 16px type so iOS does not zoom in, but the Password label is drawn at the desktop size so the row reads evenly */
+#pwd .fld .ph{position:absolute;left:27px;top:50%;translate:0 -50%;font:500 13px/1 var(--body);letter-spacing:.02em;color:#9a9a9a;pointer-events:none;white-space:nowrap}
+#pwd .fld input:not(:placeholder-shown)+.ph{display:none}
+@media(max-width:640px){#pwd{gap:9px;padding-left:9px}}
+#pwd .g{position:relative;perspective:80px}
+#pwd .g canvas{transition:transform .14s ease-out}
+#pwd.on .g{animation:pwsway 5.2s cubic-bezier(.45,0,.55,1) infinite}
+#pwd .g .gl{position:absolute;left:50%;top:50%;translate:-50% -50%;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;mix-blend-mode:plus-lighter;opacity:.9;
+  background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.95) 50%,transparent 62%) no-repeat;background-size:300% 100%;background-position:120% 0}
+#pwd.on .g .gl{animation:pwglint 3.6s cubic-bezier(.4,0,.2,1) .35s infinite}
+@keyframes pwsway{0%,100%{transform:perspective(80px) rotateY(-22deg) rotateX(8deg)}50%{transform:perspective(80px) rotateY(22deg) rotateX(-8deg)}}
+@keyframes pwglint{0%{background-position:120% 0}32%,100%{background-position:-20% 0}}
+@media(prefers-reduced-motion:reduce){#pwd.on .g,#pwd.on .g .gl{animation:none}}
 body.shut #tip i{padding:5px 10px;margin:-5px -2px -5px -4px;border-radius:99px}
 /* Dec 17, 10:24: name a hair looser and less inked; role line; cut gem in the hover tag */
 #c-name{letter-spacing:-.045em}
@@ -3366,7 +3379,7 @@ cv.addEventListener('pointermove',e=>{
   const p=toPage(e),h=gemAt(p,T);
   if(mode==='frames'){if(h<0||playing)return;mode='live'}
   if(T){if(Math.hypot(e.clientX-tch.x,e.clientY-tch.y)>8){tch.moved=true;pressI=-1}if(h<0||proj>=0||pwI>=0){kick();return}heldI=h;ptr=p;hoverI=h;tipAt(e,h,true);kick();return}
-  ptr=p;hoverI=h;cv.style.cursor=h>=0&&!NOCASE?'pointer':'crosshair';pwHover(e,h);tipAt(e,h);kick();
+  ptr=p;hoverI=h;cv.style.cursor=h>=0&&!NOCASE?'pointer':'crosshair';pwHover(e,h);pwTilt(e,h);tipAt(e,h);kick();
 });
 cv.addEventListener('pointerdown',e=>{const T=isT(e);if(proj>=0)heldI=-1;const p=toPage(e),h=gemAt(p,T);
   if(T)tch={x:e.clientX,y:e.clientY,h,was:heldI,moved:false};
@@ -3853,7 +3866,7 @@ function nope(h,e){
 var pwI=-1;
 function pwCard(){let P=$('pwd');if(P)return P;P=document.createElement('form');P.id='pwd';P.autocomplete='off';P.noValidate=true;
   P.innerHTML='<span class="g"></span><b></b><span class="nm"></span>'
-   +'<label class="fld"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3.25" y="7.25" width="9.5" height="6.5" rx="1.5"/><path d="M5.5 7.25V5a2.5 2.5 0 0 1 5 0v2.25"/></svg><input type="password" name="pw" autocomplete="off" spellcheck="false" placeholder="Password"></label>'
+   +'<label class="fld"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3.25" y="7.25" width="9.5" height="6.5" rx="1.5"/><path d="M5.5 7.25V5a2.5 2.5 0 0 1 5 0v2.25"/></svg><input type="password" name="pw" autocomplete="off" spellcheck="false" placeholder=" "><span class="ph" aria-hidden="true">Password</span></label>'
    +'<button type="submit" aria-label="Enter"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3v5.5H3.5M6.5 5.5l-3 3 3 3"/></svg></button>'
    +'<p class="msg vh" role="status" aria-live="polite"></p>';
   $('stage').appendChild(P);
@@ -3876,6 +3889,10 @@ function pwCard(){let P=$('pwd');if(P)return P;P=document.createElement('form');
 var pwT=0,pwEsc=-1;
 function pwHover(e,h){if(!SHUT||e.pointerType!=='mouse')return;if(h!==pwEsc)pwEsc=-1;
   if(h>=0&&h!==pwEsc){clearTimeout(pwT);if(pwI!==h)pwOpen(h)}else if(pwI>=0)pwLater()}
+// the row's small gem leans toward the pointer, as the hover tag's did
+function pwTilt(e,h){const P=$('pwd');if(!P||pwI<0||h!==pwI||reduce)return;const c=P.querySelector('.g canvas');if(!c)return;const G=glasses[h],r=$('stage').getBoundingClientRect(),b=bbox(G.pg);
+  const u=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width*PW-(b.x+b.w/2))/(b.w/2||1))),v=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height*PH-(b.y+b.h/2))/(b.h/2||1)));
+  c.style.transform=`rotateX(${(-v*20).toFixed(1)}deg) rotateY(${(u*20).toFixed(1)}deg)`}
 function pwLater(){clearTimeout(pwT);pwT=setTimeout(()=>{const P=$('pwd');if(!P||pwI<0)return;if(P.matches(':hover')||P.querySelector('input').value)return;pwClose()},280)}
 function pwOpen(h){
   const G=glasses[h];if(!G)return;const P=pwCard(),T=$('tip'),r=$('stage').getBoundingClientRect(),I0=P.querySelector('input');
@@ -3889,7 +3906,9 @@ function pwOpen(h){
   P.querySelector(':scope>b').textContent=String(h+1).padStart(2,'0');P.querySelector('.nm').textContent=projName(h);
   // the same small cut gem as the hover tag, copied from it when it is there
   const g=P.querySelector('.g');g.innerHTML='';const tc=T&&T.dataset.h===String(h)&&T.querySelector('.mgs canvas');
-  if(tc){const c=document.createElement('canvas');c.width=tc.width;c.height=tc.height;c.style.width=tc.style.width;c.style.height=tc.style.height;c.style.setProperty('--gc',tc.style.getPropertyValue('--gc'));c.getContext('2d').drawImage(tc,0,0);g.appendChild(c)}
+  if(tc){const c=document.createElement('canvas');c.width=tc.width;c.height=tc.height;c.style.width=tc.style.width;c.style.height=tc.style.height;c.style.setProperty('--gc',tc.style.getPropertyValue('--gc'));c.getContext('2d').drawImage(tc,0,0);g.appendChild(c);
+    // Dec 20, 12:43 PM: the small gem keeps moving in the row (on a phone too): a slow sway, and a glint that sweeps across it, cut to the gem's own outline
+    const gl=document.createElement('i');gl.className='gl';try{const m=`url(${c.toDataURL()})`;gl.style.webkitMaskImage=m;gl.style.maskImage=m}catch(x){}gl.style.width=c.style.width;gl.style.height=c.style.height;g.appendChild(gl)}
   if(T)tipOff(T);sparkAt(-1);
   // centred on the gem and straddling its lower edge, kept inside the stage and the screen
   const was=P.classList.contains('on'),ox=parseFloat(P.style.left)||0,oy=parseFloat(P.style.top)||0;
