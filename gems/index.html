@@ -61,7 +61,8 @@ legend{font-weight:600;font-size:13px;color:var(--mute);padding:0 6px 0 0}
 .check input{width:20px;height:20px;accent-color:var(--accent)}
 @media(max-width:700px){.frames{grid-template-columns:repeat(3,minmax(0,1fr))}.study{padding:28px 16px 44px}}
 /* project view: one gem on bare paper at the left, the case study printed and pinned at the right */
-#pp,#xf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#pp{z-index:0}#xf{z-index:1;opacity:0}
+#pp,#xf,#gfb{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#gfb{z-index:1;object-fit:fill}
+body.colp:not(.pon) #gfb{-webkit-mask-image:linear-gradient(#000 calc(100% - 64px),transparent);mask-image:linear-gradient(#000 calc(100% - 64px),transparent)}body.pon #gfb{display:none!important}#pp{z-index:0}#xf{z-index:1;opacity:0}
 #gl{position:relative;z-index:2}#proj{z-index:3}#ghost,#status{z-index:4}
 #proj{position:absolute;inset:0;pointer-events:none;visibility:hidden;--rink:#d63662;--dark:#1d1a18;--gem:#e0264a;color:var(--dark);
   --serif:"Hedvig Letters Serif",Georgia,serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
@@ -1656,6 +1657,7 @@ body.colp .col .fo .fmade{margin-top:var(--sp-4)}
 <div class="sheet">
   <div class="stage" id="stage">
     <canvas id="pp" aria-hidden="true"></canvas><canvas id="xf" aria-hidden="true"></canvas>
+    <img id="gfb" src="still.webp" alt="" aria-hidden="true" decoding="async" style="display:none">
     <canvas id="gl" aria-label="Gems, one for each project. Select a gem to open its case study."></canvas>
     <svg id="ghost" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 2l14 8-6 1.6L8 18z" fill="#fff" stroke="#0d0d0d" stroke-width="1.5" stroke-linejoin="round"/></svg>
     <h1 class="vh" id="nm">Shaurya Narang</h1>
@@ -2498,6 +2500,11 @@ function poseAt(s){
 /* ---------- WebGL ---------- */
 const cv=$('gl');
 const gl=cv.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+/* A still picture of the stones at rest (gems/still.webp, the default arrangement) lies under the canvas. It shows when the gems cannot be drawn:
+   no WebGL 2, the graphics chip drops the drawing context, or nothing has been drawn 5 s after load. It hides again once the canvas draws. */
+let glLost=false,painted=false;const gfb=$('gfb'),STILL=seed===START.seed&&!LAYB&&g.look==='gem'&&OPT('theme')!=='dark';
+const still=on=>{if(gfb)gfb.style.display=on&&STILL?'':'none'};
+if(!gl)still(true);else{cv.addEventListener('webglcontextlost',e=>{e.preventDefault();glLost=true;still(true)});setTimeout(()=>{if(!painted)still(true)},5000)}
 let pressI=-1,paperTex=null,proj=-1,view=null,viewAnim=null,dOnly=null,dSkip=-1;
 let U={},sceneTex=null,planeTex=null,gridTex=null,inkTex=null,tpu=2;
 const gridData=new Uint8Array(64*64),VAL=[36,128,182,224,255];
@@ -3476,6 +3483,9 @@ function later(r){ // queue a page rectangle for full quality; overlapping reque
   for(let i=0;i<pend.length;i++){const o=pend[i],u=[Math.min(o[0],r[0]),Math.min(o[1],r[1]),Math.max(o[2],r[2]),Math.max(o[3],r[3])];if(A(u)<=1.15*(A(o)+A(r))){pend.splice(i,1);later(u);return}}
   pend.push(r);
 }
+let firstPaint=true;
+function drawStrips(){const v=VIEW(),W=cv.width,H=cv.height,n=Math.max(1,Math.ceil(W*H/1.5e6));
+  for(let i=0;i<n;i++){draw(null,v,W,H,[v[0],v[1]+v[3]*i/n,v[0]+v[2],v[1]+v[3]*(i+1)/n],false);gl.flush()}}
 function refineStep(){ // one band of the oldest request, as tall as this frame can afford
   const v=VIEW(),W=cv.width,H=cv.height,k=W/v[2];if(!band)band=Math.max(W*24,Math.round(W*H/10));
   const r=pend[0],wp=Math.max(1,(r[2]-r[0])*k),hu=Math.max(2/k,band/wp/k),y1=Math.min(r[3],r[1]+hu);
@@ -3531,6 +3541,7 @@ function introStep(dt){ // the stones whose look changed this frame
   return ch;
 }
 function tick(now){
+  if(glLost){raf=0;return} // the context is gone: the still picture shows and nothing more is drawn
   raf=0;if(last&&now-last<3){kick();return} // drawn at the display's own rate: 120 a second on a 120Hz screen
   const gap=last?now-last:0;last=now;
   // the display's frame time. After a pause the first step is one display frame, so nothing jumps.
@@ -3589,7 +3600,14 @@ function tick(now){
     if(!viewAnim){later(VIEW());if(endClose)xfAfter=true;flyEnd=null} // landed: the whole view is finished at full quality, band by band; the page snapshot stays under the canvas until then
     for(const G of glasses)G.rough=false}
   else if(needFull&&softFull){pend.length=0;fixPx=null;drawMoving();lastWork=1;later(VIEW());needFull=softFull=false;glasses.forEach(G=>G.rough=false)} // a zoom change: a quick frame now, full quality band by band, so the pinch never stalls
-  else if(needFull){pend.length=0;fixPx=null;draw(null,VIEW(),cv.width,cv.height,undefined,false);needFull=false;glasses.forEach(G=>G.rough=false);if(xfAfter){xfAfter=false;const xf=$('xf');xf.style.transition='none';xf.style.opacity=0}}
+  else if(needFull){pend.length=0;fixPx=null;
+    // Dec 20 2026: visitors saw the gem square blank. Tracing the whole canvas at full quality in one go (up to 4096 px wide, 4 rays a pixel) is one
+    // long job for the graphics chip; a slow or busy one can run past the system's time limit, the browser then drops the drawing context and
+    // nothing more is drawn. The first picture is now a quick quarter size one, finished at full quality band by band over the next frames;
+    // later full redraws go in strips, each sent to the chip on its own
+    if(firstPaint){firstPaint=false;const sv=lvl;lvl=LAD.length-1;drawMoving();lvl=sv;const v=VIEW();later([v[0],v[1],v[0]+v[2],v[1]+v[3]])}
+    else drawStrips();
+    lastWork=1;needFull=false;glasses.forEach(G=>G.rough=false);if(xfAfter){xfAfter=false;const xf=$('xf');xf.style.transition='none';xf.style.opacity=0}}
   else{
     // pieces that move this frame share one box where their boxes overlap, so no pixel is traced twice
     const bs=[];for(const G of dirty){const b=box(G),A=q=>(q[2]-q[0])*(q[3]-q[1]);let m=false;for(let i=0;i<bs.length;i++){const o=bs[i],u=[Math.min(o[0],b[0]),Math.min(o[1],b[1]),Math.max(o[2],b[2]),Math.max(o[3],b[3])];if(A(u)<=1.1*(A(o)+A(b))){bs[i]=u;m=true;break}}if(!m)bs.push(b);G.rough=true}
@@ -3600,6 +3618,7 @@ function tick(now){
     if(!pend.length&&xfAfter){xfAfter=false;const xf=$('xf');xf.style.transition='none';xf.style.opacity=0}
     if(fixPx){const v=VIEW(),W=cv.width,H=cv.height;draw(null,v,W,H,[v[0],v[1]+(H-fixPx[1]-2)/H*v[3],v[0]+(fixPx[0]+2)/W*v[2],v[1]+v[3]],false);fixPx=null}
   }
+  if(!painted&&lastWork&&sceneReady){painted=true;still(false)}
   if(pend.length||xfAfter)busy=true;
   const gh=$('ghost');
   if(mode==='frames'&&cur){gh.style.display='block';gh.style.left=cur.cx/PW*100+'%';gh.style.top=cur.cy/PH*100+'%'}else gh.style.display='none';
@@ -4313,7 +4332,7 @@ new ResizeObserver(()=>{kick();thumbsSoon()}).observe($('stage'));
 
 function measureName(){try{const x=document.createElement('canvas').getContext('2d');x.font='100px '+SERIF;try{x.letterSpacing=(NAME_LS*100)+'px'}catch(e){}const w=x.measureText($('nm').textContent).width/100;if(w>3&&Math.abs(w-NAME_W)>.05)NAME_W=w*.98+.1;if(L&&gl){inkName();thumbsSoon();kick()}}catch(e){}}
 if(document.fonts&&document.fonts.load)Promise.all([document.fonts.load('100px "Hedvig Letters Serif"'),document.fonts.load('30px "Hedvig Letters Sans"'),document.fonts.load('500 12px "JetBrains Mono"')]).then(()=>{measureName();if(L&&gl){drawEtch();needFull=true;kick()}},()=>{});
-if(!gl){status('This browser has no WebGL 2, so the glass cannot be drawn')}
+if(!gl){if(!STILL)status('This browser has no WebGL 2, so the glass cannot be drawn')}
 else{try{initGL();syncUI();setLayout(false);kick()}catch(e){status('The glass shader failed to start: '+e.message)}}
 window.__glass={etch:o=>{Object.assign(EV,o);drawEtch();needFull=true;kick()},gemCut,clean:(s,n)=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1});return T.polys.length===(n||6)&&cleanLines(T)?T.polys.length:0},ghGem,setPose:s=>{mode='frames';scrub=s;kick()},state:()=>({panel,home,seed,seedB,sceneReady,set:glassSet,gridPanel,grid,namePanel}),
   spot:()=>{const f=fitName(L.polys[namePanel]);return{f,NAME_W,poly:L.polys[namePanel],a:stampSpot(f,Math.min(f.s,64)),b:stampSpot(f,40)}},
