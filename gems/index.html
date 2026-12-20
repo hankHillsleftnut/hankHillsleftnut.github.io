@@ -458,7 +458,7 @@ body.colp .sw.seg span{transition:color .2s ease-out .05s}
 :root{--body:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro","Hedvig Letters Sans","Archivo",sans-serif}
 body.colp .col,#c-proj,#tip,#ctip{font-kerning:normal;font-feature-settings:"kern" 1;text-rendering:optimizeLegibility}
 /* the stamp sits above the name */
-#c-stamp{width:64px;height:64px;margin:0 0 14px -4px}
+#c-stamp{width:84px;height:84px;margin:0 0 16px -4px}
 /* the name: Hedvig, pressed with too much ink, so neighbouring letters run into each other */
 #c-name{letter-spacing:-.075em;filter:url(#bleed);padding:4px 6px 4px 0;margin:-4px 0}
 /* work list: lighter marks; category and title both start on their own left edge */
@@ -572,7 +572,7 @@ html.dark #c-stamp{mix-blend-mode:normal}
 #tip .mgs{width:26px;height:26px;margin:-5px -1px -5px -3px;perspective:70px}
 #tip .mgs svg{transition:transform .14s ease-out;filter:drop-shadow(0 1.5px 1.5px color-mix(in srgb,var(--gc,#888) 55%,rgba(0,0,0,.5)))}
 /* Dec 17, 10:45 list */
-#c-stamp{z-index:6;pointer-events:none;margin-top:28px;margin-left:-15px}
+#c-stamp{z-index:6;pointer-events:none;margin-top:-1px;margin-left:-21px} /* Dec 20: stamp a third bigger; its ink 52px under the frame line and 32px above the name, its left edge on the name's */
 .ipod-front::before{box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),inset 0 -3px 4px rgba(0,0,0,.05)}
 .ipod-front::after{box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -2px 3px rgba(0,0,0,.1),inset -1px 0 2px rgba(0,0,0,.06)}
 .ipod-slice.front{box-shadow:inset 0 0 0 .5px rgba(0,0,0,.1)}
@@ -1988,39 +1988,56 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
   col+=gl*(env(reflect(dw,bis),.14)*.2+.09)*(1.+1.6*gemK);
   return col;
 }
-vec3 tm(vec3 c){vec3 x=max(c-.8,0.);c=min(c,.8)+.2*(1.-exp(-x*5.));return pow(c,vec3(1./2.2));}
+vec3 tmL(vec3 c){vec3 x=max(c-.8,0.);return min(c,.8)+.2*(1.-exp(-x*5.));} // soft shoulder, still linear
+vec3 tm(vec3 c){return pow(tmL(c),vec3(1./2.2));}
+// one ray through the pixel at offset off. Glass and paper are tone mapped per sample, before they are averaged, so a bright
+// glint next to a dark facet blends into a soft edge instead of a hard stair step
+float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
+  vec2 fc=gl_FragCoord.xy+off;
+  vec2 P=uView.xy+vec2(fc.x/uRes.x,1.-fc.y/uRes.y)*uView.zw;
+  vec3 cam=vec3(uCam.x,P.y,uCam.z);   // the eye travels down the page with the row it looks at
+  vec3 dw=normalize(vec3(P,0.)-cam);
+  bool hit=false;
+  float best=1e9;int bg=0,bid=0;
+  for(int g=0;g<uNG;g++){if((uOnly!=-1&&g!=uOnly)||g==uSkip)continue;
+    vec4 b=uBnd[g];float tz=(uPiv[g].z-cam.z)/dw.z;
+    if(distance(cam.xy+dw.xy*tz,b.xy)>b.z*1.12+uPiv[g].z+8.)continue;
+    setGlass(g);float tN;int id;
+    if(hitGlass((cam-uPivot)*uR,dw*uR,tN,id)&&tN<best){best=tN;bg=g;bid=id;hit=true;}
+  }
+  vec3 c;
+  if(hit){setGlass(bg);c=tmL(shadeGlass((cam-uPivot)*uR,dw*uR,best,bid,gl_FragCoord.xy+s*17.3));acc+=c;nh+=1.;}
+  else if(uCut>.5){c=lightAt(P,1.);accL+=c;}
+  else{c=tmL(tex(P,uLod0)*lightAt(P,1.));acc+=c;}
+  return dot(c,vec3(.3,.55,.15));
+}
 void main(){
-  vec3 acc=vec3(0.),accL=vec3(0.);float nh=0.;
+  vec3 acc=vec3(0.),accL=vec3(0.);float nh=0.,n=0.,lo=9.,hi=-9.;
   for(int s=0;s<4;s++){
     if(s>=uSS)break;
     vec2 off=uSS==1?vec2(0.):s==0?vec2(.125,.375):s==1?vec2(-.375,.125):s==2?vec2(.375,-.125):vec2(-.125,-.375);
-    vec2 fc=gl_FragCoord.xy+off;
-    vec2 P=uView.xy+vec2(fc.x/uRes.x,1.-fc.y/uRes.y)*uView.zw;
-    vec3 cam=vec3(uCam.x,P.y,uCam.z);   // the eye travels down the page with the row it looks at
-    vec3 dw=normalize(vec3(P,0.)-cam);
-    bool hit=false;
-    float best=1e9;int bg=0,bid=0;
-    for(int g=0;g<uNG;g++){if((uOnly!=-1&&g!=uOnly)||g==uSkip)continue;
-      vec4 b=uBnd[g];float tz=(uPiv[g].z-cam.z)/dw.z;
-      if(distance(cam.xy+dw.xy*tz,b.xy)>b.z*1.12+uPiv[g].z+8.)continue;
-      setGlass(g);float tN;int id;
-      if(hitGlass((cam-uPivot)*uR,dw*uR,tN,id)&&tN<best){best=tN;bg=g;bid=id;hit=true;}
-    }
-    if(hit){setGlass(bg);acc+=shadeGlass((cam-uPivot)*uR,dw*uR,best,bid,gl_FragCoord.xy+float(s)*17.3);nh+=1.;}
-    else if(uCut>.5)accL+=lightAt(P,1.);
-    else acc+=tex(P,uLod0)*lightAt(P,1.);
+    float y=smp(off,float(s),acc,accL,nh);n+=1.;lo=min(lo,y);hi=max(hi,y);
   }
-  float n=float(uSS);
+  // at rest, a pixel whose four rays disagree (an edge between facets, a refracted edge, the rim of a stone) takes 16 more on a
+  // jittered 4x4 grid: 20 levels across an edge instead of 5, so long shallow edges read as smooth lines, not stairs
+  if(uSS>=4&&(hi-lo>.035||(nh>0.&&nh<n))){
+    vec2 jr=vec2(hash(gl_FragCoord.xy*.71),hash(gl_FragCoord.yx*1.37+3.1));
+    for(int k=0;k<16;k++){
+      vec2 cell=vec2(float(k-4*(k/4)),float(k/4));
+      vec2 off=(cell+fract(jr+vec2(hash(cell+jr),hash(cell.yx+jr*1.9))))/4.-.5;
+      smp(off,float(4+k),acc,accL,nh);n+=1.;
+    }
+  }
   if(uCut>.5){
     // project view: this canvas holds only the piece and its shadow, see-through elsewhere, so the piece can travel over the layers beneath
     vec2 Pc=uView.xy+vec2(gl_FragCoord.x/uRes.x,1.-gl_FragCoord.y/uRes.y)*uView.zw;
-    float cov=nh/n;vec3 gcol=nh>0.?tm(acc/nh):vec3(0.);
+    float cov=nh/n;vec3 gcol=nh>0.?pow(acc/nh,vec3(1./2.2)):vec3(0.);
     vec3 pl=tex(Pc,uLod0),L=nh<n?accL/(n-nh):vec3(1.),d0=tm(pl),f=tm(pl*L)/max(d0,vec3(1e-3));
     float a=clamp(1.-min(f.r,min(f.g,f.b)),0.,1.);
     vec3 bgc=d0*max(f-(1.-a),0.);
     outC=vec4(gcol*cov+(1.-cov)*bgc,cov+(1.-cov)*a);return;
   }
-  outC=vec4(tm(acc/n)+(ign(gl_FragCoord.xy+7.)-.5)/255.,1.);
+  outC=vec4(pow(acc/n,vec3(1./2.2))+(ign(gl_FragCoord.xy+7.)-.5)/255.,1.);
 }`;
 
 /* ---------- state ---------- */
@@ -3010,12 +3027,15 @@ let raf=0,last=0;
 let hz=17,late=0,fastSS=2,moving=false;
 const FULL=()=>[0,0,PW,PH],VIEW=()=>view||FULL();
 function kick(){if(!raf)raf=requestAnimationFrame(tick)}
-let CAPW=0;
+let CAPW=0,ZS=1,softFull=false;
+// pinch zoom: once the pinch settles, the gems are traced again at the zoomed density (up to 4 device pixels a CSS pixel and the
+// 4096 cap), so looking closely shows real edges, not the at-rest pixels blown up. Steps of half a zoom level, so small drifts redraw nothing
+if(window.visualViewport){let zt=0;visualViewport.addEventListener('resize',()=>{clearTimeout(zt);zt=setTimeout(()=>{const s=visualViewport.scale||1,q=s<1.25?1:Math.min(4,Math.round(s*2)/2);if(q!==ZS){ZS=q;softFull=true;kick()}},250)})}
 function sizeCanvas(){
-  const r=cv.getBoundingClientRect(),d=devicePixelRatio||1; // always the screen's own pixel density, phones included: the gems are never drawn smaller and stretched
+  const r=cv.getBoundingClientRect(),dp=devicePixelRatio||1,d=Math.min(dp*ZS,Math.max(dp,4)); // always the screen's own pixel density, phones included: the gems are never drawn smaller and stretched
   if(!CAPW)CAPW=Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0]);
   const w=Math.max(2,Math.min(CAPW,Math.round(r.width*d))),h=Math.round(w*PH/PW);
-  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;needFull=true}
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;needFull=true}else softFull=false
 }
 /* ---------- frame budget: moving frames scale with the device, resting frames are always full quality ----------
    A frame that moves is drawn at the best step of LAD that keeps up with the display (120 a second where the screen allows).
@@ -3104,6 +3124,7 @@ function tick(now){
     drawMoving(sc);lastWork=1;needFull=false;
     if(!viewAnim){later(VIEW());if(endClose)xfAfter=true;flyEnd=null} // landed: the whole view is finished at full quality, band by band; the page snapshot stays under the canvas until then
     for(const G of glasses)G.rough=false}
+  else if(needFull&&softFull){pend.length=0;fixPx=null;drawMoving();lastWork=1;later(VIEW());needFull=softFull=false;glasses.forEach(G=>G.rough=false)} // a zoom change: a quick frame now, full quality band by band, so the pinch never stalls
   else if(needFull){pend.length=0;fixPx=null;draw(null,VIEW(),cv.width,cv.height,undefined,false);needFull=false;glasses.forEach(G=>G.rough=false);if(xfAfter){xfAfter=false;const xf=$('xf');xf.style.transition='none';xf.style.opacity=0}}
   else{
     // pieces that move this frame share one box where their boxes overlap, so no pixel is traced twice
