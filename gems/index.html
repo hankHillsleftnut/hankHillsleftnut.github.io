@@ -3074,7 +3074,7 @@ void main(){vec3 c;
   // "you should be able to see the wire kind of like jiggle around according to the motion". A real EarPods plug and cable, drawn in this canvas with the body's own camera, so it turns with it.
   // Sizes: the iPod classic is 61.8 mm wide (Apple's spec), drawn 208 wide, so 1 mm = 3.366 units. The jack is a standard 3.5 mm one; the plug is measured from Apple's own product photo of the EarPods plug, scaled so its 3.5 mm sleeve is 3.5 mm (21.4 px a mm):
   // housing 5.1 mm across and 11.8 mm long with square ends, a 3.2 mm strain relief 5.5 mm long, a 2 mm cable, a 13.9 mm metal plug with a pointed tip and three light grey insulating rings. Cylinder on cylinder, no tapers.
-  const PLR=gl?96:0,MM=W/61.8,JX=57.6,JZ=2.25,JR=1.75*MM;
+  const PLR=gl?150:0,MM=W/61.8,JX=57.6,JZ=2.25,JR=1.75*MM;
   // the plug's outline, bottom (tip, inside the jack) to top, as [mm along the plug from the jack's mouth, radius mm, material]. 0 metal, 1 light grey insulating ring, 2 gloss white, 3 matte rubber
   const PROF=[[-13.559,0.0,0],[-13.559,0.513,0],[-12.579,1.493,0],[-9.639,1.26,0],[-9.639,1.283,1],[-9.219,1.61,1],[-9.219,1.61,0],[-8.846,1.61,0],[-8.846,1.587,1],[-8.146,1.587,1],[-8.146,1.75,0],[-5.86,1.75,0],[-5.86,1.727,1],[-5.16,1.727,1],[-5.16,1.75,0],[-2.92,1.75,0],[-2.92,1.727,1],[-2.22,1.727,1],[-2.22,1.75,0],[0.3,1.75,0],[0.3,1.75,2],[0.3,2.45,2],[0.393,2.543,2],[12.059,2.543,2],[12.153,2.45,2],[12.153,1.61,2],[12.153,1.61,3],[17.612,1.61,3],[17.612,1.003,3],[22.605,1.003,3]];
   const CR=1.0*MM,TAIL=22.605*MM,TIP=13.559*MM,SEG=36;
@@ -3098,7 +3098,7 @@ void main(){vec3 c;
     // push straight out through the nearest face of the rounded slab
     let n;if(dz>d2){n=[0,0,Math.sign(p[2])||1]}else{const L=Math.hypot(ex,ey);n=L>1e-6?[ex/L*Math.sign(p[0]),ey/L*Math.sign(p[1]),0]:dx>dy?[Math.sign(p[0]),0,0]:[0,Math.sign(p[1]),0]}
     const k=m-d,pp=[p[0]+n[0]*k,p[1]+n[1]*k,p[2]+n[2]*k],w=rot(pp[0],pp[1],pp[2],c);w[2]+=l;return w};
-  const WP=Object.assign({ax:1.15,ay:60,az:-60,slk:1.3,g:8000,dmp:.03,bend:.22,ex:6,exw:.22,it:36},{});
+  const WP=Object.assign({ax:1.15,ay:10,az:-60,slk:1.3,g:8000,dmp:.03,bend:.22,ex:6,exw:.22,it:36},{});
   const anchor=()=>{const u=cvU();return[u[0]/2*WP.ax,-hh-WP.ay,WP.az]};
   const ropeInit=c=>{const P=plugAt(c),t=[P.o[0]+P.a[0]*TAIL,P.o[1]+P.a[1]*TAIL,P.o[2]+P.a[2]*TAIL],A=anchor();rope=[];
     rLen=Math.hypot(A[0]-t[0],A[1]-t[1],A[2]-t[2])*WP.slk;for(let i=0;i<RN;i++){const f=i/(RN-1);const q=[t[0]+(A[0]-t[0])*f,t[1]+(A[1]-t[1])*f,t[2]+(A[2]-t[2])*f];rope.push({p:q,o:q.slice()})}};
@@ -3182,9 +3182,9 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
   // It leans a little under the pointer, can be dragged round by hand, and springs home with no bounce.
   const LAB=!!(window.IPODLAB||/[?&]lab=ipod/.test(location.search)),SCR=!reduce&&!LAB,TILT=LAB?0:7,REST=LAB?[7,19]:[0,0];
   let rx=REST[0],ry=REST[1],vx=0,vy=0,tx=rx,ty=ry,raf=0,drag=null,last=0,soft=0,hov=0,hx=0,hy=0,gx=.34,gy=.22,eNow=0;
-  let fY=0,fsOn=0,fs=0,fp=0,fv=0,ft=0,fq=0,ph=null,ov=null,hold=null,show=null,rz=0,cab=null,pg=0,z0=1,zf=1,eF=0,zp=1;const sec=root.closest('.podsec')||document.body,rez=()=>{const c=getComputedStyle(root);zp=parseFloat(c.getPropertyValue('--pz'))||parseFloat(c.zoom)||1};rez();
+  let fY=0,fsS=1,fsA=0,fsOn=0,fs=0,fp=0,fv=0,ft=0,fq=0,ph=null,ov=null,hold=null,show=null,rz=0,cab=null,pg=0,z0=1,zf=1,eF=0,zp=1;const sec=root.closest('.podsec')||document.body,rez=()=>{const c=getComputedStyle(root);zp=parseFloat(c.getPropertyValue('--pz'))||parseFloat(c.zoom)||1};rez();
   const bez=root.querySelector('.ipod-bezel'),D=Math.PI/180;
-  const cvU=()=>{let w=W+2*M,h=H+(fs?eF:0)+2*M;if(fs&&ov&&pu>0){w=Math.max(w,Math.ceil(ov.clientWidth/zf)+8);h=Math.max(h,Math.ceil(ov.clientHeight/zf)+PLR+8)}return[w,h]};
+  const cvU=()=>{let w=W+2*M,h=H+(fs?eF:0)+2*M;if(fs&&ov&&pu>0){w=Math.max(w,Math.ceil(ov.clientWidth/zf)+8);h=Math.max(h,Math.ceil(ov.clientHeight/zf)+PLR+8);if(fsS<1){w=Math.ceil(w/fsS);h=Math.ceil(h/fsS)}}return[w,h]};
   let cvK='';const size=()=>{const u=cvU(),dpr=Math.min(3,window.devicePixelRatio||1),z=fs?zf:zp,k=Math.min(z*dpr,3000/Math.max(u[0],u[1])),w=Math.round(u[0]*k),h=Math.round(u[1]*k);
     const ck=u.join();if(ck!==cvK){cvK=ck;cv.style.width=u[0]+'px';cv.style.height=u[1]+'px';cv.style.margin=`${-u[1]/2}px 0 0 ${-u[0]/2}px`}
     if(w!==glw||h!==glh){cv.width=glw=w;cv.height=glh=h}};
@@ -3222,12 +3222,15 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
   const turnTo=y=>{ry-=Math.round((ry-y)/360)*360}; // the same pose, counted from the nearest full turn, so it never unwinds more than half a turn
   // A click on the iPod lifts it out of the page to fill the screen (first a double tap, then press and hold, now a plain click); on a phone the body takes the screen's proportions.
   // It is laid out at its full size from the first frame and scaled down to start, so it is sharp the whole way and only transforms change while it moves.
-  const fsDim=()=>{const vw=ov.clientWidth,vh=ov.clientHeight,m=Math.max(10,Math.min(vw,vh)*.03),aw=vw-2*m,ah=vh-2*m,z=Math.min(aw/W,ah/(H+PLR));return{z,e:0}}; // Dec 20 2026, Shaurya: on a tall phone "I'd like for it to stay proportionate to its original size, like the way that it shows up on web": it is never stretched, only scaled to fit
-  const fsPut=()=>{const b=ph.getBoundingClientRect(),q=fp,k=z0/zf,hd=root.parentNode;fY=PLR/2*zf*q;setE(eF*q);sty(ov.firstChild,'opacity',Math.max(0,Math.min(1,q)).toFixed(3));
+  const fsDim=()=>{const vw=ov.clientWidth,vh=ov.clientHeight,m=Math.max(10,Math.min(vw,vh)*.03),aw=vw-2*m,ah=vh-2*m,z=Math.min(aw/W,ah/H);return{z,e:0,s:Math.min(1,ah/((H+PLR)*z)),ah}}; // Dec 20 2026, Shaurya: "when the wire is not connected, the iPod should take up the entire screen, calibrated to the screen"; it shrinks only while the plug is in (fsPut) // Dec 20 2026, Shaurya: on a tall phone "I'd like for it to stay proportionate to its original size, like the way that it shows up on web": it is never stretched, only scaled to fit
+  const fsPut=()=>{const b=ph.getBoundingClientRect(),q=fp,k=z0/zf,hd=root.parentNode;
+    // "the iPod should like shrink down to show that the wire is connected": while the plug comes in the iPod eases to the size that leaves room above it for the plug and some wire
+    // (only as much as the screen lacks; on a phone held upright there is usually room already), and back to the full screen as the plug leaves. It is the same plug-in progress, so they never drift apart
+    {const L=pu<=0?0:pu>=1?1:pu*pu*(3-2*pu),s=fsS,z=zf,need=Math.max(0,PLR*z*s-(fsA-H*z*s)/2);fsc=1-(1-s)*L*q;fY=need*L*q}setE(eF*q);sty(ov.firstChild,'opacity',Math.max(0,Math.min(1,q)).toFixed(3));
     document.body.classList.toggle('podz',!!fsOn&&q>.995);if(cab){sty(cab,'opacity',pg.toFixed(3));sty(cab,'transform',`translateY(${(-(1-pg)*46*zf).toFixed(2)}px)`)}
-    hd.style.transform=`translate(-50%,-50%) translateY(${fY.toFixed(2)}px) translate(${((b.left+b.width/2-ov.clientWidth/2)*(1-q)).toFixed(2)}px,${((b.top+b.height/2-ov.clientHeight/2)*(1-q)).toFixed(2)}px) rotate(${(TILT*(1-q)+rz).toFixed(3)}deg) scale(${(k+(1-k)*q).toFixed(5)})`};
-  const cvH=e=>{cvK='';size()},fsFit=()=>{const d=fsDim();zf=d.z;eF=d.e;root.style.zoom=zf;cvH(eF);if(cab){const up=!gl&&ov.clientHeight>ov.clientWidth*1.15;cab.style.display=up?'':'none';cab.style.width=90*zf+'px';cab.style.height=1100*zf+'px';cab.style.margin=`0 0 ${-4*zf}px ${(57.6-45)*zf}px`}};
-  const fsEnd=()=>{document.body.classList.remove('podz');document.documentElement.classList.remove('podlock');fY=0;cab=null;pg=0;ph.replaceWith(root);ov.remove();sec.classList.remove('fson');ph=ov=null;fs=0;root.classList.remove('fs');root.style.zoom='';eF=0;cvH(0);setE(0);rez();put()};
+    hd.style.transform=`translate(-50%,-50%) translateY(${fY.toFixed(2)}px) translate(${((b.left+b.width/2-ov.clientWidth/2)*(1-q)).toFixed(2)}px,${((b.top+b.height/2-ov.clientHeight/2)*(1-q)).toFixed(2)}px) rotate(${(TILT*(1-q)+rz).toFixed(3)}deg) scale(${((k+(1-k)*q)*fsc).toFixed(5)})`};
+  const cvH=e=>{cvK='';size()},fsFit=()=>{const d=fsDim();zf=d.z;eF=d.e;fsS=d.s;fsA=d.ah;root.style.zoom=zf;cvH(eF);if(cab){const up=!gl&&ov.clientHeight>ov.clientWidth*1.15;cab.style.display=up?'':'none';cab.style.width=90*zf+'px';cab.style.height=1100*zf+'px';cab.style.margin=`0 0 ${-4*zf}px ${(57.6-45)*zf}px`}};
+  const fsEnd=()=>{document.body.classList.remove('podz');document.documentElement.classList.remove('podlock');fY=0;fsc=1;cab=null;pg=0;ph.replaceWith(root);ov.remove();sec.classList.remove('fson');ph=ov=null;fs=0;root.classList.remove('fs');root.style.zoom='';eF=0;cvH(0);setE(0);rez();put()};
   const fsOpen=()=>{if(fsOn)return;fsOn=1;hov=0;drag=null;document.documentElement.classList.add('podlock');
     if(!fs){rez();z0=zp;ph=document.createElement('div');ph.className='ipod-ph';ph.style.cssText=`width:${W*z0}px;height:${H*z0}px`;root.before(ph);
       ov=document.createElement('div');ov.className='ipod-fs';const bk=document.createElement('b'),hd=document.createElement('div');ov.appendChild(bk);ov.appendChild(hd);sec.appendChild(ov);sec.classList.add('fson');hd.appendChild(root);root.classList.add('fs');fs=1;
