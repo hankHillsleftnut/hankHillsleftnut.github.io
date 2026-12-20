@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shaurya Narang</title>
 <meta name="claude:search" content="A risograph comic page of slanted red ink frames with a thick cut gemstone lying crooked on every panel: ruby red, sapphire blue, emerald green, amethyst purple and topaz orange. Each stone is a ray traced solid whose colour deepens with the length of the light path through it, with bright facet edges and refraction of the page beneath. Hover a stone and it lifts and tilts. Name and logo stamp printed in red in the top left panel. Also known as rupee style gems, jewel shards or a WebGL gemstone shader.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1561,6 +1561,20 @@ html{overflow-x:hidden}
   .col .bio,.col li,.col .rec p,#c-hl{font-size:14px}
   .col .wk li>em,.col .wk li b,.col ul.ach li em,.col .rec footer{font-size:12.5px}
   .col .wk li b{font-size:12.5px}
+}
+/* Dec 20 2026, Shaurya on the phone: "this all feels a bit crowded". Picked E (Music gets its own spot) with more space between everything, and the footer set apart
+   by a dashed line with extra room under the line, above the buttons. Phone only. The page bottom keeps clear of the iPhone's home bar now that it draws edge to edge (viewport-fit=cover) */
+@media(max-width:640px){
+  .col section{margin-top:64px}
+  .col h2{margin-bottom:16px}
+  .col li{padding-top:15px;padding-bottom:15px}
+  .col ul.ghr li{padding:20px 0}
+  .col li.tdl{padding:18px 0}
+  body.colp .podsec{margin-top:120px;padding-bottom:120px}
+  .col #c-foot{margin-top:0;background:repeating-linear-gradient(90deg,rgba(29,26,24,.28) 0 6px,transparent 6px 12px) 0 0/100% 1px no-repeat}
+  .col .fo.fi.ff{padding-top:48px;gap:10px}
+  .fo .fmade{margin-top:18px}
+  body.colp .col{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
 }
 </style>
 </head>
