@@ -818,7 +818,7 @@ body.colp .podsec.fson{z-index:90}
 @media(max-width:1099px){.fo.fi::before{background:radial-gradient(95% 78% at 26% 100%,#9dbcf0 0,#9dbcf0a6 36%,#9dbcf000 74%),radial-gradient(85% 60% at 92% 100%,#f1dfbe 0,#f1dfbeb0 38%,#f1dfbe00 74%),linear-gradient(#cfdcf400 8%,#cfdcf480 78%);width:100vw;height:470px;bottom:-140px}}
 /*MINI*/
 /* now playing mini player (Dec 20 2026, Shaurya): once a song plays on the iPod and the iPod leaves the screen, the EarPods remote sits in the bottom right corner of the page, its wires running off the right and bottom edges, the album in a white frame above it. The remote is a Blender render in layers (mini/*.webp): left end back, grey middle play/pause, right end next. Every --mi-* value can be tuned in the lab. */
-#mini{--mw:412px;--mi-sh:1;--mi-np:#acadb0;--mi-pp:#acadb0;--mi-is:.8;--mi-ir:6;--mi-as:1.56;--mi-tilt:.5deg;--mi-ax:-10%;--mi-ay:5%;--mi-fr:1;--mi-cr:8.5%;   /* Shaurya's Remote lab settings, Dec 20 2026 4:16 AM */
+#mini{--mw:412px;--mi-sh:1;--mi-np:#acadb0;--mi-pp:#acadb0;--mi-is:.8;--mi-ir:6;--mi-as:1.42;--mi-tilt:.5deg;--mi-ax:-10%;--mi-ay:5%;--mi-fr:1;--mi-cr:6.1%;   /* Shaurya's Remote lab settings, Dec 20 2026 4:16 AM; 10:05 AM: album "a little smaller" (1.56 to 1.42) and the cover corner concentric with the frame (frame outer radius 44 of 563, border 22, so the cover gets 22 = 6.1% of its own width) */
   position:fixed;right:0;bottom:0;z-index:60;width:var(--mw);aspect-ratio:2160/1130;font-family:var(--body);
   opacity:0;transform:translate(18px,22px);pointer-events:none;transition:opacity .22s ease-out,transform .5s cubic-bezier(.22,1,.36,1)}
 #mini.on{opacity:1;transform:none}
@@ -857,8 +857,14 @@ html.dark #mini .tag{background:#2a2928;color:#f2f1ef;box-shadow:0 0 0 .5px rgba
 html.dark #mini .tag span{color:#a3a09c}
 html.dark #mini .sh{opacity:calc(var(--mi-sh)*1.3)}
 /* 4:02 AM, Shaurya: "squircle corners on everything". The remote, its recess and the frame are rendered that way; the cover and the tag use corner-shape where the browser has it (plain rounded corners elsewhere). */
-@supports (corner-shape:squircle){#mini .al .cvb{corner-shape:squircle;border-radius:calc(var(--mi-cr)*1.9)}#mini .tag{corner-shape:squircle;border-radius:14px}}
-@media(max-width:640px){#mini{--mw:250px}#mini .tag{height:26px;padding:0 9px 0 7px;gap:5px;font-size:12px;left:auto;right:10px;max-width:calc(100% - 20px)}}
+@supports (corner-shape:squircle){#mini .tag{corner-shape:squircle;border-radius:14px}}
+/* Dec 20 2026 10:05 AM, Shaurya: "Look at every single breakpoint and optimize for that breakpoint ... create a system". One rule sizes it everywhere (fit() in miniPlayer writes --mw and the .sm class; the media query below is only the fallback before the script runs):
+   compact (window up to 640 wide, or up to 500 tall = a phone on its side): 62% of the window width, held between 210 and 250.
+   roomy (everything else): as wide as the empty gutter right of the text column allows (the visible object is 76% of --mw), held between 260 and 412. From about 1100 wide up it clears the column completely; on tablets it has to sit over the column's edge.
+   .sm (under 340 wide): smaller tag, pinned to the right edge so the title gets the full width. */
+@media(max-width:640px),(max-height:500px){#mini{--mw:clamp(210px,62vw,250px)}}
+#mini.sm .tag{height:26px;padding:0 9px 0 7px;gap:5px;font-size:12px;left:auto;right:10px;max-width:calc(100% - 20px)}
+#mini .k::before{content:"";position:absolute;inset:-11px 0}   /* the keys are small on phones: the tap area reaches 11px above and below what you see */
 @media(prefers-reduced-motion:reduce){#mini,#mini.on{transform:none;transition:opacity .2s}#mini .tag{transition:none;translate:0 0}#mini .k svg{transition:none}}
 /*BU0*/
 /* ---------- Bumble case study: live UI ---------- */
@@ -2618,6 +2624,13 @@ function miniPlayer(api){
     addEventListener('scroll',()=>{const t=performance.now(),y=scrollY,dt=Math.max(8,t-t0),v=(y-y0)/dt;y0=y;t0=t;
       if(reduce.matches||!el.classList.contains('on'))return;
       tgt=Math.max(-2.6,Math.min(2.6,v*1.3));if(!raf){tp=t;raf=requestAnimationFrame(step)}},{passive:true})}
+  // sizing system (see the CSS note): compact windows take a share of the width, roomy ones fill the gutter right of the text column
+  if(!api.lab){const col=document.querySelector('.col');
+    const fit=()=>{const w=innerWidth,h=innerHeight,cl=(a,v,b)=>Math.max(a,Math.min(b,v));let mw;
+      if(w<=640||h<=500)mw=cl(210,w*.62,250);
+      else{const g=col?w-col.getBoundingClientRect().right:w*.3;mw=cl(260,(g-16)/.76,412)}
+      mw=Math.round(mw);el.style.setProperty('--mw',mw+'px');el.classList.toggle('sm',mw<340)};
+    fit();addEventListener('resize',fit);if(col&&window.ResizeObserver)new ResizeObserver(fit).observe(col)}
   sync();return{el,sync};
 }
 // ---------- the iPod: layered CSS 3D body, silver finish, working click wheel. Songs are added by the visitor (menu or drop) and live only in this tab ----------
