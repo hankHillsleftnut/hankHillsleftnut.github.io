@@ -812,9 +812,14 @@ body.ilab .podsec>h2,body.ilab .podsec>ul{display:none}body.ilab .podhold{positi
 .col ul.musr li{position:relative}
 .col .ghl .podhint{position:absolute;right:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:5px;white-space:pre;font:500 10px/1.35 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;text-align:right;color:var(--ink);opacity:.45;pointer-events:none}
 .podhint svg{width:16px;height:16px;flex:none}body.ilab .podhint{display:none}
+/* Dec 20 2026, Shaurya, with a photo of an iPod classic: "the middle button needs to be concave, not convex ... the menu scroll bar needs to be a touch flatter ... Keep it generally the same".
+   The wheel loses most of its dome (one nearly even tone, a faint rim). The centre is a dish: its upper inside wall is in shade, its lower inside wall catches the light, a bright lip under it */
+.ipod[data-fin="J"] .ipod-wheel{background:radial-gradient(circle at 50% 38%,#fbfbfc,#f5f6f7 62%,#f0f1f3);box-shadow:inset 0 .6px .6px rgba(255,255,255,.75),inset 0 -.8px 1.2px rgba(0,0,0,.055),0 0 0 .5px rgba(0,0,0,.24),0 1px 0 .5px rgba(255,255,255,.4)}
+.ipod[data-fin="J"] .ipod-center,.ipod[data-fin="J"] .ipod-center:hover{background:linear-gradient(180deg,#cdd2d8,#e1e4e8 52%,#f5f6f8);box-shadow:0 0 0 .5px rgba(0,0,0,.26),0 .7px 0 .5px rgba(255,255,255,.85),inset 0 1.4px 1.8px rgba(0,0,0,.17),inset 0 -1px 1px rgba(255,255,255,.95)}
 /* full screen (a click on the iPod): a sheet of the page colour comes up behind; only transforms and one opacity change while it moves */
 .ipod-fs{position:fixed;inset:0;z-index:2147483000;touch-action:none;overscroll-behavior:contain;cursor:zoom-out}
-.ipod-fs>b{position:absolute;inset:0;background:var(--paper,#f1f1f1);opacity:0;will-change:opacity}
+/* the sheet reaches well past the top and bottom of the window: iOS Safari shows the page under its status bar and toolbar, outside a fixed layer's own box */
+.ipod-fs>b{position:absolute;inset:-30vh 0;background:var(--paper,#f1f1f1);opacity:0;will-change:opacity}
 .ipod-fs>div{position:absolute;left:50%;top:50%;width:max-content;will-change:transform}
 body.colp .podsec.fson{z-index:90}
 /* with the wash gone the footer needs no room for it: the links sit one section gap under the iPod at every width */
@@ -2933,7 +2938,7 @@ void main(){vec3 c;
   const turnTo=y=>{ry-=Math.round((ry-y)/360)*360}; // the same pose, counted from the nearest full turn, so it never unwinds more than half a turn
   // A click on the iPod lifts it out of the page to fill the screen (first a double tap, then press and hold, now a plain click); on a phone the body takes the screen's proportions.
   // It is laid out at its full size from the first frame and scaled down to start, so it is sharp the whole way and only transforms change while it moves.
-  const fsDim=()=>{const vw=ov.clientWidth,vh=ov.clientHeight,m=Math.max(10,Math.min(vw,vh)*.03),aw=vw-2*m,ah=vh-2*m,a=Math.min(2.5,ah/aw);return a>H/W?{z:aw/W,e:W*a-H}:{z:ah/H,e:0}};
+  const fsDim=()=>{const vw=ov.clientWidth,vh=ov.clientHeight,m=Math.max(10,Math.min(vw,vh)*.03),aw=vw-2*m,ah=vh-2*m,z=Math.min(aw/W,ah/H);return{z,e:0}}; // Dec 20 2026, Shaurya: on a tall phone "I'd like for it to stay proportionate to its original size, like the way that it shows up on web": it is never stretched, only scaled to fit
   const fsPut=()=>{const b=ph.getBoundingClientRect(),q=fp,k=z0/zf,hd=root.parentNode;setE(eF*q);sty(ov.firstChild,'opacity',Math.max(0,Math.min(1,q)).toFixed(3));
     hd.style.transform=`translate(-50%,-50%) translate(${((b.left+b.width/2-ov.clientWidth/2)*(1-q)).toFixed(2)}px,${((b.top+b.height/2-ov.clientHeight/2)*(1-q)).toFixed(2)}px) rotate(${(TILT*(1-q)+rz).toFixed(3)}deg) scale(${(k+(1-k)*q).toFixed(5)})`};
   const cvH=e=>{cv.style.height=H+e+2*M+'px';cv.style.marginTop=-(H+e+2*M)/2+'px'},fsFit=()=>{const d=fsDim();zf=d.z;eF=d.e;root.style.zoom=zf;cvH(eF)};
@@ -2955,7 +2960,8 @@ void main(){vec3 c;
   root.addEventListener('pointerdown',e=>{if(e.button)return;unhold();moved=0;if(e.target.closest('.ipod-wheel'))return;if(!fsOn)root.classList.add('hold');hold={x:e.clientX,y:e.clientY}},true);
   root.addEventListener('pointermove',e=>{if(hold&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>9){moved=1;unhold()}},true);
   for(const ev of['pointerup','pointercancel'])root.addEventListener(ev,unhold,true);
-  root.addEventListener('click',e=>{if(moved||fsOn||e.target.closest('.ipod-wheel'))return;fsOpen()});
+  // in zoom mode a tap on the iPod itself (not the wheel) puts it back, as a tap beside it does: on a phone there is little room beside it (Shaurya: "I still can't exit the iPod by touching it on mobile")
+  root.addEventListener('click',e=>{if(moved||e.target.closest('.ipod-wheel'))return;fsOn?fsClose():fsOpen()});
   root.addEventListener('contextmenu',e=>e.preventDefault());
   // one clock for everything that moves: real elapsed time, cut into steps of at most 4 ms, so the motion is the same at 60 and 120 frames a second
   // "When they first do the click to get the zoom mode, the iPod should do a little rotation on all axes, like a little round ... and then get back to 2D": as it comes up it
