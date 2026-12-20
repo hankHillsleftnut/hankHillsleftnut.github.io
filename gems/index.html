@@ -635,6 +635,20 @@ body.shut #tip i{padding:5px 10px;margin:-5px -2px -5px -4px;border-radius:99px}
 .col .rec p.svgb::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 #fff;pointer-events:none}
 .col .rec p::before{content:"";position:absolute;z-index:-1;left:0;bottom:-9px;width:30px;height:33px;background:inherit;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 33'%3E%3Cpath d='M0 0H30V24H27C24.5 24 22.5 25 20.4 26.4C18.6 27.6 16.8 28.9 15.4 29.7C13.6 30.8 12.2 31.6 11 31.9C9.4 32.3 8.5 31.2 9 30C9.8 28.2 11.6 25.6 11.6 23.4C11.6 21.4 10.2 20 8.4 18.8C4 15.8 0 11 0 2Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 33'%3E%3Cpath d='M0 0H30V24H27C24.5 24 22.5 25 20.4 26.4C18.6 27.6 16.8 28.9 15.4 29.7C13.6 30.8 12.2 31.6 11 31.9C9.4 32.3 8.5 31.2 9 30C9.8 28.2 11.6 25.6 11.6 23.4C11.6 21.4 10.2 20 8.4 18.8C4 15.8 0 11 0 2Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 .col .rec footer{margin:16px 0 0 16px}
+/* Dec 20: the quote arrives like an incoming iMessage: a typing bubble (pill and two trailing dots, the chip ring) pulses, then the message springs open from its tail. Reduced motion, no script, or already on screen: it is simply there */
+.col .rec{position:relative}
+.col .rec .tp{position:absolute;left:-1px;width:64px;height:44px;box-sizing:border-box;padding:2px 0 8px 6px;display:flex;align-items:center;justify-content:center;gap:5px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 44'%3E%3Cg fill='none' stroke='rgba(0,0,0,.14)'%3E%3Crect x='6' y='2' width='56' height='34' rx='17'/%3E%3Ccircle cx='8.5' cy='33' r='5.5'/%3E%3Ccircle cx='3.5' cy='40.5' r='2.5'/%3E%3C/g%3E%3Cg fill='%23fcfcfc'%3E%3Crect x='6' y='2' width='56' height='34' rx='17'/%3E%3Ccircle cx='8.5' cy='33' r='5.5'/%3E%3Ccircle cx='3.5' cy='40.5' r='2.5'/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100% no-repeat;filter:drop-shadow(0 1px .75px rgba(0,0,0,.13)) drop-shadow(0 1.5px 1.5px rgba(0,0,0,.05));transform-origin:4px 100%;opacity:0;scale:.4;transition:opacity .16s ease-out,scale .42s cubic-bezier(.34,1.5,.64,1);pointer-events:none}
+.col .rec .tp.on{opacity:1;scale:1}
+.col .rec .tp.out{opacity:0;scale:.85;transition:opacity .14s ease-in,scale .14s ease-in}
+.col .rec .tp i{width:7.5px;height:7.5px;border-radius:50%;background:#8a8a8e;opacity:.35;animation:tpd 1.2s ease-in-out infinite}
+.col .rec .tp i:nth-child(2){animation-delay:.16s}.col .rec .tp i:nth-child(3){animation-delay:.32s}
+@keyframes tpd{0%,55%,100%{opacity:.32;translate:0 0}22%{opacity:.85;translate:0 -1px}}
+.col .rec.pre p{opacity:0;scale:.5}
+.col .rec p{transform-origin:10px calc(100% + 9px)}
+.col .rec.pre footer{opacity:0;translate:0 4px}
+.col .rec.go p{animation:recin .62s linear both}
+.col .rec.go footer{transition:opacity .4s ease-out .32s,translate .4s cubic-bezier(.22,1,.36,1) .32s}
+@keyframes recin{0%{opacity:0;scale:.5}12%{opacity:1}30%{scale:.97}48%{scale:1.028}66%{scale:.994}82%{scale:1.004}100%{opacity:1;scale:1}}
 /* Dec 20: the logo stamp pressed again at the footer's bottom right, signing off the "Made in 2026" line */
 /* Dec 20 PM: stamp raised 12px so it sits beside the "Made in 2026" lines, not below them; tilt 9deg to 3deg (too tilted) */
 .fo.fi.ff .fmade{padding-right:76px;box-sizing:border-box}
@@ -4012,8 +4026,8 @@ window.__glass={etch:o=>{Object.assign(EV,o);drawEtch();needFull=true;kick()},ge
 <script>(()=>{const b=document.getElementById('pblur'),e=document.scrollingElement||document.documentElement;let o=-1;const f=()=>{const t=b.offsetHeight||1,h=t-160,r=e.scrollHeight-scrollY-innerHeight,v=Math.max(0,Math.min(1,r/Math.max(h,1)));const q=Math.round((1-v)*t);if(q!==o){o=q;b.style.setProperty('--pb-y',q+'px')}};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);addEventListener('load',f);f()})()</script>
 <script>
 // Dec 20: the quote bubble hugs its longest line, so the balanced lines leave no empty strip on the right
-(()=>{const fit=()=>{const p=document.querySelector('.col .rec p');if(!p)return;p.style.width='';const r=document.createRange();r.selectNodeContents(p);
-  let w=0;for(const q of r.getClientRects())w=Math.max(w,q.right);if(!w)return;const b=p.getBoundingClientRect();p.style.width=Math.min(b.width,Math.ceil(w-b.left+parseFloat(getComputedStyle(p).paddingRight)+1))+'px';shape(p)};
+(()=>{const fit=()=>{const p=document.querySelector('.col .rec p');if(!p)return;const rc=p.parentNode,pre=rc.classList.contains('pre');rc.classList.remove('pre');p.style.width='';const r=document.createRange();r.selectNodeContents(p);
+  let w=0;for(const q of r.getClientRects())w=Math.max(w,q.right);if(!w)return;const b=p.getBoundingClientRect();p.style.width=Math.min(b.width,Math.ceil(w-b.left+parseFloat(getComputedStyle(p).paddingRight)+1))+'px';shape(p);if(pre)rc.classList.add('pre')};
   // body and iMessage tail as one path (the tail traced from Shaurya's screenshot, its corner flowing into a hook 9px under the bubble), stroked like the diagram chips
   const shape=p=>{const W=p.offsetWidth,H=p.offsetHeight;if(!W||!H)return;const Y=H-24,T=(x,y)=>(x+1)+' '+(y+Y+1),P=(x,y)=>(x+1)+' '+(y+1);
     const d=`M${P(20,0)}H${W-19}A20 20 0 0 1 ${P(W,20)}V${H-19}A20 20 0 0 1 ${P(W-20,H)}H${28}`+
@@ -4022,6 +4036,14 @@ window.__glass={etch:o=>{Object.assign(EV,o);drawEtch();needFull=true;kick()},ge
     const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='${W+2}' height='${H+11}' viewBox='0 0 ${W+2} ${H+11}'><path d='${d}' fill='none' stroke='rgba(0,0,0,.14)' stroke-width='1'/><path d='${d}' fill='#fcfcfc'/></svg>`;
     p.style.setProperty('--bub',`url("data:image/svg+xml,${encodeURIComponent(svg)}")`);p.classList.add('svgb')};
   let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(fit,80)});(document.fonts?document.fonts.ready:Promise.resolve()).then(fit);addEventListener('load',fit)})();
+// Dec 20: the Oscar Walden quote comes in like an iMessage when it scrolls into view: typing dots, then the bubble springs open from its tail
+(()=>{const rec=document.querySelector('.col .rec'),p=rec&&rec.querySelector('p');if(!p||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(rec.getBoundingClientRect().top<innerHeight*.85)return;
+  rec.classList.add('pre');const tp=document.createElement('span');tp.className='tp';tp.setAttribute('aria-hidden','true');tp.innerHTML='<i></i><i></i><i></i>';rec.prepend(tp);
+  const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();
+    tp.style.top=(p.offsetTop+p.offsetHeight-35)+'px';requestAnimationFrame(()=>tp.classList.add('on'));
+    setTimeout(()=>{tp.classList.add('out');setTimeout(()=>{rec.classList.add('go');rec.classList.remove('pre');setTimeout(()=>tp.remove(),300)},110)},1500)},{threshold:.75});
+  io.observe(p)})();
 </script>
 </body>
 </html>
