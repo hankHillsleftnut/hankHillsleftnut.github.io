@@ -728,8 +728,11 @@ body.colp .podsec{display:block;position:relative;padding:0 0 88px;z-index:2}
 .podhold{position:absolute;right:14px;top:72px;translate:0 -50%;z-index:1}
 .podhold .ipod{zoom:.62;rotate:-7deg}.podhold .ipod.fs,.ipod.fs{rotate:none;touch-action:none}
 /* Dec 20 2026, Shaurya: light from the top left, the shadow "as if the iPod itself was on a desk", "more realistic and more creamy": five warm layers falling down and to the right, tight and dark at the edge, wide and faint far out */
-body:not(.ilab) .ipod .ipod-floor{inset:.6%;height:auto;filter:none;background:rgba(40,31,22,.36);transform-origin:50% 50%;will-change:transform,opacity;box-shadow:.8px 1.6px 1.6px rgba(40,31,22,.3),3px 5.5px 6px rgba(40,31,22,.2),8px 14px 18px rgba(40,31,22,.15),17px 30px 42px rgba(40,31,22,.11),32px 56px 88px rgba(40,31,22,.07)}
-body:not(.ilab) .ipod .ipod-floor::after{content:none}
+body:not(.ilab) .ipod .ipod-floor{inset:.6%;height:auto;filter:none;background:none;box-shadow:none;border-radius:18.7px!important;transform-origin:50% 50%;will-change:transform,opacity}
+/* Dec 20 2026, Shaurya: the shadow "shows up as this like plate behind the iPod ... a gray plate". The shadow was one filled shape that the body normally hides; when the iPod was lifted and turned,
+   that shape showed, hard edged (and an older rule made it an oval). It is now two layers: the crisp one for an iPod lying on the page, and a soft blurred one that takes over as it lifts (--k, 0 flat to 1 lifted) */
+body:not(.ilab) .ipod .ipod-floor::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(40,31,22,.36);opacity:calc(1 - var(--k,0));will-change:opacity;box-shadow:.8px 1.6px 1.6px rgba(40,31,22,.3),3px 5.5px 6px rgba(40,31,22,.2),8px 14px 18px rgba(40,31,22,.15),17px 30px 42px rgba(40,31,22,.11),32px 56px 88px rgba(40,31,22,.07)}
+body:not(.ilab) .ipod .ipod-floor::after{content:"";position:absolute;inset:3%;border-radius:inherit;background:rgba(40,31,22,.4);filter:blur(18px);opacity:var(--k,0);will-change:opacity}
 html.dark body.colp .podsec>h2,html.dark body.colp .podsec>ul{filter:invert(1) hue-rotate(180deg)}
 body.ilab .podsec>h2,body.ilab .podsec>ul{display:none}body.ilab .podhold{position:static;translate:none}
 /* full screen (press and hold): a sheet of the page colour comes up behind; only transforms and one opacity change while it moves */
@@ -2771,7 +2774,7 @@ void main(){vec3 c;
   // how far it is off the page: nothing lying flat, most when it stands on edge half way through a turn
   const lift=()=>LAB?0:(1-fp)*(44*Math.min(1,Math.hypot(Math.sin(ry*D),Math.sin(rx*D)))+(hov||drag?5:0));
   const sty=(e,k,v)=>{if(e['_'+k]!==v){e['_'+k]=v;e.style[k]=v}}; // a style is written only when it changes, so a still frame costs no style work
-  const put=()=>{const l=lift(),c=Math.max(.14,Math.abs(Math.cos(ry*D)));
+  const put=()=>{const l=lift(),fk=Math.min(1,l/12),c=Math.max(.14+.3*fk,Math.abs(Math.cos(ry*D)));if(!LAB&&floor._k!==fk){floor._k=fk;floor.style.setProperty('--k',fk.toFixed(3))}
     sty(body,'transform',`translateZ(${l.toFixed(2)}px) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`);
     if(!LAB){sty(floor,'transform',`translate(${(l*.2).toFixed(2)}px,${(l*.36).toFixed(2)}px) scale(${(c*(1+l*.0016)).toFixed(4)},${(1+l*.0016).toFixed(4)})`);sty(floor,'opacity',((1-fp)*(1-l*.008)).toFixed(3))}
     draw()};
