@@ -185,6 +185,8 @@ html.dark #c-gh i[data-l="0"]{--c:rgba(255,255,255,.08)}
 /* pinned stones sit straight and only a little larger, so a row of them lines up like set stones; the one under the pointer lifts and tilts above them */
 #c-gh i.gem>b{transform:scale(1.06)}
 #c-gh i.up:not(.hush)>b,#c-gh i:focus-visible:not(.hush)>b{transform:translateY(-2px) scale(1.14) rotate(-6deg)}
+/* clicking the stone under the pointer sets it: it snaps straight with a small press, so a click always shows */
+#c-gh i.gem.up>b,#c-gh i.gem:focus-visible>b{transform:translateY(-1px) scale(1.1)}
 #c-gh i:focus-visible::before{border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--ink,#161514)}
 /* the more contributions that day, the deeper the stone */
 #c-gh i[data-l="0"]>b::after{filter:brightness(1.12) saturate(.7)}#c-gh i[data-l="1"]>b::after{filter:brightness(1.06)}#c-gh i[data-l="3"]>b::after{filter:brightness(.88) saturate(1.15)}#c-gh i[data-l="4"]>b::after{filter:brightness(.76) saturate(1.3)}
