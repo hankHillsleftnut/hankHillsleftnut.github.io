@@ -3290,14 +3290,29 @@ $('live').onclick=()=>{mode='live';playing=false;$('play').textContent='Play';ho
 
 /* ---------- pointer ---------- */
 function toPage(e){const r=cv.getBoundingClientRect(),v=VIEW();return[v[0]+(e.clientX-r.left)/r.width*v[2],v[1]+(e.clientY-r.top)/r.height*v[3]]}
+// touch: there is no hover, so a first tap picks a gem up (it lifts, tilts toward the finger and shows its tag),
+// a finger dragged on gems keeps them tilting (on the picked-up gem the page does not scroll), and a second tap on it opens it
+let heldI=-1,tch=null,tchUp=0;
+const isT=e=>!!e.pointerType&&e.pointerType!=='mouse';
+const gemAt=(p,touch)=>{if(!touch)return glassAt(p);const pad=Math.max(4,14*VIEW()[2]/(cv.getBoundingClientRect().width||1));return glasses.findIndex((G,i)=>(proj<0||i===proj)&&inFoot(G,p[0],p[1],pad))};
+const drop=()=>{heldI=-1;hoverI=-1;pressI=-1;const T=$('tip');if(T)tipOff(T);sparkAt(-1);kick()};
+cv.addEventListener('touchstart',e=>{if(heldI<0||proj>=0||e.touches.length>1)return;if(gemAt(toPage(e.touches[0]),true)===heldI)e.preventDefault()},{passive:false});
+addEventListener('pointerdown',e=>{if(heldI>=0&&isT(e)&&e.target!==cv)drop()},true);
 cv.addEventListener('pointermove',e=>{
-  const p=toPage(e),h=glassAt(p);
+  const T=isT(e);if(T&&!tch)return;
+  const p=toPage(e),h=gemAt(p,T);
   if(mode==='frames'){if(h<0||playing)return;mode='live'}
+  if(T){if(Math.hypot(e.clientX-tch.x,e.clientY-tch.y)>8){tch.moved=true;pressI=-1}if(h<0||proj>=0||pwI>=0){kick();return}heldI=h;ptr=p;hoverI=h;tipAt(e,h,true);kick();return}
   ptr=p;hoverI=h;cv.style.cursor=h>=0&&!NOCASE?'pointer':'crosshair';pwHover(e,h);tipAt(e,h);kick();
 });
-cv.addEventListener('pointerdown',e=>{const p=toPage(e),h=glassAt(p);if(h>=0){mode='live';playing=false;ptr=p;hoverI=h;if(PROJECT_ON&&!NOCASE&&proj<0)pressI=h;kick()}});
+cv.addEventListener('pointerdown',e=>{const T=isT(e);if(proj>=0)heldI=-1;const p=toPage(e),h=gemAt(p,T);
+  if(T)tch={x:e.clientX,y:e.clientY,h,was:heldI,moved:false};
+  if(h>=0){mode='live';playing=false;ptr=p;hoverI=h;if(PROJECT_ON&&!NOCASE&&proj<0&&(!T||h===heldI))pressI=h;if(T&&proj<0&&h!==heldI){if(pwI>=0)pwClose();heldI=h;tipAt(e,h,true)}kick()}
+  else if(T&&heldI>=0)drop();
+});
 cv.addEventListener('click',e=>{
   if(proj>=0)return;
+  if(PROJECT_ON&&performance.now()-tchUp<800)return; // touch taps are handled on pointerup
   const p=toPage(e),h=glassAt(p);
   if(PROJECT_ON&&h>=0){if(SHUT)pwOpen(h);else if(!NOCASE)openProject(h);return}
   if(h>=0){if(h!==focus){focus=h;glass=glasses[h];panel=glass.panel;save();thumbsSoon()}return}
@@ -3310,8 +3325,13 @@ cv.addEventListener('dblclick',e=>{
   glassSet=glassSet.filter(i=>i!==glasses[h].panel);hoverI=-1;rebuildGlass();save();thumbsSoon();kick();
 });
 const leave=()=>{hoverI=-1;pressI=-1;tipAt(null,-1);kick()};
-cv.addEventListener('pointerleave',leave);cv.addEventListener('pointercancel',leave);
-cv.addEventListener('pointerup',e=>{pressI=-1;kick();if(e.pointerType!=='mouse')leave()});
+cv.addEventListener('pointerleave',e=>{if(!isT(e))leave()});
+cv.addEventListener('pointercancel',e=>{tch=null;if(isT(e))drop();else leave()}); // the page took the touch to scroll: put the gem down
+cv.addEventListener('pointerup',e=>{pressI=-1;
+  if(isT(e)){const t=tch;tch=null;tchUp=performance.now();
+    if(!PROJECT_ON){const h=t&&!t.moved?t.h:-1;if(h<0)drop();else{hoverI=-1;tipAt(null,-1)}kick();return} // the glass study page keeps its own tap rules
+    if(t&&!t.moved&&t.h>=0&&t.h===t.was&&proj<0&&pwI<0){if(SHUT){pwOpen(t.h);return}if(!NOCASE){heldI=-1;openProject(t.h);return}}}
+  kick()});
 
 /* ---------- project view: click a gem and it glides to the left of a bare sheet, its case study at the right ---------- */
 const PROJECT_ON=GEMS_ON;
@@ -3720,14 +3740,20 @@ function sparkAt(h){
     s.style.setProperty('--s',(q.c?9+6*Math.min(1,q.w):6+4*q.w).toFixed(1)+'px');s.style.setProperty('--o',Math.min(1,.45+.5*q.w).toFixed(2));s.style.animationDelay=(.08+k*.7).toFixed(2)+'s';S.appendChild(s)})
 }
 const PSTATE=SHUT?new Proxy({},{get:()=>'Password'}):{Bumble:'Open',Sentra:'Open',Serval:'NDA'}; // what the hover tag says a click gives; anything else: Coming soon
-function tipAt(e,h){
+function tipAt(e,h,touch){
   const T=$('tip');if(!T)return;
   if(pwI>=0){if(T.classList.contains('on'))tipOff(T);sparkAt(-1);return} // the password card is open: no hover tag over it
   sparkAt(!e||proj>=0||!PROJECT_ON?-1:h);
   if(!e||h<0||proj>=0||!PROJECT_ON){if(!T.classList.contains('tap')||h>=0)tipOff(T);return}
   const r=$('stage').getBoundingClientRect(),tx=Math.round(e.clientX-r.left+16),ty=Math.round(e.clientY-r.top+18);T.style.transform=`translate(${tx}px,${ty}px)`;T.style.transformOrigin=`${tx+12}px ${ty+6}px`;
-  if(T.dataset.h!==String(h)){T.dataset.h=h;const st=COL?(PSTATE[projName(h)]||'Coming soon'):'Open';const mg=COL&&glasses[h]?'<span class="mgs"></span>':'';T.innerHTML=`${mg}<b>${String(h+1).padStart(2,'0')}</b>${projName(h)}${NOCASE?'':`<i>${st}</i>`}`}
+  if(T.dataset.h!==h+(touch?'t':'')){T.dataset.h=h+(touch?'t':'');let st=COL?(PSTATE[projName(h)]||'Coming soon'):'Open';if(touch&&st==='Open')st='Tap to open';if(touch&&st==='Password')st='Tap for password';const mg=COL&&glasses[h]?'<span class="mgs"></span>':'';T.innerHTML=`${mg}<b>${String(h+1).padStart(2,'0')}</b>${projName(h)}${NOCASE?'':`<i>${st}</i>`}`}
+  if(touch)T.classList.add('tap'); // phones show the tag only with .tap
   if(COL&&glasses[h])mgDraw(T,h,e,r);
+  if(touch&&glasses[h]){ // a finger covers the spot under it: the tag sits centred above the gem (below it at the top edge), inside the stage
+    const b=bbox(glasses[h].pg),v=VIEW(),c=cv.getBoundingClientRect(),tw=T.offsetWidth,th=T.offsetHeight,sx=c.width/v[2],sy=c.height/v[3];
+    let x=c.left-r.left+(b.x+b.w/2-v[0])*sx-tw/2,y=c.top-r.top+(b.y-v[1])*sy-th-10;
+    if(y<6)y=c.top-r.top+(b.y+b.h-v[1])*sy+10;
+    const lo=Math.max(0,-r.left)+8,hi=Math.min(r.width,innerWidth-r.left)-tw-8;x=Math.max(lo,Math.min(hi,x));T.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px)`;T.style.transformOrigin=`${Math.round(x+tw/2)}px ${Math.round(y+th/2)}px`}
   T.classList.add('on');
 }
 // closed version: clicking a gem answers in the hover tag. It grows and the state turns into a dark chip (NDA or Coming soon). ?tag= picks another motion: pop, shake, hop, wobble, badge, badgeshake
@@ -3847,7 +3873,7 @@ function openProject(h){
   const bb=bbox(G.pg);
   {const b=projView(G),c=[bb.x+bb.w/2,bb.y+bb.h/2],dx=(c[0]-b[0])/b[2]-c[0]/PW,dy=(c[1]-b[1])/b[3]-c[1]/PH,l=Math.hypot(dx,dy)||1;
   viewAnim={a:FULL(),b,c,d:[dx/l,dy/l],t0:performance.now(),dur:900};view=viewAnim.a}
-  pressI=-1;tipAt(null,-1);
+  pressI=-1;heldI=-1;tipAt(null,-1);
   if(!COL)filmstrip();fillProject(h);const P=$('proj');
   P.classList.add('on');P.setAttribute('aria-hidden','false');$('p-body').scrollTop=0;cv.style.cursor='crosshair';
   if(COL){$('c-proj').appendChild($('p-body'));const B=document.body,go=()=>{B.classList.remove('lv','lvp','swp');B.classList.add('pon');layPon();scrollTo({top:0,behavior:reduce?'auto':'smooth'})};clearTimeout(openProject.t);if(reduce)go();else{B.classList.add('lv');openProject.t=setTimeout(go,150)}}
