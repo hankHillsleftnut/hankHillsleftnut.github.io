@@ -189,7 +189,10 @@ html.dark #c-gh i[data-l="0"]{--c:rgba(255,255,255,.08)}
 #c-gh i.gem.up>b,#c-gh i.gem:focus-visible>b{transform:translateY(-1px) scale(1.1)}
 #c-gh i:focus-visible::before{border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--ink,#161514)}
 /* the more contributions that day, the deeper the stone */
-#c-gh i[data-l="0"]>b::after{filter:brightness(1.12) saturate(.7)}#c-gh i[data-l="1"]>b::after{filter:brightness(1.06)}#c-gh i[data-l="3"]>b::after{filter:brightness(.88) saturate(1.15)}#c-gh i[data-l="4"]>b::after{filter:brightness(.76) saturate(1.3)}
+#c-gh b::after{filter:brightness(calc(var(--gb,1)*var(--db,1))) saturate(calc(var(--gs,1)*var(--ds,1)))}
+#c-gh i[data-l="0"]{--gb:1.12;--gs:.7}#c-gh i[data-l="1"]{--gb:1.06}#c-gh i[data-l="3"]{--gb:.88;--gs:1.15}#c-gh i[data-l="4"]{--gb:.76;--gs:1.3}
+/* on the dark page the stone was cut from dark paper, so it is lifted a little to read as an emerald, not smoked glass */
+html.dark #c-gh{--db:1.3;--ds:1.25}
 .col .note{margin:12px 0 0;font:500 10px/1.5 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.45}
 /* the iPod from the earlier portfolio, rebuilt without a framework: a stack of rounded layers in CSS 3D (steel back, anodised silver front), a lit screen and a working click wheel */
 .podsec{display:flex;justify-content:center;padding:26px 0 8px}
