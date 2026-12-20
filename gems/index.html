@@ -2556,7 +2556,9 @@ function ghWire(G){
   const pop=i=>{if(red.matches)return;const b=i.firstChild;if(b&&b.animate)b.animate([{scale:1},{scale:.86,offset:.28},{scale:1.07,offset:.66},{scale:1}],{duration:380,easing:'cubic-bezier(.2,0,0,1)'})};
   const pin=(i,on)=>{if(!i||i.classList.contains('gem')===on)return;i.classList.toggle('gem',on);if(on){i.classList.remove('hush');pop(i)}else if(i.classList.contains('up')||i.matches(':focus-visible'))i.classList.add('hush')};
   const cellAt=(x,y)=>{const e=document.elementFromPoint(x,y);const i=e&&e.closest&&e.closest('#c-gh i');return i&&i.parentNode===G?i:null};
-  let paint=null,last=null,down=null;
+  let paint=null,last=null,down=null,px=0,py=0;
+  // a quick drag can jump several squares between two pointer events, so every square on the line between them is visited
+  const sweep=(x,y)=>{const n=Math.max(1,Math.ceil(Math.hypot(x-px,y-py)/4));for(let k=1;k<=n;k++){const i=cellAt(px+(x-px)*k/n,py+(y-py)*k/n);if(i&&i!==last){last=i;pin(i,paint)}}px=x;py=y};
   cells.forEach(i=>{
     i.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')i.classList.add('up')});
     i.addEventListener('pointerleave',e=>{i.classList.remove('up','hush')});
@@ -2565,12 +2567,12 @@ function ghWire(G){
   G.addEventListener('pointerdown',e=>{
     const i=e.target.closest&&e.target.closest('#c-gh i');if(!i||(e.pointerType==='mouse'&&e.button!==0))return;
     if(e.pointerType==='touch'){down={i,x:e.clientX,y:e.clientY,id:e.pointerId};return}
-    e.preventDefault();paint=!i.classList.contains('gem');last=i;pin(i,paint);
+    e.preventDefault();paint=!i.classList.contains('gem');last=i;px=e.clientX;py=e.clientY;pin(i,paint);
   });
   G.addEventListener('pointermove',e=>{
     if(down&&e.pointerId===down.id&&paint===null){const dx=e.clientX-down.x,dy=e.clientY-down.y;
-      if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){paint=!down.i.classList.contains('gem');last=down.i;pin(down.i,paint)}}
-    if(paint===null)return;const i=cellAt(e.clientX,e.clientY);if(i&&i!==last){last=i;pin(i,paint)}
+      if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){paint=!down.i.classList.contains('gem');last=down.i;px=down.x;py=down.y;pin(down.i,paint)}}
+    if(paint!==null)sweep(e.clientX,e.clientY);
   });
   const end=e=>{if(down&&e.type==='pointerup'&&paint===null&&e.pointerId===down.id){const i=cellAt(e.clientX,e.clientY);if(i===down.i)pin(i,!i.classList.contains('gem'))}paint=null;last=null;down=null};
   addEventListener('pointerup',end);addEventListener('pointercancel',end);
