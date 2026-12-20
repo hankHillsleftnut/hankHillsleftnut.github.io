@@ -180,7 +180,8 @@ body.colp #look span{font-size:10.5px;mix-blend-mode:normal}
 #c-gh i[data-l="0"]{--c:rgba(29,26,24,.07)}#c-gh i[data-l="1"]{--c:#9be9a8}#c-gh i[data-l="2"]{--c:#40c463}#c-gh i[data-l="3"]{--c:#30a14e}
 html.dark #c-gh i[data-l="0"]{--c:rgba(255,255,255,.08)}
 #c-gh i.gem{z-index:2;transition:none}#c-gh i.up,#c-gh i:focus-visible{z-index:3;transition:none}
-#c-gh b{position:absolute;inset:0;display:block;z-index:0;pointer-events:none;transition:transform .24s cubic-bezier(.3,0,.2,1)}
+/* opacity:1 because the muted text rule (.col li b) also matches these squares now that GitHub sits in a list row: it had faded every square and stone to 66% */
+#c-gh b{position:absolute;inset:0;display:block;z-index:0;opacity:1;pointer-events:none;transition:transform .24s cubic-bezier(.3,0,.2,1)}
 /* the square's colour is a layer over the stone: rising, it melts off the thickening stone; sinking, it settles back over it, so there is never a pale flat flash between the two */
 #c-gh b::before{content:"";position:absolute;inset:0;z-index:1;border-radius:4px;background:var(--c);transition:opacity .12s linear .08s}
 /* the stone: s is a window one frame wide, u the 32 frame strip inside it. The strip slides by transform, which the browser can run off the main thread, so the iPod and gems drawing on the same page no longer make it stutter */
