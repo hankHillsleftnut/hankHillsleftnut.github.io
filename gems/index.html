@@ -3065,8 +3065,8 @@ void main(){vec3 c;
       for(const[s,rr]of[[s0,r0],[s1,r1]])for(let j=0;j<=SEG;j++){const t=j/SEG*Math.PI*2;v.push(Math.cos(t),Math.sin(t),s*MM,rr*MM,nr,ns,m)}
       for(let j=0;j<SEG;j++){const a=b+j,c=a+SEG+1;ix.push(a,c,a+1,a+1,c,c+1)}}
     return{v,ix,n:v.length/7}})();
-  // the wire: a chain of points that keeps its length, swings under its own weight and inertia, and is pushed out of the body. Its far end is held off the right edge of the screen, about level with the top of the iPod
-  const RN=48;let rope=null,rLen=0,pu=0,pT=0,pOff=0,unT=0,plA=1,PW=null,pb=null,pi=null,wb=null,wi=null;
+  // the wire: a chain of points along one smooth curve (ropeStep), drawn as a tube
+  const RN=30;let rope=null,pu=0,pT=0,pOff=0,unT=0,plA=1,PW=null,pb=null,pi=null,wb=null,wi=null;
   const rot=(x,y,z,c)=>[x*c[0]+y*c[3]+z*c[6],x*c[1]+y*c[4]+z*c[7],x*c[2]+y*c[5]+z*c[8]];
   const unrot=(q,c)=>[q[0]*c[0]+q[1]*c[1]+q[2]*c[2],q[0]*c[3]+q[1]*c[4]+q[2]*c[5],q[0]*c[6]+q[1]*c[7]+q[2]*c[8]];
   const mat=()=>{const cX=Math.cos(rx*D),sX=Math.sin(rx*D),cY=Math.cos(ry*D),sY=Math.sin(ry*D);return[cY,sX*sY,-cX*sY,0,cX,sX,sY,-sX*cY,cX*cY]};
@@ -3079,28 +3079,22 @@ void main(){vec3 c;
     // push straight out through the nearest face of the rounded slab
     let n;if(dz>d2){n=[0,0,Math.sign(p[2])||1]}else{const L=Math.hypot(ex,ey);n=L>1e-6?[ex/L*Math.sign(p[0]),ey/L*Math.sign(p[1]),0]:dx>dy?[Math.sign(p[0]),0,0]:[0,Math.sign(p[1]),0]}
     const k=m-d,pp=[p[0]+n[0]*k,p[1]+n[1]*k,p[2]+n[2]*k],w=rot(pp[0],pp[1],pp[2],c);w[2]+=l;return w};
-  const WP=Object.assign({ax:1.15,ay:60,az:-60,slk:1.3,g:8000,dmp:.18,bend:.22,ex:6,exw:.22,it:36,kb:.975},{});
-  const anchor=()=>{const u=cvU();return[u[0]/2*WP.ax,-hh-WP.ay,WP.az]};
-  const ropeInit=c=>{const P=plugAt(c),t=[P.o[0]+P.a[0]*TAIL,P.o[1]+P.a[1]*TAIL,P.o[2]+P.a[2]*TAIL],A=anchor();rope=[];
-    rLen=Math.hypot(A[0]-t[0],A[1]-t[1],A[2]-t[2])*WP.slk;for(let i=0;i<RN;i++){const f=i/(RN-1);const q=[t[0]+(A[0]-t[0])*f,t[1]+(A[1]-t[1])*f,t[2]+(A[2]-t[2])*f];rope.push({p:q,o:q.slice()})}};
-  // Dec 20 2026, Shaurya on the live wire, twice: "have much more natural wire movement", "this wire still does not move naturally" (it ran off as a straight rod). A real EarPods cable is long,
-  // limp and light: here it is about half as long again as the straight line to its far end (held well off screen, up and to the side), so it hangs in a loose swag under its own weight,
-  // only the first centimetre past the strain relief holds the plug's line, it bends easily everywhere else, and it keeps swinging for a moment after the iPod moves
-  const ropeStep=(dt,c)=>{if(!rope)ropeInit(c);const P=plugAt(c),t=[P.o[0]+P.a[0]*TAIL,P.o[1]+P.a[1]*TAIL,P.o[2]+P.a[2]*TAIL],A=anchor();
-    const dl=Math.hypot(A[0]-t[0],A[1]-t[1],A[2]-t[2]);rLen=Math.max(rLen+(dl*WP.slk-rLen)*Math.min(1,dt*1.2),dl*1.01); // pulled tight it pays out from off screen at once; slack is taken back in slowly
-    const sg=rLen/(RN-1),G=WP.g,dmp=Math.pow(WP.dmp,dt);
-    for(let i=2;i<RN-1;i++){const n=rope[i],p=n.p,o=n.o,vx=(p[0]-o[0])*dmp,vy=(p[1]-o[1])*dmp,vz=(p[2]-o[2])*dmp;n.o=p.slice();p[0]+=vx;p[1]+=vy+G*dt*dt;p[2]+=vz}
-    rope[0].p=t;rope[1].p=[t[0]+P.a[0]*sg,t[1]+P.a[1]*sg,t[2]+P.a[2]*sg];rope[RN-1].p=A;
-    for(let it=0;it<WP.it;it++){
-      for(let i=0;i<RN-1;i++){const a=rope[i].p,b=rope[i+1].p,dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz)||1e-6,k=(L-sg)/L,fa=i<2?0:i+1>=RN-1?1:.5,fb=i+1>=RN-1?0:i<2?1:.5;
-        a[0]+=dx*k*fa;a[1]+=dy*k*fa;a[2]+=dz*k*fa;b[0]-=dx*k*fb;b[1]-=dy*k*fb;b[2]-=dz*k*fb}
-      for(let k=2;k<WP.ex;k++){const w=WP.exw*Math.pow(1-(k-2)/(WP.ex-2),2),m=rope[k].p;for(let d=0;d<3;d++)m[d]+=(t[d]+P.a[d]*sg*k-m[d])*w}
-      for(let i=2;i<RN-1;i++){const a=rope[i-1].p,b=rope[i+1].p,m=rope[i].p;for(let d=0;d<3;d++)m[d]+=((a[d]+b[d])/2-m[d])*WP.bend}
-      // no joint may fold sharper than a cable can: the points either side of each one are kept at least this far apart, which irons out any crinkle
-      {const mn=2*sg*WP.kb;for(let i=2;i<RN-2;i++){const a=rope[i-1].p,b=rope[i+1].p,dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dx,dy,dz)||1e-6;if(L<mn){const k=(mn-L)/L*.5,fa=i-1<2?0:1,fb=1;a[0]-=dx*k*fa;a[1]-=dy*k*fa;a[2]-=dz*k*fa;b[0]+=dx*k*fb;b[1]+=dy*k*fb;b[2]+=dz*k*fb}}}
-      for(let i=2;i<RN-1;i++){const w=inBody(rope[i].p,c);if(w)rope[i].p=w}}};
+  // Dec 20 2026, Shaurya: the simulated wire was "super jittery", then "still way too jittery"; "we don't really need the wire to move that much. It's kind of a distraction".
+  // So nothing is simulated any more. The wire is one smooth curve: it leaves the plug straight along the plug's line, arcs over in a loose dip, and runs off the right edge of the screen
+  // (held there about level with the top of the iPod). The part by the plug is fixed to the plug; only the far bend eases after a pose change, exponentially, so it trails a little and
+  // comes to rest. It can never wobble, overshoot or shake, and it stands perfectly still whenever the iPod does
+  const EXIT=40,SAG=190,anchor=()=>{const u=cvU();return[u[0]/2*1.15,-hh-60,-60]};let bend=null;
+  const cub=(a,b,c,d,f)=>{const g=1-f,k0=g*g*g,k1=3*g*g*f,k2=3*g*f*f,k3=f*f*f;return[0,1,2].map(j=>a[j]*k0+b[j]*k1+c[j]*k2+d[j]*k3)};
+  const ropeStep=(dt,c)=>{const P=plugAt(c),t=[P.o[0]+P.a[0]*TAIL,P.o[1]+P.a[1]*TAIL,P.o[2]+P.a[2]*TAIL],A=anchor(),c1=[t[0]+P.a[0]*EXIT,t[1]+P.a[1]*EXIT,t[2]+P.a[2]*EXIT];
+    const want=[A[0]-(A[0]-t[0])*.45,A[1]+SAG,A[2]];
+    if(!bend||!rope)bend=want.slice();else{const k=1-Math.exp(-dt*3.5);for(let d=0;d<3;d++)bend[d]+=(want[d]-bend[d])*k}
+    if(!rope)rope=Array.from({length:RN},()=>({p:[0,0,0],o:[0,0,0]}));
+    for(let i=0;i<RN;i++){const n=rope[i];n.o=n.p;let q=cub(t,c1,bend,A,i/(RN-1));if(i>1&&i<RN-1){const w=inBody(q,c);if(w)q=w}n.p=q}};
   // the wire as a smooth tube: a Catmull-Rom curve through the chain, rings carried along it without twisting
-  const tube=()=>{const pts=[],S=5,n=rope.length,P=i=>rope[Math.max(0,Math.min(n-1,i))].p;
+  const tube=()=>{const pts=[],S=8,n=rope.length;
+    // drawn through a smoothed copy of the chain (the ends and the stiff run out of the plug kept as they are), so a small kink in the simulation never shows as a crinkle
+    let sm=rope.map(r=>r.p.slice());for(let it=0;it<4;it++){const o=sm.map(q=>q.slice());for(let i=3;i<n-1;i++)for(let d=0;d<3;d++)sm[i][d]=o[i][d]*.5+(o[i-1][d]+o[i+1][d])*.25}
+    const P=i=>sm[Math.max(0,Math.min(n-1,i))];
     for(let i=0;i<n-1;i++)for(let k=0;k<S;k++){const t=k/S,t2=t*t,t3=t2*t,a=P(i-1),b=P(i),c=P(i+1),d=P(i+2);pts.push([0,1,2].map(j=>.5*(2*b[j]+(-a[j]+c[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t2+(-a[j]+3*b[j]-3*c[j]+d[j])*t3)))}
     pts.push(P(n-1).slice());const v=[],ix=[],RS=14;let nx=null;
     for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let tg=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...tg)||1;tg=tg.map(x=>x/l);
@@ -3129,7 +3123,7 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
     const o={gl,pr,aP:gl.getAttribLocation(pr,'aP'),aN:gl.getAttribLocation(pr,'aN'),aM:gl.getAttribLocation(pr,'aM'),uHalf:gl.getUniformLocation(pr,'uHalf'),uA:gl.getUniformLocation(pr,'uA'),b:gl.createBuffer(),i:gl.createBuffer()};return o};
   // plug on screen: only in zoom mode, faded in over the last of the zoom so its wire never shows a cut end while the canvas is still small
   const plugOn=()=>fs&&pu>0&&gl&&!root.classList.contains('nogl');
-  const drawPlug=(half)=>{if(!plugOn())return;if(!PW||PW.gl!==gl)PW=pwInit();if(!PW)return;const c=mat(),P=plugAt(c),L=lathe,v=new Float32Array(L.n*7+(RN-1)*5*15*7+15*7),ix=[];let k=0;
+  const drawPlug=(half)=>{if(!plugOn())return;if(!PW||PW.gl!==gl)PW=pwInit();if(!PW)return;const c=mat(),P=plugAt(c),L=lathe,v=new Float32Array(L.n*7+(RN-1)*8*15*7+15*7),ix=[];let k=0;
     const ax=P.a,e1=rot(1,0,0,c),e2=rot(0,0,1,c);
     for(let i=0;i<L.n;i++){const cs=L.v[i*7],sn=L.v[i*7+1],s=L.v[i*7+2],rr=L.v[i*7+3],nr=L.v[i*7+4],ns=L.v[i*7+5],m=L.v[i*7+6];
       const rd=[e1[0]*cs+e2[0]*sn,e1[1]*cs+e2[1]*sn,e1[2]*cs+e2[2]*sn];
@@ -3151,7 +3145,7 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
   const plugStep=dt=>{if(pu!==pT){if(reduce||!fsOn)pu=pT;else{pu+=(pT>pu?1/.65:-1/.45)*dt;pu=Math.max(0,Math.min(1,pu));if(Math.abs(pu-pT)<1e-4)pu=pT}}
     if(!plugOn()){rope=null;return}const c=mat();let t=dt;while(t>1e-6){const h=Math.min(1/240,t);t-=h;ropeStep(h,c)}};
   const plugBusy=()=>{if(!fsOn)return false; // closing: the wire never holds the zoom layer up (it kept the page covered after a zoom out)
-    if(pu!==pT)return true;if(!plugOn()||!rope)return false;let m=0;for(const n of rope)m=Math.max(m,Math.abs(n.p[0]-n.o[0])+Math.abs(n.p[1]-n.o[1])+Math.abs(n.p[2]-n.o[2]));return m>.02};
+    if(pu!==pT)return true;if(!plugOn()||!rope)return false;let m=0;for(let i=2;i<RN-1;i++){const n=rope[i];m=Math.max(m,Math.abs(n.p[0]-n.o[0])+Math.abs(n.p[1]-n.o[1])+Math.abs(n.p[2]-n.o[2]))}return m>.02};
 
   miniPlayer({au,root,get tracks(){return tracks},get idx(){return idx},toggle,next,prev,play,render});
   // the shuffle key beside the name: every press starts another song picked at random, with shuffle on, and the iPod's screen shows it
