@@ -588,7 +588,8 @@ body.shut #tip{padding:10px 12px 10px 10px}
 @media(max-width:640px){#pwd{width:min(272px,calc(100vw - 32px))}#pwd input{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#pwd,#pwd.on{transition:opacity .16s ease-out,visibility 0s}#pwd{scale:1}}
 /* Dec 20, 2:15 AM: one long row, fewer pieces: gem, number, name, a field with a lock in it, and an Enter key */
-#pwd{display:flex;align-items:center;gap:10px;width:340px;padding:7px 7px 7px 10px}
+#pwd{display:flex;align-items:center;gap:10px;width:340px;height:44px;overflow:hidden;padding:7px 7px 7px 10px}
+body.shut #tip{height:44px;box-sizing:border-box}
 #pwd>b{font:500 11px/1 var(--body);color:#8b8b8b;flex:none}#pwd .nm{flex:none;white-space:nowrap;margin-right:2px}
 #pwd .g canvas{display:block;filter:drop-shadow(0 .5px .5px rgba(0,0,0,.22)) drop-shadow(0 1.5px 2px color-mix(in srgb,var(--gc,#888) 30%,rgba(0,0,0,.12)))}
 #pwd .fld{position:relative;flex:1;min-width:0;display:flex}
@@ -3687,10 +3688,17 @@ function pwOpen(h){
   if(tc){const c=document.createElement('canvas');c.width=tc.width;c.height=tc.height;c.style.width=tc.style.width;c.style.height=tc.style.height;c.style.setProperty('--gc',tc.style.getPropertyValue('--gc'));c.getContext('2d').drawImage(tc,0,0);g.appendChild(c)}
   if(T)tipOff(T);sparkAt(-1);
   // centred on the gem and straddling its lower edge, kept inside the stage and the screen
-  P.style.translate='0 0';const w=P.offsetWidth||340,hh=P.offsetHeight||44;
+  const was=P.classList.contains('on'),ox=parseFloat(P.style.left)||0,oy=parseFloat(P.style.top)||0;
+  P.getAnimations().forEach(a=>{if(a.id==='pwm')a.cancel()});
+  P.style.translate='0 0';const w=Math.min(340,innerWidth-24),hh=44;
   let x=Math.round(cx-w/2),y=Math.round(by-hh/2);
   {const lo=Math.max(8,8-r.left),hi=Math.min(r.width,innerWidth-r.left)-w-8;x=Math.max(lo,Math.min(x,hi))}y=Math.max(8,Math.min(y,r.height-hh-8));
   P.style.left=x+'px';P.style.top=y+'px';P.style.transformOrigin=Math.max(0,Math.min(w,cx-x))+'px 50%';
+  // Dec 20, 3:07 AM: one height (44px, the hover tag's) and no pop. Opening, the row grows sideways out of a tag sized box; moving to another gem, it glides there
+  if(!reduce){const E='cubic-bezier(.3,0,.25,1)';let a;
+    if(was)a=P.animate([{translate:`${ox-x}px ${oy-y}px`},{translate:'0 0'}],{duration:260,easing:E});
+    else{const nm=P.querySelector('.nm'),sw=Math.min(w,nm.offsetLeft+nm.offsetWidth+96);a=P.animate([{width:sw+'px',translate:`${Math.round((w-sw)/2)}px 0`},{width:w+'px',translate:'0 0'}],{duration:320,easing:E})}
+    a.id='pwm'}
   P.classList.add('on');
   const L=$('tipsay');if(L)L.textContent=projName(h)+' is locked. Enter a password.';
   // a phone keyboard only opens on a real tap; desktop focuses straight away
