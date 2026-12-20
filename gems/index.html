@@ -913,17 +913,18 @@ body.colp .podsec.fson{z-index:90}
 /* phones and tablets: the baked wash was squeezed to the screen width, which crushed its paper grain into wrinkle lines. Below 1100px it is drawn as plain soft gradients, full strength at the page foot */
 @media(max-width:1099px){.fo.fi::before{background:radial-gradient(95% 78% at 26% 100%,#9dbcf0 0,#9dbcf0a6 36%,#9dbcf000 74%),radial-gradient(85% 60% at 92% 100%,#f1dfbe 0,#f1dfbeb0 38%,#f1dfbe00 74%),linear-gradient(#cfdcf400 8%,#cfdcf480 78%);width:100vw;height:470px;bottom:-140px}}
 /*MINI*/
+/* Dec 20 2026 2:10 PM, Shaurya sent a product photo: "update the earpods remote body to look like this", then "just make the icons more subtle, and rounded". The layers are re-rendered to it (blunt squared ends, sleeves half the body's width, thicker wire, pale recess); icons lighter (#c2c3c6) with a rounder stroke (--mi-ir 9). */
 /* now playing mini player (Dec 20 2026, Shaurya): once a song plays on the iPod and the iPod leaves the screen, the EarPods remote sits in the bottom right corner of the page, its wires running off the right and bottom edges, the album in a white frame above it. The remote is a Blender render in layers (mini/*.webp): left end back, grey middle play/pause, right end next. Every --mi-* value can be tuned in the lab. */
-#mini{--mw:412px;--mi-sh:1;--mi-np:#acadb0;--mi-pp:#acadb0;--mi-is:.8;--mi-ir:6;--mi-as:1.42;--mi-tilt:.5deg;--mi-ax:-10%;--mi-ay:5%;--mi-fr:1;--mi-cr:6.1%;   /* Shaurya's Remote lab settings, Dec 20 2026 4:16 AM; 10:05 AM: album "a little smaller" (1.56 to 1.42) and the cover corner concentric with the frame (frame outer radius 44 of 563, border 22, so the cover gets 22 = 6.1% of its own width) */
+#mini{--mw:412px;--mi-sh:1;--mi-np:#c2c3c6;--mi-pp:#c2c3c6;--mi-is:.74;--mi-ir:9;--mi-as:1.42;--mi-tilt:.5deg;--mi-ax:-10%;--mi-ay:5%;--mi-fr:1;--mi-cr:6.1%;   /* Shaurya's Remote lab settings, Dec 20 2026 4:16 AM; 10:05 AM: album "a little smaller" (1.56 to 1.42) and the cover corner concentric with the frame (frame outer radius 44 of 563, border 22, so the cover gets 22 = 6.1% of its own width) */
   position:fixed;right:0;bottom:0;z-index:60;width:var(--mw);aspect-ratio:2160/1130;font-family:var(--body);
   opacity:0;transform:translate(18px,22px);pointer-events:none;transition:opacity .22s ease-out,transform .5s cubic-bezier(.22,1,.36,1)}
 #mini.on{opacity:1;transform:none}
 /* Dec 20 2026 10:36 AM, Shaurya: where the wire meets the bottom of the screen it had "a hard cutoff" against the bottom blur; it should blur "seamlessly into the bottom of Safari's navigation" and run on down below it. The wires now live in their own layer (#miniw) UNDER the bottom blur (#pblur is z 50), so the strip blurs them like the page, and the left wire carries on 320px past the bottom edge (.wx), which iOS 26 Safari shows behind its floating bar. */
 #miniw{position:fixed;right:0;bottom:0;z-index:49;width:var(--mw,412px);aspect-ratio:2160/1130;opacity:0;transform:translate(18px,22px);pointer-events:none;transition:opacity .22s ease-out,transform .5s cubic-bezier(.22,1,.36,1)}
 #miniw.on{opacity:1;transform:none}
-#miniw .wx{position:absolute;top:calc(100% - 1px);height:320px;transform-origin:50% 0;transform:skewX(5.4deg)}
-#miniw .wx.c{left:7.734%;width:1.406%;background:linear-gradient(90deg,rgba(181,184,183,0.21) 0%,rgba(231,231,231,1.00) 14%,rgba(240,240,240,1.00) 29%,rgba(243,243,243,1.00) 43%,rgba(240,240,240,1.00) 57%,rgba(228,228,228,1.00) 71%,rgba(204,204,204,1.00) 86%,rgba(160,160,160,0.09) 100%,rgba(160,160,160,0.09) 100%)}
-#miniw .wx.s{left:7.7%;width:1.72%;background:linear-gradient(90deg,rgba(58,44,30,0),rgba(58,44,30,.43) 35%,rgba(58,44,30,.43) 65%,rgba(58,44,30,0));filter:blur(.6px);opacity:var(--mi-sh,1)}
+#miniw .wx{position:absolute;top:calc(100% - 1px);height:320px;transform-origin:50% 0;transform:skewX(5.2deg)}
+#miniw .wx.c{left:7.500%;width:1.836%;background:linear-gradient(90deg,rgba(199,199,199,0.20) 0%,rgba(229,229,229,1.00) 13%,rgba(241,241,241,1.00) 26%,rgba(243,243,243,1.00) 39%,rgba(242,242,242,1.00) 52%,rgba(235,235,235,1.00) 65%,rgba(222,222,222,1.00) 78%,rgba(196,196,196,1.00) 91%,rgba(162,162,162,0.82) 100%)}
+#miniw .wx.s{left:7.461%;width:2.227%;background:linear-gradient(90deg,rgba(58,44,30,0),rgba(58,44,30,.43) 35%,rgba(58,44,30,.43) 65%,rgba(58,44,30,0));filter:blur(.6px);opacity:var(--mi-sh,1)}
 #mini .ly,#miniw .ly{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
 #mini .sh,#miniw img.sh{opacity:var(--mi-sh,1)}
 /* Dec 20 2026, Shaurya: "have the wire move a little bit as I scroll, like sway up and down, not too much". Each wire is its own layer (drawn on a frame wider than the corner, so its cut end never shows), hinged where it leaves its sleeve; --sw is set by the scroll spring in miniPlayer. */
@@ -936,7 +937,7 @@ body.colp .podsec.fson{z-index:90}
 #mini button:focus-visible{outline:2px solid #d63662;outline-offset:-3px;border-radius:calc(var(--mw)*.03)}
 #mini .k{top:50.6%;height:17.4%}
 #mini .k0{left:30.6%;width:16.4%}#mini .k1{left:47%;width:22.6%}#mini .k2{left:69.6%;width:16.5%}
-#mini .k svg{display:block;height:calc(var(--mw)*.02556*var(--mi-is));width:auto;overflow:visible;fill:var(--mi-np);stroke:var(--mi-np);stroke-width:var(--mi-ir);stroke-linejoin:round;transition:transform .12s ease-out,opacity .12s}
+#mini .k svg{display:block;height:calc(var(--mw)*.02556*var(--mi-is));width:auto;overflow:visible;fill:var(--mi-np);stroke:var(--mi-np);stroke-width:var(--mi-ir);stroke-linejoin:round;stroke-linecap:round;transition:transform .12s ease-out,opacity .12s}
 #mini .k1 svg{fill:var(--mi-pp);stroke:var(--mi-pp)}
 #mini .k:active svg{transform:scale(.92);opacity:.8}
 #mini .k0 svg{translate:-9% 0}#mini .k2 svg{translate:9% 0}
@@ -2788,10 +2789,10 @@ function colStamp(){
 function miniPlayer(api){
   if(document.getElementById('mini'))return;
   const B=api.base||'mini/',au=api.au;
-  const I={prev:'<svg viewBox="0 0 47 27.6" aria-hidden="true"><path d="M20.7 1v25.6L1 13.8zM46 1v25.6L26.3 13.8z"/></svg>',
-    next:'<svg viewBox="0 0 47 27.6" aria-hidden="true"><path d="M1 1v25.6l19.7-12.8zM26.3 1v25.6L46 13.8z"/></svg>',
-    pause:'<svg viewBox="0 0 23.5 27.6" aria-hidden="true"><path d="M1 1h4.2v25.6H1zM18.3 1h4.2v25.6h-4.2z"/></svg>',
-    play:'<svg viewBox="0 0 23.5 27.6" aria-hidden="true"><path d="M3 1v25.6l19.5-12.8z"/></svg>'};
+  const I={prev:'<svg viewBox="0 0 47 27.6" aria-hidden="true"><path d="M18 5.5v16.6L5.5 13.8zM41.5 5.5v16.6L29 13.8z"/></svg>',
+    next:'<svg viewBox="0 0 47 27.6" aria-hidden="true"><path d="M5.5 5.5v16.6L18 13.8zM29 5.5v16.6l12.5-8.3z"/></svg>',
+    pause:'<svg viewBox="0 0 23.5 27.6" aria-hidden="true"><path d="M5.6 6v15.6M17.9 6v15.6"/></svg>',
+    play:'<svg viewBox="0 0 23.5 27.6" aria-hidden="true"><path d="M7 6v15.6l11.5-7.8z"/></svg>'};
   const el=document.createElement('div');el.id='mini';el.setAttribute('role','region');el.setAttribute('aria-label','Now playing');el.inert=true;
   el.style.setProperty('--mi-fm',`url(${B}floor.webp)`);
   const wire=(c,x)=>`<div class="wr ${c}"><img class="ly sh" src="${B}cableshadow.webp" alt=""><img class="ly" src="${B}cable.webp" alt="">${x||''}</div>`;
