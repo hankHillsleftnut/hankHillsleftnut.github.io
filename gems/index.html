@@ -709,8 +709,12 @@ body.ilab .ipod{zoom:1.9}
    "all these line details to be really, really good". The played part of the bar is its own capsule lying inside the track's outline (no longer a stretched strip, which squashed its outline at the start and
    cut its end square); the cover lies flat and has one hairline inside its own rounded edge, over the picture; the body's hairline follows the squircle outline. */
 .ipod-bar{position:relative;overflow:visible;height:7px;border-radius:3.5px;background:linear-gradient(#a9b2bd 0%,#dce1e7 55%,#f3f5f7 100%);box-shadow:inset 0 1px 1.4px rgba(0,0,0,.34),inset 0 0 0 .5px rgba(52,62,78,.62),0 .6px 0 rgba(255,255,255,.95)}
-.ipod-bar i{position:absolute;left:.5px;top:.5px;bottom:.5px;height:auto;width:calc(6px + (100% - 7px)*var(--p,0));border-radius:3px;transform:none;transition:width .25s linear;
+.ipod-bar u{display:block;position:absolute;inset:.5px;border-radius:3px;overflow:hidden;text-decoration:none}
+.ipod-bar i{position:absolute;inset:0;width:auto;height:auto;border-radius:3px;transform-origin:50% 50%;transition:transform .25s linear;
   background:linear-gradient(180deg,#d3e9ff 0%,#7ab8f4 42%,#2d7dd6 56%,#4f9eea 100%);box-shadow:inset 0 0 0 .5px rgba(8,55,125,.7),inset 0 1px .5px rgba(255,255,255,.55)}
+.ipod-bar u::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset .5px 0 0 rgba(8,55,125,.7)}
+/* Dec 20 2026, Shaurya: "the G inside the menu item is like cut off". The rows clipped their text to a line exactly as tall as the type, which cut the tails of g, y and p */
+.col .ipod-menu li span,.ipod-meta b,.ipod-meta span{line-height:1.4}.ipod-meta{gap:0}
 .ipod-art{transform:none;border-radius:3px;box-shadow:0 .6px 1.2px rgba(0,0,0,.4),0 5px 8px -4px rgba(0,0,0,.4)}
 .ipod-art::after{border-radius:inherit;box-shadow:inset 0 0 0 .6px rgba(0,0,0,.42),inset 0 .6px 0 .6px rgba(255,255,255,.3)}
 .ipod-art img{border-radius:inherit}
@@ -2707,21 +2711,26 @@ void main(){vec3 c;
   // Shaurya's own list, from the earlier portfolio's iPod (titles only: no audio is shipped until they decide how it should play)
   const MB=new URL('music/',location.href).href; // the songs sit beside the page
   tracks=[["Aaliyah","At Your Best (You Are Love)","01.mp3","01.jpg"],["Alewya","Cairo FM","02.mp3","02.jpg"],["Common Saints","Idol Eyes","03.mp3","03.jpg"],["coye","diamond district","04.mp3","04.jpg"],["Davishmar","a rose blooms in chaos","05.mp3","05.jpg"],["DDG","GEORGIA WATA","06.mp3","06.jpg"],["Fergie","Clumsy","07.mp3","07.jpg"],["Finn Streuper","What It's Like to Be a Bat 14","08.mp3","08.jpg"],["Freddie Gibbs","Scottie Beam","09.mp3","09.jpg"],["GoldLink","Dance On Me","10.mp3","10.jpg"],["GoldLink","U Say (feat. Tyler, The Creator & Jay Prince)","11.mp3","11.jpg"],["Harry Belafonte","Jump in the Line","12.mp3","12.jpg"],["Jill Scott","A Long Walk","13.mp3","13.jpg"],["Kedr Livanskiy","Sky Kisses (\u043d\u0430 \u0442\u0430\u043d\u0446\u043f\u043e\u043b\u0435)","14.mp3","14.jpg"],["Keith Sweat","Right and a Wrong Way - 2007 Remaster","15.mp3","15.jpg"],["Knxwledge","dont be afraid","16.mp3","16.jpg"],["Magdalena Bay","Love Is Everywhere","17.mp3","17.jpg"],["Malo","Suavecito","18.mp3","18.jpg"],["Masashi Hamauzu","\u8972\u6483","19.mp3","19.jpg"],["Nueve Lio","RUN IT BACK","20.mp3","20.jpg"],["O'Donel Levy","Love Story (2024 remaster)","21.mp3","21.jpg"],["Pharrell Williams","Best Friend","22.mp3","22.jpg"],["Pharrell Williams","That Girl","23.mp3","23.jpg"],["Rio Da Yung Og","Milwaukee Bucks","24.mp3","24.jpg"],["Sheena Ringo","\u8584\u3089\u6c37\u5fc3\u4e2d","25.mp3","25.jpg"],["T-Pain","Buy U a Drank (Shawty Snappin') (feat. Yung Joc)","26.mp3","26.jpg"],["Teezo Touchdown","Mood Swings","27.mp3","27.jpg"],["Young Miko","BIAF 3","28.mp3","28.jpg"]].map(([artist,title,f,art])=>({title,artist,url:MB+f,art:art?MB+art:'',hue:hue(title)}));
+  // the played share of the song, for the bar: always between 0 and 1, and while a song simply plays it never steps back (a browser may revise its guess of a song's length as it loads,
+  // which made the bar twitch); it may only go back after a seek, a new song, or a restart. barT slides the full-length fill in from the left, so it cannot reach past the track
+  let bp=0,bk='',bs=1;au.addEventListener('seeking',()=>{bs=1});
+  const barP=key=>{const D=au.duration,t=au.currentTime;let p=D>0&&Number.isFinite(D)?Math.max(0,Math.min(1,t/D)):0;if(key!==bk||bs||t<.6){bk=key;bs=0}else if(p<bp)p=bp;return bp=p};
+  const barT=p=>`translateX(${(-(1-p)*100).toFixed(3)}%) translateX(${((1-p)*6).toFixed(3)}px)`;
   function render(){
     const d=cur(),title=d.id==='main'?'iPod':d.id==='songs'?'Songs':d.id==='settings'?'Settings':'Now Playing';
     // while one song stays on screen only the bar, the times and the play mark change, so the cover never reloads and the bar glides
     const key=d.id==='now'&&tracks[idx]?idx+'/'+tracks.length+'/'+tracks[idx].url:'';
-    if(key&&scr._k===key&&scr.querySelector('.ipod-bar i')){scr.querySelector('.ipod-bar i').style.setProperty('--p',au.duration?au.currentTime/au.duration:0);const ts=scr.querySelectorAll('.ipod-times span');ts[0].textContent=fmt(au.currentTime);ts[1].textContent='-'+fmt(Math.max(0,(au.duration||0)-au.currentTime));scr.querySelector('.ipod-status>span').innerHTML=au.paused?'&#10074;&#10074;':'&#9654;';return}
+    if(key&&scr._k===key&&scr.querySelector('.ipod-bar i')){scr.querySelector('.ipod-bar i').style.transform=barT(barP(key));const ts=scr.querySelectorAll('.ipod-times span');ts[0].textContent=fmt(au.currentTime);ts[1].textContent='-'+fmt(Math.max(0,(au.duration||0)-au.currentTime));scr.querySelector('.ipod-status>span').innerHTML=au.paused?'&#10074;&#10074;':'&#9654;';return}
     scr._k=key;
     let b='';
     if(d.id==='now'){const t=tracks[idx];
-      b=t?`<div class="ipod-now"><div class="ipod-count">${idx+1} of ${tracks.length}</div><div class="ipod-np"><div class="ipod-art" style="background:linear-gradient(135deg,hsl(${t.hue} 70% 62%),hsl(${(t.hue+50)%360} 65% 42%))">${t.art?`<img src="${t.art}" alt="" onerror="this.remove()">`:''}<span>${esc(t.title.slice(0,1))}</span></div><div class="ipod-meta"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div></div><div class="ipod-bar"><i style="--p:${au.duration?au.currentTime/au.duration:0}"></i></div><div class="ipod-times"><span>${fmt(au.currentTime)}</span><span>-${fmt(Math.max(0,(au.duration||0)-au.currentTime))}</span></div></div>`
+      b=t?`<div class="ipod-now"><div class="ipod-count">${idx+1} of ${tracks.length}</div><div class="ipod-np"><div class="ipod-art" style="background:linear-gradient(135deg,hsl(${t.hue} 70% 62%),hsl(${(t.hue+50)%360} 65% 42%))">${t.art?`<img src="${t.art}" alt="" onerror="this.remove()">`:''}<span>${esc(t.title.slice(0,1))}</span></div><div class="ipod-meta"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></div></div><div class="ipod-bar"><u><i style="transform:${barT(barP(key))}"></i></u></div><div class="ipod-times"><span>${fmt(au.currentTime)}</span><span>-${fmt(Math.max(0,(au.duration||0)-au.currentTime))}</span></div></div>`
         :'<div class="ipod-empty">No songs yet. Drop audio files on the iPod, or choose Add Music.</div>';
     }else{const it=items(),o=Math.max(0,Math.min(d.sel-4,it.length-6));
       b='<ul class="ipod-menu ipod-list">'+it.slice(o,o+6).map((e,i)=>`<li class="${o+i===d.sel?'on':''}"><span>${esc(e)}</span>${d.id!=='settings'?'<b>&rsaquo;</b>':''}</li>`).join('')+'</ul>'}
     scr.innerHTML=`<div class="ipod-status"><span>${au.paused?'&#10074;&#10074;':'&#9654;'}</span><span>${title}</span><span class="ipod-batt"><i></i></span></div>${b}`;
   }
-  const scroll=e=>{const d=cur();if(d.id==='now'){if(au.duration)au.currentTime=Math.max(0,Math.min(au.duration,au.currentTime+e*5))}else{const n=items().length;d.sel=Math.max(0,Math.min(n-1,d.sel+e))}render()};
+  const scroll=e=>{const d=cur();if(d.id==='now'){if(au.duration){bs=1;au.currentTime=Math.max(0,Math.min(au.duration,au.currentTime+e*5))}}else{const n=items().length;d.sel=Math.max(0,Math.min(n-1,d.sel+e))}render()};
   const select=()=>{const d=cur();
     if(d.id==='main'){const e=MAIN[d.sel];if(e==='Music')stack.push({id:'songs',sel:Math.max(0,idx)});else if(e==='Now Playing')stack.push({id:'now',sel:0});else if(e==='Shuffle Songs'){shuffle=true;if(tracks.length){load(Math.floor(Math.random()*tracks.length));play()}stack.push({id:'now',sel:0})}else if(e==='Add Music')file.click();else stack.push({id:'settings',sel:0})}
     else if(d.id==='songs'){if(tracks.length){load(d.sel);play();stack.push({id:'now',sel:0})}}
