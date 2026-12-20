@@ -1353,14 +1353,14 @@ html{overflow-x:hidden}
   body.colp .sheet{overflow:hidden}
   /* less air under the iPod: the links start about 36px under it and the wash rises right behind them instead of 150px above them */
   .col #c-foot{margin-top:0}
-  .fo.fi.ff{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:8px;padding:28px 0 4px}
+  .fo.fi.ff{padding:28px 0 4px}
   .fo.fi.ff::before{height:440px}
-  .fo.fi.ff .acs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .fo.fi.ff .ac{height:40px;justify-content:center;padding:0 10px}
 }
+/* Dec 20 2026, Shaurya: the links stay natural width chips that wrap, at every size (no even grid, no full width button): accounts on one row, the site on the row under them, the signature under that, all from the left */
+.fo.fi.ff{justify-content:flex-start;gap:8px}
+.fo.fi.ff>.ac.st{flex:none;margin-right:100%}
 /* a quiet signature line under the footer links */
 .fo .fmade{flex:1 0 100%;margin:6px 0 0;font:400 12px/1.5 var(--body);letter-spacing:0;text-transform:none;color:rgba(29,26,24,.62);text-wrap:balance}
-@media(max-width:640px){.fo .fmade{margin-top:8px;text-align:center}}
 /* the phone wash is a painting again, not three gradients: its own tall picture (wash-phone.webp, 780x940, made with footer-watercolor/wash.py), shown at its own shape so the paper grain is never squeezed */
 @media(max-width:1099px){.fo.fi::before{background:url(wash-phone.webp) center top/cover no-repeat}}
 </style>
