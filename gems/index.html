@@ -841,6 +841,11 @@ body.ilab .podsec>h2,body.ilab .podsec>ul{display:none}body.ilab .podhold{positi
 .ipod[data-fin="J"] .ipod-center,.ipod[data-fin="J"] .ipod-center:hover{background:linear-gradient(180deg,#cdd2d8,#e1e4e8 52%,#f5f6f8);box-shadow:0 0 0 .5px rgba(0,0,0,.26),0 .7px 0 .5px rgba(255,255,255,.85),inset 0 1.4px 1.8px rgba(0,0,0,.17),inset 0 -1px 1px rgba(255,255,255,.95)}
 /* full screen (a click on the iPod): a sheet of the page colour comes up behind; only transforms and one opacity change while it moves */
 .ipod-fs{position:fixed;inset:0;z-index:2147483000;touch-action:none;overscroll-behavior:contain;cursor:zoom-out}
+/* Dec 20 2026, Shaurya: "when someone taps on the iPod on the phone to see it, can you make it look like it's plugged in and connected to a wire and the wire is going off the screen".
+   A white dock plug and its lead, drawn in the iPod's own units under its bottom edge; it sits under the body, so the plug's top is tucked into the connector. Only on an upright screen */
+.ipod-cab{position:absolute;left:50%;top:100%;display:block;pointer-events:none;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 1.5px 2.5px rgba(0,0,0,.16))}
+/* while the iPod is fully open the page behind is not painted at all, so none of it can show round the sheet (iOS Safari shows the page under its status bar) */
+body.podz .stage,body.podz .col>*:not(.podsec),body.podz .podsec>*:not(.ipod-fs),body.podz #mini,body.podz #pblur{visibility:hidden}
 /* the sheet reaches well past the top and bottom of the window: iOS Safari shows the page under its status bar and toolbar, outside a fixed layer's own box */
 .ipod-fs>b{position:absolute;inset:-30vh 0;background:var(--paper,#f1f1f1);opacity:0;will-change:opacity}
 .ipod-fs>div{position:absolute;left:50%;top:50%;width:max-content;will-change:transform}
@@ -2924,7 +2929,7 @@ void main(){vec3 c;
   // It leans a little under the pointer, can be dragged round by hand, and springs home with no bounce.
   const LAB=!!(window.IPODLAB||/[?&]lab=ipod/.test(location.search)),SCR=!reduce&&!LAB,TILT=LAB?0:7,REST=LAB?[7,19]:[0,0];
   let rx=REST[0],ry=REST[1],vx=0,vy=0,tx=rx,ty=ry,raf=0,drag=null,last=0,soft=0,hov=0,hx=0,hy=0,gx=.34,gy=.22,eNow=0;
-  let fsOn=0,fs=0,fp=0,fv=0,ft=0,fq=0,ph=null,ov=null,hold=null,show=null,rz=0,z0=1,zf=1,eF=0,zp=1;const sec=root.closest('.podsec')||document.body,rez=()=>{const c=getComputedStyle(root);zp=parseFloat(c.getPropertyValue('--pz'))||parseFloat(c.zoom)||1};rez();
+  let fsOn=0,fs=0,fp=0,fv=0,ft=0,fq=0,ph=null,ov=null,hold=null,show=null,rz=0,cab=null,pg=0,z0=1,zf=1,eF=0,zp=1;const sec=root.closest('.podsec')||document.body,rez=()=>{const c=getComputedStyle(root);zp=parseFloat(c.getPropertyValue('--pz'))||parseFloat(c.zoom)||1};rez();
   const bez=root.querySelector('.ipod-bezel'),D=Math.PI/180;
   const size=()=>{const dpr=Math.min(3,window.devicePixelRatio||1),z=fs?zf:zp,k=Math.min(z*dpr,3000/(H+eF+2*M)),w=Math.round((W+2*M)*k),h=Math.round((H+(fs?eF:0)+2*M)*k);
     if(w!==glw||h!==glh){cv.width=glw=w;cv.height=glh=h}};
@@ -2963,17 +2968,19 @@ void main(){vec3 c;
   // It is laid out at its full size from the first frame and scaled down to start, so it is sharp the whole way and only transforms change while it moves.
   const fsDim=()=>{const vw=ov.clientWidth,vh=ov.clientHeight,m=Math.max(10,Math.min(vw,vh)*.03),aw=vw-2*m,ah=vh-2*m,z=Math.min(aw/W,ah/H);return{z,e:0}}; // Dec 20 2026, Shaurya: on a tall phone "I'd like for it to stay proportionate to its original size, like the way that it shows up on web": it is never stretched, only scaled to fit
   const fsPut=()=>{const b=ph.getBoundingClientRect(),q=fp,k=z0/zf,hd=root.parentNode;setE(eF*q);sty(ov.firstChild,'opacity',Math.max(0,Math.min(1,q)).toFixed(3));
+    document.body.classList.toggle('podz',!!fsOn&&q>.995);if(cab){sty(cab,'opacity',pg.toFixed(3));sty(cab,'transform',`translateY(${((1-pg)*46*zf).toFixed(2)}px)`)}
     hd.style.transform=`translate(-50%,-50%) translate(${((b.left+b.width/2-ov.clientWidth/2)*(1-q)).toFixed(2)}px,${((b.top+b.height/2-ov.clientHeight/2)*(1-q)).toFixed(2)}px) rotate(${(TILT*(1-q)+rz).toFixed(3)}deg) scale(${(k+(1-k)*q).toFixed(5)})`};
-  const cvH=e=>{cv.style.height=H+e+2*M+'px';cv.style.marginTop=-(H+e+2*M)/2+'px'},fsFit=()=>{const d=fsDim();zf=d.z;eF=d.e;root.style.zoom=zf;cvH(eF)};
-  const fsEnd=()=>{ph.replaceWith(root);ov.remove();sec.classList.remove('fson');ph=ov=null;fs=0;root.classList.remove('fs');root.style.zoom='';eF=0;cvH(0);setE(0);rez();put()};
+  const cvH=e=>{cv.style.height=H+e+2*M+'px';cv.style.marginTop=-(H+e+2*M)/2+'px'},fsFit=()=>{const d=fsDim();zf=d.z;eF=d.e;root.style.zoom=zf;cvH(eF);if(cab){const up=ov.clientHeight>ov.clientWidth*1.15;cab.style.display=up?'':'none';cab.style.width=90*zf+'px';cab.style.height=1100*zf+'px';cab.style.margin=`${-4*zf}px 0 0 ${-45*zf}px`}};
+  const fsEnd=()=>{document.body.classList.remove('podz');cab=null;pg=0;ph.replaceWith(root);ov.remove();sec.classList.remove('fson');ph=ov=null;fs=0;root.classList.remove('fs');root.style.zoom='';eF=0;cvH(0);setE(0);rez();put()};
   const fsOpen=()=>{if(fsOn)return;fsOn=1;hov=0;drag=null;
     if(!fs){rez();z0=zp;ph=document.createElement('div');ph.className='ipod-ph';ph.style.cssText=`width:${W*z0}px;height:${H*z0}px`;root.before(ph);
-      ov=document.createElement('div');ov.className='ipod-fs';const bk=document.createElement('b'),hd=document.createElement('div');ov.appendChild(bk);ov.appendChild(hd);sec.appendChild(ov);sec.classList.add('fson');hd.appendChild(root);root.classList.add('fs');fs=1;fsFit();
+      ov=document.createElement('div');ov.className='ipod-fs';const bk=document.createElement('b'),hd=document.createElement('div');ov.appendChild(bk);ov.appendChild(hd);sec.appendChild(ov);sec.classList.add('fson');hd.appendChild(root);root.classList.add('fs');fs=1;
+      hd.insertAdjacentHTML('afterbegin','<svg class="ipod-cab" viewBox="0 0 90 1100" aria-hidden="true"><defs><linearGradient id="ipcb" x1="0" x2="1"><stop offset="0" stop-color="#dfe1e4"/><stop offset=".18" stop-color="#fbfbfc"/><stop offset=".75" stop-color="#f3f4f5"/><stop offset="1" stop-color="#d9dbdf"/></linearGradient></defs><path d="M45 38C45 150 61 250 57 420S49 800 53 1100" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="7.4"/><path d="M45 38C45 150 61 250 57 420S49 800 53 1100" fill="none" stroke="#f6f7f8" stroke-width="6.4"/><path d="M43.2 38C43.2 150 59.2 250 55.2 420S47.2 800 51.2 1100" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="1.6"/><path d="M37 24h16l-1.5 16h-13z" fill="url(#ipcb)" stroke="rgba(0,0,0,.2)" stroke-width=".5"/><rect x="8" y="0" width="74" height="25" rx="4.5" fill="url(#ipcb)" stroke="rgba(0,0,0,.22)" stroke-width=".5"/><rect x="39.5" y="9.5" width="11" height="9" rx="2" fill="none" stroke="rgba(0,0,0,.2)" stroke-width=".8"/></svg>');cab=hd.firstChild;fsFit();
       ov.addEventListener('click',e=>{if(e.target===ov||e.target===bk)fsClose()});ov.addEventListener('wheel',e=>e.preventDefault(),{passive:false})}
     ft=1;REST[0]=REST[1]=0;turnTo(0);tx=ty=0;soft=1;show=reduce?null:{t:0};if(reduce){fp=fq=1;fv=0;rx=ry=0}fsPut();put();
     // the first frame after the move into the overlay is a heavy one (new size, new canvas); the motion starts on the frame after it, so that cost is not part of the animation
     if(raf){cancelAnimationFrame(raf);raf=0}requestAnimationFrame(()=>requestAnimationFrame(wake))};
-  const fsClose=()=>{if(!fsOn)return;fsOn=0;hov=0;drag=null;show=null;ft=0;REST[0]=LAB?7:0;REST[1]=LAB?19:SCR?scrollPose():0;turnTo(REST[1]);tx=REST[0];ty=REST[1];soft=1;if(reduce){fp=fq=0;fv=0;rx=tx;ry=ty}wake()};
+  const fsClose=()=>{if(!fsOn)return;document.body.classList.remove('podz');fsOn=0;hov=0;drag=null;show=null;ft=0;REST[0]=LAB?7:0;REST[1]=LAB?19:SCR?scrollPose():0;turnTo(REST[1]);tx=REST[0];ty=REST[1];soft=1;if(reduce){fp=fq=0;fv=0;rx=tx;ry=ty}wake()};
   addEventListener('keydown',e=>{if(e.key==='Escape'&&fsOn)fsClose()});
   // Dec 20 2026, Shaurya: "instead of tapping and holding, that's bad. If they click anything on the iPod other than the scroll wheel, it should just ... go into zoom mode ...
   // If they click and drag, then they can play around with the iPod". hold = a press that has not moved yet; a press that moves is a drag and opens nothing
@@ -2993,12 +3000,13 @@ void main(){vec3 c;
   const step=t=>{let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
     if(show){if(drag||!fsOn)show=null;else{show.t+=dt*1000;const u=(show.t-90)/SHOW;if(u>=1){show=null;tx=ty=rz=0}else if(u>0){const en=Math.sin(Math.PI*u)**2,a=2*Math.PI*u;tx=21*en*Math.sin(a);ty=-24*en*Math.cos(a);rz=4.5*en*Math.sin(a+.9);soft=0}}}
     if(!show&&rz){rz*=Math.exp(-dt*16);if(Math.abs(rz)<.02)rz=0}
+    const pt=cab&&fsOn&&!show&&!drag&&fp>.97&&Math.abs(rx)+Math.abs(ry)<3?1:0;if(pg!==pt){pg+=(pt-pg)*Math.min(1,dt*(pt?7:14));if(Math.abs(pt-pg)<.004)pg=pt}
     const gt=gT(),k=drag?300:soft?70:120,c=drag?30:soft?17:20;
     while(dt>1e-6){const h=Math.min(.004,dt);dt-=h;vx+=((tx-rx)*k-vx*c)*h;rx+=vx*h;vy+=((ty-ry)*k-vy*c)*h;ry+=vy*h;gv+=((gt-gz)*120-gv*21.9)*h;gz+=gv*h;if(fs){fq+=(ft-fq)*Math.min(1,h*16);fv+=((fq-fp)*230-fv*30.4)*h;fp+=fv*h}}
     if(fs)fsPut();put();
     // it is at rest once what is left of the turn would move no point of the body by a tenth of a screen pixel: the last frames of a spring's tail change nothing anyone can see
     const pd=D*Math.hypot(W,H)*.5*(fs?zf:zp)*Math.min(3,window.devicePixelRatio||1),dg=Math.abs(tx-rx)+Math.abs(ty-ry),vg=Math.abs(vx)+Math.abs(vy);
-    if(show||rz||dg+vg>.01&&(dg*pd>.1||vg*pd*.008>.1)||fs&&Math.abs(ft-fp)+Math.abs(fv)>.0004||Math.abs(gt-gz)+Math.abs(gv)*.05>.03)raf=requestAnimationFrame(step);
+    if(show||rz||pg!==pt||dg+vg>.01&&(dg*pd>.1||vg*pd*.008>.1)||fs&&Math.abs(ft-fp)+Math.abs(fv)>.0004||Math.abs(gt-gz)+Math.abs(gv)*.05>.03)raf=requestAnimationFrame(step);
     else{raf=0;rx=tx;ry=ty;vx=vy=0;gz=gt;gv=0;if(fs){fp=fq=ft;fv=0;if(ft)fsPut();else{fsEnd();return}}put()}};
   const wake=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(step)}};
   put();
