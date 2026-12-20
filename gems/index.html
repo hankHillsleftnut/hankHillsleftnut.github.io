@@ -3311,8 +3311,9 @@ function introArm(){
 }
 function introEnd(){ // finish at once: everything at rest and fully there
   if(!intro)return;glasses.forEach(G=>{const p=G.pose;p.tx=G.rest[0];p.ty=G.rest[1];p.lift=0;p.vx=p.vy=p.vl=0;p.sp=0;G.vis=G.shd=1});
-  intro=null;later(VIEW());while(introQ.length)introQ.shift()();kick();
+  needFull=true;introDone(); // one whole frame at full quality, as a visit without the entrance gets: band by band left a slow device with half the stones missing for seconds
 }
+function introDone(){intro=null;while(introQ.length)introQ.shift()();kick()} // also when the entrance ends by itself, so the helpers it held back still run
 function introStep(dt){ // the stones whose look changed this frame
   intro.t+=dt;const ch=[];
   glasses.forEach((G,i)=>{
@@ -3350,7 +3351,7 @@ function tick(now){
   if(intro){ // the entrance runs on the wall clock (a slow device sees it at the right speed, with fewer frames) and its stones join the frame's moving pieces,
     // so each is traced only in its own box like any hovered stone, and refined to full quality once it rests
     if(!intro.w0)intro.w0=now;else if(gap>70&&++intro.slow>=3||now-intro.w0>4500)introEnd(); // too slow to look good here: the stones are simply there
-    if(intro){const ch=introStep(intro.n++?Math.min(.1,gap/1000):0);for(const G of ch)dirty.push(G);if(ch.length)busy=true;if(!intro.st.some(s=>s&&!s.done))intro=null}}
+    if(intro){const ch=introStep(intro.n++?Math.min(.1,gap/1000):0);for(const G of ch)dirty.push(G);if(ch.length)busy=true;if(!intro.st.some(s=>s&&!s.done))introDone()}}
   glasses.forEach((G,i)=>{
     if(intro&&intro.st[i]&&!intro.st[i].done)return; // still arriving: its pose is the entrance's
     const p=G.pose;
