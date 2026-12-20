@@ -3525,6 +3525,7 @@ function introArm(){
   const wave=idx.slice().sort((a,b)=>(glasses[a].C[1]+glasses[a].C[0]*.55)-(glasses[b].C[1]+glasses[b].C[0]*.55)),       // from the top left corner
         mid=idx.slice().sort((a,b)=>Math.hypot(glasses[a].C[0]-cx,glasses[a].C[1]-cy)-Math.hypot(glasses[b].C[0]-cx,glasses[b].C[1]-cy));
   const ord=ROLL_V===3?mid:wave;
+  lvl=Math.max(lvl,2); // the entrance moves every stone at once: start it at one ray a pixel (LAD[2]) so a weak GPU never gets a long frame; the ladder still steps down from here if frames run late
   intro={t:0,st:[],n:0,slow:0,w0:0};
   ord.forEach((i,k)=>{const G=glasses[i];let dx=.6,dy=.8;
     if(ROLL_V===3){dx=G.C[0]-cx;dy=G.C[1]-cy;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l}
