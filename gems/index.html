@@ -418,38 +418,34 @@ body.colp.pon .col{margin-top:-16.5%}
 /* hover glints: small four point stars that open, turn a little and close, one after another, then rest */
 #spark{position:absolute;inset:0;z-index:4;pointer-events:none}
 /* a catch of light on a chamfer: a hot white point inside a soft warm bloom, no rays. It swells fast and fades slow, like a facet passing the lamp */
-#landg{position:absolute;inset:0;z-index:4;pointer-events:none}
-#spark i,#landg i{position:absolute;width:var(--s,10px);height:var(--s,10px);margin:calc(var(--s,10px)/-2) 0 0 calc(var(--s,10px)/-2);opacity:0;
+#spark i{position:absolute;width:var(--s,10px);height:var(--s,10px);margin:calc(var(--s,10px)/-2) 0 0 calc(var(--s,10px)/-2);opacity:0;
   animation:glint 3.6s cubic-bezier(.22,1,.36,1) infinite}
-/* the intro: one catch of light where a stone lands, played once */
-#landg i{animation:glint 1.5s cubic-bezier(.22,1,.36,1) 1 forwards}
-#spark i::before,#landg i::before{content:"";position:absolute;inset:0;border-radius:50%;opacity:var(--o,.9);
+#spark i::before{content:"";position:absolute;inset:0;border-radius:50%;opacity:var(--o,.9);
   background:radial-gradient(closest-side,#fff 0,#fff 20%,rgba(255,251,244,.8) 36%,rgba(255,246,232,.28) 62%,rgba(255,246,232,0) 100%)}
 @keyframes glint{0%{opacity:0;transform:scale(.4)}7%{opacity:1;transform:scale(1)}30%{opacity:0;transform:scale(.85)}100%{opacity:0;transform:scale(.85)}}
 /* ---------- glint versions (Dec 20 2026, Shaurya: "a much bigger star ... a more of like a gradient aura ... an actual like exaggerated like light artifact"), at ?glint=1 to 4 ----------
    A star of light the way a lens draws a bright point: a hot white core, thin rays that taper to nothing, and a wide soft aura
    with warm colour through it, so it still shows over the near white paper (pure added light would vanish there).
    1 four point star  2 anamorphic streak  3 six point aperture star  4 eight ray bloom */
-:where(#spark,#landg) b{display:none}
-html[data-glint] #spark i,html[data-glint] #landg i{width:calc(var(--s,10px)*var(--k,6));height:calc(var(--s,10px)*var(--k,6));margin:calc(var(--s,10px)*var(--k,6)/-2) 0 0 calc(var(--s,10px)*var(--k,6)/-2);animation-name:star;animation-duration:3.6s}
-html[data-glint] #landg i{animation:star 1.7s cubic-bezier(.22,1,.36,1) 1 forwards}
-html[data-glint] #spark i::before,html[data-glint] #landg i::before{opacity:var(--o,.9);border-radius:50%;
+:where(#spark) b{display:none}
+html[data-glint] #spark i{width:calc(var(--s,10px)*var(--k,6));height:calc(var(--s,10px)*var(--k,6));margin:calc(var(--s,10px)*var(--k,6)/-2) 0 0 calc(var(--s,10px)*var(--k,6)/-2);animation-name:star;animation-duration:3.6s}
+html[data-glint] #spark i::before{opacity:var(--o,.9);border-radius:50%;
   background:radial-gradient(closest-side,#fff 0,#fff 3%,rgba(255,247,228,.92) 7%,rgba(255,216,160,.5) 16%,rgba(255,190,140,.26) 32%,rgba(255,170,150,.12) 52%,rgba(170,200,255,.07) 74%,rgba(170,200,255,0) 100%)}
-html[data-glint] :where(#spark,#landg) b{display:block;position:absolute;inset:0;opacity:var(--o,.9)}
+html[data-glint] :where(#spark) b{display:block;position:absolute;inset:0;opacity:var(--o,.9)}
 @keyframes star{0%{opacity:0;transform:scale(.25) rotate(-10deg)}8%{opacity:1;transform:scale(1) rotate(0)}34%{opacity:0;transform:scale(.8) rotate(5deg)}100%{opacity:0;transform:scale(.8) rotate(5deg)}}
 /* rays: each is a very thin ellipse, white in the middle and gone at its ends */
-html[data-glint] :where(#spark,#landg) b::before,html[data-glint] :where(#spark,#landg) b::after{content:"";position:absolute;left:0;right:0;top:50%;height:var(--rw,5%);margin-top:calc(var(--rw,5%)/-2);
+html[data-glint] :where(#spark) b::before,html[data-glint] :where(#spark) b::after{content:"";position:absolute;left:0;right:0;top:50%;height:var(--rw,5%);margin-top:calc(var(--rw,5%)/-2);
   background:radial-gradient(closest-side,#fff 0,rgba(255,250,236,.95) 14%,rgba(255,214,150,.5) 45%,rgba(255,200,140,0) 100%)}
 html[data-glint] b::after{transform:rotate(90deg)}
-/* 1: four point star, long cross rays and a short faint diagonal pair */
+/* 1 (the default): a white four point star, long cross rays */
 html[data-glint="1"]{--k:10}
 /* Shaurya, 10:56 AM: "a 4-point star ... almost completely white. I don't want them to be like warm glimmers": white core, white rays, a white aura with only a breath of cool at its edge */
-html[data-glint="1"] #spark i::before,html[data-glint="1"] #landg i::before{background:radial-gradient(closest-side,#fff 0,#fff 4%,rgba(255,255,255,.9) 8%,rgba(255,255,255,.5) 17%,rgba(252,253,255,.24) 34%,rgba(246,249,255,.1) 56%,rgba(246,249,255,0) 100%)}
-html[data-glint="1"] :where(#spark,#landg) b::before,html[data-glint="1"] :where(#spark,#landg) b::after{background:radial-gradient(closest-side,#fff 0,rgba(255,255,255,.97) 16%,rgba(255,255,255,.55) 48%,rgba(255,255,255,0) 100%)}
-html[data-glint="1"] b:nth-child(2){transform:rotate(45deg) scale(.45);opacity:calc(var(--o,.9)*.6)}
+html[data-glint="1"] #spark i::before{background:radial-gradient(closest-side,#fff 0,#fff 4%,rgba(255,255,255,.9) 8%,rgba(255,255,255,.5) 17%,rgba(252,253,255,.24) 34%,rgba(246,249,255,.1) 56%,rgba(246,249,255,0) 100%)}
+html[data-glint="1"] #spark b::before,html[data-glint="1"] #spark b::after{background:radial-gradient(closest-side,#fff 0,rgba(255,255,255,.97) 16%,rgba(255,255,255,.55) 48%,rgba(255,255,255,0) 100%)}
+html[data-glint="1"] b:nth-child(2){display:none} /* four points only, no short diagonals */
 /* 2: anamorphic: one long horizontal streak with a cool edge, a short vertical, the aura stretched a little */
 html[data-glint="2"]{--k:15}
-html[data-glint="2"] #spark i::before,html[data-glint="2"] #landg i::before{transform:scale(.62,.5)}
+html[data-glint="2"] #spark i::before{transform:scale(.62,.5)}
 html[data-glint="2"] b:nth-child(1)::before{--rw:2.6%;background:radial-gradient(closest-side,#fff 0,rgba(236,246,255,.95) 12%,rgba(120,175,255,.55) 45%,rgba(120,175,255,0) 100%)}
 html[data-glint="2"] b:nth-child(1)::after{transform:rotate(90deg) scale(.22)}
 html[data-glint="2"] b:nth-child(2){display:none}
@@ -458,13 +454,13 @@ html[data-glint="3"]{--k:10}
 html[data-glint="3"] b:nth-child(1)::after{transform:rotate(60deg)}
 html[data-glint="3"] b:nth-child(2){transform:rotate(120deg)}
 html[data-glint="3"] b:nth-child(2)::after{display:none}
-html[data-glint="3"] #spark i::after,html[data-glint="3"] #landg i::after{content:"";position:absolute;inset:18%;border-radius:50%;opacity:.5;
+html[data-glint="3"] #spark i::after{content:"";position:absolute;inset:18%;border-radius:50%;opacity:.5;
   background:radial-gradient(closest-side,transparent 66%,rgba(255,90,90,.3) 75%,rgba(255,220,90,.3) 82%,rgba(90,230,150,.28) 88%,rgba(90,150,255,.3) 94%,transparent 100%)}
 /* 4: bloom: four long rays and four shorter ones between, a big warm aura */
 html[data-glint="4"]{--k:12}
 html[data-glint="4"] b:nth-child(2){transform:rotate(45deg) scale(.6)}
-html[data-glint="4"] #spark i::before,html[data-glint="4"] #landg i::before{background:radial-gradient(closest-side,#fff 0,#fff 4%,rgba(255,244,214,.95) 9%,rgba(255,210,140,.6) 20%,rgba(255,180,120,.3) 40%,rgba(255,160,130,.12) 62%,rgba(255,160,130,0) 100%)}
-@media(prefers-reduced-motion:reduce){#spark,#landg{display:none}}
+html[data-glint="4"] #spark i::before{background:radial-gradient(closest-side,#fff 0,#fff 4%,rgba(255,244,214,.95) 9%,rgba(255,210,140,.6) 20%,rgba(255,180,120,.3) 40%,rgba(255,160,130,.12) 62%,rgba(255,160,130,0) 100%)}
+@media(prefers-reduced-motion:reduce){#spark{display:none}}
 /* ---------- layout, after Jakub Krehel's better-layout ---------- */
 /* one pair of edges at every width: the gem frame is always exactly as wide as the text column, so gems, name, lists and case study share a left and a right edge */
 body.colp .sheet{overflow-x:clip}
@@ -3292,10 +3288,10 @@ let flyView=null,flyEnd=null;
 /* ---------- the entrance (Dec 20 2026, Shaurya: "a really beautiful intro animation for when someone lands on the website and the gems appear") ----------
    On a visitor's first view the page shows bare, then the stones arrive in place, tipped, and turn flat, so the lamp's light runs
    across every facet as they settle (the "light roll" Shaurya picked from five, 10:55 AM). No glint in the intro: glints are for hover.
-   Variants at ?roll=1 to 5: 1 wave from the top left; 2 all together, one sweep; 3 tipped away from the middle, from the middle out;
+   Variants, one picked at random per visit (?roll=N to see one): 1 wave from the top left; 2 all together, one sweep (left out: too fast); 3 tipped away from the middle, from the middle out;
    4 swirl, the tilt turns round as it fades so the light circles each stone; 5 slow deep wave. The stones are traced live all the way. */
 const GLINT_V=Math.min(4,Math.max(0,OPT('glint')===null?1:+OPT('glint')||0)); // 1, the white four point star, unless ?glint= asks for another (0 = the old small dot)if(GLINT_V)document.documentElement.dataset.glint=GLINT_V;
-const ROLL_V=Math.min(5,Math.max(1,+OPT('roll')||1));
+const ROLL_V=[1,3,4,5].includes(+OPT('roll'))?+OPT('roll'):[1,3,4,5][Math.floor(Math.random()*4)]; // Shaurya, 11:10 AM: each visit picks one of 1, 3, 4, 5 at random (2 was too fast); ?roll=N shows one
 const EO=bez(.16,1,.3,1),EIO=bez(.45,0,.2,1),SS=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
 const ROLL=[null,{gap:.06,D:1.25,k:.34,lift:12,e:EIO},{gap:0,D:1.5,k:.4,lift:10,e:EO},{gap:.05,D:1.3,k:.34,lift:12,e:EIO},{gap:.05,D:1.6,k:.36,lift:12,e:EO,swirl:4.7},{gap:.12,D:1.6,k:.5,lift:20,e:EO}][ROLL_V];
 let intro=null,introUsed=false;const introQ=[];
@@ -3308,7 +3304,7 @@ function introArm(){
   const wave=idx.slice().sort((a,b)=>(glasses[a].C[1]+glasses[a].C[0]*.55)-(glasses[b].C[1]+glasses[b].C[0]*.55)),       // from the top left corner
         mid=idx.slice().sort((a,b)=>Math.hypot(glasses[a].C[0]-cx,glasses[a].C[1]-cy)-Math.hypot(glasses[b].C[0]-cx,glasses[b].C[1]-cy));
   const ord=ROLL_V===3?mid:wave;
-  intro={t:0,st:[]};
+  intro={t:0,st:[],n:0,slow:0,w0:0};
   ord.forEach((i,k)=>{const G=glasses[i];let dx=.6,dy=.8;
     if(ROLL_V===3){dx=G.C[0]-cx;dy=G.C[1]-cy;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l}
     G.vis=0;G.shd=0;intro.st[i]={d:k*ROLL.gap,dx,dy,a0:Math.atan2(dy,dx),done:false}});
@@ -3317,17 +3313,18 @@ function introEnd(){ // finish at once: everything at rest and fully there
   if(!intro)return;glasses.forEach(G=>{const p=G.pose;p.tx=G.rest[0];p.ty=G.rest[1];p.lift=0;p.vx=p.vy=p.vl=0;p.sp=0;G.vis=G.shd=1});
   intro=null;later(VIEW());while(introQ.length)introQ.shift()();kick();
 }
-function introStep(dt){ // true while anything still moves
-  intro.t+=dt;let any=false;
+function introStep(dt){ // the stones whose look changed this frame
+  intro.t+=dt;const ch=[];
   glasses.forEach((G,i)=>{
-    const s=intro.st[i],p=G.pose;if(!s||s.done)return;any=true;
+    const s=intro.st[i],p=G.pose;if(!s||s.done)return;
     const t=intro.t-s.d;if(t<0){G.vis=G.shd=0;return}
+    ch.push(G);
     const x=Math.min(1,t/ROLL.D),e=ROLL.e(x),k=ROLL.k*(1-e);
     let dx=s.dx,dy=s.dy;if(ROLL.swirl){const a=s.a0+ROLL.swirl*(1-e);dx=Math.cos(a);dy=Math.sin(a)}
     G.vis=SS(t/.3);G.shd=G.vis;p.lift=ROLL.lift*(1-e);p.tx=G.rest[0]+dx*k;p.ty=G.rest[1]+dy*k;p.sp=0;p.vx=p.vy=p.vl=0;
     if(x>=1){s.done=true;p.tx=G.rest[0];p.ty=G.rest[1];p.lift=0;G.vis=G.shd=1}
   });
-  return any;
+  return ch;
 }
 function tick(now){
   raf=0;if(last&&now-last<3){kick();return} // drawn at the display's own rate: 120 a second on a 120Hz screen
@@ -3350,8 +3347,12 @@ function tick(now){
   if(playing){scrub=Math.min(5,scrub+dt/.95);$('scrub').value=scrub;if(scrub>=5){playing=false;$('play').textContent='Play'}else busy=true}
   if(mode==='frames'&&glass)cur=poseAt(scrub);
   if(intro&&(proj>=0||viewAnim))introEnd(); // a stone was opened mid entrance: finish it at once
+  if(intro){ // the entrance runs on the wall clock (a slow device sees it at the right speed, with fewer frames) and its stones join the frame's moving pieces,
+    // so each is traced only in its own box like any hovered stone, and refined to full quality once it rests
+    if(!intro.w0)intro.w0=now;else if(gap>70&&++intro.slow>=3||now-intro.w0>4500)introEnd(); // too slow to look good here: the stones are simply there
+    if(intro){const ch=introStep(intro.n++?Math.min(.1,gap/1000):0);for(const G of ch)dirty.push(G);if(ch.length)busy=true;if(!intro.st.some(s=>s&&!s.done))intro=null}}
   glasses.forEach((G,i)=>{
-    if(intro)return;
+    if(intro&&intro.st[i]&&!intro.st[i].done)return; // still arriving: its pose is the entrance's
     const p=G.pose;
     if(mode==='frames'&&i===focus){p.tx=cur.tx;p.ty=cur.ty;p.lift=cur.lift;p.vx=p.vy=p.vl=0;dirty.push(G);return}
     const fly=viewAnim&&i===proj,press=!fly&&i===pressI,on=!fly&&mode==='live'&&i===hoverI,tl=fly?16:press?1.5:on?(PROJECT_ON&&proj<0?13:10):0;
@@ -3373,12 +3374,6 @@ function tick(now){
     view=[A.c[0]-(fa[0]+(fb[0]-fa[0])*e)*z,A.c[1]-(fa[1]+(fb[1]-fa[1])*e)*H,z,H];needFull=true;
     if(t<1)busy=true;else{flyEnd={i:proj};if(A.closing){proj=-1;view=null;endClose=true}else view=A.b;viewAnim=null}}
   sizeCanvas();
-  if(intro){ // the entrance: stones move all over the square at once, and their shadows and size reach past their own boxes, so the whole view is traced at the moving step
-    if(!intro.w0)intro.w0=now;
-    const more=introStep(gap>3?Math.min(.1,gap/1000):hz/1000);pend.length=0; // wall clock time, so a slow device sees it at the right speed, just with fewer frames
-    if(now-intro.w0>4500){introEnd();moving=true;kick();return} // a device too slow to show it: the stones are simply therefixPx=null;needFull=false;drawMoving();lastWork=1;
-    if(more)busy=true;else introEnd();
-    moving=true;kick();return}
   // moving pieces are drawn at the frame budget's step inside their own box; once a piece rests its box joins the full quality queue
   const box=boxOf;
   if(needFull&&(viewAnim||flyEnd)){ // the flight: only the flying piece's area changes, so only that is traced, at the moving step
