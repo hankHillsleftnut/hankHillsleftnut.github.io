@@ -151,7 +151,7 @@ body.colp #tip{border-radius:5px}
 #c-name{margin:0;white-space:nowrap;font:400 44px/1 "Hedvig Letters Serif",Georgia,serif;letter-spacing:-.055em}
 #c-hl{margin:9px 0 0;font-size:15px;opacity:.6;letter-spacing:.01em}
 .col .bio{margin:14px 0 0;max-width:50ch;font-size:14px;line-height:1.5;text-align:left;opacity:.82;text-wrap:pretty}
-#c-look{display:flex;padding:10px 5px}
+#c-look{display:flex;padding:10px 5px} #c-look:empty{display:none}
 body.colp #look{position:static;--h:34px}
 body.colp #look span{font-size:10.5px;mix-blend-mode:normal}
 .col section{margin-top:36px}
@@ -404,9 +404,12 @@ body.colp.pon .col{margin-top:-16.5%}
 #c-proj .nxt{margin-top:72px;padding-top:28px}
 /* hover glints: small four point stars that open, turn a little and close, one after another, then rest */
 #spark{position:absolute;inset:0;z-index:4;pointer-events:none}
-#spark i{position:absolute;width:var(--s,12px);height:var(--s,12px);margin:calc(var(--s,12px)/-2) 0 0 calc(var(--s,12px)/-2);opacity:0;animation:glint 3.2s cubic-bezier(.2,0,0,1) infinite;filter:drop-shadow(0 0 3px rgba(255,255,255,.9))}
-#spark svg{display:block;width:100%;height:100%;fill:#fff}
-@keyframes glint{0%{opacity:0;transform:scale(.25) rotate(-20deg)}9%{opacity:.95;transform:scale(1) rotate(0)}22%{opacity:0;transform:scale(.25) rotate(25deg)}100%{opacity:0;transform:scale(.25) rotate(25deg)}}
+/* a catch of light on a chamfer: a hot white point inside a soft warm bloom, no rays. It swells fast and fades slow, like a facet passing the lamp */
+#spark i{position:absolute;width:var(--s,10px);height:var(--s,10px);margin:calc(var(--s,10px)/-2) 0 0 calc(var(--s,10px)/-2);opacity:0;
+  animation:glint 3.6s cubic-bezier(.22,1,.36,1) infinite}
+#spark i::before{content:"";position:absolute;inset:0;border-radius:50%;opacity:var(--o,.9);
+  background:radial-gradient(closest-side,#fff 0,#fff 20%,rgba(255,251,244,.8) 36%,rgba(255,246,232,.28) 62%,rgba(255,246,232,0) 100%)}
+@keyframes glint{0%{opacity:0;transform:scale(.4)}7%{opacity:1;transform:scale(1)}30%{opacity:0;transform:scale(.85)}100%{opacity:0;transform:scale(.85)}}
 @media(prefers-reduced-motion:reduce){#spark{display:none}}
 /* ---------- layout, after Jakub Krehel's better-layout ---------- */
 /* one pair of edges at every width: the gem frame is always exactly as wide as the text column, so gems, name, lists and case study share a left and a right edge */
@@ -507,7 +510,7 @@ html.dark #c-stamp{mix-blend-mode:normal}
 #tip .mgs{width:16px;height:16px;flex:none;display:grid;place-items:center;margin:-2px 0}#tip .mgs svg{display:block;overflow:visible;filter:drop-shadow(0 .5px .5px rgba(0,0,0,.25))}
 /* one footer at a time, with a switcher under it */
 .col footer{display:block;margin-top:64px}
-#fopts{margin-top:36px;padding-top:14px;position:relative;z-index:1}#fopts .fsw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#fopts{margin-top:36px;padding-top:14px;position:relative;z-index:1}#fopts:empty{display:none}#fopts .fsw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 #fopts .fsw button{min-height:0;height:24px;min-width:28px;padding:0 8px;border:0;border-radius:6px;background:#e6e6e6;color:#8b8b8b;font:500 12px/1 var(--body);cursor:pointer;transition:scale .15s ease-out}
 #fopts .fsw button:active{scale:.96}
 #fopts .fsw button[aria-pressed=true]{background:#f9f9f9;color:#323232;box-shadow:0 0 0 .5px rgba(0,0,0,.13),0 1px 1.5px rgba(0,0,0,.13),0 2px 4px -2px rgba(0,0,0,.08),inset 0 1px 0 #fff}
@@ -1911,6 +1914,7 @@ const OPT=k=>{const q=new URLSearchParams(location.search).get(k);if(q)return q;
 const LAYB=OPT('layout')==='b',SEED7=+OPT('s7')||573;
 let g={...GDEF},seed=LAYB&&SEED7?SEED7:START.seed,skySeed=START.sky,home=-1,panel=-1,glassSet=[];
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){Object.assign(g,s.g||{});if(s.seed){seed=s.seed;skySeed=s.sky;home=s.home;panel=s.panel;glassSet=s.set||[]}}}catch(e){}
+const LOOK_ARCH=OPT('look')==='glass';g.look=LOOK_ARCH?'glass':'gem';g.ior=LOOK_ARCH?2.2:2.05; // glass look archived (Dec 19 2026)
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({g,seed,sky:skySeed,home,panel,set:glassSet}))}catch(e){}};
 let headline='Product designer';
 try{const h=localStorage.getItem(KEY+'.headline');if(h)headline=h}catch(e){}
@@ -2521,7 +2525,7 @@ function colFill(){
       ['J','F\u2019s raised chips on I\u2019s watercolor',`<div class="fo fi ff"><div class="acs">${acc()}</div><span class="ac st">${site}</span></div>`]];
     const d=document.createElement('div');d.id='fopts';
     const setF=k=>{const o=O.find(o=>o[0]===k)||O[9];$('c-foot').innerHTML=o[2];d.querySelectorAll('.fsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===o[0]));const c=d.querySelector('.fcap');if(c)c.textContent='Footer '+o[0]+': '+o[1]};
-    d.innerHTML='<p class="fl">Try: <a href="#" data-o="layout=a">Layout A (saved)</a> / <a href="#" data-o="layout=b">Layout B (7 gems)</a> \u00b7 <a href="#" data-o="theme=light">Light</a> / <a href="#" data-o="theme=dark">Dark (test only)</a></p>';
+    d.innerHTML=''; // Dec 19 2026, Shaurya: the "Try:" line is gone; ?layout=b and ?theme=dark still work from the address bar
     $('col').appendChild(d);setF('J');
     d.addEventListener('click',e=>{const f=e.target.closest('button[data-f]');if(f){setF(f.dataset.f);let p;try{p=new URLSearchParams(window.name||'')}catch(x){p=new URLSearchParams()}p.set('footer',f.dataset.f);window.name=p.toString();return}
       const a=e.target.closest('a[data-o]');if(!a)return;e.preventDefault();const [k,v]=a.dataset.o.split('=');let p;try{p=new URLSearchParams(window.name||'')}catch(x){p=new URLSearchParams()}p.set(k,v);window.name=p.toString();const u=new URLSearchParams(location.search);if(u.has(k)){u.delete(k);try{location.search=u.toString();return}catch(x){}}location.reload()})}
@@ -2713,7 +2717,8 @@ function setLook(v){
 }
 if(COL){document.body.classList.add('colp');colFill();podBuild()}
 function lookUI(){const d=$('look');if(!d)return;const on=g.look==='glass',s=d.querySelector('.sw');s.setAttribute('aria-checked',on);const L=COL?s.querySelectorAll('span'):[d.children[0],d.children[2]];L[0].classList.toggle('on',!on);L[1].classList.toggle('on',on)}
-if(GEMS_ON){
+// Dec 19 2026, Shaurya: the clear glass look is archived. The page is always gems; ?look=glass brings back the glass look and its switch.
+if(GEMS_ON&&(!COL||LOOK_ARCH)){
   const d=document.createElement('div');d.id='look';
   d.innerHTML=COL?'<button type="button" class="sw seg" role="switch" aria-label="Clear glass instead of gems"><i></i><span>Gems</span><span>Glass</span></button>':'<span>Gems</span><button type="button" class="sw" role="switch" aria-label="Clear glass instead of gems"><i></i></button><span>Glass</span>';
   (COL?$('c-look'):$('stage')).appendChild(d);const sw=d.querySelector('.sw');let x0=null,moved=false;
@@ -3060,11 +3065,24 @@ function sparkAt(h){
   if(h===sparkH)return;sparkH=h;
   let S=$('spark');if(!S){S=document.createElement('div');S.id='spark';S.setAttribute('aria-hidden','true');$('stage').appendChild(S)}
   S.innerHTML='';if(h<0||reduce||!glasses[h])return;
-  const pg=glasses[h].pg,r=$('stage').getBoundingClientRect(),n=pg.length,star='<svg viewBox="0 0 24 24"><path d="M12 0c.9 7.6 3.5 10.900 12 12-8.500 1.100-11.100 4.400-12 12-.9-7.600-3.500-10.900-12-12 8.500-1.100 11.100-4.400 12-12z"/></svg>';
-  let sd=(h+1)*7919;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
-  const cy=pg.reduce((s,q)=>s+q[1],0)/n,up=[];for(let i=0;i<n;i++)if((pg[i][1]+pg[(i+1)%n][1])/2<cy)up.push(i);
-  for(let k=0;k<3;k++){const i=up.length?up[Math.floor(rnd()*up.length)]:Math.floor(rnd()*n),a=pg[i],b=pg[(i+1)%n],t=.15+rnd()*.7,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
-    const s=document.createElement('i');s.innerHTML=star;s.style.left=(x/PW*r.width)+'px';s.style.top=(y/PH*r.height)+'px';s.style.setProperty('--s',(9+rnd()*7).toFixed(1)+'px');s.style.animationDelay=(.12+k*.55+rnd()*.3).toFixed(2)+'s';S.appendChild(s)}
+  // Dec 19 2026, Shaurya: no stars; light only where the stone would catch it. The scene's hard lamp sits up and to the left
+  // (rectL dir -.3,-.38,.87), so the chamfers whose outward slope faces up-left flash, strongest at their corners
+  // G.foot is the stone exactly as drawn (corner flats included); the chamfer is G.c wide. Light lands where the bevel's
+  // inner edge turns a lit corner (the white seam the shader already draws there) and along the most lit bevel
+  const G=glasses[h],r=$('stage').getBoundingClientRect(),pg=G.foot.map(v=>[G.C[0]+v[0],G.C[1]+v[1]]),n=pg.length,ch=G.c||9;
+  const cx=G.C[0],cy=G.C[1],L=[-.62,-.78];
+  const nrm=(a,b)=>{let x=b[1]-a[1],y=a[0]-b[0];const l=Math.hypot(x,y)||1;x/=l;y/=l;const mx=(a[0]+b[0])/2-cx,my=(a[1]+b[1])/2-cy;return mx*x+my*y<0?[-x,-y]:[x,y]};
+  const E=[];for(let k=0;k<n;k++){const a=pg[k],b=pg[(k+1)%n],m=nrm(a,b);E.push({a,b,m,f:m[0]*L[0]+m[1]*L[1],len:Math.hypot(b[0]-a[0],b[1]-a[1])})}
+  // corners: the long edges either side of a vertex or of a short corner flat
+  const long=E.filter(e=>e.len>14),P=[];
+  for(let k=0;k<long.length;k++){const e1=long[(k+long.length-1)%long.length],e2=long[k];if(e1.f<=.15||e2.f<=.15)continue;
+    const v=[(e1.b[0]+e2.a[0])/2,(e1.b[1]+e2.a[1])/2],dt=1+e1.m[0]*e2.m[0]+e1.m[1]*e2.m[1];if(dt<.3)continue;
+    P.push({x:v[0]-(e1.m[0]+e2.m[0])*ch/dt,y:v[1]-(e1.m[1]+e2.m[1])*ch/dt,w:(e1.f+e2.f)/2+.25,c:1})}
+  const best=long.filter(e=>e.f>.35&&e.len>40).sort((a,b)=>b.f*b.len-a.f*a.len)[0];
+  if(best){const t=.42;P.push({x:best.a[0]+(best.b[0]-best.a[0])*t-best.m[0]*ch*.9,y:best.a[1]+(best.b[1]-best.a[1])*t-best.m[1]*ch*.9,w:best.f,c:0})}
+  P.sort((a,b)=>b.w-a.w);
+  P.slice(0,3).forEach((q,k)=>{const s=document.createElement('i');s.style.left=(q.x/PW*r.width)+'px';s.style.top=(q.y/PH*r.height)+'px';
+    s.style.setProperty('--s',(q.c?9+6*Math.min(1,q.w):6+4*q.w).toFixed(1)+'px');s.style.setProperty('--o',Math.min(1,.45+.5*q.w).toFixed(2));s.style.animationDelay=(.08+k*.7).toFixed(2)+'s';S.appendChild(s)})
 }
 const PSTATE={Bumble:'Open',Sentra:'Open',Serval:'NDA'}; // what the hover tag says a click gives; anything else: Coming soon
 function tipAt(e,h){
