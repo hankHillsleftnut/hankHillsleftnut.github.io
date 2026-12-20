@@ -564,6 +564,9 @@ html.dark #c-stamp{mix-blend-mode:normal}
   #tip,#spark{display:none}
   #tip.tap{display:flex}
 }
+/* Dec 20, 1:30 AM: the state word sits in a pill that is clear until a click fades it grey; the tag gets a little more room */
+body.shut #tip{padding:10px 12px 10px 10px}
+body.shut #tip i{padding:5px 10px;margin:-5px -2px -5px -4px;border-radius:99px}
 /* Dec 17, 10:24: name a hair looser and less inked; role line; cut gem in the hover tag */
 #c-name{letter-spacing:-.045em}
 #c-hl i{font-style:normal;margin:0 .5em;opacity:.5}
@@ -3209,7 +3212,7 @@ const PROJECT_ON=GEMS_ON;
 // gems/simple/ (or ?cases=off): same page, but the gems are not links and there are no case studies
 const NOCASE=!!window.NOCASE||new URLSearchParams(location.search).get('cases')==='off';
 // Dec 20 2026: case studies are shut for now. A click answers with the hover tag (NDA or Coming soon) instead of opening. ?cases=on opens them again
-const SHUT=!NOCASE&&new URLSearchParams(location.search).get('cases')!=='on';
+const SHUT=!NOCASE&&new URLSearchParams(location.search).get('cases')!=='on';if(SHUT)document.body.classList.add('shut');
 if(SHUT)cv.setAttribute('aria-label','Gems, one for each project. Case studies are coming soon.');
 // two looks for the same page: cut gems, or clear prism glass over the gradient. The switch is printed on the sheet.
 function setLook(v){
@@ -3627,7 +3630,8 @@ const TAGK=(()=>{const E='cubic-bezier(.3,0,.25,1)',chip=[{background:'rgba(29,2
     shake:[560,[{scale:1,translate:'0 0'},{scale:1.1,translate:'-8px 0',offset:.16},{translate:'7px 0',offset:.34},{translate:'-6px 0',offset:.5},{translate:'4px 0',offset:.66},{scale:1.1,translate:'-2px 0',offset:.82},{scale:1,translate:'0 0'}],dark],
     hop:[640,[{scale:'1 1',translate:'0 0'},{scale:'1.04 .94',translate:'0 1px',offset:.1,easing:'cubic-bezier(.2,.6,.4,1)'},{scale:'1.06 1.1',translate:'0 -13px',offset:.38,easing:'cubic-bezier(.6,0,.8,.4)'},{scale:'1.12 .9',translate:'0 0',offset:.58,easing:E},{scale:'1.02 1.03',translate:'0 -4px',offset:.78},{scale:'1 1',translate:'0 0'}],dark],
     wobble:[640,[{scale:1,rotate:'0deg'},{scale:1.12,rotate:'-6deg',offset:.18},{rotate:'5deg',offset:.38},{rotate:'-3deg',offset:.56},{scale:1.08,rotate:'1.5deg',offset:.74},{scale:1,rotate:'0deg'}],dark],
-    badge:[600,[{scale:1},{scale:1.1,offset:.3,easing:E},{scale:.98,offset:.62},{scale:1}],chip]};
+    // Dec 20, 1:30 AM: a smaller, quicker pop; the state word stays grey and a soft grey pill fades in behind it, stays a moment, then fades back to white
+    badge:[380,[{scale:1},{scale:1.05,offset:.4,easing:E},{scale:.995,offset:.75},{scale:1}],[{background:'rgba(0,0,0,0)'},{background:'rgba(0,0,0,.075)',offset:.12,easing:'cubic-bezier(.4,0,.2,1)'},{background:'rgba(0,0,0,.075)',offset:.7,easing:'cubic-bezier(.4,0,.2,1)'},{background:'rgba(0,0,0,0)'}],2400]};
   K.badgeshake=[600,K.shake[1],chip];
   return K[new URLSearchParams(location.search).get('tag')]||K.badge})();
 let nopeT=0;
@@ -3641,13 +3645,13 @@ function nope(h,e){
     // keep the whole tag inside the stage on a narrow screen
     const r=$('stage').getBoundingClientRect(),w=T.offsetWidth,m=/translate\((-?\d+)px,\s*(-?\d+)px\)/.exec(T.style.transform);
     if(m&&w){const tx=Math.max(8,Math.min(+m[1],r.width-w-8)),ty=+m[2];T.style.transform=`translate(${tx}px,${ty}px)`;T.style.transformOrigin=`${tx+12}px ${ty+6}px`}}
-  const i=T.querySelector('i'),[d,k,ik]=TAGK;
+  const i=T.querySelector('i'),[d,k,ik,id]=TAGK;
   (T.getAnimations?T.getAnimations({subtree:true}):[]).forEach(a=>{if(a.id==='nope')a.cancel()});
   if(!reduce){const a=T.animate(k,{duration:d});a.id='nope'}
-  if(i){const a=i.animate(ik,{duration:reduce?1:d,fill:'forwards'});a.id='nope'}
+  if(i){const a=i.animate(ik,id?{duration:id,easing:'linear'}:{duration:reduce?1:d,fill:'forwards'});a.id='nope'}
   const L=$('tipsay');if(L)L.textContent=projName(h)+': '+(PSTATE[projName(h)]||'Coming soon');
   // on a phone there is no hover, so the tag stays a moment and then goes
-  clearTimeout(nopeT);if(touch)nopeT=setTimeout(()=>tipOff(T),1600);
+  clearTimeout(nopeT);if(touch)nopeT=setTimeout(()=>tipOff(T),Math.max(1600,(id||0)+200));
 }
 // the small gem in the hover tag: the real piece, ray traced alone with no engraving, pulled toward a square, cut to its outline. It turns with the pointer's place on the gem on the page
 function mgDraw(T,h,e,r){
