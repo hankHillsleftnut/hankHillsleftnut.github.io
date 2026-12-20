@@ -621,11 +621,11 @@ body.shut #tip i{padding:5px 10px;margin:-5px -2px -5px -4px;border-radius:99px}
 .col .rec footer{margin-top:8px;font-size:13px;opacity:.55;padding:0;border:0}
 .col .rec footer .nw,.fo .fmade .nw{white-space:nowrap}
 .col .rec footer svg.ico{display:inline-block;width:.95em;height:.95em;margin:0 0 0 .3em;vertical-align:-.1em;fill:currentColor}
-/* Dec 20: the quote is a message from the left, a white card like the gem tooltip with an iOS style curved tail at its bottom left */
-.col .rec{padding-left:8px}
-.col .rec p{position:relative;width:fit-content;text-wrap:balance;max-width:min(26em,100%);box-sizing:border-box;padding:12px 16px 13px;border-radius:20px 20px 20px 6px;background:#fbfbfb;filter:drop-shadow(0 0 .5px rgba(0,0,0,.3)) drop-shadow(0 1px 1px rgba(0,0,0,.07)) drop-shadow(0 6px 10px rgba(0,0,0,.05))}
-.col .rec p::before{content:"";position:absolute;z-index:-1;left:-8px;bottom:0;width:30px;height:30px;background:inherit;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 0H22V22H14.5C12 22 9.6 21.2 7.9 19.9C6 21.3 3.2 22 0 21.9C3.9 20.4 6 17.6 6 13Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 0H22V22H14.5C12 22 9.6 21.2 7.9 19.9C6 21.3 3.2 22 0 21.9C3.9 20.4 6 17.6 6 13Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-.col .rec footer{margin:10px 0 0 16px}
+/* Dec 20: the quote is a message from the left, a white card like the gem tooltip with an iOS style tail curling down out of its bottom left corner */
+.col .rec{padding-left:0}
+.col .rec p{position:relative;width:fit-content;text-wrap:balance;max-width:min(26em,100%);box-sizing:border-box;padding:12px 16px 13px;border-radius:20px 20px 20px 14px;background:#fbfbfb;filter:drop-shadow(0 0 .5px rgba(0,0,0,.3)) drop-shadow(0 1px 1px rgba(0,0,0,.07)) drop-shadow(0 6px 10px rgba(0,0,0,.05))}
+.col .rec p::before{content:"";position:absolute;z-index:-1;left:0;bottom:-8px;width:30px;height:22px;background:inherit;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M0 0V4C0 11.5 4.2 16 7.4 19C8.3 19.9 8.3 21.1 7.8 21.7C7.5 22 7.7 22.3 8.2 22.1C11.6 21.4 15.6 19.2 19 16.6C21.4 14.8 24.5 14 28 14H30V0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M0 0V4C0 11.5 4.2 16 7.6 18.9C8.6 19.8 8.9 21.2 8.5 22C11.4 21.4 15.6 19.2 19 16.6C21.4 14.8 24.5 14 28 14H30V0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.col .rec footer{margin:16px 0 0 16px}
 /* Dec 20: the logo stamp pressed again at the footer's bottom right, signing off the "Made in 2026" line */
 /* Dec 20 PM: stamp raised 12px so it sits beside the "Made in 2026" lines, not below them */
 .fo.fi.ff .fmade{padding-right:76px;box-sizing:border-box}
