@@ -3077,7 +3077,7 @@ void main(){vec3 c;
     // push straight out through the nearest face of the rounded slab
     let n;if(dz>d2){n=[0,0,Math.sign(p[2])||1]}else{const L=Math.hypot(ex,ey);n=L>1e-6?[ex/L*Math.sign(p[0]),ey/L*Math.sign(p[1]),0]:dx>dy?[Math.sign(p[0]),0,0]:[0,Math.sign(p[1]),0]}
     const k=m-d,pp=[p[0]+n[0]*k,p[1]+n[1]*k,p[2]+n[2]*k],w=rot(pp[0],pp[1],pp[2],c);w[2]+=l;return w};
-  const WP=Object.assign({ax:1.15,ay:60,az:-60,slk:1.35,g:6000,dmp:.55,bend:.15,ex:6,exw:.22,it:24,kb:.97},{});
+  const WP=Object.assign({ax:1.15,ay:60,az:-60,slk:1.3,g:8000,dmp:.18,bend:.22,ex:6,exw:.22,it:36,kb:.975},{});
   const anchor=()=>{const u=cvU();return[u[0]/2*WP.ax,-hh-WP.ay,WP.az]};
   const ropeInit=c=>{const P=plugAt(c),t=[P.o[0]+P.a[0]*TAIL,P.o[1]+P.a[1]*TAIL,P.o[2]+P.a[2]*TAIL],A=anchor();rope=[];
     rLen=Math.hypot(A[0]-t[0],A[1]-t[1],A[2]-t[2])*WP.slk;for(let i=0;i<RN;i++){const f=i/(RN-1);const q=[t[0]+(A[0]-t[0])*f,t[1]+(A[1]-t[1])*f,t[2]+(A[2]-t[2])*f];rope.push({p:q,o:q.slice()})}};
