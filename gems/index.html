@@ -205,11 +205,11 @@ body.colp #look span{font-size:10.5px;mix-blend-mode:normal}
 .ipod-batt{box-sizing:border-box;position:relative;width:18px;height:8px;border:1px solid #444;border-radius:2px}
 .ipod-batt::after{content:"";position:absolute;right:-3px;top:2px;width:2px;height:3px;background:#444;border-radius:0 1px 1px 0}
 .ipod-batt i{position:absolute;inset:1px 4px 1px 1px;border-radius:1px;background:linear-gradient(#8fdc5c,#4caf2f)}
-.col .ipod-menu{margin:0;padding:0;list-style:none}
-.col .ipod-menu li{display:flex;justify-content:space-between;align-items:center;height:14.1%;min-height:14px;padding:0 7px;border:0;font-size:10.5px;font-weight:600;gap:6px}
-.col .ipod-menu li span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.col .ipod-menu li.on{color:#fff;background:linear-gradient(180deg,#76aee6 0%,var(--accent) 55%,#2f71af 100%)}
-.col .ipod-menu li b{opacity:.7;font-weight:700}
+.col .ipod-menu,.ipod-ov .ipod-menu{margin:0;padding:0;list-style:none}
+.col .ipod-menu li,.ipod-ov .ipod-menu li{display:flex;justify-content:space-between;align-items:center;height:14.1%;min-height:14px;padding:0 7px;border:0;font-size:10.5px;font-weight:600;gap:6px}
+.col .ipod-menu li span,.ipod-ov .ipod-menu li span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.col .ipod-menu li.on,.ipod-ov .ipod-menu li.on{color:#fff;background:linear-gradient(180deg,#76aee6 0%,var(--accent) 55%,#2f71af 100%)}
+.col .ipod-menu li b,.ipod-ov .ipod-menu li b{opacity:.7;font-weight:700}
 .ipod-list{height:85%}
 .ipod-now{box-sizing:border-box;display:flex;flex-direction:column;gap:5px;height:85%;padding:6px 8px}
 .ipod-count{color:#555;font-size:8.5px;font-weight:600}
@@ -675,6 +675,13 @@ body.ilab .ipod{zoom:1.9}
 .ipod-pt i{position:absolute;box-sizing:border-box;border-radius:999px}
 .ipod-front::before,.ipod[data-tex="10"] .ipod-front::before{box-shadow:inset 0 0 0 .6px rgba(0,0,0,.1),inset 0 1px .8px rgba(255,255,255,.5),inset 0 -1.4px 1.6px rgba(0,0,0,.1)}
 .ipod-front{outline:none}
+/*IPODFULL*/
+.ipod-ov{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(241,241,241,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .5s cubic-bezier(.22,1,.36,1),backdrop-filter .5s,-webkit-backdrop-filter .5s}
+.ipod-ov.on{background:rgba(241,241,241,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html.dark .ipod-ov.on{background:rgba(18,18,19,.86)}
+.ipod-ov .ipod{transform-origin:50% 50%}
+html.ipodfull,html.ipodfull body{overflow:hidden}
+@media(prefers-reduced-motion:reduce){.ipod-ov{transition:none}}
 /* phones and tablets: the baked wash was squeezed to the screen width, which crushed its paper grain into wrinkle lines. Below 1100px it is drawn as plain soft gradients, full strength at the page foot */
 @media(max-width:1099px){.fo.fi::before{background:radial-gradient(95% 78% at 26% 100%,#9dbcf0 0,#9dbcf0a6 36%,#9dbcf000 74%),radial-gradient(85% 60% at 92% 100%,#f1dfbe 0,#f1dfbeb0 38%,#f1dfbe00 74%),linear-gradient(#cfdcf400 8%,#cfdcf480 78%);width:100vw;height:470px;bottom:-140px}}
 /*BU0*/
@@ -2347,22 +2354,23 @@ function colStamp(){
 function podBuild(){
   const root=$('ipod');if(!root||root.firstChild)return;
   {const f=new URLSearchParams(location.search).get('ipod');root.dataset.fin=f&&/^[a-j]$/i.test(f)?f.toUpperCase():'J';const t=+new URLSearchParams(location.search).get('tex');const mp=new URLSearchParams(location.search).get('map');if(mp&&/^[bc]$/i.test(mp))document.documentElement.dataset.map=mp.toLowerCase();root.dataset.tex=t>=1&&t<=10?t:10}
-  const W=208,H=Math.round(W*1.667),T=34,r=W*.09,S=36,PD=.32;
+  const W=208,H0=Math.round(W*1.667),T=34,r=W*.09,S=36,PD=.32;let H=H0;
   root.style.width=W+'px';root.style.height=H+'px';
   const ZP=[[0,[252,253,254]],[.08,[214,219,224]],[.3,[128,135,143]],[.5,[50,55,61]],[.64,[126,133,140]],[.8,[238,241,244]],[.9,[205,210,215]],[1,[112,119,127]]];
   const steel=e=>{const t=ZP.findIndex(([t])=>t>=e);if(t<=0)return`rgb(${ZP[0][1].join(',')})`;const[n,a]=ZP[t-1],[i,b]=ZP[t],o=(e-n)/(i-n);return`rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*o)).join(',')})`};
   // The body is a closed surface, not a stack of plates: a band of flat strips runs round the outline (4 walls, 9 strips a corner). From the front it is the edge of the
   // aluminium plate, a seam, the steel wall, then 4 strips that fold over into the back. Each strip is lit from its own direction in put(), so the steel reflects a room.
-  const zs=T/2-5.5,zw=-T/2+10,RI=5,CN=9,DA=Math.PI/2/CN,hw=W/2,hh=H/2;
+  const zs=T/2-5.5,zw=-T/2+10,RI=5,CN=9,DA=Math.PI/2/CN,hw=W/2;let hh=H/2;
   const prof=[[0,T/2],[0,zs],[0,zw]];for(let k=1;k<=4;k++){const a=k/4*Math.PI/2;prof.push([RI*(1-Math.cos(a)),-T/2+10*(1-Math.sin(a))])}
   const un=(a,b)=>{const l=Math.hypot(a,b);return[a/l,b/l]};
   const sn=prof.slice(1).map((p,k)=>un(-(p[1]-prof[k][1]),-(p[0]-prof[k][0]))); // each strip's direction: [outward, toward the front]
   const vn=prof.map((p,k)=>k===0?un(.94,.34):k===1?un(.9,.44):k===prof.length-1?un(sn[k-1][0],sn[k-1][1]-1):un(sn[k-1][0]+sn[k][0],sn[k-1][1]+sn[k][1]));
-  const segs=[];
-  [[0,-hh,-90,W-2*r],[hw,0,0,H-2*r],[0,hh,90,W-2*r],[-hw,0,180,H-2*r]].forEach(([x,y,d,L])=>segs.push({x,y,f:d*Math.PI/180,L}));
-  [[1,-1,-90],[1,1,0],[-1,1,90],[-1,-1,180]].forEach(([sx,sy,d])=>{for(let j=0;j<CN;j++)segs.push({cx:sx*(hw-r),cy:sy*(hh-r),f:d*Math.PI/180+(j+.5)*DA})});
-  const strips=[],port={};let s='';
+  // lay(h) places every strip for a body h tall (the full screen view grows it to the phone's shape); the first call also writes the markup
+  const strips=[],port={},css=[];let s='';
   const pill=(cx,cy,w,h)=>`M${cx-w/2+h/2} ${cy-h/2}h${w-h}a${h/2} ${h/2} 0 0 1 0 ${h}h${-(w-h)}a${h/2} ${h/2} 0 0 1 0 ${-h}z`;
+  const podLay=Hn=>{hh=Hn/2;const first=!strips.length;css.length=0;const segs=[];
+  [[0,-hh,-90,W-2*r],[hw,0,0,Hn-2*r],[0,hh,90,W-2*r],[-hw,0,180,Hn-2*r]].forEach(([x,y,d,L])=>segs.push({x,y,f:d*Math.PI/180,L}));
+  [[1,-1,-90],[1,1,0],[-1,1,90],[-1,-1,180]].forEach(([sx,sy,d])=>{for(let j=0;j<CN;j++)segs.push({cx:sx*(hw-r),cy:sy*(hh-r),f:d*Math.PI/180+(j+.5)*DA})});
   segs.forEach((g,gi)=>{const nx=Math.cos(g.f),ny=Math.sin(g.f),cq=Math.cos(DA/2);
     const P=i=>g.L?[g.x-nx*i,g.y-ny*i,g.L]:[g.cx+nx*(r-i)*cq,g.cy+ny*(r-i)*cq,2*(r-i)*Math.sin(DA/2)];
     for(let k=0;k<prof.length-1;k++){const[ia,za]=prof[k],[ib,zb]=prof[k+1],A=P(ia),B=P(ib),dx=B[0]-A[0],dy=B[1]-A[1],dz=zb-za,l=Math.hypot(dx,dy,dz),Y=[dx/l,dy/l,dz/l],X=[-ny,nx,0],
@@ -2374,8 +2382,8 @@ function podBuild(){
         ex+=`;-webkit-mask:${m} center/100% 100% no-repeat;mask:${m} center/100% 100% no-repeat`;port[gi]={box,w,h}}
       const v3=q=>[nx*q[0],ny*q[0],q[1]],m2=un(vn[k][0]+vn[k+1][0],vn[k][1]+vn[k+1][1]);
       const ns=[];if(k===1){const a0=26*Math.PI/180,a1=Math.atan2(vn[2][1],vn[2][0]);for(let j=0;j<9;j++){const a=a0+(a1-a0)*j/8;ns.push(v3([Math.cos(a),Math.sin(a)]))}}else ns.push(v3(vn[k]),v3(m2),v3(vn[k+1]));
-      strips.push({c:k>0,N:v3(sn[k]),ns});
-      s+=`<div class="ipod-s ${k?'ipod-c':'ipod-p'}" style="${box}${ex}"></div>`}});
+      css.push(box+ex);if(first){strips.push({c:k>0,N:v3(sn[k]),ns});s+=`<div class="ipod-s ${k?'ipod-c':'ipod-p'}" style="${box}${ex}"></div>`}}})};
+  podLay(H);
   // the openings are real holes in the wall, with rings and a floor set behind them, so they show their depth as the iPod turns
   const pi=(cx,cy,w,h,d,st)=>`<i style="left:${cx-w/2}px;top:${cy-h/2}px;width:${w}px;height:${h}px;transform:translateZ(${d}px);${st}"></i>`,gy=v=>`rgb(${v},${v+2},${v+5})`;
   {const{box,w,h}=port[0],cy=h/2,jx=w-28;let t='';
@@ -2454,7 +2462,7 @@ function podBuild(){
   wheel.addEventListener('pointercancel',()=>{wd=null});
   root.querySelector('.ipod-center').addEventListener('click',e=>{e.stopPropagation();select()});
   // ----- the body as an object: it rests turned a little so its steel side shows, leans toward the pointer, and can be dragged round to see the back; it springs home on release
-  const REST=[7,19];let rx=REST[0],ry=REST[1],vx=0,vy=0,tx=rx,ty=ry,raf=0,drag=null,last=0;
+  const REST=[7,19];let rx=REST[0],ry=REST[1],vx=0,vy=0,tx=rx,ty=ry,raf=0,drag=null,last=0,sc=0,hov=false,full=null;
   // light for the strips: steel mirrors a studio (a soft box above, two at the sides, a dim floor, the pale page behind); the aluminium edge is matt
   const sst=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};let cX=1,sX=0,cY=1,sY=0;
   const rot=n=>{const x=n[0]*cY+n[2]*sY,z=-n[0]*sY+n[2]*cY;return[x,n[1]*cX-z*sX,n[1]*sX+z*cX]};
@@ -2468,8 +2476,8 @@ function podBuild(){
       if(q.c)sEl[i].style.backgroundImage=`linear-gradient(${q.ns.map(steelAt).join(',')})`;
       else{const L=.74+.34*Math.max(0,-.35*v[0]-.6*v[1]+.72*v[2]);sEl[i].style.backgroundImage=`linear-gradient(${L>.92?`rgba(255,255,255,${((L-.92)*2.4).toFixed(3)})`:`rgba(0,0,0,${((.92-L)*1.3).toFixed(3)})`} 0 0)`}}};
   const put=()=>{body.style.transform=`rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;root.style.setProperty('--sweep',(50+(ry*2.2-rx*1.4)).toFixed(1)+'%');root.style.setProperty('--tilt',Math.min(1,Math.abs(rx)/30+Math.abs(ry)/40).toFixed(3));const rb=((ry-180)%360+540)%360-180;root.style.setProperty('--bsw',(50-rb*2.4-rx*1.2).toFixed(1)+'%');root.style.setProperty('--fw',(Math.abs(Math.cos(ry*Math.PI/180))*.84+.16).toFixed(3));root.style.setProperty('--bhy',Math.max(0,Math.min(100,50+rx*1.5-rb*.35)).toFixed(1)+'%');shade()};
-  const step=t=>{const dt=Math.min(.033,(t-last)/1000||.016);last=t;const k=drag?260:120,c=drag?26:15;
-    for(let i=0;i<2;i++){vx+=((tx-rx)*k-vx*c)*dt/2;rx+=vx*dt/2;vy+=((ty-ry)*k-vy*c)*dt/2;ry+=vy*dt/2}
+  const step=t=>{const dt=Math.min(.12,(t-last)/1000||.016),n=Math.ceil(dt/.008);last=t;const k=drag?260:sc?150:120,c=drag?26:sc?24.5:15; // sc: scroll or full screen is steering, so the spring is critically damped and never overshoots
+    for(let i=0;i<n;i++){vx+=((tx-rx)*k-vx*c)*dt/n;rx+=vx*dt/n;vy+=((ty-ry)*k-vy*c)*dt/n;ry+=vy*dt/n} // real time, in sub-steps, so a slow frame never slows the turn
     put();if(Math.abs(tx-rx)+Math.abs(ty-ry)+Math.abs(vx)+Math.abs(vy)>.02)raf=requestAnimationFrame(step);else{raf=0;rx=tx;ry=ty;put()}};
   const wake=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(step)}};
   put();
@@ -2477,14 +2485,51 @@ function podBuild(){
     root.addEventListener('pointermove',e=>{if(wd)return;const b=root.getBoundingClientRect();
       root.style.setProperty('--gx',(100-(e.clientX-b.left)/b.width*100).toFixed(1)+'%');root.style.setProperty('--gy',((e.clientY-b.top)/b.height*100).toFixed(1)+'%'); // the light on the chrome back follows the pointer (the back is seen mirrored)
       if(drag){tx=Math.max(-55,Math.min(55,drag.rx-(e.clientY-drag.y)*.45));ty=drag.ry+(e.clientX-drag.x)*.7}
-      else{tx=0;ty=0}wake()});
-    root.addEventListener('pointerdown',e=>{if(e.target.closest('.ipod-wheel'))return;root.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,rx,ry}});
+      else if(e.pointerType==='mouse'){hov=true;tx=full?0:REST[0]-7;ty=full?0:REST[1]-19}wake()});
+    root.addEventListener('pointerdown',e=>{if(e.target.closest('.ipod-wheel'))return;root.setPointerCapture(e.pointerId);sc=0;drag={x:e.clientX,y:e.clientY,rx,ry}});
     const home=()=>{drag=null;tx=REST[0];ty=REST[1];wake()};
-    root.addEventListener('pointerup',home);root.addEventListener('pointercancel',home);root.addEventListener('pointerleave',()=>{if(!drag)home()});
+    root.addEventListener('pointerup',home);root.addEventListener('pointercancel',home);root.addEventListener('pointerleave',()=>{hov=false;if(!drag)home()});
   }
   render();
   root._pose=(x,y)=>{REST[0]=tx=rx=x;REST[1]=ty=ry=y;vx=vy=0;put()};
   root._rest=(x,y)=>{REST[0]=x;REST[1]=y;if(!drag){tx=x;ty=y;wake()}};
+  // ----- scroll: the iPod comes up the page showing its back and turns round to its face by the time it reaches the middle of the screen. Scrolling only moves the
+  // target; the critically damped spring carries the body there, so a flick, a notchy mouse wheel or a jumpy trackpad still turns it in one smooth sweep.
+  const FR=[7,19],sm=x=>x<=0?0:x>=1?1:x*x*x*(x*(x*6-15)+10);
+  const turnAt=()=>{if(document.body.classList.contains('ilab')||!root.offsetParent)return 1;
+    const vh=innerHeight,b=root.getBoundingClientRect(),y=scrollY,top=b.top+y,mid=top+b.height/2,max=Math.max(0,document.documentElement.scrollHeight-vh),
+      s1=Math.min(max,mid-vh*.5),s0=Math.max(0,Math.min(top-vh,s1-vh*.5));
+    return s1<=0?1:sm((y-s0)/(s1-s0))};
+  const scrollPose=()=>{const p=turnAt();return[FR[0]+5*(1-p),FR[1]-180*(1-p)]};
+  const onScroll=()=>{if(full||reduce)return;const[a,b]=scrollPose();REST[0]=a;REST[1]=b;if(!drag){tx=hov?a-7:a;ty=hov?b-19:b;sc=1;wake()}};
+  if(!reduce){[REST[0],REST[1]]=scrollPose();tx=rx=REST[0];ty=ry=REST[1];put();
+    addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);addEventListener('load',onScroll);if(document.fonts)document.fonts.ready.then(onScroll)}
+  // ----- double tap (or double click) on the body: the iPod lifts out of the page and fills the screen, face on, its body stretched to the screen's own shape
+  // (the screen grows taller, the wheel and corners keep their size). Double tap again, Esc, or a tap on the page around it puts it back.
+  const bez=root.querySelector('.ipod-bezel'),SH=parseFloat(bez.style.height),pts=[...root.querySelectorAll('.ipod-pt')];
+  const shape=h=>{H=h;podLay(h);root.style.height=h+'px';bez.style.height=SH+(h-H0)+'px';for(let i=0;i<sEl.length;i++)sEl[i].style.cssText=css[i];pts[0].style.cssText=port[0].box;pts[1].style.cssText=port[2].box;shade()};
+  const fit=()=>{const vw=innerWidth,vh=window.visualViewport?visualViewport.height:innerHeight,h=Math.round(W*Math.max(1.667,Math.min(2.4,vh/vw)));return{h,k:Math.min(vw*.9/W,vh*.88/h)}};
+  const ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;let ph=null,ov=null,anim=0;
+  const run=(ms,f,done)=>{cancelAnimationFrame(anim);const t0=performance.now(),fr=n=>{const t=reduce?1:Math.min(1,(n-t0)/ms);f(ez(t));if(t<1)anim=requestAnimationFrame(fr);else{anim=0;done()}};anim=requestAnimationFrame(fr)};
+  const escK=e=>{if(e.key==='Escape')closeFull()};
+  const openFull=()=>{if(full)return;const b0=root.getBoundingClientRect(),{h,k}=fit();
+    ph=document.createElement('div');ph.className='ipod-ph';ph.style.cssText=`width:${b0.width}px;height:${b0.height}px`;root.before(ph);
+    ov=document.createElement('div');ov.className='ipod-ov';ov.addEventListener('click',e=>{if(e.target===ov)closeFull()});document.body.appendChild(ov);ov.appendChild(root);
+    document.documentElement.classList.add('ipodfull');addEventListener('keydown',escK);
+    full={h,k};const dx=b0.left+b0.width/2-innerWidth/2,dy=b0.top+b0.height/2-ov.clientHeight/2;
+    REST[0]=REST[1]=0;if(!drag){tx=ty=0;sc=1;wake()}
+    requestAnimationFrame(()=>ov.classList.add('on'));
+    run(640,e=>{shape(Math.round(H0+(h-H0)*e));root.style.transform=`translate(${dx*(1-e)}px,${dy*(1-e)}px) scale(${1+(k-1)*e})`},()=>{root.style.transform='';root.style.zoom=k})};
+  const closeFull=()=>{if(!full||!ph)return;const{h,k}=full,b=ph.getBoundingClientRect(),dx=b.left+b.width/2-innerWidth/2,dy=b.top+b.height/2-ov.clientHeight/2;
+    root.style.zoom='';root.style.transform=`scale(${k})`;ov.classList.remove('on');removeEventListener('keydown',escK);
+    const[a,c]=reduce?FR:scrollPose();REST[0]=a;REST[1]=c;if(!drag){tx=a;ty=c;sc=1;wake()}
+    run(560,e=>{shape(Math.round(h+(H0-h)*e));root.style.transform=`translate(${dx*e}px,${dy*e}px) scale(${k+(1-k)*e})`},()=>{
+      root.style.transform='';shape(H0);ph.replaceWith(root);ov.remove();ph=ov=null;full=null;document.documentElement.classList.remove('ipodfull');onScroll()})};
+  addEventListener('resize',()=>{if(!full||!ph||anim)return;const f=fit();full=f;shape(f.h);root.style.zoom=f.k});
+  {let t0=null,lt=0;
+    root.addEventListener('pointerdown',e=>{t0=e.target.closest('.ipod-wheel')?null:{x:e.clientX,y:e.clientY,t:e.timeStamp}});
+    root.addEventListener('pointerup',e=>{const t=t0;t0=null;if(!t||Math.hypot(e.clientX-t.x,e.clientY-t.y)>12||e.timeStamp-t.t>400)return;
+      if(e.timeStamp-lt<420){lt=0;full?closeFull():openFull()}else lt=e.timeStamp})}
   if(window.IPODLAB||/[?&]lab=ipod/.test(location.search))ipodLab(root);
 }
 // iPod lab: the iPod alone, with switches for colour, texture and angle
