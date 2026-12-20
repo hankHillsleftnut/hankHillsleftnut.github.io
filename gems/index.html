@@ -2686,7 +2686,7 @@ void main(){vec3 c;
     gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);look()};
   let fe=[.68,.71,.75],grain=0;
   const look=()=>{const cs=getComputedStyle(root),m=/^#([0-9a-f]{6})$/i.exec(cs.getPropertyValue('--fe').trim());if(m)fe=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)/255);grain=root.dataset.tex? .5:0};
-  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null});cv.addEventListener('webglcontextrestored',()=>{glw=glh=0;glInit();put()});
+  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null});cv.addEventListener('webglcontextrestored',()=>{glw=glh=0;drawn='';glInit();put()});
   glInit();new MutationObserver(()=>{look();put()}).observe(root,{attributes:true,attributeFilter:['data-fin','data-tex']});
   // ----- player
   const au=new Audio();au.preload='metadata';let tracks=[],idx=0,shuffle=false,stack=[{id:'main',sel:0}];
@@ -2752,7 +2752,8 @@ void main(){vec3 c;
   const bez=root.querySelector('.ipod-bezel'),D=Math.PI/180;
   const size=()=>{const dpr=Math.min(3,window.devicePixelRatio||1),z=fs?zf:zp,k=Math.min(z*dpr,3000/(H+eF+2*M)),w=Math.round((W+2*M)*k),h=Math.round((H+(fs?eF:0)+2*M)*k);
     if(w!==glw||h!==glh){cv.width=glw=w;cv.height=glh=h}};
-  const draw=()=>{if(!gl)return;size();const cX=Math.cos(rx*D),sX=Math.sin(rx*D),cY=Math.cos(ry*D),sY=Math.sin(ry*D),rb=((ry-180)%360+540)%360-180,ch=H+(fs?eF:0)+2*M;
+  let drawn='';  // what the canvas shows now: a frame that would come out the same is not drawn again (an untouched canvas keeps its picture)
+  const draw=()=>{if(!gl)return;size();const key=[rx,ry,eNow,lift(),gx,gy,glw,glh,fs?eF:0,fe[0],fe[1],fe[2],grain].join();if(key===drawn)return;drawn=key;const cX=Math.cos(rx*D),sX=Math.sin(rx*D),cY=Math.cos(ry*D),sY=Math.sin(ry*D),rb=((ry-180)%360+540)%360-180,ch=H+(fs?eF:0)+2*M;
     gl.viewport(0,0,glw,glh);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix3fv(U.uR,false,[cY,sX*sY,-cX*sY,0,cX,sX,sY,-sX*cY,cX*cY]);gl.uniform3f(U.uV,-cX*sY,sX,cX*cY);gl.uniform3f(U.uFe,fe[0],fe[1],fe[2]);
     gl.uniform1f(U.uE,eNow);gl.uniform1f(U.uLift,lift());gl.uniform2f(U.uHalf,(W+2*M)/2,ch/2);gl.uniform1f(U.uPx,(W+2*M)/glw);gl.uniform1f(U.uGrain,grain);
@@ -2760,9 +2761,10 @@ void main(){vec3 c;
     gl.drawElements(gl.TRIANGLES,G.ix.length,gl.UNSIGNED_SHORT,0)};
   // how far it is off the page: nothing lying flat, most when it stands on edge half way through a turn
   const lift=()=>LAB?0:(1-fp)*(44*Math.min(1,Math.hypot(Math.sin(ry*D),Math.sin(rx*D)))+(hov||drag?5:0));
+  const sty=(e,k,v)=>{if(e['_'+k]!==v){e['_'+k]=v;e.style[k]=v}}; // a style is written only when it changes, so a still frame costs no style work
   const put=()=>{const l=lift(),c=Math.max(.14,Math.abs(Math.cos(ry*D)));
-    body.style.transform=`translateZ(${l.toFixed(2)}px) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`;
-    if(!LAB){floor.style.transform=`translate(${(l*.2).toFixed(2)}px,${(l*.36).toFixed(2)}px) scale(${(c*(1+l*.0016)).toFixed(4)},${(1+l*.0016).toFixed(4)})`;floor.style.opacity=((1-fp)*(1-l*.008)).toFixed(3)}
+    sty(body,'transform',`translateZ(${l.toFixed(2)}px) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`);
+    if(!LAB){sty(floor,'transform',`translate(${(l*.2).toFixed(2)}px,${(l*.36).toFixed(2)}px) scale(${(c*(1+l*.0016)).toFixed(4)},${(1+l*.0016).toFixed(4)})`);sty(floor,'opacity',((1-fp)*(1-l*.008)).toFixed(3))}
     draw()};
   // full screen: the body grows taller by e (the side walls lengthen; corners, ports, screen and wheel keep their size)
   const fr=root.querySelector('.ipod-front'),edge=fr.querySelector('.ipod-edge path');
@@ -2773,7 +2775,9 @@ void main(){vec3 c;
     if(max<8||s1<40)return 0;const s0=Math.max(0,Math.min(top-vh+b.height*.3,s1-Math.min(320,max))),p=Math.max(0,Math.min(1,(scrollY-s0)/Math.max(1,s1-s0)));
     return 180*(1-p*p*(3-2*p))};
   const aim=()=>{if(drag)return;tx=REST[0]+(hov?hy:0);ty=REST[1]+(hov?hx:0)};
-  const sync=now=>{if(fsOn||!SCR)return;REST[1]=scrollPose();if(now===true){rx=tx=REST[0];ry=ty=REST[1];vx=vy=0;put();return}if(!drag){soft=1;aim();wake()}};
+  const sync=now=>{if(fsOn||!SCR)return;const y=scrollPose(),same=y===REST[1];REST[1]=y;if(now===true){rx=tx=REST[0];ry=ty=REST[1];vx=vy=0;put();return}
+    if(same&&!raf)return; // above or below the turn (or already there and still), a scroll changes nothing on the iPod: no frame is scheduled
+    if(!drag){soft=1;aim();wake()}};
   const turnTo=y=>{ry-=Math.round((ry-y)/360)*360}; // the same pose, counted from the nearest full turn, so it never unwinds more than half a turn
   // Shaurya: "Hold on the iPod. Not a double tap". Pressing and holding lifts it out of the page to fill the screen; on a phone the body takes the screen's proportions.
   // It is laid out at its full size from the first frame and scaled down to start, so it is sharp the whole way and only transforms change while it moves.
@@ -2801,7 +2805,9 @@ void main(){vec3 c;
   const step=t=>{let dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;const k=drag?300:soft?70:120,c=drag?30:soft?17:20;
     while(dt>1e-6){const h=Math.min(.004,dt);dt-=h;vx+=((tx-rx)*k-vx*c)*h;rx+=vx*h;vy+=((ty-ry)*k-vy*c)*h;ry+=vy*h;if(fs){fv+=((ft-fp)*150-fv*24.5)*h;fp+=fv*h}}
     if(fs)fsPut();put();
-    if(Math.abs(tx-rx)+Math.abs(ty-ry)+Math.abs(vx)+Math.abs(vy)>.01||fs&&Math.abs(ft-fp)+Math.abs(fv)>.0004)raf=requestAnimationFrame(step);
+    // it is at rest once what is left of the turn would move no point of the body by a tenth of a screen pixel: the last frames of a spring's tail change nothing anyone can see
+    const pd=D*Math.hypot(W,H)*.5*(fs?zf:zp)*Math.min(3,window.devicePixelRatio||1),dg=Math.abs(tx-rx)+Math.abs(ty-ry),vg=Math.abs(vx)+Math.abs(vy);
+    if(dg+vg>.01&&(dg*pd>.1||vg*pd*.008>.1)||fs&&Math.abs(ft-fp)+Math.abs(fv)>.0004)raf=requestAnimationFrame(step);
     else{raf=0;rx=tx;ry=ty;vx=vy=0;if(fs){fp=ft;fv=0;if(ft)fsPut();else{fsEnd();return}}put()}};
   const wake=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(step)}};
   put();
@@ -3085,6 +3091,7 @@ let thumbT=0;
 function thumbsSoon(){clearTimeout(thumbT);thumbT=setTimeout(thumbs,180)}
 function thumbs(){
   if(!sceneReady||!glass)return;
+  {const st=$('frames').closest('.study');if(st&&getComputedStyle(st).display==='none')return} // the study strip is hidden on this page: tracing its six frames (and the full redraw after) would be work nobody sees
   sizeCanvas();const tw=Math.min(320,cv.width),th=Math.round(tw/1.6),vr=closeRect();
   [...$('frames').children].forEach((b,i)=>{
     const p=poseAt(i),c=b.querySelector('canvas');c.width=tw;c.height=th;
@@ -3446,7 +3453,7 @@ function ghGem(){
   try{for(let f=0;f<F;f++){const t=f/(F-1),e=t*t*(3-2*t);g.thick=.8+e*23;g.cham=Math.max(.3,Math.min(8.5,g.thick*.42));
     const G=buildGlass(sq,0);if(!G)continue;G.panel=-99;G.pg=sq;G.oh=0;G.rest=[0,0];G.pose={tx:.02*e,ty:-.03*e,lift:e*2.5,vx:0,vy:0,vl:0};
     glasses=COL?[saved[0],G,saved[2]]:[saved[0],saved[1],G];uploadGlass();dOnly=COL?1:2;draw(null,vr,tw,tw);dOnly=null;sx.drawImage(cv,0,cv.height-tw,tw,tw,f*tw,0,tw,tw)}
-  }finally{g.thick=th0;g.cham=ch0;glasses=saved;noEtch=false;uploadGlass();[proj,view,viewAnim]=keep;mend(tw,tw)}
+  }finally{g.thick=th0;g.cham=ch0;glasses=saved;uploadGlass();noEtch=false;[proj,view,viewAnim]=keep;mend(tw,tw)}
   // cut the stone out of the paper it was drawn on. Green (the stone) is kept and un-mixed from the paper, grey darker than the paper becomes a soft dark shadow,
   // grey lighter than it becomes a white glint, and the paper's own grain (a few levels either way) is dropped, so no faint box or light halo is left around the stone on any background.
   // Every row of the stone is filled solid from its first green pixel to its last, so bevel highlights inside it never turn into holes.
