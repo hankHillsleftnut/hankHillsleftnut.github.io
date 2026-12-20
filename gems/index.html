@@ -3063,7 +3063,7 @@ void main(){vec3 c;
       for(const[s,rr]of[[s0,r0],[s1,r1]])for(let j=0;j<=SEG;j++){const t=j/SEG*Math.PI*2;v.push(Math.cos(t),Math.sin(t),s*MM,rr*MM,nr,ns,m)}
       for(let j=0;j<SEG;j++){const a=b+j,c=a+SEG+1;ix.push(a,c,a+1,a+1,c,c+1)}}
     return{v,ix,n:v.length/7}})();
-  // the wire: a chain of points that keeps its length, swings under its own weight and inertia, and is pushed out of the body. Its far end is held above the top of the screen
+  // the wire: a chain of points that keeps its length, swings under its own weight and inertia, and is pushed out of the body. Its far end is held off the right edge of the screen, about level with the top of the iPod
   const RN=48;let rope=null,rLen=0,pu=0,pT=0,pOff=0,unT=0,plA=1,PW=null,pb=null,pi=null,wb=null,wi=null;
   const rot=(x,y,z,c)=>[x*c[0]+y*c[3]+z*c[6],x*c[1]+y*c[4]+z*c[7],x*c[2]+y*c[5]+z*c[8]];
   const unrot=(q,c)=>[q[0]*c[0]+q[1]*c[1]+q[2]*c[2],q[0]*c[3]+q[1]*c[4]+q[2]*c[5],q[0]*c[6]+q[1]*c[7]+q[2]*c[8]];
