@@ -743,6 +743,9 @@ body:not(.ilab) .ipod .ipod-floor::before,body:not(.ilab) .ipod .ipod-floor::aft
 /* Dec 20 2026, Shaurya: the shadow should "smoothly transition between iPod on a tabletop to iPod floating in space that I am playing around with". Three copies of the shadow, each softer than the last,
    cross-fade by how high the iPod is off the page (i0 lying on it, i1 just lifted, i2 floating); the whole shadow also slides away from the light (top left) and fades a little as the iPod rises.
    The iPod now leans to the right, so the offsets are turned to keep the shadow falling down and to the right on the page */
+/* Dec 20 2026, Shaurya: "the shadow glitches when I am holding the iPod down". Pressing shrinks the body a little, but the shadow kept its size, so the crisp shadow's filled shape showed round the
+   body as a hard dark rim. The shadow now shrinks with the body (same amount, same timing), and it does not start to slide out from under the body until the iPod is well off the page */
+body:not(.ilab) .ipod .ipod-floor{transition:scale .3s cubic-bezier(.2,0,0,1)}body:not(.ilab) .ipod.hold .ipod-floor{scale:.955;transition-duration:.42s}
 .ipod-floor i{display:none}
 body:not(.ilab) .ipod .ipod-floor i{display:block;position:absolute;border-radius:inherit;will-change:opacity}
 body:not(.ilab) .ipod .ipod-floor .i0{inset:0;background:rgba(40,31,22,.36);box-shadow:1.2px 1.3px 1.6px rgba(40,31,22,.3),4.3px 4.5px 6px rgba(40,31,22,.2),11px 11.5px 18px rgba(40,31,22,.15),23.5px 24.5px 42px rgba(40,31,22,.11),44.5px 46.5px 88px rgba(40,31,22,.07)}
@@ -2811,9 +2814,9 @@ void main(){vec3 c;
   const lift=()=>LAB?0:(1-fp)*(44*Math.min(1,Math.hypot(Math.sin(ry*D),Math.sin(rx*D)))+gz);
   const fls=[...floor.children],c01=v=>Math.max(0,Math.min(1,v));
   const sty=(e,k,v)=>{if(e['_'+k]!==v){e['_'+k]=v;e.style[k]=v}}; // a style is written only when it changes, so a still frame costs no style work
-  const put=()=>{const l=lift(),o0=c01(1-l/16),o2=c01((l-12)/26),c=Math.max(.14+.3*(1-o0),Math.abs(Math.cos(ry*D))),cy=Math.max(.5,Math.abs(Math.cos(rx*D))),g=1+l*.002;
+  const put=()=>{const l=lift(),sl=Math.max(0,l-7)*1.2,o0=c01(1-l/16),o2=c01((l-12)/26),c=Math.max(.14+.3*(1-o0),Math.abs(Math.cos(ry*D))),cy=Math.max(.5,Math.abs(Math.cos(rx*D))),g=1+l*.002;
     sty(body,'transform',`translateZ(${l.toFixed(2)}px) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`);
-    if(!LAB){sty(floor,'transform',`translate(${(l*.36).toFixed(2)}px,${(l*.38).toFixed(2)}px) scale(${(c*g).toFixed(4)},${(cy*g).toFixed(4)})`);sty(floor,'opacity',((1-fp)*(1-l*.0045)).toFixed(3));
+    if(!LAB){sty(floor,'transform',`translate(${(sl*.36).toFixed(2)}px,${(sl*.38).toFixed(2)}px) scale(${(c*g).toFixed(4)},${(cy*g).toFixed(4)})`);sty(floor,'opacity',((1-fp)*(1-l*.0045)).toFixed(3));
       sty(fls[0],'opacity',o0.toFixed(3));sty(fls[1],'opacity',c01(1-o0-o2).toFixed(3));sty(fls[2],'opacity',o2.toFixed(3))}
     draw()};
   // full screen: the body grows taller by e (the side walls lengthen; corners, ports, screen and wheel keep their size)
