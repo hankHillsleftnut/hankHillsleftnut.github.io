@@ -176,8 +176,8 @@ body.colp #look span{font-size:10.5px;mix-blend-mode:normal}
    States, set by colFill: .up = under the mouse or pen, .gem = pinned by a click or tap, .hush = just unpinned while still under the pointer (drops until the pointer leaves).
    The emerald strip (--ghgem, 32 frames from ghGem) is placed so frame 0 covers the square exactly: the flat square thickens into the stone instead of being swapped for a bigger one. */
 #c-gh{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:266px;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#c-gh i{--c:#0f9a3c;display:block;aspect-ratio:1;position:relative;cursor:pointer;outline:0;z-index:0;transition:z-index 0s .3s}
-#c-gh i[data-l="0"]{--c:rgba(29,26,24,.07)}#c-gh i[data-l="1"]{--c:rgba(18,170,64,.4)}#c-gh i[data-l="2"]{--c:rgba(18,170,64,.64)}#c-gh i[data-l="3"]{--c:rgba(16,160,60,.86)}
+#c-gh i{--c:#216e39;display:block;aspect-ratio:1;position:relative;cursor:pointer;outline:0;z-index:0;transition:z-index 0s .3s}
+#c-gh i[data-l="0"]{--c:rgba(29,26,24,.07)}#c-gh i[data-l="1"]{--c:#9be9a8}#c-gh i[data-l="2"]{--c:#40c463}#c-gh i[data-l="3"]{--c:#30a14e}
 html.dark #c-gh i[data-l="0"]{--c:rgba(255,255,255,.08)}
 #c-gh i.gem{z-index:2;transition:none}#c-gh i.up,#c-gh i:focus-visible{z-index:3;transition:none}
 #c-gh b{position:absolute;inset:0;display:block;z-index:0;pointer-events:none;transition:transform .24s cubic-bezier(.3,0,.2,1)}
@@ -4004,11 +4004,12 @@ function ghGem(){
   const sq=[[cx0-hs,cy0-hs],[cx0+hs,cy0-hs],[cx0+hs,cy0+hs],[cx0-hs,cy0+hs]],span=2*hs+30,vr=[cx0-span/2,cy0-span/2+3,span,span];
   const strip=document.createElement('canvas');strip.width=tw*F;strip.height=tw;const sx=strip.getContext('2d');
   // the small stone has a short light path, so at the page's own depth it reads as pale mint: the strip is cut with the emerald's colour run deeper
-  const EM=GEMS[2],ek0=EM.k;EM.k=1.5;noEtch=true;
+  const EM=GEMS[2],ek0=EM.k,ea0=EM.a,ec0=EM.c;EM.k=1.5;EM.a=[.2,.012,.032];EM.c=[.02,.75,.42]; // blue let through a little more: emerald, not lime
+  noEtch=true;
   try{for(let f=0;f<F;f++){const t=f/(F-1),e=t*t*(3-2*t);g.thick=.8+e*23;g.cham=Math.max(.3,Math.min(8.5,g.thick*.42));EM.k=1.5*Math.pow(Math.min(6,23.8/g.thick),.6); // thin frames get a deeper colour per unit of path, so the sliver is already as green as the square it takes over from
     const G=buildGlass(sq,0);if(!G)continue;G.panel=-99;G.pg=sq;G.oh=0;G.rest=[0,0];G.pose={tx:.02*e,ty:-.03*e,lift:e*2.5,vx:0,vy:0,vl:0};
     glasses=COL?[saved[0],G,saved[2]]:[saved[0],saved[1],G];uploadGlass();dOnly=COL?1:2;draw(null,vr,tw,tw);dOnly=null;sx.drawImage(cv,0,cv.height-tw,tw,tw,f*tw,0,tw,tw)}
-  }finally{EM.k=ek0;g.thick=th0;g.cham=ch0;glasses=saved;uploadGlass();noEtch=false;[proj,view,viewAnim]=keep;mend(tw,tw)}
+  }finally{EM.k=ek0;EM.a=ea0;EM.c=ec0;g.thick=th0;g.cham=ch0;glasses=saved;uploadGlass();noEtch=false;[proj,view,viewAnim]=keep;mend(tw,tw)}
   // cut the stone out of the paper it was drawn on. Green (the stone) is kept and un-mixed from the paper, grey darker than the paper becomes a soft dark shadow,
   // grey lighter than it becomes a white glint, and the paper's own grain (a few levels either way) is dropped, so no faint box or light halo is left around the stone on any background.
   // Every row of the stone is filled solid from its first green pixel to its last, so bevel highlights inside it never turn into holes.
@@ -4023,7 +4024,7 @@ function ghGem(){
         let al=ss(10,45,ch);if(row&&x>=x0&&x<=x1)al=1;
         const sh=Math.min(.5,Math.max(0,(-dl-4)/lb*2.2)),hi=Math.min(.9,Math.max(0,(dl-4)/Math.max(24,255-lb)*1.4));
         if(al>=sh&&al>=hi&&al>0){for(let k=0;k<3;k++)o[i+k]=al>=1?a[i+k]:(a[i+k]-(1-al)*bg[k])/al;o[i+3]=al*255;
-          const m=lum(o[i],o[i+1],o[i+2]);o[i]=m+(o[i]-m)*1.45-6;o[i+1]=m+(o[i+1]-m)*1.45;o[i+2]=m+(o[i+2]-m)*1.45+4} // richer, a touch cooler: emerald, not lime
+          const m=lum(o[i],o[i+1],o[i+2]);o[i]=m+(o[i]-m)*1.3;o[i+1]=m+(o[i+1]-m)*1.3;o[i+2]=m+(o[i+2]-m)*1.3} // richer colour
         else if(sh>=hi){o[i]=10;o[i+1]=26;o[i+2]=16;o[i+3]=sh*255}
         else{o[i]=o[i+1]=o[i+2]=255;o[i+3]=hi*255}}
     }
