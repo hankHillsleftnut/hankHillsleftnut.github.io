@@ -1826,7 +1826,7 @@ uniform vec2 uRes,uPage;uniform vec4 uView;
 uniform vec3 uCam,uLight;
 const int MAXG=12;
 uniform highp sampler2D uPl;           // one row of planes per glass piece, n.x <= d
-uniform sampler2D uPaper;uniform int uOnly;uniform float uPlain,uPaperV;uniform int uSS,uNW,uSkip;uniform float uCut,uEtOn; // samples per pixel and wavelengths per sample: fewer while a piece moves // project view: bare paper, and only one piece drawn
+uniform sampler2D uPaper;uniform int uOnly;uniform float uPlain,uPaperV;uniform int uSS,uNW,uSkip;uniform float uCut,uEtOn;uniform int uMov; // samples per pixel and wavelengths per sample: fewer while a piece moves // project view: bare paper, and only one piece drawn
 uniform vec4 uEp,uEq,uEr; // how the mark is cut: uEp = ramp start, ramp gain, wall slope, profile; uEq = inner shadow, dark wall, lit wall, floor shade; uEr = floor frost, floor veil, sign (1 cut in, -1 raised), unused
 float edp(float b){int m=int(uEp.w+.5);
   if(m==1)return smoothstep(.08,.92,b);                           // cove: a rounded scoop
@@ -1998,7 +1998,7 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
     float F=F0+(1.-F0)*pow(1.-max(-dot(d,nn),0.),5.);
     vec3 tr;
     if(fq<.02&&uDisp>1e-4){ // a polished face: the same spectrum as the cut edges, so the pavilion facets under it throw rainbows
-      float u0=fract(ign(px)+.5*hash(px*.37)+gS*.61803);vec3 acc=vec3(0.),ws=vec3(1e-4);
+      float u0=fract(uSS<4?.5+(ign(px)-.5)*.4+gS*.5:ign(px)+.5*hash(px*.37)+gS*.61803);vec3 acc=vec3(0.),ws=vec3(1e-4);
       for(int k=0;k<5;k++){if(k>=uNW)break;float l=(float(k)+u0)/float(uNW);
         vec3 w=vec3(exp(-pow((l-.12)/.2,2.))+.25*exp(-pow((l-1.)/.12,2.)),exp(-pow((l-.47)/.19,2.)),exp(-pow((l-.8)/.19,2.)));
         acc+=clearPath(p,d,nn,uIor+uDisp*2.2*l)*w;ws+=w;}
@@ -2034,7 +2034,7 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
       // a prism's spectrum: five wavelengths per sample, red bent least and violet most, weighted so that they add up to white.
       // Flat areas stay neutral and every edge seen through the glass opens into a rainbow.
       // The wavelengths are jittered per sample, so the bands blend into a continuous spectrum instead of five steps
-      float u0=fract(ign(px)+.5*hash(px*.37)+gS*.61803);vec3 acc=vec3(0.),ws=vec3(1e-4);
+      float u0=fract(uSS<4?.5+(ign(px)-.5)*.4+gS*.5:ign(px)+.5*hash(px*.37)+gS*.61803);vec3 acc=vec3(0.),ws=vec3(1e-4);
       for(int k=0;k<5;k++){if(k>=uNW)break;float l=(float(k)+u0)/float(uNW);
         vec3 w=vec3(exp(-pow((l-.12)/.2,2.))+.25*exp(-pow((l-1.)/.12,2.)),exp(-pow((l-.47)/.19,2.)),exp(-pow((l-.8)/.19,2.)));
         acc+=clearPath(p,d,n,uIor+uDisp*2.2*l)*w;ws+=w;}
@@ -2071,7 +2071,24 @@ float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
   else{c=tmL(tex(P,uLod0)*lightAt(P,1.));acc+=c;}
   return dot(c,vec3(.3,.55,.15));
 }
+// while pieces move, uMov is the set of moving ones, and a pixel none of them can change is left exactly as it was drawn at rest:
+// not under a moving piece, not near its edge, and not in its shadow or the light it throws on the paper
+bool still(){
+  vec2 P=uView.xy+vec2(gl_FragCoord.x/uRes.x,1.-gl_FragCoord.y/uRes.y)*uView.zw;
+  vec3 cam=vec3(uCam.x,P.y,uCam.z),dw=normalize(vec3(P,0.)-cam);
+  for(int g=0;g<uNG;g++){if(((uMov>>g)&1)==0)continue;
+    vec3 piv=uPiv[g];mat3 R=uRs[g];float ch=uBnd[g].w;int ns=(uNPs[g]-2)/3;
+    vec2 qv=((cam+dw*((piv.z-cam.z)/dw.z)-piv)*R).xy;                 // where the eye's ray crosses the piece's own height
+    vec3 o3=(vec3(P,0.)-piv)*R,d3=uLight*R;float t=-o3.z/d3.z;vec2 ql=o3.xy+t*d3.xy; // where the lamp's ray to this bit of paper crosses it
+    float sv=-1e9,sl=-1e9;
+    for(int i=0;i<ns;i++){vec4 pl4=texelFetch(uPl,ivec2(2+3*i,g),0);sv=max(sv,dot(pl4.xy,qv)-pl4.w);sl=max(sl,dot(pl4.xy,ql)-pl4.w);}
+    if(sv<6.+1.2*piv.z)return false;
+    if(t>0.&&sl<3.*(.8+.2*t)+1.4*ch+26.)return false;                 // 26: a neighbour refracts paper from a little to the side
+  }
+  return true;
+}
 void main(){
+  if(uMov!=0&&still())discard;
   // the carved mark is read at a set level of its texture, never the one the GPU would guess: inside these loops and branches
   // that guess is undefined, and it used to pick blurry levels at random, which showed as speckle and stepped curves in the marks
   gEL=max(0.,log2(uPxU*float(textureSize(uEtch,0).x)/uPage.x)-1.);
@@ -2273,7 +2290,7 @@ function initGL(){
   gl.useProgram(pr);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   const loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-  for(const n of['uScene','uPl','uInk','uGrid','uGridG','uRes','uPage','uView','uCam','uLight','uNG','uNPs','uPiv','uRs','uBnd','uIor','uDisp','uFrost','uTpu','uPxU','uLod0','uAbs','uGem','uEtch','uEtOn','uEp','uEq','uEr','uPaper','uOnly','uPlain','uPaperV','uSS','uNW','uSkip','uCut'])U[n]=gl.getUniformLocation(pr,n);
+  for(const n of['uScene','uPl','uInk','uGrid','uGridG','uRes','uPage','uView','uCam','uLight','uNG','uNPs','uPiv','uRs','uBnd','uIor','uDisp','uFrost','uTpu','uPxU','uLod0','uAbs','uGem','uEtch','uEtOn','uEp','uEq','uEr','uPaper','uOnly','uPlain','uPaperV','uSS','uNW','uSkip','uCut','uMov'])U[n]=gl.getUniformLocation(pr,n);
   const nearest=()=>{for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};
   gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
   planeTex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,planeTex);
@@ -2372,7 +2389,7 @@ function draw(fp,vw,w,h,sc,fast){
   gl.uniform1f(U.uIor,g.ior);gl.uniform1f(U.uDisp,g.disp/100*.045*Math.min(1,(g.ior-1)*4));
   gl.uniform1f(U.uFrost,g.frost/100*1.05);gl.uniform1f(U.uTpu,tpu);
   gl.uniform4f(U.uGridG,grid?grid.ox:0,grid?grid.oy:0,grid?grid.pitch:10,g.graph&&grid?1:0);
-  gl.uniform1i(U.uSS,fast?fastSS:4);gl.uniform1f(U.uEtOn,noEtch?0:1);gl.uniform4f(U.uEp,EV.o,EV.g,EV.nk,EV.m);gl.uniform4f(U.uEq,EV.sh,EV.wd,EV.wl,EV.fd);gl.uniform4f(U.uEr,EV.fr,EV.ve,EV.sg,0);gl.uniform1i(U.uNW,fast?3:5);
+  gl.uniform1i(U.uSS,fast?fastSS:4);gl.uniform1i(U.uMov,fast&&proj<0&&dOnly===null?dMov:0);gl.uniform1f(U.uEtOn,noEtch?0:1);gl.uniform4f(U.uEp,EV.o,EV.g,EV.nk,EV.m);gl.uniform4f(U.uEq,EV.sh,EV.wd,EV.wl,EV.fd);gl.uniform4f(U.uEr,EV.fr,EV.ve,EV.sg,0);gl.uniform1i(U.uNW,fast?3:5);
   const only=dOnly!==null?dOnly:proj;gl.uniform1i(U.uOnly,only);gl.uniform1f(U.uPlain,only!==-1?1:0);gl.uniform1i(U.uSkip,dSkip);gl.uniform1f(U.uCut,proj>=0&&dOnly===null?1:0);gl.uniform1f(U.uPaperV,PH/(2*BOTH));
   gl.uniform1f(U.uPxU,pxu);gl.uniform1f(U.uLod0,Math.max(0,Math.log2(pxu*tpu)));
   gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST);
@@ -2997,7 +3014,9 @@ function newLayout(){
 
 /* ---------- frame loop: the page is painted once, then only the pieces that move are repainted ---------- */
 let raf=0,last=0;
-let hz=17,late=0,fastSS=2,moving=false;
+let hz=17,late=0,fastSS=2,moving=false,dMov=0;const gaps=[];
+// the display's frame time, measured once on empty frames, before any gem work can stretch it
+{let n=0,t0=0;const g=[],f=t=>{if(t0){const d=t-t0;if(d>3&&d<60)g.push(d)}t0=t;if(++n<28)requestAnimationFrame(f);else if(g.length>12){g.sort((a,b)=>a-b);hz=g[g.length>>1]}};setTimeout(()=>requestAnimationFrame(f),900)}
 const FULL=()=>[0,0,PW,PH],VIEW=()=>view||FULL();
 function kick(){if(!raf)raf=requestAnimationFrame(tick)}
 let CAPW=0,ZS=1,softFull=false;
@@ -3020,6 +3039,51 @@ let lvl=0,okRun=0,lastWork=0,band=0,fbo=null,fbr=null,fbw=0,fbh=0,fixPx=null,xfA
 const pend=[]; // page rectangles still to be traced at full quality
 const boxOf=G=>{const b=bbox(G.pg),m=Math.max(G.oh,0)+G.h*2.6+130;return[b.x-m,b.y-m,b.x+b.w+m,b.y+b.h+m]}; // everything a piece can change as it moves: itself, its shadow, its glow
 function pxRect(sc,vw,w,h){return[Math.max(0,Math.floor((sc[0]-vw[0])/vw[2]*w)),Math.max(0,Math.floor((sc[1]-vw[1])/vw[3]*h)),Math.min(w,Math.ceil((sc[2]-vw[0])/vw[2]*w)),Math.min(h,Math.ceil((sc[3]-vw[1])/vw[3]*h))]}
+/* A piece in motion changes only itself, its shadow and its light on the paper. Those pixels are traced into a buffer of their own (the
+   rest are skipped by the shader and keep their finished, at-rest picture) and laid over the canvas through a small edge smoothing
+   filter (FXAA), so the one or two rays a pixel that a moving frame can afford do not show as stair steps. */
+const FX=`#version 300 es
+precision highp float;uniform sampler2D uT;uniform vec2 uTs,uCs;out vec4 o;
+float L(vec4 c){return dot(c.rgb,vec3(.299,.587,.114));}
+void main(){
+  vec2 uv=gl_FragCoord.xy/uCs,px=1./uTs;vec4 m=texture(uT,uv);
+  if(m.a<.004)discard;
+  vec4 nw=texture(uT,uv+vec2(-.5,-.5)*px),ne=texture(uT,uv+vec2(.5,-.5)*px),sw=texture(uT,uv+vec2(-.5,.5)*px),se=texture(uT,uv+vec2(.5,.5)*px);
+  float lnw=L(nw),lne=L(ne),lsw=L(sw),lse=L(se),lm=L(m),lo=min(lm,min(min(lnw,lne),min(lsw,lse))),hi=max(lm,max(max(lnw,lne),max(lsw,lse)));
+  if(hi-lo<max(.03,hi*.1)||min(min(nw.a,ne.a),min(sw.a,se.a))<.99){o=m;return;}   // flat, or at the rim of what was traced: as it is
+  vec2 d=vec2(-((lnw+lne)-(lsw+lse)),(lnw+lsw)-(lne+lse));
+  float rd=max((lnw+lne+lsw+lse)*.03125,.0078125),k=1./(min(abs(d.x),abs(d.y))+rd);
+  d=clamp(d*k,-8.,8.)*px;
+  vec4 a=.5*(texture(uT,uv+d*(1./3.-.5))+texture(uT,uv+d*(2./3.-.5))),b=a*.5+.25*(texture(uT,uv-d*.5)+texture(uT,uv+d*.5));
+  float lb=L(b);o=(lb<lo||lb>hi)?a:b;
+}`;
+let fx=null;
+function fxInit(){
+  const main=gl.getParameter(gl.CURRENT_PROGRAM),sh=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FX));gl.bindAttribLocation(p,gl.getAttribLocation(main,'a'),'a');gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+  const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,tex);
+  for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  gl.activeTexture(gl.TEXTURE0);
+  fx={main,p,tex,fb:gl.createFramebuffer(),w:0,h:0,uT:gl.getUniformLocation(p,'uT'),uTs:gl.getUniformLocation(p,'uTs'),uCs:gl.getUniformLocation(p,'uCs')};
+}
+function drawChanged(r,mask){ // the moving pieces in mask, inside page rectangle r
+  const vw=VIEW(),W=cv.width,H=cv.height,[s,ss]=LAD[lvl];fastSS=ss;
+  const w=Math.max(2,Math.round(W*s)),h=Math.max(2,Math.round(H*s));
+  if(!fx)fxInit();
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fx.fb);
+  if(w!==fx.w||h!==fx.h){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,fx.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.activeTexture(gl.TEXTURE0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,fx.tex,0);fx.w=w;fx.h=h}
+  const pd=3*vw[2]/w,rp=[r[0]-pd,r[1]-pd,r[2]+pd,r[3]+pd],c=pxRect(rp,vw,w,h),q=pxRect(r,vw,W,H);
+  if(c[2]>c[0]&&c[3]>c[1]){gl.enable(gl.SCISSOR_TEST);gl.scissor(c[0],h-c[3],c[2]-c[0],c[3]-c[1]);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}
+  dMov=mask;try{draw(null,vw,w,h,rp,true)}finally{dMov=0}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  if(q[2]>q[0]&&q[3]>q[1]){
+    gl.useProgram(fx.p);gl.viewport(0,0,W,H);gl.uniform1i(fx.uT,7);gl.uniform2f(fx.uTs,w,h);gl.uniform2f(fx.uCs,W,H);
+    gl.enable(gl.SCISSOR_TEST);gl.scissor(q[0],H-q[3],q[2]-q[0],q[3]-q[1]);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.useProgram(fx.main)}
+}
 function drawMoving(sc){
   const vw=VIEW(),W=cv.width,H=cv.height,r=sc||[vw[0],vw[1],vw[0]+vw[2],vw[1]+vw[3]],[s,ss]=LAD[lvl];fastSS=ss;
   if(s>=1){draw(null,vw,W,H,r,true);return}
@@ -3054,8 +3118,14 @@ let flyView=null,flyEnd=null;
 function tick(now){
   raf=0;if(last&&now-last<3){kick();return} // drawn at the display's own rate: 120 a second on a 120Hz screen
   const gap=last?now-last:0;last=now;
-  // the display's frame time is the shortest gap seen. After a pause the first step is one display frame, so nothing jumps
-  if(gap>3&&gap<40)hz=Math.min(hz,gap);
+  // the display's frame time. After a pause the first step is one display frame, so nothing jumps.
+  // One early frame used to set it for good: where frames normally come every 16.7ms (Safari), a single 9ms gap made every later frame
+  // count as late, and the moving picture fell to the lowest step of LAD and stayed there. Now the frame time only changes on steady evidence:
+  // down when most recent gaps are shorter, up when the lowest step still runs at one steady slower rate (a browser cap, not our load)
+  if(gap>3&&gap<60){gaps.push(gap);if(gaps.length>12)gaps.shift();
+    if(gaps.length===12){const so=gaps.slice().sort((a,b)=>a-b),md=so[6],fast=so.filter(x=>x<hz*.8);
+      if(fast.length>=8)hz=fast[fast.length>>1];
+      else if(md>hz*1.3&&lvl===LAD.length-1&&so[1]>md*.88&&so[10]<md*1.12){hz=md;lvl=2;late=0;okRun=0}}}
   const dt=gap>3&&gap<100?Math.min(.034,gap/1000):hz/1000;
   // was the last frame's work on time? Moving work steps down LAD after a few late frames and back up after a long run of on-time ones; refine bands grow and shrink the same way
   if(gap>3&&gap<100){const lt=gap>hz*1.5,ok=gap<=hz*1.2;
@@ -3102,7 +3172,8 @@ function tick(now){
   else{
     // pieces that move this frame share one box where their boxes overlap, so no pixel is traced twice
     const bs=[];for(const G of dirty){const b=box(G),A=q=>(q[2]-q[0])*(q[3]-q[1]);let m=false;for(let i=0;i<bs.length;i++){const o=bs[i],u=[Math.min(o[0],b[0]),Math.min(o[1],b[1]),Math.max(o[2],b[2]),Math.max(o[3],b[3])];if(A(u)<=1.1*(A(o)+A(b))){bs[i]=u;m=true;break}}if(!m)bs.push(b);G.rough=true}
-    for(const b of bs)drawMoving(b);if(bs.length)lastWork=1;
+    let mask=0;for(const G of dirty)mask|=1<<glasses.indexOf(G);
+    for(const b of bs){if(proj<0&&dOnly===null&&mask)drawChanged(b,mask);else drawMoving(b)}if(bs.length)lastWork=1;
     for(const G of glasses)if(G.rough&&!dirty.includes(G)){later(box(G));G.rough=false}
     if(!bs.length&&pend.length){refineStep();lastWork=2}
     if(!pend.length&&xfAfter){xfAfter=false;const xf=$('xf');xf.style.transition='none';xf.style.opacity=0}
