@@ -631,9 +631,9 @@ body.shut #tip i{padding:5px 10px;margin:-5px -2px -5px -4px;border-radius:99px}
 .col .rec p::before{content:"";position:absolute;z-index:-1;left:0;bottom:-9px;width:30px;height:33px;background:inherit;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 33'%3E%3Cpath d='M0 0H30V24H27C24.5 24 22.5 25 20.4 26.4C18.6 27.6 16.8 28.9 15.4 29.7C13.6 30.8 12.2 31.6 11 31.9C9.4 32.3 8.5 31.2 9 30C9.8 28.2 11.6 25.6 11.6 23.4C11.6 21.4 10.2 20 8.4 18.8C4 15.8 0 11 0 2Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 33'%3E%3Cpath d='M0 0H30V24H27C24.5 24 22.5 25 20.4 26.4C18.6 27.6 16.8 28.9 15.4 29.7C13.6 30.8 12.2 31.6 11 31.9C9.4 32.3 8.5 31.2 9 30C9.8 28.2 11.6 25.6 11.6 23.4C11.6 21.4 10.2 20 8.4 18.8C4 15.8 0 11 0 2Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
 .col .rec footer{margin:16px 0 0 16px}
 /* Dec 20: the logo stamp pressed again at the footer's bottom right, signing off the "Made in 2026" line */
-/* Dec 20 PM: stamp raised 12px so it sits beside the "Made in 2026" lines, not below them */
+/* Dec 20 PM: stamp raised 12px so it sits beside the "Made in 2026" lines, not below them; tilt 9deg to 3deg (too tilted) */
 .fo.fi.ff .fmade{padding-right:76px;box-sizing:border-box}
-.fo .fstamp{position:absolute;right:-6px;bottom:-2px;width:64px;height:64px;rotate:9deg;mix-blend-mode:multiply;pointer-events:none}
+.fo .fstamp{position:absolute;right:-6px;bottom:-2px;width:64px;height:64px;rotate:3deg;mix-blend-mode:multiply;pointer-events:none}
 html.dark .fo .fstamp{mix-blend-mode:normal}
 .fo .fmade svg.tub{display:inline-block;width:1.1em;height:1.1em;margin:0 0 0 .25em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .fo.fi::before{background:radial-gradient(52% 70% at 50% 74%,#9dbcf0 0,#9dbcf0b0 38%,#0000 74%),radial-gradient(58% 55% at 12% 84%,#8fb4ee 0,#8fb4ee99 40%,#0000 74%),radial-gradient(66% 58% at 78% 80%,#f1dfbe 0,#f1dfbecc 42%,#0000 76%),radial-gradient(34% 44% at 56% 86%,#f4e6cc 0,#f4e6cc99 40%,#0000 72%),linear-gradient(#0000 30%,#cfdcf4 72%);-webkit-mask-image:radial-gradient(78% 78% at 50% 100%,#000 52%,#0000 100%);mask-image:radial-gradient(78% 78% at 50% 100%,#000 52%,#0000 100%)}
@@ -1496,7 +1496,7 @@ html{overflow-x:hidden}
 /* ---------- text standard + contrast (WCAG AA, 4.5:1 for all text, light and dark) ----------
    Two text tones only: body = full ink, muted = ink at .66 (5.2:1 on the paper, 6.8:1 in dark mode).
    Body text in every section shares one size and line height; labels stay 10px mono in the muted tone. */
-body.colp{--paper:#ebebea}
+/* Dec 20 PM: paper a touch brighter (was #ebebea, "too grey") */ body.colp{--paper:#f0f0ef}
 .col{--mt:.66}
 .col .bio,.col li,.col .rec p,#c-hl{line-height:1.5}
 .col .bio{opacity:1}
@@ -2228,7 +2228,7 @@ let gridPanel=-1,grid=null,namePanel=-1,nTop=0,seedB=1;
 const TOPH=625,BOTH=235;
 // dark after 7 in the evening and before 7 in the morning, by the visitor's own clock; ?theme=dark or ?theme=light overrides
 let DARKv=null;const isDark=()=>{if(DARKv===null){const q=OPT('theme'),h=new Date().getHours();DARKv=COL&&q==='dark';if(DARKv)document.documentElement.classList.add('dark')}return DARKv};
-const base=()=>({...DEF,weight:1.4,bleed:0,insets:0,fro:0,frost:false,plus:true,inkc:COL?(isDark()?'#3a3a3a':'#bcbab6'):'#8d8d8d',...(COL?{tex:0,film:0,paperc:isDark()?'#0f0f0f':'#ededec'}:{})});
+const base=()=>({...DEF,weight:1.4,bleed:0,insets:0,fro:0,frost:false,plus:true,inkc:COL?(isDark()?'#3a3a3a':'#bcbab6'):'#8d8d8d',...(COL?{tex:0,film:0,paperc:isDark()?'#0f0f0f':'#f3f3f2'}:{})});
 // SQ: the panels as a square block in the centre column of a shorter sheet (x, y = its top left, k = scale of the 1000 unit print, H = sheet height)
 const SQ={x:240,y:34,k:.52,H:592};
 // COL: nothing printed left or right of the square; name, graph and the rest are a plain centre column of HTML under the sheet
