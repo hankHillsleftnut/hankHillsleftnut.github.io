@@ -3119,7 +3119,7 @@ void main(){vec3 c;
   // "you should be able to see the wire kind of like jiggle around according to the motion". A real EarPods plug and cable, drawn in this canvas with the body's own camera, so it turns with it.
   // Sizes: the iPod classic is 61.8 mm wide (Apple's spec), drawn 208 wide, so 1 mm = 3.366 units. The jack is a standard 3.5 mm one; the plug is measured from Apple's own product photo of the EarPods plug, scaled so its 3.5 mm sleeve is 3.5 mm (21.4 px a mm):
   // housing 5.1 mm across and 11.8 mm long with square ends, a 3.2 mm strain relief 5.5 mm long, a 2 mm cable, a 13.9 mm metal plug with a pointed tip and three light grey insulating rings. Cylinder on cylinder, no tapers.
-  const PLR=gl?140:0,MM=W/61.8,JX=57.6,JZ=2.25,JR=1.75*MM;
+  const PLR=gl?124:0,MM=W/61.8,JX=57.6,JZ=2.25,JR=1.75*MM;
   // the plug's outline, bottom (tip, inside the jack) to top, as [mm along the plug from the jack's mouth, radius mm, material]. 0 metal, 1 light grey insulating ring, 2 gloss white, 3 matte rubber
   const PROF=[[-13.559,0.0,0],[-13.559,0.513,0],[-12.579,1.493,0],[-9.639,1.26,0],[-9.639,1.283,1],[-9.219,1.61,1],[-9.219,1.61,0],[-8.846,1.61,0],[-8.846,1.587,1],[-8.146,1.587,1],[-8.146,1.75,0],[-5.86,1.75,0],[-5.86,1.727,1],[-5.16,1.727,1],[-5.16,1.75,0],[-2.92,1.75,0],[-2.92,1.727,1],[-2.22,1.727,1],[-2.22,1.75,0],[0.3,1.75,0],[0.3,1.75,2],[0.3,2.45,2],[0.393,2.543,2],[12.059,2.543,2],[12.153,2.45,2],[12.153,1.61,2],[12.153,1.61,3],[17.612,1.61,3],[17.612,1.003,3],[22.605,1.003,3]];
   const CR=1.0*MM,TAIL=22.605*MM,TIP=13.559*MM,SEG=36;
@@ -3130,7 +3130,7 @@ void main(){vec3 c;
       for(let j=0;j<SEG;j++){const a=b+j,c=a+SEG+1;ix.push(a,c,a+1,a+1,c,c+1)}}
     return{v,ix,n:v.length/7}})();
   // the wire: a chain of points along one smooth curve (ropeStep), drawn as a tube
-  const RN=64;let rope=null,pu=0,pT=0,pOff=0,pDir=0,pTl=null,pX=-1,pRm=0,pNd=0,unT=0,plA=1,PW=null,pb=null,pi=null,wb=null,wi=null;
+  const RN=64;let rope=null,pu=0,pT=0,pOff=0,pDir=0,pTl=null,pX=-1,pRm=0,pNd=0,pAn=9,unT=0,plA=1,PW=null,pb=null,pi=null,wb=null,wi=null;
   const rot=(x,y,z,c)=>[x*c[0]+y*c[3]+z*c[6],x*c[1]+y*c[4]+z*c[7],x*c[2]+y*c[5]+z*c[8]];
   const unrot=(q,c)=>[q[0]*c[0]+q[1]*c[1]+q[2]*c[2],q[0]*c[3]+q[1]*c[4]+q[2]*c[5],q[0]*c[6]+q[1]*c[7]+q[2]*c[8]];
   const mat=()=>{const cX=Math.cos(rx*D),sX=Math.sin(rx*D),cY=Math.cos(ry*D),sY=Math.sin(ry*D);return[cY,sX*sY,-cX*sY,0,cX,sX,sY,-sX*cY,cX*cY]};
@@ -3141,26 +3141,26 @@ void main(){vec3 c;
   // Unplugging: held, then it gives and speeds away (one ease-in), and the iPod grows back to the full screen while the plug is still leaving
   const bz=(x1,y1,x2,y2)=>{const f=(a,b,t)=>((1-3*b+3*a)*t+(3*b-6*a))*t*t+3*a*t;return u=>{if(u<=0)return 0;if(u>=1)return 1;let t=u;for(let i=0;i<6;i++){const d=(3*(1-3*x2+3*x1)*t+2*(3*x2-6*x1))*t+3*x1;if(Math.abs(d)<1e-6)break;t-=(f(x1,x2,t)-u)/d;t=t<0?0:t>1?1:t}return f(y1,y2,t)}};
   const E={io:bz(.65,0,.35,1),out:bz(.16,1,.3,1),creep:bz(.45,0,.55,1),push:bz(.55,0,1,.45),pull:u=>u*u*u*u,lin:u=>u};
-  const PT={room:.42,lap:.17,app:.38,res:.07,push:.11,nud:.16,nudA:.6,out:.46,grow:.45,growAt:.78,c1:1.5,c2:1.3}; // seconds, mm; nudA in units (about 1.5 px at desktop zoom)
+  const PT={room:.42,lap:.17,app:.44,res:.1,push:.13,nud:.2,nudA:1.6,lift:-1.1,tilt:9,out:.5,grow:.45,growAt:.78,c1:1.5,c2:1.3}; // Dec 20 5:31 PM "make it a bit more animated": the plug comes in tilted toward its wire and straightens as it lines up, a firmer seat, a lift as it is pulled // seconds, mm; nudA in units (about 1.5 px at desktop zoom)
   const roomOn=()=>fsS<.999||Math.max(0,PLR*zf*fsS-(fsA-H*zf*fsS)/2)>.5; // does this screen need the iPod to shrink for the plug at all
   // a timeline is a list of tracks [what, start s, length s, from, to, ease]; the plug's height above the seat (pX, units), the room (pRm 0..1) and the nudge (pNd, units) are read off it.
   // A new one always starts from where things are now, so music stopping half way in (or starting half way out) turns the motion round without a jump
   const plugPlan=dir=>{const tr=travel(),c1=PT.c1*MM,c2=PT.c2*MM,o=pX<0?tr:Math.min(pX,tr),r=pRm,T=[];
     if(dir){let t=0;
       if(roomOn()&&r<1){const d=Math.max(.12,PT.room*(1-r));T.push(['r',0,d,r,1,E.io]);t=Math.max(0,d-PT.lap)}else if(r<1)T.push(['r',0,0,1,1,E.lin]);
-      if(o>c1){const d=Math.max(.16,PT.app*Math.sqrt((o-c1)/Math.max(1,tr-c1)));T.push(['x',t,d,o,c1,E.out]);t+=d}
+      if(o>c1){const d=Math.max(.16,PT.app*Math.sqrt((o-c1)/Math.max(1,tr-c1)));T.push(['x',t,d,o,c1,E.out]);if(pAn)T.push(['a',t,d*.9,pAn,0,E.io]);t+=d}else if(pAn)T.push(['a',t,.08,pAn,0,E.io])
       const a=Math.min(o,c1);if(a>c2){const d=PT.res*(a-c2)/(c1-c2);T.push(['x',t,d,a,c2,E.creep]);t+=d}
-      const b=Math.min(o,c2);if(b>0){const d=Math.max(.04,PT.push*b/c2);T.push(['x',t,d,b,0,E.push]);t+=d;T.push(['n',t,PT.nud,0,0,null])}
+      const b=Math.min(o,c2);if(b>0){const d=Math.max(.04,PT.push*b/c2);T.push(['x',t,d,b,0,E.push]);t+=d;T.push(['n',t,PT.nud,PT.nudA,0,null])}
       return T}
-    const d=Math.max(.2,PT.out*Math.sqrt(1-o/tr));T.push(['x',0,d,o,tr,E.pull]);
+    const d=Math.max(.2,PT.out*Math.sqrt(1-o/tr));T.push(['x',0,d,o,tr,E.pull]);if(o<PT.c1*MM)T.push(['n',0,PT.nud,PT.lift,0,null]);T.push(['a',d*.3,d*.7,pAn,PT.tilt,E.pull]);
     if(r>0)T.push(['r',o>=tr-1?0:d*PT.growAt,Math.max(.12,PT.grow*r),r,0,E.io]);return T};
-  const nudge=u=>u<=0||u>=1?0:PT.nudA*(u<.25?E.out(u/.25):1-E.io((u-.25)/.75)); // quick small give down the plug's axis, then eases back: no bounce
+  const nudge=(u,A)=>u<=0||u>=1?0:A*(u<.25?E.out(u/.25):1-E.io((u-.25)/.75)); // quick small give down the plug's axis, then eases back: no bounce
   const plugRun=(dt)=>{const T=pTl.T;pTl.t+=dt;const t=pTl.t;let end=0;pNd=0;
-    for(const[k,a,d,f,to,e]of T){end=Math.max(end,a+d);if(k==='n'){pNd=nudge((t-a)/d);continue}if(t<a)continue;const v=d<=0||t>=a+d?to:f+(to-f)*e((t-a)/d);if(k==='x')pX=v;else pRm=v}
+    for(const[k,a,d,f,to,e]of T){end=Math.max(end,a+d);if(k==='n'){pNd+=nudge((t-a)/d,f);continue}if(t<a)continue;const v=d<=0||t>=a+d?to:f+(to-f)*e((t-a)/d);if(k==='x')pX=v;else if(k==='a')pAn=v;else pRm=v}
     if(t>=end){pTl=null;pNd=0}};
   const travel=()=>{const top=(cvU()[1]/2);return Math.max(TIP+40,top-hh+TAIL+60)}; // from seated to clear of the top of the screen
   // where the plug is: its base point (the jack's mouth when seated) and its axis, in the camera's space
-  const plugAt=c=>{const off=pX<0?travel():pX,l=lift(),o=rot(JX,-hh-eNow/2-off,JZ,c),a=rot(0,-1,0,c);o[2]+=l;return{o,a}};
+  const plugAt=c=>{const off=pX<0?travel():pX,l=lift(),q=pAn*D,sn=Math.sin(q),cs=Math.cos(q),o=rot(JX+sn*off,-hh-eNow/2-cs*off,JZ,c),a=rot(sn,-cs,0,c);o[2]+=l;return{o,a,e:rot(cs,sn,0,c)}};
   const inBody=(q,c)=>{const l=lift(),p=unrot([q[0],q[1],q[2]-l],c),h=[hw,hh+eNow/2,T/2],R=Math.min(r,hw),dx=Math.abs(p[0])-(h[0]-R),dy=Math.abs(p[1])-(h[1]-R),dz=Math.abs(p[2])-h[2];
     const ex=Math.max(dx,0),ey=Math.max(dy,0),d2=Math.hypot(ex,ey)-R,d=Math.max(d2,dz),m=CR+1.2;if(d>=m)return null;
     // push straight out through the nearest face of the rounded slab
@@ -3220,7 +3220,7 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
   // plug on screen: only in zoom mode, faded in over the last of the zoom so its wire never shows a cut end while the canvas is still small
   const plugOn=()=>fs&&pu>0&&gl&&!root.classList.contains('nogl');
   const drawPlug=(half)=>{if(!plugOn())return;if(!PW||PW.gl!==gl)PW=pwInit();if(!PW)return;const c=mat(),P=plugAt(c),L=lathe,v=new Float32Array(L.n*7+(RN-1)*8*15*7+15*7),ix=[];let k=0;
-    const ax=P.a,e1=rot(1,0,0,c),e2=rot(0,0,1,c);
+    const ax=P.a,e1=P.e,e2=rot(0,0,1,c);
     for(let i=0;i<L.n;i++){const cs=L.v[i*7],sn=L.v[i*7+1],s=L.v[i*7+2],rr=L.v[i*7+3],nr=L.v[i*7+4],ns=L.v[i*7+5],m=L.v[i*7+6];
       const rd=[e1[0]*cs+e2[0]*sn,e1[1]*cs+e2[1]*sn,e1[2]*cs+e2[2]*sn];
       v[k++]=P.o[0]+ax[0]*s+rd[0]*rr;v[k++]=P.o[1]+ax[1]*s+rd[1]*rr;v[k++]=P.o[2]+ax[2]*s+rd[2]*rr;v[k++]=rd[0]*nr+ax[0]*ns;v[k++]=rd[1]*nr+ax[1]*ns;v[k++]=rd[2]*nr+ax[2]*ns;v[k++]=m}
@@ -3238,8 +3238,8 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
   const playing=()=>want;
   const plugAim=()=>{clearTimeout(unT);if(playing()){pT=1;wake()}else unT=setTimeout(()=>{if(!playing()){pT=0;wake()}},400)};
   for(const ev of['play','playing','pause','ended','emptied','wantchange'])au.addEventListener(ev,plugAim);
-  const plugStep=dt=>{if(pT!==pDir){pDir=pT;if(reduce||!fsOn){pTl=null;pX=pT?0:-1;pRm=pT;pNd=0;pu=pT}else{if(pT)pu=1;pTl={t:0,T:plugPlan(pT)}}}
-    if(pTl){if(reduce||!fsOn){pTl=null;pX=pT?0:-1;pRm=pT;pNd=0}else plugRun(dt)}if(!pTl&&!pT){pu=0;pX=-1;pRm=0}
+  const plugStep=dt=>{if(pT!==pDir){pDir=pT;if(reduce||!fsOn){pTl=null;pX=pT?0:-1;pRm=pT;pNd=0;pAn=pT?0:PT.tilt;pu=pT}else{if(pT)pu=1;pTl={t:0,T:plugPlan(pT)}}}
+    if(pTl){if(reduce||!fsOn){pTl=null;pX=pT?0:-1;pRm=pT;pNd=0;pAn=pT?0:PT.tilt}else plugRun(dt)}if(!pTl&&!pT){pu=0;pX=-1;pRm=0;pAn=PT.tilt}
     if(!plugOn()){rope=null;return}const c=mat();let t=dt;while(t>1e-6){const h=Math.min(1/240,t);t-=h;ropeStep(h,c)}};
   const plugBusy=()=>{if(!fsOn)return false; // closing: the wire never holds the zoom layer up (it kept the page covered after a zoom out)
     if(pTl)return true;if(!plugOn()||!rope)return false;let m=0;for(let i=2;i<RN-1;i++){const n=rope[i];m=Math.max(m,Math.abs(n.p[0]-n.o[0])+Math.abs(n.p[1]-n.o[1])+Math.abs(n.p[2]-n.o[2]))}return m>.02};
@@ -3266,7 +3266,7 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
     const ck=u.join();if(ck!==cvK){cvK=ck;cv.style.width=u[0]+'px';cv.style.height=u[1]+'px';cv.style.margin=`${-u[1]/2}px 0 0 ${-u[0]/2}px`}
     if(w!==glw||h!==glh){cv.width=glw=w;cv.height=glh=h}};
   let drawn='';  // what the canvas shows now: a frame that would come out the same is not drawn again (an untouched canvas keeps its picture)
-  const draw=()=>{if(!gl)return;size();let pk='';if(plugOn()){pk=pX.toFixed(3)+fp.toFixed(3);if(rope){let a=0;for(const n of rope)a+=n.p[0]*1.3+n.p[1]*.7+n.p[2];pk+=a.toFixed(2)}}const key=[rx,ry,eNow,lift(),gx,gy,glw,glh,fs?eF:0,fe[0],fe[1],fe[2],grain,pk].join();if(key===drawn)return;drawn=key;const cX=Math.cos(rx*D),sX=Math.sin(rx*D),cY=Math.cos(ry*D),sY=Math.sin(ry*D),rb=((ry-180)%360+540)%360-180,cu=cvU(),ch=cu[1];
+  const draw=()=>{if(!gl)return;size();let pk='';if(plugOn()){pk=pX.toFixed(3)+pAn.toFixed(3)+fp.toFixed(3);if(rope){let a=0;for(const n of rope)a+=n.p[0]*1.3+n.p[1]*.7+n.p[2];pk+=a.toFixed(2)}}const key=[rx,ry,eNow,lift(),gx,gy,glw,glh,fs?eF:0,fe[0],fe[1],fe[2],grain,pk].join();if(key===drawn)return;drawn=key;const cX=Math.cos(rx*D),sX=Math.sin(rx*D),cY=Math.cos(ry*D),sY=Math.sin(ry*D),rb=((ry-180)%360+540)%360-180,cu=cvU(),ch=cu[1];
     BP.bind();
     gl.viewport(0,0,glw,glh);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix3fv(U.uR,false,[cY,sX*sY,-cX*sY,0,cX,sX,sY,-sX*cY,cX*cY]);gl.uniform3f(U.uV,-cX*sY,sX,cX*cY);gl.uniform3f(U.uFe,fe[0],fe[1],fe[2]);
