@@ -1663,7 +1663,7 @@ body.colp .col .fo .fmade{margin-top:var(--sp-4)}
 <div class="sheet">
   <div class="stage" id="stage">
     <canvas id="pp" aria-hidden="true"></canvas><canvas id="xf" aria-hidden="true"></canvas>
-    <img id="gfl" src="still-lines.webp" alt="" aria-hidden="true" fetchpriority="high"><img id="gfb" src="still.webp" alt="" aria-hidden="true" decoding="async">
+    <img id="gfl" src="still-lines.webp" alt="" aria-hidden="true" fetchpriority="high"><picture><source media="(prefers-reduced-motion: reduce)" srcset="still.webp"><img id="gfb" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" aria-hidden="true" decoding="async"></picture>
     <canvas id="gl" aria-label="Gems, one for each project. Select a gem to open its case study."></canvas>
     <svg id="ghost" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 2l14 8-6 1.6L8 18z" fill="#fff" stroke="#0d0d0d" stroke-width="1.5" stroke-linejoin="round"/></svg>
     <h1 class="vh" id="nm">Shaurya Narang</h1>
@@ -2510,7 +2510,7 @@ const gl=(c=>{if(!c||SOFTOK)return c;try{const e=c.getExtension('WEBGL_debug_ren
 /* A still picture of the stones at rest (gems/still.webp, the default arrangement) lies under the canvas. It shows when the gems cannot be drawn:
    no WebGL 2, the graphics chip drops the drawing context, or nothing has been drawn 5 s after load. It hides again once the canvas draws. */
 let glLost=false,painted=false;const gfb=$('gfb'),STILL=seed===START.seed&&!LAYB&&g.look==='gem'&&OPT('theme')!=='dark';
-const gfl=$('gfl'),still=on=>{if(gfl)gfl.style.display='none';if(gfb)gfb.style.display=on&&STILL?'block':'none'};if(!STILL){if(gfl)gfl.style.display='none';if(gfb)gfb.style.display='none'}
+const gfl=$('gfl'),still=on=>{if(gfl)gfl.style.display='none';if(gfb){if(on&&STILL&&!/still\.webp/.test(gfb.currentSrc))gfb.src='still.webp';gfb.style.display=on&&STILL?'block':'none'}};if(!STILL){if(gfl)gfl.style.display='none';if(gfb)gfb.style.display='none'}
 if(!gl){still(true);cv.style.opacity=0}else{cv.addEventListener('webglcontextlost',e=>{e.preventDefault();glLost=true;still(true)});setTimeout(()=>{if(!painted)still(true)},5000)}
 let pressI=-1,paperTex=null,proj=-1,view=null,viewAnim=null,dOnly=null,dSkip=-1;
 let U={},sceneTex=null,planeTex=null,gridTex=null,inkTex=null,tpu=2;
@@ -3152,7 +3152,8 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
   const plugBusy=()=>{if(!fsOn)return false; // closing: the wire never holds the zoom layer up (it kept the page covered after a zoom out)
     if(pu!==pT)return true;if(!plugOn()||!rope)return false;let m=0;for(let i=2;i<RN-1;i++){const n=rope[i];m=Math.max(m,Math.abs(n.p[0]-n.o[0])+Math.abs(n.p[1]-n.o[1])+Math.abs(n.p[2]-n.o[2]))}return m>.02};
 
-  miniPlayer({au,root,get tracks(){return tracks},get idx(){return idx},toggle,next,prev,play,render});
+  // the mini player (its ~100 KB of remote layers and the album cover) is built at the first play: a visitor who never plays a song downloads none of it
+  {const mk=()=>{au.removeEventListener('play',mk);miniPlayer({au,root,get tracks(){return tracks},get idx(){return idx},toggle,next,prev,play,render})};au.addEventListener('play',mk)}
   // the shuffle key beside the name: every press starts another song picked at random, with shuffle on, and the iPod's screen shows it
   const shuf=()=>{if(!tracks.length)return;shuffle=true;load(tracks.length>1?idx+1+Math.floor(Math.random()*(tracks.length-1)):0);play();stack=[{id:'main',sel:1},{id:'now',sel:0}];render()};
   {const b=$('shuf');if(b)b.addEventListener('click',()=>{shuf();b.classList.remove('on');void b.offsetWidth;b.classList.add('on')})}
