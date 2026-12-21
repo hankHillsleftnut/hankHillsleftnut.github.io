@@ -3043,7 +3043,7 @@ void main(){vec3 c;
   // off to one side, so a circle drawn with a finger read as no turn. There the middle is worked out from the overlay (never zoomed) and the iPod's own measures instead
   // the iPod's own box on screen [left, top, width, height]; in zoom mode from the overlay and the placeholder, never from the zoomed element
   const rbox=()=>{if(!fs||!ov||!ph){const b=root.getBoundingClientRect();return[b.left,b.top,b.width,b.height]}
-    const b=ph.getBoundingClientRect(),q=Math.max(0,Math.min(1,fp)),k=z0/zf,vw=ov.clientWidth,vh=ov.clientHeight,sc=(k+(1-k)*q)*zf,w=W*sc,h=(H+eNow)*sc;
+    const b=ph.getBoundingClientRect(),q=Math.max(0,Math.min(1,fp)),k=z0/zf,vw=ov.clientWidth,vh=ov.clientHeight,sc=(k+(1-k)*q)*zf*fsc,w=W*sc,h=(H+eNow)*sc;
     return[vw/2+(b.left+b.width/2-vw/2)*(1-q)-w/2,vh/2+fY+(b.top+b.height/2-vh/2)*(1-q)-h/2,w,h]}; // fY: the drop fsPut gives the holder to leave room for the headphone plug (left out before, so a tap under MENU read as play/pause)
   const wmid=()=>{if(!fs||!ov||!ph){const b=wheel.getBoundingClientRect();return[b.left+b.width/2,b.top+b.height/2]}
     const[l,t,w,h]=rbox(),sc=w/W,a=(TILT*(1-Math.max(0,Math.min(1,fp)))+rz)*Math.PI/180,oy=sc*((H+eNow)/2-(W*.12+eNow*.3)-wh/2);
@@ -3058,7 +3058,7 @@ void main(){vec3 c;
   // "you should be able to see the wire kind of like jiggle around according to the motion". A real EarPods plug and cable, drawn in this canvas with the body's own camera, so it turns with it.
   // Sizes: the iPod classic is 61.8 mm wide (Apple's spec), drawn 208 wide, so 1 mm = 3.366 units. The jack is a standard 3.5 mm one; the plug is measured from Apple's own product photo of the EarPods plug, scaled so its 3.5 mm sleeve is 3.5 mm (21.4 px a mm):
   // housing 5.1 mm across and 11.8 mm long with square ends, a 3.2 mm strain relief 5.5 mm long, a 2 mm cable, a 13.9 mm metal plug with a pointed tip and three light grey insulating rings. Cylinder on cylinder, no tapers.
-  const PLR=gl?96:0,MM=W/61.8,JX=57.6,JZ=2.25,JR=1.75*MM;
+  const PLR=gl?140:0,MM=W/61.8,JX=57.6,JZ=2.25,JR=1.75*MM;
   // the plug's outline, bottom (tip, inside the jack) to top, as [mm along the plug from the jack's mouth, radius mm, material]. 0 metal, 1 light grey insulating ring, 2 gloss white, 3 matte rubber
   const PROF=[[-13.559,0.0,0],[-13.559,0.513,0],[-12.579,1.493,0],[-9.639,1.26,0],[-9.639,1.283,1],[-9.219,1.61,1],[-9.219,1.61,0],[-8.846,1.61,0],[-8.846,1.587,1],[-8.146,1.587,1],[-8.146,1.75,0],[-5.86,1.75,0],[-5.86,1.727,1],[-5.16,1.727,1],[-5.16,1.75,0],[-2.92,1.75,0],[-2.92,1.727,1],[-2.22,1.727,1],[-2.22,1.75,0],[0.3,1.75,0],[0.3,1.75,2],[0.3,2.45,2],[0.393,2.543,2],[12.059,2.543,2],[12.153,2.45,2],[12.153,1.61,2],[12.153,1.61,3],[17.612,1.61,3],[17.612,1.003,3],[22.605,1.003,3]];
   const CR=1.0*MM,TAIL=22.605*MM,TIP=13.559*MM,SEG=36;
@@ -3069,7 +3069,7 @@ void main(){vec3 c;
       for(let j=0;j<SEG;j++){const a=b+j,c=a+SEG+1;ix.push(a,c,a+1,a+1,c,c+1)}}
     return{v,ix,n:v.length/7}})();
   // the wire: a chain of points along one smooth curve (ropeStep), drawn as a tube
-  const RN=30;let rope=null,pu=0,pT=0,pOff=0,unT=0,plA=1,PW=null,pb=null,pi=null,wb=null,wi=null;
+  const RN=64;let rope=null,pu=0,pT=0,pOff=0,unT=0,plA=1,PW=null,pb=null,pi=null,wb=null,wi=null;
   const rot=(x,y,z,c)=>[x*c[0]+y*c[3]+z*c[6],x*c[1]+y*c[4]+z*c[7],x*c[2]+y*c[5]+z*c[8]];
   const unrot=(q,c)=>[q[0]*c[0]+q[1]*c[1]+q[2]*c[2],q[0]*c[3]+q[1]*c[4]+q[2]*c[5],q[0]*c[6]+q[1]*c[7]+q[2]*c[8]];
   const mat=()=>{const cX=Math.cos(rx*D),sX=Math.sin(rx*D),cY=Math.cos(ry*D),sY=Math.sin(ry*D);return[cY,sX*sY,-cX*sY,0,cX,sX,sY,-sX*cY,cX*cY]};
@@ -3086,18 +3086,27 @@ void main(){vec3 c;
   // So nothing is simulated any more. The wire is one smooth curve: it leaves the plug straight along the plug's line, arcs over in a loose dip, and runs off the right edge of the screen
   // (held there about level with the top of the iPod). The part by the plug is fixed to the plug; only the far bend eases after a pose change, exponentially, so it trails a little and
   // comes to rest. It can never wobble, overshoot or shake, and it stands perfectly still whenever the iPod does
-  const EXIT=40,SAG=190,anchor=()=>{const u=cvU();return[u[0]/2*1.15,-hh-60,-60]};let bend=null;
+  const ARC=60,DN=.15,SAG=70,anchor=()=>{const u=cvU();return[u[0]/2*1.15,-hh-60,-60]};let bend=null;
+  // Dec 20 2026, Shaurya (close-up of the turn above the strain relief): "This bend is still unnatural ... It should feel a little smoother". One cubic could only turn there in a
+  // tight corner (about 1 mm across). Now it is two pieces joined smoothly: a wide quarter turn out of the plug (about 18 mm across, like a cable bending under its own weight),
+  // then a long gentle run with a soft dip to the edge of the screen
   const cub=(a,b,c,d,f)=>{const g=1-f,k0=g*g*g,k1=3*g*g*f,k2=3*g*f*f,k3=f*f*f;return[0,1,2].map(j=>a[j]*k0+b[j]*k1+c[j]*k2+d[j]*k3)};
-  const ropeStep=(dt,c)=>{const P=plugAt(c),t=[P.o[0]+P.a[0]*TAIL,P.o[1]+P.a[1]*TAIL,P.o[2]+P.a[2]*TAIL],A=anchor(),c1=[t[0]+P.a[0]*EXIT,t[1]+P.a[1]*EXIT,t[2]+P.a[2]*EXIT];
-    const want=[A[0]-(A[0]-t[0])*.45,A[1]+SAG,A[2]];
+  const ropeStep=(dt,c)=>{const P=plugAt(c),ax=P.a,t=[P.o[0]+ax[0]*TAIL,P.o[1]+ax[1]*TAIL,P.o[2]+ax[2]*TAIL],A=anchor();
+    // which way the wire turns: toward the far end, square to the plug's line
+    let v=[A[0]-t[0],A[1]-t[1],A[2]-t[2]];const da=v[0]*ax[0]+v[1]*ax[1]+v[2]*ax[2];v=[v[0]-ax[0]*da,v[1]-ax[1]*da,v[2]-ax[2]*da];let l=Math.hypot(...v);v=l>1e-3?v.map(x=>x/l):[1,0,0];
+    const ap=[0,1,2].map(j=>t[j]+ax[j]*ARC+v[j]*ARC);let tg=[0,1,2].map(j=>v[j]-ax[j]*DN);l=Math.hypot(...tg);tg=tg.map(x=>x/l);
+    const h=ARC*.552,a1=[0,1,2].map(j=>t[j]+ax[j]*h),a2=[0,1,2].map(j=>ap[j]-tg[j]*h),L=Math.hypot(A[0]-ap[0],A[1]-ap[1],A[2]-ap[2]),b1=[0,1,2].map(j=>ap[j]+tg[j]*L*.4);
+    const want=[A[0]-L*.4,A[1]+SAG,A[2]];
     if(!bend||!rope)bend=want.slice();else{const k=1-Math.exp(-dt*3.5);for(let d=0;d<3;d++)bend[d]+=(want[d]-bend[d])*k}
     if(!rope)rope=Array.from({length:RN},()=>({p:[0,0,0],o:[0,0,0]}));
-    for(let i=0;i<RN;i++){const n=rope[i];n.o=n.p;let q=cub(t,c1,bend,A,i/(RN-1));if(i>1&&i<RN-1){const w=inBody(q,c);if(w)q=w}n.p=q}};
+    // the points are spaced evenly along the whole length, so the drawn curve has no corner where the two pieces meet
+    const D=[];for(let i=0;i<=40;i++)D.push(cub(t,a1,a2,ap,i/40));for(let i=1;i<=120;i++)D.push(cub(ap,b1,bend,A,i/120));
+    const cl=[0];for(let i=1;i<D.length;i++)cl.push(cl[i-1]+Math.hypot(D[i][0]-D[i-1][0],D[i][1]-D[i-1][1],D[i][2]-D[i-1][2]));
+    let j=0;for(let i=0;i<RN;i++){const n=rope[i];n.o=n.p;const want=cl[cl.length-1]*i/(RN-1);while(j<D.length-2&&cl[j+1]<want)j++;
+      const f=Math.max(0,Math.min(1,(want-cl[j])/((cl[j+1]-cl[j])||1)));let q=[0,1,2].map(d=>D[j][d]+(D[j+1][d]-D[j][d])*f);if(i>1&&i<RN-1){const w=inBody(q,c);if(w)q=w}n.p=q}};
   // the wire as a smooth tube: a Catmull-Rom curve through the chain, rings carried along it without twisting
   const tube=()=>{const pts=[],S=8,n=rope.length;
-    // drawn through a smoothed copy of the chain (the ends and the stiff run out of the plug kept as they are), so a small kink in the simulation never shows as a crinkle
-    let sm=rope.map(r=>r.p.slice());for(let it=0;it<4;it++){const o=sm.map(q=>q.slice());for(let i=3;i<n-1;i++)for(let d=0;d<3;d++)sm[i][d]=o[i][d]*.5+(o[i-1][d]+o[i+1][d])*.25}
-    const P=i=>sm[Math.max(0,Math.min(n-1,i))];
+    const sm=rope.map(r=>r.p);const P=i=>sm[Math.max(0,Math.min(n-1,i))];
     for(let i=0;i<n-1;i++)for(let k=0;k<S;k++){const t=k/S,t2=t*t,t3=t2*t,a=P(i-1),b=P(i),c=P(i+1),d=P(i+2);pts.push([0,1,2].map(j=>.5*(2*b[j]+(-a[j]+c[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t2+(-a[j]+3*b[j]-3*c[j]+d[j])*t3)))}
     pts.push(P(n-1).slice());const v=[],ix=[],RS=14;let nx=null;
     for(let i=0;i<pts.length;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];let tg=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...tg)||1;tg=tg.map(x=>x/l);
@@ -3159,9 +3168,9 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
   // It leans a little under the pointer, can be dragged round by hand, and springs home with no bounce.
   const LAB=!!(window.IPODLAB||/[?&]lab=ipod/.test(location.search)),SCR=!reduce&&!LAB,TILT=LAB?0:7,REST=LAB?[7,19]:[0,0];
   let rx=REST[0],ry=REST[1],vx=0,vy=0,tx=rx,ty=ry,raf=0,drag=null,last=0,soft=0,hov=0,hx=0,hy=0,gx=.34,gy=.22,eNow=0;
-  let fY=0,fsOn=0,fs=0,fp=0,fv=0,ft=0,fq=0,ph=null,ov=null,hold=null,show=null,rz=0,cab=null,pg=0,z0=1,zf=1,eF=0,zp=1;const sec=root.closest('.podsec')||document.body,rez=()=>{const c=getComputedStyle(root);zp=parseFloat(c.getPropertyValue('--pz'))||parseFloat(c.zoom)||1};rez();
+  let fY=0,fsc=1,fsS=1,fsA=0,fsOn=0,fs=0,fp=0,fv=0,ft=0,fq=0,ph=null,ov=null,hold=null,show=null,rz=0,cab=null,pg=0,z0=1,zf=1,eF=0,zp=1;const sec=root.closest('.podsec')||document.body,rez=()=>{const c=getComputedStyle(root);zp=parseFloat(c.getPropertyValue('--pz'))||parseFloat(c.zoom)||1};rez();
   const bez=root.querySelector('.ipod-bezel'),D=Math.PI/180;
-  const cvU=()=>{let w=W+2*M,h=H+(fs?eF:0)+2*M;if(fs&&ov&&pu>0){w=Math.max(w,Math.ceil(ov.clientWidth/zf)+8);h=Math.max(h,Math.ceil(ov.clientHeight/zf)+PLR+8)}return[w,h]};
+  const cvU=()=>{let w=W+2*M,h=H+(fs?eF:0)+2*M;if(fs&&ov&&pu>0){w=Math.max(w,Math.ceil(ov.clientWidth/zf)+8);h=Math.max(h,Math.ceil(ov.clientHeight/zf)+PLR+8);if(fsS<1){w=Math.ceil(w/fsS);h=Math.ceil(h/fsS)}}return[w,h]};
   let cvK='';const size=()=>{const u=cvU(),dpr=Math.min(3,window.devicePixelRatio||1),z=fs?zf:zp,k=Math.min(z*dpr,3000/Math.max(u[0],u[1])),w=Math.round(u[0]*k),h=Math.round(u[1]*k);
     const ck=u.join();if(ck!==cvK){cvK=ck;cv.style.width=u[0]+'px';cv.style.height=u[1]+'px';cv.style.margin=`${-u[1]/2}px 0 0 ${-u[0]/2}px`}
     if(w!==glw||h!==glh){cv.width=glw=w;cv.height=glh=h}};
@@ -3199,12 +3208,15 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
   const turnTo=y=>{ry-=Math.round((ry-y)/360)*360}; // the same pose, counted from the nearest full turn, so it never unwinds more than half a turn
   // A click on the iPod lifts it out of the page to fill the screen (first a double tap, then press and hold, now a plain click); on a phone the body takes the screen's proportions.
   // It is laid out at its full size from the first frame and scaled down to start, so it is sharp the whole way and only transforms change while it moves.
-  const fsDim=()=>{const vw=ov.clientWidth,vh=ov.clientHeight,m=Math.max(10,Math.min(vw,vh)*.03),aw=vw-2*m,ah=vh-2*m,z=Math.min(aw/W,ah/(H+PLR));return{z,e:0}}; // Dec 20 2026, Shaurya: on a tall phone "I'd like for it to stay proportionate to its original size, like the way that it shows up on web": it is never stretched, only scaled to fit
-  const fsPut=()=>{const b=ph.getBoundingClientRect(),q=fp,k=z0/zf,hd=root.parentNode;fY=PLR/2*zf*q;setE(eF*q);sty(ov.firstChild,'opacity',Math.max(0,Math.min(1,q)).toFixed(3));
+  const fsDim=()=>{const vw=ov.clientWidth,vh=ov.clientHeight,m=Math.max(10,Math.min(vw,vh)*.03),aw=vw-2*m,ah=vh-2*m,z=Math.min(aw/W,ah/H);return{z,e:0,s:Math.min(1,ah/((H+PLR)*z)),ah}}; // Dec 20 2026, Shaurya: "when the wire is not connected, the iPod should take up the entire screen, calibrated to the screen"; it shrinks only while the plug is in (fsPut) // Dec 20 2026, Shaurya: on a tall phone "I'd like for it to stay proportionate to its original size, like the way that it shows up on web": it is never stretched, only scaled to fit
+  const fsPut=()=>{const b=ph.getBoundingClientRect(),q=fp,k=z0/zf,hd=root.parentNode;
+    // "the iPod should like shrink down to show that the wire is connected": while the plug comes in the iPod eases to the size that leaves room above it for the plug and the wire's turn
+    // (only as much as the screen lacks; on a phone held upright there is usually room already), and back to the full screen as the plug leaves. It is the same plug-in progress, so they never drift apart
+    {const L=pu<=0?0:pu>=1?1:pu*pu*(3-2*pu),s=fsS,z=zf,need=Math.max(0,PLR*z*s-(fsA-H*z*s)/2);fsc=1-(1-s)*L*q;fY=need*L*q}setE(eF*q);sty(ov.firstChild,'opacity',Math.max(0,Math.min(1,q)).toFixed(3));
     document.body.classList.toggle('podz',!!fsOn&&q>.995);if(cab){sty(cab,'opacity',pg.toFixed(3));sty(cab,'transform',`translateY(${(-(1-pg)*46*zf).toFixed(2)}px)`)}
-    hd.style.transform=`translate(-50%,-50%) translateY(${fY.toFixed(2)}px) translate(${((b.left+b.width/2-ov.clientWidth/2)*(1-q)).toFixed(2)}px,${((b.top+b.height/2-ov.clientHeight/2)*(1-q)).toFixed(2)}px) rotate(${(TILT*(1-q)+rz).toFixed(3)}deg) scale(${(k+(1-k)*q).toFixed(5)})`};
-  const cvH=e=>{cvK='';size()},fsFit=()=>{const d=fsDim();zf=d.z;eF=d.e;root.style.zoom=zf;cvH(eF);if(cab){const up=!gl&&ov.clientHeight>ov.clientWidth*1.15;cab.style.display=up?'':'none';cab.style.width=90*zf+'px';cab.style.height=1100*zf+'px';cab.style.margin=`0 0 ${-4*zf}px ${(57.6-45)*zf}px`}};
-  const fsEnd=()=>{document.body.classList.remove('podz');document.documentElement.classList.remove('podlock');fY=0;cab=null;pg=0;ph.replaceWith(root);ov.remove();sec.classList.remove('fson');ph=ov=null;fs=0;root.classList.remove('fs');root.style.zoom='';eF=0;cvH(0);setE(0);rez();put()};
+    hd.style.transform=`translate(-50%,-50%) translateY(${fY.toFixed(2)}px) translate(${((b.left+b.width/2-ov.clientWidth/2)*(1-q)).toFixed(2)}px,${((b.top+b.height/2-ov.clientHeight/2)*(1-q)).toFixed(2)}px) rotate(${(TILT*(1-q)+rz).toFixed(3)}deg) scale(${((k+(1-k)*q)*fsc).toFixed(5)})`};
+  const cvH=e=>{cvK='';size()},fsFit=()=>{const d=fsDim();zf=d.z;eF=d.e;fsS=d.s;fsA=d.ah;root.style.zoom=zf;cvH(eF);if(cab){const up=!gl&&ov.clientHeight>ov.clientWidth*1.15;cab.style.display=up?'':'none';cab.style.width=90*zf+'px';cab.style.height=1100*zf+'px';cab.style.margin=`0 0 ${-4*zf}px ${(57.6-45)*zf}px`}};
+  const fsEnd=()=>{document.body.classList.remove('podz');document.documentElement.classList.remove('podlock');fY=0;fsc=1;cab=null;pg=0;ph.replaceWith(root);ov.remove();sec.classList.remove('fson');ph=ov=null;fs=0;root.classList.remove('fs');root.style.zoom='';eF=0;cvH(0);setE(0);rez();put()};
   const fsOpen=()=>{if(fsOn)return;fsOn=1;hov=0;drag=null;document.documentElement.classList.add('podlock');
     if(!fs){rez();z0=zp;ph=document.createElement('div');ph.className='ipod-ph';ph.style.cssText=`width:${W*z0}px;height:${H*z0}px`;root.before(ph);
       ov=document.createElement('div');ov.className='ipod-fs';const bk=document.createElement('b'),hd=document.createElement('div');ov.appendChild(bk);ov.appendChild(hd);sec.appendChild(ov);sec.classList.add('fson');hd.appendChild(root);root.classList.add('fs');fs=1;
