@@ -902,7 +902,6 @@ body.ilab .podsec>h2,body.ilab .podsec>ul{display:none}body.ilab .podhold{positi
 .shuf::after{content:"";position:absolute;inset:-10px -4px}.shuf svg{width:13px;height:13px;display:block;flex:none}.shuf:active{transform:translateY(.5px) scale(.97);box-shadow:0 0 0 .5px rgba(0,0,0,.15),0 .5px 1px rgba(0,0,0,.12),inset 0 1px 0 #fff}
 .shuf:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.shuf.on svg{animation:shufk .34s cubic-bezier(.2,0,0,1)}@keyframes shufk{40%{transform:translateX(2.5px)}}
 /* on the narrowest phones the label would push the name onto two lines: keep the chip, icon only */
-@media(max-width:370px){.nmr .shuf{padding:0 7px}.shuf span{display:none}}
 @media(prefers-reduced-motion:reduce){.shuf,.shuf.on svg{transition:none;animation:none}}
 /* faint words in the Music row, with a finger, right beside the iPod: how to open it (Shaurya: "inside the music bar, not below the iPod ... a little like finger touch icon"; then "right next to the iPod ... shouldn't be under the added most recently"). fit() sets how far in from the right it sits, so it ends just short of the iPod's left edge */
 .col ul.musr li{position:relative}
@@ -1688,6 +1687,17 @@ body.colp .col .fo .fmade{margin-top:var(--sp-4)}
 @media(max-width:640px){
   body.colp .col .fo.fi.ff{padding-top:var(--sp-rule)}
 }
+/* ---------- Slim column (Dec 20, Instagram's browser on a wide, short screen). The column is as wide as the gem square, and on a
+   short window that square shrinks to 300px even when the window is wide (859 x ~560 in Instagram on Shaurya's foldable), so the
+   desktop rows no longer fit. The column's own width decides its layout, not the window's: a small script below sets
+   .slim under 440px (name 34px, Work rows as on phones) and .tight at 330px and under (shuffle chip shows its icon only, was the
+   370px window rule). */
+.col.slim #c-name{font-size:34px}
+.col.slim .wk li{grid-template-columns:max-content minmax(0,1fr);column-gap:14px;row-gap:0;align-items:center}
+.col.slim .wk li>em,.col.slim .wk .wkx{display:none}
+.col.slim .wk li b{grid-column:auto;padding-left:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:12.5px}
+.col.slim .wk li>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.col.tight .nmr .shuf{padding:0 7px}.col.tight .shuf span{display:none}
 </style>
 </head>
 <body>
@@ -4583,6 +4593,12 @@ addEventListener('resize',()=>{if(cur)draw(cur)})})()</script>
     tp.style.top=(p.offsetTop+p.offsetHeight-36)+'px';requestAnimationFrame(()=>tp.classList.add('on'));
     setTimeout(grow,1700)},{threshold:.75});
   io.observe(p)})();
+</script>
+<script>
+/* slim column: see the Slim column rule in the style */
+(()=>{const c=document.querySelector('.col');if(!c||!window.ResizeObserver)return;
+  const f=()=>{const w=c.clientWidth;if(!w)return;c.classList.toggle('slim',w<440);c.classList.toggle('tight',w<=330)};
+  f();new ResizeObserver(f).observe(c)})();
 </script>
 </body>
 </html>
