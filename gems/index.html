@@ -4069,9 +4069,12 @@ function fillProject(h){
   [...$('film').children].forEach((b,i)=>b.setAttribute('aria-current',i===h?'true':'false'));
 }
 // background tracing (the hover tags' small gems, the GitHub square's strip) waits for a calm moment: each trace holds the main thread and reads the GPU back,
-// so run during a scroll, a hover or a key press it would drop frames right when the visitor is moving
-let lastInput=-1e9;for(const ev of['scroll','wheel','pointermove','pointerdown','touchstart','keydown'])addEventListener(ev,()=>{lastInput=performance.now()},{passive:true,capture:true});
-const calm=()=>performance.now()-lastInput>900;
+// so run during a scroll, a drag or a key press it would drop frames right when the page is moving. A pointer only gliding over the page doesn't count:
+// a visitor who keeps the mouse moving while reading would otherwise hold the work back for good, and the strip is traced in short slices anyway
+let lastInput=-1e9;{const mark=()=>{lastInput=performance.now()};for(const ev of['scroll','wheel','pointerdown','touchstart','touchmove','keydown'])addEventListener(ev,mark,{passive:true,capture:true});
+  addEventListener('pointermove',e=>{if(e.buttons)mark()},{passive:true,capture:true})}
+const calm=()=>performance.now()-lastInput>600;
+const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:1000}):setTimeout(fn,50);
 // the hover tag's small gems are traced ahead of time, one per idle moment, so a first hover never waits for one
 function warmCuts(i){i=i||0;
   if(!COL||!sceneReady||i>=glasses.length)return;
@@ -4113,18 +4116,26 @@ function filmstrip(){
 // the GitHub squares borrow the real emerald: the third piece photographed alone, used as the picture a square turns into
 function ghGem(){
   // a square emerald is ray traced at ten depths, from a flat sliver to the full stone, into one strip of frames. A GitHub square plays the strip, so it really grows from flat to 3D
-  const el=$('c-gh');if(!el||el.classList.contains('ready'))return;if(!sceneReady||proj>=0||viewAnim||glasses.length<3){setTimeout(ghGem,1500);return}
-  if(!calm()){setTimeout(ghGem,500);return}
-  const F=32,tw=100,keep=[proj,view,viewAnim],saved=glasses,th0=g.thick,ch0=g.cham,cx0=120,cy0=300,hs=33;
+  const el=$('c-gh');if(!el||el.classList.contains('ready')||ghGem.on)return;ghGem.on=true;
+  const F=32,tw=100,cx0=120,cy0=300,hs=33;
   const sq=[[cx0-hs,cy0-hs],[cx0+hs,cy0-hs],[cx0+hs,cy0+hs],[cx0-hs,cy0+hs]],span=2*hs+30,vr=[cx0-span/2,cy0-span/2+3,span,span];
   const strip=document.createElement('canvas');strip.width=tw*F;strip.height=tw;const sx=strip.getContext('2d');
-  // the small stone has a short light path, so at the page's own depth it reads as pale mint: the strip is cut with the emerald's colour run deeper
-  const EM=GEMS[2],ek0=EM.k,ea0=EM.a;EM.k=1.5;EM.a=[.2,.012,.032]; // blue let through a little more: emerald, not lime
-  noEtch=true;
-  try{for(let f=0;f<F;f++){const t=f/(F-1),e=t*t*(3-2*t);g.thick=.8+e*23;g.cham=Math.max(.3,Math.min(8.5,g.thick*.42));EM.k=1.5*Math.pow(Math.min(6,23.8/g.thick),.6); // thin frames get a deeper colour per unit of path, so the sliver is already as green as the square it takes over from
-    const G=buildGlass(sq,0);if(!G)continue;G.panel=-99;G.pg=sq;G.oh=0;G.rest=[0,0];G.pose={tx:.02*e,ty:-.03*e,lift:e*2.5,vx:0,vy:0,vl:0};
-    glasses=COL?[saved[0],G,saved[2]]:[saved[0],saved[1],G];uploadGlass();dOnly=COL?1:2;draw(null,vr,tw,tw);dOnly=null;sx.drawImage(cvRect(0,cv.height-tw,tw,tw),f*tw,0)}
-  }finally{EM.k=ek0;EM.a=ea0;g.thick=th0;g.cham=ch0;glasses=saved;uploadGlass();noEtch=false;[proj,view,viewAnim]=keep;mend(tw,tw)}
+  // traced a few frames at a time (about 8 ms of work, then the page gets its frame back), each slice putting the page's own state back before it returns
+  let f=0;const slice=()=>{
+    if(!sceneReady||proj>=0||viewAnim||glasses.length<3){setTimeout(slice,1500);return}
+    if(!calm()){setTimeout(slice,300);return}
+    const keep=[proj,view,viewAnim],saved=glasses,th0=g.thick,ch0=g.cham,t0=performance.now();
+    // the small stone has a short light path, so at the page's own depth it reads as pale mint: the strip is cut with the emerald's colour run deeper
+    const EM=GEMS[2],ek0=EM.k,ea0=EM.a;EM.k=1.5;EM.a=[.2,.012,.032]; // blue let through a little more: emerald, not lime
+    noEtch=true;
+    try{for(;f<F&&(performance.now()-t0<8||f===0);f++){const t=f/(F-1),e=t*t*(3-2*t);g.thick=.8+e*23;g.cham=Math.max(.3,Math.min(8.5,g.thick*.42));EM.k=1.5*Math.pow(Math.min(6,23.8/g.thick),.6); // thin frames get a deeper colour per unit of path, so the sliver is already as green as the square it takes over from
+      const G=buildGlass(sq,0);if(!G)continue;G.panel=-99;G.pg=sq;G.oh=0;G.rest=[0,0];G.pose={tx:.02*e,ty:-.03*e,lift:e*2.5,vx:0,vy:0,vl:0};
+      glasses=COL?[saved[0],G,saved[2]]:[saved[0],saved[1],G];uploadGlass();dOnly=COL?1:2;draw(null,vr,tw,tw);dOnly=null;sx.drawImage(cvRect(0,cv.height-tw,tw,tw),f*tw,0)}
+    }finally{EM.k=ek0;EM.a=ea0;g.thick=th0;g.cham=ch0;glasses=saved;uploadGlass();noEtch=false;[proj,view,viewAnim]=keep;mend(tw,tw)}
+    if(f<F)idle(slice);else ghCut(el,strip,sx,F,tw)};
+  slice();
+}
+function ghCut(el,strip,sx,F,tw){
   // cut the stone out of the paper it was drawn on. Green (the stone) is kept and un-mixed from the paper, grey darker than the paper becomes a soft dark shadow,
   // grey lighter than it becomes a white glint, and the paper's own grain (a few levels either way) is dropped, so no faint box or light halo is left around the stone on any background.
   // Every row of the stone is filled solid from its first green pixel to its last, so bevel highlights inside it never turn into holes.
