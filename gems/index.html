@@ -3554,7 +3554,7 @@ function later(r){ // queue a page rectangle for full quality; overlapping reque
   for(let i=0;i<pend.length;i++){const o=pend[i],u=[Math.min(o[0],r[0]),Math.min(o[1],r[1]),Math.max(o[2],r[2]),Math.max(o[3],r[3])];if(A(u)<=1.15*(A(o)+A(r))){pend.splice(i,1);later(u);return}}
   pend.push(r);
 }
-let firstPaint=true;
+let firstPaint=true,introFull=false;
 function drawStrips(){const v=VIEW(),W=cv.width,H=cv.height,n=Math.max(1,Math.ceil(W*H/1.5e6));
   for(let i=0;i<n;i++){draw(null,v,W,H,[v[0],v[1]+v[3]*i/n,v[0]+v[2],v[1]+v[3]*(i+1)/n],false);gl.flush()}}
 function refineStep(){ // one band of the oldest request, as tall as this frame can afford
@@ -3596,7 +3596,7 @@ function introArm(){
 }
 function introEnd(){ // finish at once: everything at rest and fully there
   if(!intro)return;glasses.forEach(G=>{const p=G.pose;p.tx=G.rest[0];p.ty=G.rest[1];p.lift=0;p.vx=p.vy=p.vl=0;p.sp=0;G.vis=G.shd=1});
-  needFull=true;introDone(); // one whole frame at full quality, as a visit without the entrance gets: band by band left a slow device with half the stones missing for seconds
+  needFull=true;introFull=true;introDone(); // every stone at once in one quick whole frame (band by band alone left a slow device with half the stones missing for seconds), then full quality band by band: one whole full quality frame here was the longest stall of a visit, right as the entrance ended
 }
 function introDone(){intro=null;while(introQ.length)introQ.shift()();kick()} // also when the entrance ends by itself, so the helpers it held back still run
 function introStep(dt){ // the stones whose look changed this frame
@@ -3677,7 +3677,7 @@ function tick(now){
     // long job for the graphics chip; a slow or busy one can run past the system's time limit, the browser then drops the drawing context and
     // nothing more is drawn. The first picture is now a quick quarter size one, finished at full quality band by band over the next frames;
     // later full redraws go in strips, each sent to the chip on its own
-    if(firstPaint){firstPaint=false;const sv=lvl;lvl=LAD.length-1;drawMoving();lvl=sv;const v=VIEW();later([v[0],v[1],v[0]+v[2],v[1]+v[3]])}
+    if(firstPaint||introFull){const sv=lvl;if(firstPaint)lvl=LAD.length-1;firstPaint=introFull=false;drawMoving();lvl=sv;const v=VIEW();later([v[0],v[1],v[0]+v[2],v[1]+v[3]])}
     else drawStrips();
     lastWork=1;needFull=false;glasses.forEach(G=>G.rough=false);if(xfAfter){xfAfter=false;const xf=$('xf');xf.style.transition='none';xf.style.opacity=0}}
   else{
