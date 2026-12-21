@@ -1606,7 +1606,16 @@ html{overflow-x:hidden}
 /* progressive blur at the bottom (Dec 20 2026, Shaurya): a thin sticky strip, content scrolling into it blurs more the lower it goes; slides away over the last few px of scroll so the footer reads (translate, not opacity: opacity < 1 would cut the backdrop) */
 /* blur radii written out per layer: Safari can drop a prefixed backdrop-filter whose value comes from var(). The strip runs --pb-x past the bottom edge: iOS 26 Safari draws the page under its floating toolbar, below where bottom:0 ends, and that band must blur too */
 #pblur{--pb-h:clamp(36px,6vh,56px);--pb-x:160px;position:fixed;left:0;right:0;bottom:calc(0px - var(--pb-x));height:calc(var(--pb-h) + var(--pb-x) + env(safe-area-inset-bottom,0px));z-index:50;pointer-events:none;transform:translateY(var(--pb-y,0px))}
-#pblur i{position:absolute;inset:0;-webkit-mask-image:var(--m);mask-image:var(--m)}
+#pblur i{position:absolute;inset:0;-webkit-mask-image:var(--m),var(--h,linear-gradient(transparent,transparent));mask-image:var(--m),var(--h,linear-gradient(transparent,transparent));
+  -webkit-mask-size:100% var(--pb-f),100% 100%;mask-size:100% var(--pb-f),100% 100%;-webkit-mask-position:0 100%,0 var(--hy,0px);mask-position:0 100%,0 var(--hy,0px);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  transition:-webkit-mask-position .5s cubic-bezier(.22,1,.36,1),mask-position .5s cubic-bezier(.22,1,.36,1)}
+/* Dec 21 2026, Shaurya: "when the mini player at the bottom right is engaged ... the progressive blur kind of like curves up to meet it. So like there is a progressive blur behind it, and therefore it's still easier to read and interact with."
+   The flat strip keeps its own masks (first mask layer, held to the strip's height at the bottom). The hump is a second mask layer per blur layer, drawn on a canvas by pbHump() below: the strip and a rounded box behind the player are joined with a smooth fillet,
+   and each layer's band is read off the distance below that curved top edge, so the blur grows the same way it does in the strip, only along the curve. The hump slides up with the player and back down when it leaves (mask-position, not opacity, which would cut the backdrop). */
+#pblur{--pb-f:calc(var(--pb-h) + var(--pb-x) + env(safe-area-inset-bottom,0px))}
+#pblur b{position:absolute;left:0;top:0;width:1px;visibility:hidden;pointer-events:none}
+#pblur b.a{height:var(--pb-h)}#pblur b.c{height:var(--pb-f)}
+@media(prefers-reduced-motion:reduce){#pblur i{transition:none}}
 #pblur i:nth-child(1){-webkit-backdrop-filter:blur(.5px);backdrop-filter:blur(.5px);--m:linear-gradient(to bottom,transparent 0px,#000 calc(var(--pb-h)*0.2),#000 calc(var(--pb-h)*0.4),transparent calc(var(--pb-h)*0.6))}
 #pblur i:nth-child(2){-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);--m:linear-gradient(to bottom,transparent calc(var(--pb-h)*0.2),#000 calc(var(--pb-h)*0.4),#000 calc(var(--pb-h)*0.6),transparent calc(var(--pb-h)*0.8))}
 #pblur i:nth-child(3){-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);--m:linear-gradient(to bottom,transparent calc(var(--pb-h)*0.4),#000 calc(var(--pb-h)*0.6),#000 calc(var(--pb-h)*0.8),transparent calc(var(--pb-h)*1.0))}
@@ -2841,14 +2850,19 @@ function miniPlayer(api){
   document.body.appendChild(wl);document.body.appendChild(el);
   const bs=[...el.querySelectorAll('.k')],cvb=el.querySelector('.cvb'),ci=cvb.querySelector('img'),tn=el.querySelector('.tag em'),tb=el.querySelector('.tag b'),ta=el.querySelector('.tag span');
   let shownIdx=-1,started=false,inView=!api.always,to=0,wasPaused=null,gone=false;
+  // Dec 21 2026: the bottom blur curves up behind the player (pbHump, by #pblur). It is told how far in from the right and up from the bottom the visible parts reach: the album frame, the tag, the remote and its left sleeve.
+  // Offsets and rects relative to #mini, so its entrance slide does not count.
+  const hump=()=>{if(!window.pbHump||api.lab)return;if(!el.classList.contains('on'))return pbHump(null);
+    const W=el.offsetWidth,H=el.offsetHeight,e=el.getBoundingClientRect(),fr=el.querySelector('.al .fr').getBoundingClientRect(),tg=el.querySelector('.tag');
+    const left=Math.min(fr.left-e.left,tg.offsetLeft,W*.2),top=Math.min(fr.top-e.top,tg.offsetTop);pbHump({r:W-left,t:H-top})};
   const tag=()=>{el.classList.add('show');clearTimeout(to);to=setTimeout(()=>el.classList.remove('show'),2600)};
   const sync=()=>{const t=api.tracks[api.idx];if((!au.paused||api.always)&&t)started=true;
     const on=started&&!!t&&!inView&&!gone;
-    if(on!==el.classList.contains('on')){el.classList.toggle('on',on);wl.classList.toggle('on',on);el.inert=!on;if(on){shownIdx=-1;tag()}}
+    if(on!==el.classList.contains('on')){el.classList.toggle('on',on);wl.classList.toggle('on',on);el.inert=!on;if(on){shownIdx=-1;tag()}hump()}
     if(!t)return;
     if(shownIdx!==api.idx){const first=shownIdx<0;shownIdx=api.idx;tn.textContent=String(api.idx+1).padStart(2,'0');tb.textContent=t.title;ta.textContent=t.artist;
       if(t.art){ci.src=t.art;ci.style.visibility=''}else{ci.removeAttribute('src');ci.style.visibility='hidden';cvb.style.background=`hsl(${t.hue||0} 55% 55%)`}
-      if(!first&&on)tag()}
+      if(!first&&on)tag();if(on)hump()}
     if(wasPaused!==au.paused){wasPaused=au.paused;bs[1].innerHTML=au.paused?I.play:I.pause;bs[1].setAttribute('aria-label',au.paused?'Play':'Pause')}};
   au.addEventListener('play',()=>{gone=false});   // closed with the X: any new play brings it back
   for(const ev of['play','pause','emptied','loadedmetadata'])au.addEventListener(ev,sync);
@@ -2872,7 +2886,7 @@ function miniPlayer(api){
     const fit=()=>{const w=innerWidth,h=innerHeight,cl=(a,v,b)=>Math.max(a,Math.min(b,v));let mw;
       if(w<=640||h<=500)mw=cl(210,w*.62,250);
       else{const g=col?w-col.getBoundingClientRect().right:w*.3;mw=cl(260,(g-16)/.76,412)}
-      mw=Math.round(mw);wv('--mw',mw+'px');el.classList.toggle('sm',mw<340)};
+      mw=Math.round(mw);wv('--mw',mw+'px');el.classList.toggle('sm',mw<340);if(el.classList.contains('on'))hump()};
     fit();addEventListener('resize',fit);if(col&&window.ResizeObserver)new ResizeObserver(fit).observe(col)}
   sync();return{el,sync};
 }
@@ -4450,8 +4464,29 @@ window.__glass={etch:o=>{Object.assign(EV,o);drawEtch();needFull=true;kick()},ge
   open:h=>openProject(h),close:()=>closeProject(true),snap:()=>{sizeCanvas();draw(null,VIEW(),cv.width,cv.height);needFull=false;return cv.toDataURL('image/jpeg',.9)}};
 }
 </script>
-<div id="pblur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-<script>(()=>{const b=document.getElementById('pblur'),e=document.scrollingElement||document.documentElement;let o=-1;const f=()=>{const t=b.offsetHeight||1,h=t-160,r=e.scrollHeight-scrollY-innerHeight,v=Math.max(0,Math.min(1,r/Math.max(h,1)));const q=Math.round((1-v)*t);if(q!==o){o=q;b.style.setProperty('--pb-y',q+'px')}};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);addEventListener('load',f);f()})()</script>
+<div id="pblur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b class="a"></b><b class="c"></b></div>
+<script>(()=>{const b=document.getElementById('pblur'),e=document.scrollingElement||document.documentElement,za=b.querySelector('b.a'),zc=b.querySelector('b.c'),L=[...b.querySelectorAll('i')];let o=-1;
+const f=()=>{const t=b.offsetHeight||1,h=zc.offsetHeight-160,r=e.scrollHeight-scrollY-innerHeight,v=Math.max(0,Math.min(1,r/Math.max(h,1)));const q=Math.round((1-v)*t);if(q!==o){o=q;b.style.setProperty('--pb-y',q+'px')}};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);addEventListener('load',f);f();
+// the hump behind the mini player. g = {r, t}: how far the player's visible parts reach in from the right edge and up from the bottom edge (px), or null when it is away
+let cur=null,shown=false,tm=0;
+const band=(t,k,ph)=>{const a=.2*k,u=k===3?1+1/ph:a+.6;if(t<=a)return 0;if(t<a+.2)return(t-a)/.2;if(k===4||t<=a+.4)return 1;if(t>=u)return 0;return(u-t)/(u-a-.4)};
+const draw=g=>{const ph=za.offsetHeight||48,ft=zc.offsetHeight,W=b.offsetWidth;
+  // element coordinates: the strip's top edge sits ft above the element's bottom; the viewport's bottom edge sits --pb-x (160) above it
+  const lift=160,top=g.t,H=Math.max(ft,Math.ceil(top+lift+ph*.2));b.style.height=H+'px';
+  const yS=H-ft,yT=H-lift-top,xL=W-g.r-14,rad=Math.min(28,(yS-yT)*.5),rise=Math.max(0,yS-yT),kf=Math.max(28,Math.min(110,rise*.55,W*.12));
+  const s=3,cw=Math.ceil(W/s),chh=Math.ceil(H/s),c=document.createElement('canvas');c.width=cw;c.height=chh;const x=c.getContext('2d');
+  const im=L.map(()=>x.createImageData(cw,chh));
+  for(let j=0;j<chh;j++){const y=(j+.5)*s,d1=y-yS;
+    for(let i=0;i<cw;i++){const X=(i+.5)*s,qx=xL+rad-X,qy=yT+rad-y,mx=Math.max(qx,0),my=Math.max(qy,0),d2=-(Math.hypot(mx,my)+Math.min(Math.max(qx,qy),0)-rad);
+      const hh=Math.max(kf-Math.abs(d1-d2),0)/kf,d=Math.max(d1,d2)+hh*hh*kf/4;if(d<=0||d<=d1+.01)continue;
+      const tu=d/ph,tf=d1/ph,o4=(j*cw+i)*4+3;
+      for(let k=0;k<5;k++){const u=band(tu,k,ph),fl=band(tf,k,ph);if(u>fl&&fl<1)im[k].data[o4]=Math.round(255*(u-fl)/(1-fl))}}}
+  L.forEach((l,k)=>{x.putImageData(im[k],0,0);l.style.setProperty('--h',`url(${c.toDataURL()})`)});return H};
+window.pbHump=g=>{clearTimeout(tm);
+  if(g){const H=draw(g);cur=g;if(!shown){shown=true;b.style.setProperty('--hy',H+'px');void b.offsetWidth;L[0].offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.setProperty('--hy','0px')))}}
+  else if(shown){shown=false;cur=null;b.style.setProperty('--hy',b.offsetHeight+'px');tm=setTimeout(()=>{if(shown)return;b.style.removeProperty('height');b.style.removeProperty('--hy');L.forEach(l=>l.style.removeProperty('--h'));f()},560)}
+  f()};
+addEventListener('resize',()=>{if(cur)draw(cur)})})()</script>
 <script>
 // Dec 20: the quote bubble hugs its longest line, so the balanced lines leave no empty strip on the right.
 // Dec 21: the bubble is one inline SVG drawn behind the text: shadow, .5px ring and fill from the same path, nothing stretched,
