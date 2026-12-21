@@ -1447,6 +1447,11 @@ html[data-map="c"] .col .bu-jm ul li:last-child:nth-child(odd) span{flex:1 1 0;a
 .bu .bu-b::after,.bu .bu-check button::after{content:"";position:absolute;inset:-4px 0}
 .bu .bu-place{position:relative}.bu .bu-place::after{content:"";position:absolute;inset:-10px -4px}
 .bu .bu-send:focus-visible,.bu .bu-place:focus-visible,.bu .bu-replay:focus-visible{outline:2px solid #1d1d1f;outline-offset:2px;border-radius:99px}
+/* ---------- Dec 21 craft round 8: motion, frame by frame (craft.md 9). Filmed at 50 ms steps: tapping a lock screen answer swapped the
+   title in one frame (new words, smaller size, the faces gone) while only the pill below eased in. The title now eases in with the
+   pill, on the same curve and time, so the card changes as one piece. (Class bu-in: the page already styles a class named sw.) ---------- */
+.bu-live strong.bu-in{animation:busw .4s var(--bu-ease)}
+@media(prefers-reduced-motion:reduce){.bu-live strong.bu-in{animation:none}}
 /*BU1*/
 /*BH0*/
 /* ---------- BHMC case study ----------
@@ -4052,7 +4057,7 @@ function buAct(b){const w=b.closest('[data-bu]');if(!w)return;const a=b.dataset.
     if(a==='place'){const i=((+w.dataset.i||0)+1)%BUP.length;w.dataset.i=i;const u=q('.bu-place u');u.textContent=BUP[i];u.classList.remove('sw');void u.offsetWidth;u.classList.add('sw');d.textContent='';w.classList.remove('sent')}
     else{w.classList.add('sent');d.textContent='Delivered'}}// stays delivered; tapping the place starts a new suggestion
   else if(k==='safe'){const on=a==='yes';w.classList.toggle('on',on);q('.bu-b.y').textContent=on?'Enabled':'Enable';q('.bu-b.y').setAttribute('aria-pressed',on)}
-  else if(k==='live')buLive(w,a==='reset'?null:a);
+  else if(k==='live'){buLive(w,a==='reset'?null:a);const st=q('strong');st.classList.remove('bu-in');void st.offsetWidth;st.classList.add('bu-in')}
   else if(k==='chat'){if(a==='replay'){w.classList.remove('play','in');void w.offsetWidth;w.classList.add('play');const c=q('[data-act=checkin]');c.textContent='Check in'}
     else{w.classList.add('in');b.textContent='Checked in'}}
   else if(k==='bench'){if(a==='pick')buPick(w,b);else{const ul=q('.bu-list'),key=a==='near'?'mi':'r';[...ul.children].sort((x,y)=>x.dataset[key]-y.dataset[key]).forEach(l=>ul.appendChild(l));
