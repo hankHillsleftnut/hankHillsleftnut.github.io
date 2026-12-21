@@ -1437,6 +1437,16 @@ html[data-map="c"] .col .bu-jm ul li:last-child:nth-child(odd) span{flex:1 1 0;a
 #p-body:has(.bu-chat)>.bu-fh+.bu-feat{margin-top:12px}
 #p-body:has(.bu-chat)>h4+.bu-feat{margin-top:16px}
 #p-body:has(.bu-chat)>.bu-feat+figure.pay1{margin-top:64px}
+/* ---------- Dec 21 craft round 7: every state holds and every target is big enough (craft.md 10). Answers on the lock screen and a
+   sent suggestion used to undo themselves after 3.2 s, so a visitor who looked away came back to the start; now they stay until
+   tapped again, as the payoff does. Small controls get a 44px touch area without changing how they look. ---------- */
+.bu .bu-send,.bu .bu-replay,.bu .bu-tabs button,.bu .bu-check button,.bu .bu-b{position:relative}
+.bu .bu-send::after{content:"";position:absolute;inset:-7px}
+.bu .bu-replay::after{content:"";position:absolute;inset:-12px -8px}
+.bu .bu-tabs button::after{content:"";position:absolute;inset:-6px 0}
+.bu .bu-b::after,.bu .bu-check button::after{content:"";position:absolute;inset:-4px 0}
+.bu .bu-place{position:relative}.bu .bu-place::after{content:"";position:absolute;inset:-10px -4px}
+.bu .bu-send:focus-visible,.bu .bu-place:focus-visible,.bu .bu-replay:focus-visible{outline:2px solid #1d1d1f;outline-offset:2px;border-radius:99px}
 /*BU1*/
 /*BH0*/
 /* ---------- BHMC case study ----------
@@ -4011,7 +4021,7 @@ const CASES={Bumble:{meta:'Product Designer<br>Consumer',html:n=>`    <h3 style=
 <div class="bu-msg"><span>Hey Jenny, I feel unsafe on this date. Please stand by, and here is my location.</span></div><p class="bu-s">Edit message</p>
 <div class="bu-row"><button type="button" class="bu-b" data-act="no">No, thanks</button><button type="button" class="bu-b y" data-act="yes">Enable</button></div><p class="bu-del" aria-live="polite"></p></div></div><figcaption><b>FIG. 6</b>Choosing a safety contact once a date is agreed. Try Enable.</figcaption></figure>
     <figure class="card" style="--i:5"><div class="lyc bu-st"><div class="bu bu-live bu-way"><div class="bu-top"><div><div class="bu-prog"><b></b><i></i></div><strong>Let&rsquo;s get to your Date!</strong><small>Date with Danny at 3495 Mensa St</small></div><span class="bu-av1" style="background-image:url(${BUAV})" role="img" aria-label="Danny"></span><svg class="bu-logo" viewBox="0 0 24 20" aria-hidden="true"><path d="M8 1.500h8M4.500 7h15M4.500 12.500h15M8 18h8" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></div></div><div class="bu bu-live" data-bu="live"><div class="bu-top"><div><strong>How&rsquo;s your date?</strong><small>Date with Danny</small></div><img class="bu-av" src="${BUAV}" width="110" height="65" alt="You and Danny"><svg class="bu-logo" viewBox="0 0 24 20" aria-hidden="true"><path d="M8 1.500h8M4.500 7h15M4.500 12.500h15M8 18h8" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/></svg></div>
-<div class="bu-acts"><button type="button" class="bu-done" data-act="reset"></button><button type="button" data-act="good">I&rsquo;m Good!</button><button type="button" data-act="stand">Stand By!</button><button type="button" data-act="help">Need Help!</button></div></div></div><figcaption><b>FIG. 7</b>On the lock screen: the way to the date, then the check in 30 minutes in. Tap an answer.</figcaption></figure>
+<div class="bu-acts"><button type="button" class="bu-done" data-act="reset"></button><button type="button" data-act="good">I&rsquo;m Good!</button><button type="button" data-act="stand">Stand By!</button><button type="button" data-act="help">Need Help!</button></div></div></div><figcaption><b>FIG. 7</b>On the lock screen: the way to the date, then the check in 30 minutes in. Tap an answer, tap it again to start over.</figcaption></figure>
     <div class="bu-fh" style="--i:5"><span class="bu-gem"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.500 7V5a3.500 3.500 0 0 1 7 0v2h.700a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H3.800a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zM6.300 7h3.400V5a1.700 1.700 0 0 0-3.400 0z" fill="currentColor" fill-rule="evenodd"/></svg></span><strong>Partner in your safety</strong></div><div class="bu-feat" style="--i:5"><div><strong>Safe, always</strong><p>Your safety contact is one tap away. Bumble shares your location and that you may be in distress.</p></div><div><strong>Smooth interaction</strong><p>Bumble&rsquo;s AI records the day and time you set for the date, and prompts the check in when it starts.</p></div></div>
     <p class="mono k" style="--i:5"><svg class="hi" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 11.500l3.500-3.500 2.500 2.500 5-5M10 5.500h3.500V9"/></svg>Key impact metrics</p>
     <h4 style="--i:5">These features joined the roadmap, with a 27% increase in date conversions.</h4>
@@ -4024,7 +4034,7 @@ const CASES={Bumble:{meta:'Product Designer<br>Consumer',html:n=>`    <h3 style=
 // ---------- Bumble live UI: the screens are real controls, not pictures ----------
 const BUP=['TP Tea cafe','Mudrakers Caf\u00e9','Philz Coffee'],BUS={good:['Everything is good.','Enjoy your date!'],stand:['We\u2019ll check in again.','Standing by'],help:['Distress message sent to Jenny!','Distress message sent!']};
 function buLive(w,s){clearTimeout(w._t);const st=w.querySelector('strong'),dn=w.querySelector('.bu-done');
-  if(s&&BUS[s]){w.dataset.s=s;st.textContent=BUS[s][0];dn.textContent=BUS[s][1];if(!w.dataset.keep)w._t=setTimeout(()=>buLive(w),3200)}
+  if(s&&BUS[s]){w.dataset.s=s;st.textContent=BUS[s][0];dn.textContent=BUS[s][1]}// an answer stays until it is tapped again (craft round 7: a sent message does not quietly undo itself)
   else{delete w.dataset.s;st.textContent='How\u2019s your date?'}}
 function buInit(root){
   root.querySelectorAll('.bu-live[data-s]').forEach(w=>buLive(w,w.dataset.s));
@@ -4040,7 +4050,7 @@ function buPick(w,li){w.querySelectorAll('.bu-list li').forEach(l=>l.setAttribut
 function buAct(b){const w=b.closest('[data-bu]');if(!w)return;const a=b.dataset.act,k=w.dataset.bu,q=s=>w.querySelector(s);
   if(k==='auto'){const d=q('.bu-del');
     if(a==='place'){const i=((+w.dataset.i||0)+1)%BUP.length;w.dataset.i=i;const u=q('.bu-place u');u.textContent=BUP[i];u.classList.remove('sw');void u.offsetWidth;u.classList.add('sw');d.textContent='';w.classList.remove('sent')}
-    else{w.classList.add('sent');d.textContent='Delivered';clearTimeout(w._t);w._t=setTimeout(()=>{w.classList.remove('sent');d.textContent=''},3200)}}
+    else{w.classList.add('sent');d.textContent='Delivered'}}// stays delivered; tapping the place starts a new suggestion
   else if(k==='safe'){const on=a==='yes';w.classList.toggle('on',on);q('.bu-b.y').textContent=on?'Enabled':'Enable';q('.bu-b.y').setAttribute('aria-pressed',on)}
   else if(k==='live')buLive(w,a==='reset'?null:a);
   else if(k==='chat'){if(a==='replay'){w.classList.remove('play','in');void w.offsetWidth;w.classList.add('play');const c=q('[data-act=checkin]');c.textContent='Check in'}
