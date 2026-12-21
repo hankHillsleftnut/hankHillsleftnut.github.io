@@ -934,8 +934,9 @@ body.colp .podsec.fson{z-index:90}
 @media(max-width:1099px){.fo.fi::before{background:radial-gradient(95% 78% at 26% 100%,#9dbcf0 0,#9dbcf0a6 36%,#9dbcf000 74%),radial-gradient(85% 60% at 92% 100%,#f1dfbe 0,#f1dfbeb0 38%,#f1dfbe00 74%),linear-gradient(#cfdcf400 8%,#cfdcf480 78%);width:100vw;height:470px;bottom:-140px}}
 /*MINI*/
 /* Dec 20 2026 2:10 PM, Shaurya sent a product photo: "update the earpods remote body to look like this", then "just make the icons more subtle, and rounded". The layers are re-rendered to it (blunt squared ends, sleeves half the body's width, thicker wire, pale recess); icons lighter (#c2c3c6) with a rounder stroke (--mi-ir 9). */
+/* Dec 20 2026 5:26 to 7:03 PM, Shaurya: the remote "feels a little bit too sharp", wants it "more bubbly", "a little bit thicker"; picked the look between soft and bubbly; pause area grey with a fine rendered micro-texture that "reacts to light"; each wire one pen-tool bezier. Layers from blender/pen.sh. */
 /* now playing mini player (Dec 20 2026, Shaurya): once a song plays on the iPod and the iPod leaves the screen, the EarPods remote sits in the bottom right corner of the page, its wires running off the right and bottom edges, the album in a white frame above it. The remote is a Blender render in layers (mini/*.webp): left end back, grey middle play/pause, right end next. Every --mi-* value can be tuned in the lab. */
-#mini{--mw:412px;--mi-sh:1;--mi-np:#c2c3c6;--mi-pp:#c2c3c6;--mi-is:.82;--mi-ir:9;--mi-as:1.42;--mi-tilt:.5deg;--mi-ax:-10%;--mi-ay:5%;--mi-fr:1;--mi-cr:6.1%;   /* Shaurya's Remote lab settings, Dec 20 2026 4:16 AM; 10:05 AM: album "a little smaller" (1.56 to 1.42) and the cover corner concentric with the frame (frame outer radius 44 of 563, border 22, so the cover gets 22 = 6.1% of its own width) */
+#mini{--mw:412px;--mi-sh:1;--mi-np:#b9babe;--mi-pp:#7f8085;--mi-is:1.36;--mi-ir:3;--mi-as:1.42;--mi-tilt:.5deg;--mi-ax:-10%;--mi-ay:5%;--mi-fr:1;--mi-cr:6.1%;   /* Shaurya's Remote lab settings, Dec 20 2026 4:16 AM; 10:05 AM: album "a little smaller" (1.56 to 1.42) and the cover corner concentric with the frame (frame outer radius 44 of 563, border 22, so the cover gets 22 = 6.1% of its own width) */
   position:fixed;right:0;bottom:0;z-index:60;width:var(--mw);aspect-ratio:2160/1130;font-family:var(--body);
   opacity:0;transform:translate(18px,22px);pointer-events:none;transition:opacity .22s ease-out,transform .5s cubic-bezier(.22,1,.36,1)}
 #mini.on{opacity:1;transform:none}
@@ -947,9 +948,9 @@ body.colp .podsec.fson{z-index:90}
 #miniw .wb{position:relative;aspect-ratio:2160/1130}
 #miniw{position:fixed;right:0;bottom:-340px;padding-bottom:340px;z-index:49;width:var(--mw,412px);opacity:0;transform:translate(18px,22px);pointer-events:none;transition:opacity .22s ease-out,transform .5s cubic-bezier(.22,1,.36,1)}
 #miniw.on{opacity:1;transform:none}
-#miniw .wx{position:absolute;top:calc(100% - 1px);height:320px;transform-origin:50% 0;transform:skewX(5.2deg)}
-#miniw .wx.c{left:7.500%;width:1.836%;background:linear-gradient(90deg,rgba(199,199,199,0.20) 0%,rgba(229,229,229,1.00) 13%,rgba(241,241,241,1.00) 26%,rgba(243,243,243,1.00) 39%,rgba(242,242,242,1.00) 52%,rgba(235,235,235,1.00) 65%,rgba(222,222,222,1.00) 78%,rgba(196,196,196,1.00) 91%,rgba(162,162,162,0.82) 100%)}
-#miniw .wx.s{left:7.461%;width:2.227%;background:linear-gradient(90deg,rgba(58,44,30,0),rgba(58,44,30,.43) 35%,rgba(58,44,30,.43) 65%,rgba(58,44,30,0));filter:blur(.6px);opacity:var(--mi-sh,1)}
+#miniw .wx{position:absolute;top:calc(100% - 1px);height:320px;transform-origin:50% 0;transform:skewX(-2.7deg)}
+#miniw .wx.c{left:2.773%;width:1.836%;background:linear-gradient(90deg,rgba(186,186,186,0.24) 0%,rgba(231,231,231,1.00) 13%,rgba(240,240,240,1.00) 26%,rgba(243,243,243,1.00) 39%,rgba(242,242,242,1.00) 52%,rgba(234,234,234,1.00) 65%,rgba(222,222,222,1.00) 78%,rgba(196,196,196,1.00) 91%,rgba(167,166,167,0.75) 100%)}
+#miniw .wx.s{left:2.734%;width:2.266%;background:linear-gradient(90deg,rgba(58,44,30,0),rgba(58,44,30,.43) 35%,rgba(58,44,30,.43) 65%,rgba(58,44,30,0));filter:blur(.6px);opacity:var(--mi-sh,1)}
 #mini .ly,#miniw .ly{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
 #mini .sh,#miniw img.sh{opacity:var(--mi-sh,1)}
 /* Dec 20 2026, Shaurya: "have the wire move a little bit as I scroll, like sway up and down, not too much". Each wire is its own layer (drawn on a frame wider than the corner, so its cut end never shows), hinged where it leaves its sleeve; --sw is set by the scroll spring in miniPlayer. */
@@ -960,12 +961,12 @@ body.colp .podsec.fson{z-index:90}
 #mini button{position:absolute;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:0;min-width:0;pointer-events:none;display:grid;place-items:center}
 #mini.on button{pointer-events:auto}
 #mini button:focus-visible{outline:2px solid #d63662;outline-offset:-3px;border-radius:calc(var(--mw)*.03)}
-#mini .k{top:50.6%;height:17.4%}
+#mini .k{top:49.2%;height:20.2%}
 #mini .k0{left:30.6%;width:16.4%}#mini .k1{left:47%;width:22.6%}#mini .k2{left:69.6%;width:16.5%}
 #mini .k svg{display:block;height:calc(var(--mw)*.02556*var(--mi-is));width:auto;overflow:visible;fill:var(--mi-np);stroke:var(--mi-np);stroke-width:var(--mi-ir);stroke-linejoin:round;stroke-linecap:round;transition:transform .12s ease-out,opacity .12s}
 #mini .k1 svg{fill:var(--mi-pp);stroke:var(--mi-pp)}
 #mini .k:active svg{transform:scale(.92);opacity:.8}
-#mini .k0 svg{translate:-9% 0}#mini .k2 svg{translate:9% 0}
+#mini .k0 svg{translate:-6% 0}#mini .k2 svg{translate:6% 0}
 #mini .al{position:absolute;left:27.69%;top:calc(-.18% - 34px);width:26.06%;aspect-ratio:1;translate:var(--mi-ax) var(--mi-ay);rotate:var(--mi-tilt);scale:var(--mi-as);transform-origin:50% 50%}
 #mini .al .fr{opacity:var(--mi-fr)}
 #mini .al .cvb{position:absolute;left:18.1%;top:18.1%;width:63.8%;height:63.8%;rotate:6deg;border-radius:var(--mi-cr);overflow:hidden;background:#d9dadc}
@@ -982,13 +983,13 @@ html.dark #mini .al .cx svg{stroke:#a3a09c}
 #mini .al .cvb::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.12)}
 /* Dec 20 2026, Shaurya: the song tag was "in an awkward location" and should be "persistent". It now sits beside the album, level with its middle, for as long as the mini player shows. */
 /* 2:45 AM, Shaurya: "have the tag for the song be above the player, and then on top of that, the album art ... so you can see the entire title". A stack: album, tag, remote, sharing the album's left edge. */
-#mini .tag{position:absolute;left:30.5%;bottom:calc(49.65% + 8px);display:inline-flex;align-items:center;gap:7px;height:30px;max-width:calc(69.5% - 10px);padding:0 12px 0 9px;border-radius:8px;background:#fcfcfc;color:#2b2b2d;
-  box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 1px 1.5px rgba(0,0,0,.13),0 2px 4px -2px rgba(0,0,0,.08),inset 0 1px 0 #fff;font:500 13px/1 var(--body);letter-spacing:-.01em;white-space:nowrap;
+#mini .tag{position:absolute;left:30.9%;bottom:calc(50.9% + 7px);display:inline-flex;align-items:center;gap:0;height:26px;max-width:55.2%;padding:0 10px;border-radius:8px;background:#fcfcfc;color:#2b2b2d;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 1px 1.5px rgba(0,0,0,.13),0 2px 4px -2px rgba(0,0,0,.08),inset 0 1px 0 #fff;font:500 12px/1 var(--body);letter-spacing:-.01em;white-space:nowrap;
   opacity:0;translate:0 6px;transition:opacity .2s,translate .35s cubic-bezier(.22,1,.36,1);pointer-events:none}
-#mini .tag em{font:500 10px/1 var(--mono);font-style:normal;opacity:.5;flex:none}
+/* 5:26 PM, Shaurya: "simplify every song [label] and then make some space there". The chip shows the title only, no wider than the remote's body; the number and artist stay for screen readers. */
+#mini .tag em,#mini .tag span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #mini .tag b{font-weight:500;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
 #mini .tag b,#mini .tag span{line-height:1.5}   /* room for descenders: the g in Magdalena was cut off */
-#mini .tag span{color:#8d8d8d;font-weight:400;overflow:hidden;text-overflow:ellipsis;flex:0 1000 auto;min-width:0}
 #mini.on .tag{opacity:1;translate:0 0}
 html.dark #mini .tag{background:#2a2928;color:#f2f1ef;box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 2px 4px -2px rgba(0,0,0,.5)}
 html.dark #mini .tag span{color:#a3a09c}
@@ -996,11 +997,11 @@ html.dark #mini .sh,html.dark #miniw .sh{opacity:calc(var(--mi-sh,1)*1.3)}
 /* 4:02 AM, Shaurya: "squircle corners on everything". The remote, its recess and the frame are rendered that way; the cover and the tag use corner-shape where the browser has it (plain rounded corners elsewhere). */
 @supports (corner-shape:squircle){#mini .tag{corner-shape:squircle;border-radius:14px}}
 /* Dec 20 2026 10:05 AM, Shaurya: "Look at every single breakpoint and optimize for that breakpoint ... create a system". One rule sizes it everywhere (fit() in miniPlayer writes --mw and the .sm class; the media query below is only the fallback before the script runs):
-   compact (window up to 640 wide, or up to 500 tall = a phone on its side): 62% of the window width, held between 210 and 250.
+   compact (window up to 640 wide, or up to 500 tall = a phone on its side): 70% of the window width, held between 230 and 290 (was 62%, 210 to 250, before the label was cut down to the title).
    roomy (everything else): as wide as the empty gutter right of the text column allows (the visible object is 76% of --mw), held between 260 and 412. From about 1100 wide up it clears the column completely; on tablets it has to sit over the column's edge.
    .sm (under 340 wide): smaller tag, pinned to the right edge so the title gets the full width. */
-@media(max-width:640px),(max-height:500px){#mini,#miniw{--mw:clamp(210px,62vw,250px)}}
-#mini.sm .tag{height:26px;padding:0 9px 0 7px;gap:5px;font-size:12px;left:auto;right:10px;max-width:calc(100% - 20px)}
+@media(max-width:640px),(max-height:500px){#mini,#miniw{--mw:clamp(230px,70vw,290px)}}
+#mini.sm .tag{height:23px;padding:0 8px;font-size:11px;bottom:calc(50.9% + 5px)}
 #mini .k::before{content:"";position:absolute;inset:-11px 0}   /* the keys are small on phones: the tap area reaches 11px above and below what you see */
 @media(prefers-reduced-motion:reduce){#mini,#mini.on,#miniw,#miniw.on{transform:none;transition:opacity .2s}#mini .tag{transition:none;translate:0 0}#mini .k svg{transition:none}}
 /*BU0*/
@@ -2833,10 +2834,11 @@ function colStamp(){
 function miniPlayer(api){
   if(document.getElementById('mini'))return;
   const B=api.base||'mini/',au=api.au;
-  const I={prev:'<svg viewBox="0 0 47 27.6" aria-hidden="true"><path d="M18 5.5v16.6L5.5 13.8zM41.5 5.5v16.6L29 13.8z"/></svg>',
-    next:'<svg viewBox="0 0 47 27.6" aria-hidden="true"><path d="M5.5 5.5v16.6L18 13.8zM29 5.5v16.6l12.5-8.3z"/></svg>',
-    pause:'<svg viewBox="0 0 23.5 27.6" aria-hidden="true"><path d="M5.6 6v15.6M17.9 6v15.6"/></svg>',
-    play:'<svg viewBox="0 0 23.5 27.6" aria-hidden="true"><path d="M7 6v15.6l11.5-7.8z"/></svg>'};
+  // Dec 20 2026 7:03 PM, Shaurya: the icons' "weight is misaligned". One matched set: every icon is 24 units high, the same 3 unit round stroke, bars and triangles of the same optical weight.
+  const I={prev:'<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M35 4v16L22 12zM18 4v16L5 12z"/></svg>',
+    next:'<svg viewBox="0 0 40 24" aria-hidden="true"><path d="M5 4v16l13-8zM22 4v16l13-8z"/></svg>',
+    pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h3v16H6zM15 4h3v16h-3z"/></svg>',
+    play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>'};
   const el=document.createElement('div');el.id='mini';el.setAttribute('role','region');el.setAttribute('aria-label','Now playing');el.inert=true;
   el.style.setProperty('--mi-fm',`url(${B}floor.webp)`);
   const wire=(c,x)=>`<div class="wr ${c}"><img class="ly sh" src="${B}cableshadow.webp" alt=""><img class="ly" src="${B}cable.webp" alt="">${x||''}</div>`;
@@ -2886,7 +2888,7 @@ function miniPlayer(api){
   // sizing system (see the CSS note): compact windows take a share of the width, roomy ones fill the gutter right of the text column
   if(!api.lab){const col=document.querySelector('.col');
     const fit=()=>{const w=innerWidth,h=innerHeight,cl=(a,v,b)=>Math.max(a,Math.min(b,v));let mw;
-      if(w<=640||h<=500)mw=cl(210,w*.62,250);
+      if(w<=640||h<=500)mw=cl(230,w*.7,290);
       else{const g=col?w-col.getBoundingClientRect().right:w*.3;mw=cl(260,(g-16)/.76,412)}
       mw=Math.round(mw);wv('--mw',mw+'px');el.classList.toggle('sm',mw<340);if(el.classList.contains('on'))hump()};
     fit();addEventListener('resize',fit);if(col&&window.ResizeObserver)new ResizeObserver(fit).observe(col)}
