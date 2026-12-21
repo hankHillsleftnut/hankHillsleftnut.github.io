@@ -4613,7 +4613,7 @@ $('graph').onchange=e=>{g.graph=e.target.checked;printPage();save()};
 $('hl').value=headline;
 $('hl').oninput=e=>{headline=e.target.value.slice(0,60);if(COL)colFill();try{localStorage.setItem(KEY+'.headline',headline)}catch(x){}inkName();thumbsSoon();kick()};
 document.addEventListener('keydown',e=>{
-  if(e.target.closest('input,select,button,[contenteditable]'))return;
+  if(!$('play').offsetParent||e.target.closest('input,select,button,[contenteditable]'))return; // only while the study panel itself is on the page: with it hidden, an arrow key froze the gems in its frame by frame mode
   const step=d=>{mode='frames';playing=false;$('play').textContent='Play';scrub=Math.max(0,Math.min(5,Math.round(scrub)+d));$('scrub').value=scrub;kick()};
   if(e.key==='ArrowRight'){e.preventDefault();step(1)}
   else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}
