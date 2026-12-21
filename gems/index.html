@@ -1407,6 +1407,18 @@ html[data-map="c"] .col .bu-jm ul li:last-child:nth-child(odd) span{flex:1 1 0;a
 .bu-feat{grid-template-columns:minmax(0,1fr);gap:8px}
 .bu-feat>div{padding:16px 16px 17px}
 .bu-feat strong{margin-bottom:4px}
+/* ---------- Dec 21 craft round 5: the text standard (craft.md 3 and 4; PR 21's rule for the page, never brought into this case study).
+   Body was 15px at four greys (.7 lead, .86 text, .88 TLDR, .68 notes); now body is full ink, everything secondary is the one muted
+   tone (.66), 14px body on a slim column as on the main page. Headlines: Hedvig at -.055em ran its words together ("ok,you're"), so
+   the word space opens a little while the letters stay tight. Scoped to Bumble (the case with the chat); BHMC keeps its own. ---------- */
+#p-body:has(.bu-chat){--mt:.66}
+#p-body:has(.bu-chat)>p.t,#p-body:has(.bu-chat) .bu-tldr dd{opacity:1}
+#p-body:has(.bu-chat)>h3+p.t{opacity:var(--mt)}
+#p-body:has(.bu-chat) .bu-feat p{opacity:var(--mt)}
+#p-body:has(.bu-chat)>h3,#p-body:has(.bu-chat)>h4{word-spacing:.06em}
+#p-body:has(.bu-chat)>p.t,#p-body:has(.bu-chat) .bu-tldr dd{line-height:1.6}
+.col.slim #p-body:has(.bu-chat)>p.t:not(h3+p.t),.col.slim #p-body:has(.bu-chat) .bu-tldr dd{font-size:14px}
+.col.slim #p-body:has(.bu-chat) .bu-feat p{font-size:12.5px}
 /*BU1*/
 /*BH0*/
 /* ---------- BHMC case study ----------
