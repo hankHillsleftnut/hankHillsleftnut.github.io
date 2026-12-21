@@ -1391,6 +1391,16 @@ html[data-map="c"] .col .bu-jm ul li:last-child:nth-child(odd) span{flex:1 1 0;a
 .col.slim .bu-acts{gap:6px}
 /* a very narrow column (320px phones): the three lock screen answers keep their words */
 @container (max-width:300px){.bu .bu-acts button{font-size:12px}.bu-acts{padding:8px;gap:5px}.bu-top{padding:12px 12px 10px}.bu-card{padding:16px 14px 14px}.bu-auto .bu-msg{margin:4px -14px 0;padding:12px 14px 14px}.bu-top strong{font-size:17px;line-height:22px}}
+/* ---------- Dec 21 craft round 2: the journey maps on a slim column (craft.md 7: never several narrow columns of wrapped text). Under
+   440px the step chip and its cards sat side by side, leaving the cards 90 to 120px wide: one or two words a line, and "(transportation,"
+   ran out of its card at 320. Now each step's cards hang under its chip off the same spine, at the full width that is left. ---------- */
+.col.slim .bu-jm .jm-s{grid-template-columns:minmax(0,1fr);row-gap:8px}
+.col.slim .bu-jm .jm-s:not(.e)::after{content:none}
+.col.slim .col .bu-jm ul,.col.slim .bu-jm ul{margin:0 0 0 13.5px}
+.col.slim .bu-jm ul li:first-child::before{content:"";top:-8px;height:24px}
+.col.slim .bu-jm ul li:first-child::after{top:16px}
+.col.slim .bu-jm .jm-row.r2 .jm-s:last-child::before{display:none}
+.col.slim .bu-jm .jm-row.r2{padding-top:16px}/* round 1's slim padding had zeroed the gap between the two halves of the journey */
 /*BU1*/
 /*BH0*/
 /* ---------- BHMC case study ----------
