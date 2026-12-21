@@ -3246,7 +3246,7 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
   const setE=e=>{if(e===eNow)return;eNow=e;cut(e);root.style.height=H+e+'px';bez.style.top=c0+e*.2+'px';wheel.style.bottom=W*.12+e*.3+'px'};
   const scrollPose=()=>{const b=(ph||root).getBoundingClientRect(),vh=innerHeight,top=b.top+scrollY,max=document.documentElement.scrollHeight-vh,s1=Math.min(top+b.height/2-vh*.5,max);
     if(max<8||s1<40)return 0;const s0=Math.max(0,Math.min(top-vh+b.height*.3,s1-Math.min(320,max))),p=Math.max(0,Math.min(1,(scrollY-s0)/Math.max(1,s1-s0)));
-    return 180*(1-p*p*(3-2*p))};
+    return -180*(1-p*p*(3-2*p))}; // turns the way a book page lands: the right edge comes down from above, hinged toward the words on the left
   const aim=()=>{if(drag)return;tx=REST[0]+(hov?hy:0);ty=REST[1]+(hov?hx:0)};
   const sync=now=>{if(fsOn||!SCR)return;const y=scrollPose(),same=y===REST[1];REST[1]=y;if(now===true){rx=tx=REST[0];ry=ty=REST[1];vx=vy=0;put();return}
     if(same&&!raf)return; // above or below the turn (or already there and still), a scroll changes nothing on the iPod: no frame is scheduled
