@@ -2843,7 +2843,7 @@ function colStamp(){
   for(const c of cs){c.width=c.height=N;c.getContext('2d').putImageData(d,0,0);if(c.classList.contains('fstamp'))stampArm(c,d)}stampDone=true;
 }
 // Dec 21 2026, Shaurya (sent a screen recording of a site whose footer monogram draws itself in and the sign off line types out): the footer stamp
-// dissolves in when it scrolls into view, plus a few other entrances to pick from: ?stamp=dissolve (default) | press | soak | roll | sign (the line types out, then the stamp)
+// is pressed in when it scrolls into view, plus a few other entrances to pick from: ?stamp=press (default, Shaurya's pick Dec 21) | dissolve | soak | roll | sign (the line types out, then the stamp)
 // Footer stamp entrances. Works on the stamp canvas's own pixels (its ink is the alpha channel), so the last frame is the stamp exactly as drawn.
 // STAMP_IN(canvas, imageData, opts) -> {play(), set(ms), done()}. opts.v: 'dissolve' | 'press' | 'soak' | 'roll' | 'sign'
 const STAMP_IN=(()=>{
@@ -2925,7 +2925,7 @@ function TYPE_IN(p){
   return {play,set,done,dur};
 }
 
-const STAMP_V=(()=>{const v=new URLSearchParams(location.search).get('stamp');return['dissolve','press','soak','roll','sign','off'].includes(v)?v:'dissolve'})();
+const STAMP_V=(()=>{const v=new URLSearchParams(location.search).get('stamp');return['dissolve','press','soak','roll','sign','off'].includes(v)?v:'press'})();
 let stampIO=null;
 function stampArm(c,d){
   if(reduce||STAMP_V==='off'||!('IntersectionObserver'in window))return;
