@@ -686,10 +686,10 @@ body.shut #tip i{padding:5px 10px;margin:-5px -2px -5px -4px;border-radius:99px}
 .col .rec{padding-left:0}
 .col .rec p{position:relative;width:fit-content;text-wrap:balance;max-width:min(26em,100%);box-sizing:border-box;padding:12px 16px 13px;border-radius:20px 20px 20px 24px;background:#fcfcfc;box-shadow:inset 0 1px 0 #fff;filter:drop-shadow(0 0 .4px rgba(0,0,0,.32)) drop-shadow(0 1px .75px rgba(0,0,0,.13)) drop-shadow(0 1.5px 1.5px rgba(0,0,0,.05))}
 /* Dec 20: the diagram chip treatment. Once the script below knows the bubble's size it draws body and tail as one SVG path: a crisp .5px ring of the chip's .14 black just outside the edge, the #fcfcfc fill over it, the chip's close shadow under the whole shape */
-.col .rec p.svgb{background:transparent;filter:drop-shadow(0 1px .75px rgba(0,0,0,.13)) drop-shadow(0 1.5px 1.5px rgba(0,0,0,.05))}
-.col .rec p.svgb::before{left:-1px;top:-1px;right:-1px;bottom:-10px;width:auto;height:auto;background:var(--bub) 0 0/100% 100% no-repeat;-webkit-mask:none;mask:none}
-.col .rec p.svgb::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 #fff;pointer-events:none}
 .col .rec p::before{content:"";position:absolute;z-index:-1;left:0;bottom:-9px;width:30px;height:33px;background:inherit;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 33'%3E%3Cpath d='M0 0H30V24H27C24.5 24 22.5 25 20.4 26.4C18.6 27.6 16.8 28.9 15.4 29.7C13.6 30.8 12.2 31.6 11 31.9C9.4 32.3 8.5 31.2 9 30C9.8 28.2 11.6 25.6 11.6 23.4C11.6 21.4 10.2 20 8.4 18.8C4 15.8 0 11 0 2Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 33'%3E%3Cpath d='M0 0H30V24H27C24.5 24 22.5 25 20.4 26.4C18.6 27.6 16.8 28.9 15.4 29.7C13.6 30.8 12.2 31.6 11 31.9C9.4 32.3 8.5 31.2 9 30C9.8 28.2 11.6 25.6 11.6 23.4C11.6 21.4 10.2 20 8.4 18.8C4 15.8 0 11 0 2Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.col .rec.hasbub p{background:transparent;box-shadow:none;filter:none}
+.col .rec.hasbub p::before{content:none}
+.col .rec>svg.bub{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .col .rec footer{margin:16px 0 0 16px}
 /* Dec 20: the quote arrives like an incoming iMessage: a typing bubble (pill and two trailing dots, the chip ring) pulses, then the message settles in from its tail: a soft fade, lift and unblur, no bounce. Reduced motion, no script, or already on screen: it is simply there */
 .col .rec{position:relative}
@@ -699,11 +699,9 @@ body.shut #tip i{padding:5px 10px;margin:-5px -2px -5px -4px;border-radius:99px}
 .col .rec .tp i{width:7.5px;height:7.5px;border-radius:50%;background:#8a8a8e;opacity:.35;animation:tpd 1.5s ease-in-out infinite}
 .col .rec .tp i:nth-child(2){animation-delay:.2s}.col .rec .tp i:nth-child(3){animation-delay:.4s}
 @keyframes tpd{0%,70%,100%{opacity:.3}30%{opacity:.7}}
-.col .rec.pre p{opacity:0}
+.col .rec.pre p,.col .rec.pre svg.bub{opacity:0}
 .col .rec.pre footer{opacity:0;translate:0 3px}
 /* while the typing bubble grows into the message (iOS style), the shell carries the shape, stroke and shadow; the quote's own text is revealed inside it */
-.col .rec .msh{position:absolute;pointer-events:none;background:no-repeat 0 0/100% 100%;filter:drop-shadow(0 1px .75px rgba(0,0,0,.13)) drop-shadow(0 1.5px 1.5px rgba(0,0,0,.05))}
-.col .rec p.rv{filter:none}.col .rec p.rv::before,.col .rec p.rv::after{opacity:0}
 .col .rec.go footer{transition:opacity .5s ease-out .4s,translate .7s cubic-bezier(.22,1,.36,1) .4s}
 /* Dec 20: the logo stamp pressed again at the footer's bottom right, signing off the "Made in 2026" line */
 /* Dec 20 PM: stamp raised 12px so it sits beside the "Made in 2026" lines, not below them; tilt 9deg to 3deg (too tilted) */
@@ -4359,41 +4357,57 @@ window.__glass={etch:o=>{Object.assign(EV,o);drawEtch();needFull=true;kick()},ge
 <div id="pblur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 <script>(()=>{const b=document.getElementById('pblur'),e=document.scrollingElement||document.documentElement;let o=-1;const f=()=>{const t=b.offsetHeight||1,h=t-160,r=e.scrollHeight-scrollY-innerHeight,v=Math.max(0,Math.min(1,r/Math.max(h,1)));const q=Math.round((1-v)*t);if(q!==o){o=q;b.style.setProperty('--pb-y',q+'px')}};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);addEventListener('load',f);f()})()</script>
 <script>
-// Dec 20: the quote bubble hugs its longest line, so the balanced lines leave no empty strip on the right
-(()=>{const fit=()=>{const p=document.querySelector('.col .rec p');if(!p)return;const rc=p.parentNode,pre=rc.classList.contains('pre');rc.classList.remove('pre');p.style.width='';const r=document.createRange();r.selectNodeContents(p);
-  let w=0;for(const q of r.getClientRects())w=Math.max(w,q.right);if(!w)return;const b=p.getBoundingClientRect();p.style.width=Math.min(b.width,Math.ceil(w-b.left+parseFloat(getComputedStyle(p).paddingRight)+1))+'px';shape(p);if(pre)rc.classList.add('pre')};
-  // body and iMessage tail as one path (the tail traced from Shaurya's screenshot, its corner flowing into a hook 9px under the bubble), stroked like the diagram chips
-  const shape=p=>{const W=p.offsetWidth,H=p.offsetHeight;if(!W||!H)return;const Y=H-24,T=(x,y)=>(x+1)+' '+(y+Y+1),P=(x,y)=>(x+1)+' '+(y+1);
-    const d=`M${P(20,0)}H${W-19}A20 20 0 0 1 ${P(W,20)}V${H-19}A20 20 0 0 1 ${P(W-20,H)}H${28}`+
-      `C${T(24.5,24)} ${T(22.5,25)} ${T(20.4,26.4)}C${T(18.6,27.6)} ${T(16.8,28.9)} ${T(15.4,29.7)}C${T(13.6,30.8)} ${T(12.2,31.6)} ${T(11,31.9)}`+
-      `C${T(9.4,32.3)} ${T(8.5,31.2)} ${T(9,30)}C${T(9.8,28.2)} ${T(11.6,25.6)} ${T(11.6,23.4)}C${T(11.6,21.4)} ${T(10.2,20)} ${T(8.4,18.8)}C${T(4,15.8)} ${T(0,11)} ${T(0,2)}V${21}A20 20 0 0 1 ${P(20,0)}Z`;
-    const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='${W+2}' height='${H+11}' viewBox='0 0 ${W+2} ${H+11}'><path d='${d}' fill='none' stroke='rgba(0,0,0,.14)' stroke-width='1'/><path d='${d}' fill='#fcfcfc'/></svg>`;
-    p.style.setProperty('--bub',`url("data:image/svg+xml,${encodeURIComponent(svg)}")`);p.classList.add('svgb')};
-  let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(fit,80)});(document.fonts?document.fonts.ready:Promise.resolve()).then(fit);addEventListener('load',fit)})();
-// Dec 20: the Oscar Walden quote comes in like an iMessage when it scrolls into view: typing dots, then the typing bubble grows into the message.
-// Motion follows Apple's guidance for springs (WWDC23 "Animate with springs"): bounce 0, a critically damped spring of perceptual duration .5s, so it eases to rest with no overshoot.
-(()=>{const rec=document.querySelector('.col .rec'),p=rec&&rec.querySelector('p');if(!p||!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+// Dec 20: the quote bubble hugs its longest line, so the balanced lines leave no empty strip on the right.
+// Dec 21: the bubble is one inline SVG drawn behind the text: shadow, .5px ring and fill from the same path, nothing stretched,
+// no CSS filter on the text (iPhone Safari drew the old stretched background + filter + highlight layer as a doubled outline).
+(()=>{const rec=document.querySelector('.col .rec'),p=rec&&rec.querySelector('p');if(!p)return;
+  const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('class','bub');svg.setAttribute('aria-hidden','true');
+  // shadow = the --chip card recipe (0 1px .75px .13, 0 1.5px 1.5px .05) as an SVG filter on a hidden copy of the shape
+  svg.innerHTML=`<defs><filter id="bubsh" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">`+
+    `<feGaussianBlur in="SourceAlpha" stdDeviation=".375"/><feOffset dy="1" result="o1"/><feFlood flood-opacity=".13"/><feComposite in2="o1" operator="in" result="s1"/>`+
+    `<feGaussianBlur in="SourceAlpha" stdDeviation=".75"/><feOffset dy="1.5" result="o2"/><feFlood flood-opacity=".05"/><feComposite in2="o2" operator="in" result="s2"/>`+
+    `<feMerge><feMergeNode in="s2"/><feMergeNode in="s1"/></feMerge></filter>`+
+    `<path id="bubb"/><path id="bubt"/></defs>`+
+    `<g filter="url(#bubsh)"><use href="#bubb"/><use href="#bubt"/></g>`+
+    `<g fill="none" stroke="rgba(0,0,0,.14)" stroke-width="1" stroke-linejoin="round"><use href="#bubb"/><use href="#bubt"/></g>`+
+    `<g fill="#fcfcfc"><use href="#bubb"/><use href="#bubt"/></g>`;
+  rec.insertBefore(svg,p);rec.classList.add('hasbub');
+  const body=svg.querySelector('#bubb'),tail=svg.querySelector('#bubt'),flt=svg.querySelector('#bubsh');
+  // the iMessage tail traced from Shaurya's screenshot (Dec 20, approved): the corner flows into a hook ~9px under the bubble
+  const TAIL='C24.5 24 22.5 25 20.4 26.4C18.6 27.6 16.8 28.9 15.4 29.7C13.6 30.8 12.2 31.6 11 31.9C9.4 32.3 8.5 31.2 9 30C9.8 28.2 11.6 25.6 11.6 23.4C11.6 21.4 10.2 20 8.4 18.8C4 15.8 0 11 0 2';
+  const n=v=>+v.toFixed(2);
+  // draw the bubble w x h at (x,y) inside .rec; k scales the tail (1 = at rest, body and tail as one path)
+  const draw=(x,y,w,h,k)=>{const r=Math.min(20,h/2);
+    svg.setAttribute('width',n(w));svg.setAttribute('height',n(h));svg.style.transform=`translate(${n(x)}px,${n(y)}px)`;
+    flt.setAttribute('x',-6);flt.setAttribute('y',-6);flt.setAttribute('width',n(w+12));flt.setAttribute('height',n(h+22));
+    if(k>=1&&h>=48){const Y=h-24,t=TAIL.replace(/(-?[\d.]+) (-?[\d.]+)/g,(m,a,b)=>n(+a)+' '+n(+b+Y));
+      body.setAttribute('d',`M20 0H${n(w-r)}A${r} ${r} 0 0 1 ${n(w)} ${r}V${n(h-r)}A${r} ${r} 0 0 1 ${n(w-r)} ${n(h)}H27${t}V20A20 20 0 0 1 20 0Z`);tail.removeAttribute('d');tail.removeAttribute('transform')}
+    else{const q=Math.min(24,h/2);
+      body.setAttribute('d',`M${r} 0H${n(w-r)}A${r} ${r} 0 0 1 ${n(w)} ${r}V${n(h-r)}A${r} ${r} 0 0 1 ${n(w-r)} ${n(h)}H${q}A${q} ${q} 0 0 1 0 ${n(h-q)}V${r}A${r} ${r} 0 0 1 ${r} 0Z`);
+      tail.setAttribute('d','M0 0H30V24H27'+TAIL+'Z');tail.setAttribute('transform',`translate(0 ${n(h)}) scale(${n(k)}) translate(0 -24)`)}};
+  const box=()=>{const a=rec.getBoundingClientRect(),b=p.getBoundingClientRect();return {x:b.left-a.left,y:b.top-a.top,w:b.width,h:b.height}};
+  let busy=false;
+  const fit=()=>{const pre=rec.classList.contains('pre');rec.classList.remove('pre');p.style.width='';const r=document.createRange();r.selectNodeContents(p);
+    let w=0;for(const q of r.getClientRects())w=Math.max(w,q.right);if(w){const b=p.getBoundingClientRect();p.style.width=Math.min(b.width,Math.ceil(w-b.left+parseFloat(getComputedStyle(p).paddingRight)+1))+'px'}
+    if(!busy){const b=box();draw(b.x,b.y,b.w,b.h,1)}if(pre)rec.classList.add('pre')};
+  let t=0;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(fit,80)});(document.fonts?document.fonts.ready:Promise.resolve()).then(fit);addEventListener('load',fit);fit();
+  // Dec 20: the quote comes in like an iMessage when it scrolls into view: typing dots, then the typing bubble grows into the message.
+  // Motion follows Apple's guidance for springs (WWDC23 "Animate with springs"): bounce 0, a critically damped spring, so it eases to rest with no overshoot.
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(rec.getBoundingClientRect().top<innerHeight*.85)return;
   try{const nt=performance.getEntriesByType('navigation')[0];if(nt&&(nt.type==='reload'||nt.type==='back_forward'))return}catch(e){}
   rec.classList.add('pre');const tp=document.createElement('span');tp.className='tp';tp.setAttribute('aria-hidden','true');tp.innerHTML='<i></i><i></i><i></i>';rec.prepend(tp);
   const spring=t=>{const w=2*Math.PI/.42;return 1-(1+w*t)*Math.exp(-w*t)},clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-  const bub=(w,h,k)=>{const r=Math.min(20,h/2),q=Math.min(24,h/2),o=1;
-    const d=`M${o+r} ${o}H${o+w-r}A${r} ${r} 0 0 1 ${o+w} ${o+r}V${o+h-r}A${r} ${r} 0 0 1 ${o+w-r} ${o+h}H${o+q}A${q} ${q} 0 0 1 ${o} ${o+h-q}V${o+r}A${r} ${r} 0 0 1 ${o+r} ${o}Z`;
-    const t=`M0 0H30V24H27C24.5 24 22.5 25 20.4 26.4C18.6 27.6 16.8 28.9 15.4 29.7C13.6 30.8 12.2 31.6 11 31.9C9.4 32.3 8.5 31.2 9 30C9.8 28.2 11.6 25.6 11.6 23.4C11.6 21.4 10.2 20 8.4 18.8C4 15.8 0 11 0 2Z`;
-    const g=`<path d='${d}'/><path transform='translate(${o} ${o+h}) scale(${k}) translate(0 -24)' d='${t}'/>`;
-    return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w+2}' height='${h+11}' viewBox='0 0 ${w+2} ${h+11}'><g fill='none' stroke='rgba(0,0,0,.14)'>${g}</g><g fill='#fcfcfc'>${g}</g></svg>`)}")`};
-  const grow=tp=>{const W=p.offsetWidth,H=p.offsetHeight,x0=p.offsetLeft,yb=p.offsetTop+H,sh=document.createElement('span');sh.className='msh';sh.setAttribute('aria-hidden','true');rec.insertBefore(sh,p);
-    const w0=56,h0=34,l0=5,T=.75;let t0=0;
-    p.classList.add('rv');p.style.opacity='0';rec.classList.remove('pre');rec.classList.add('go');tp.classList.add('out');
+  const grow=()=>{const B=box(),W=B.w,H=B.h,yb=B.y+H,w0=56,h0=34,l0=5,T=.75;let t0=0;busy=true;
+    p.style.opacity='0';rec.classList.remove('pre');rec.classList.add('go');tp.classList.add('out');
     const frame=now=>{if(!t0)t0=now;const t=Math.min(T,(now-t0)/1000),e=t>=T?1:spring(t);
-      const w=w0+(W-w0)*e,h=h0+(H-h0)*e,l=l0*(1-e),k=.3+.7*e;
-      sh.style.cssText=`left:${x0+l-1}px;top:${yb-h-1}px;width:${w+2}px;height:${h+11}px;background-image:${bub(w,h,k)}`;
-      const r=Math.min(20,h/2);p.style.clipPath=`inset(${H-h}px ${W-w-l}px 0 ${l}px round ${r}px)`;const o=clamp((t-.34)/.3,0,1);p.style.opacity=String(o*o*(3-2*o));
-      if(t<T)requestAnimationFrame(frame);else{p.classList.remove('rv');p.style.clipPath='';p.style.opacity='';sh.remove();tp.remove()}};
+      const w=w0+(W-w0)*e,h=h0+(H-h0)*e,l=l0*(1-e);
+      if(t<T){draw(B.x+l,yb-h,w,h,.3+.7*e);const r=Math.min(20,h/2);p.style.clipPath=`inset(${n(H-h)}px ${n(W-w-l)}px 0 ${n(l)}px round ${n(r)}px)`;const o=clamp((t-.34)/.3,0,1);p.style.opacity=String(o*o*(3-2*o));requestAnimationFrame(frame)}
+      else{busy=false;p.style.clipPath='';p.style.opacity='';tp.remove();fit()}};
     requestAnimationFrame(frame)};
   const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();
     tp.style.top=(p.offsetTop+p.offsetHeight-36)+'px';requestAnimationFrame(()=>tp.classList.add('on'));
-    setTimeout(()=>grow(tp),1700)},{threshold:.75});
+    setTimeout(grow,1700)},{threshold:.75});
   io.observe(p)})();
 </script>
 </body>
