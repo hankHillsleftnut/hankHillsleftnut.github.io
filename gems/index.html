@@ -4448,7 +4448,7 @@ function pwCard(){let P=$('pwd');if(P)return P;P=document.createElement('form');
   // a press anywhere else puts it away (a press on another gem opens that gem's card instead)
   document.addEventListener('pointerdown',e=>{if(pwI>=0&&!P.contains(e.target)&&(e.target!==cv||glassAt(toPage(e))<0))pwClose()},true);
   // a phone's keyboard or address bar changes only the window's height: that must not take the row away from someone about to type
-  let pwW=innerWidth;addEventListener('resize',()=>{const w=innerWidth;if(w!==pwW||!matchMedia('(pointer:coarse)').matches)pwClose();pwW=w});
+  let pwW=innerWidth;addEventListener('resize',()=>{const w=innerWidth;if(w!==pwW||!matchMedia('(pointer:coarse)').matches)pwClose();else if(pwI>=0){const s=pwSpot(pwI);P.style.left=s.x+'px';P.style.top=s.y+'px'}pwW=w});
   return P}
 // Dec 20, 2:41 AM: the row shows on hover, no click needed. It is pinned across the gem's lower edge (not to the pointer), so the pointer can travel from the gem onto it
 var pwT=0,pwEsc=-1;
@@ -4462,6 +4462,8 @@ const PG={h:-1,c:null};
 function pwGem(h){const P=$('pwd'),box=P.querySelector('.g');box.innerHTML='';
   const dp=Math.min(4,Math.max(1,window.devicePixelRatio||1)),css=24,n=Math.round(css*dp),c=document.createElement('canvas');c.width=c.height=n;c.style.width=c.style.height=css+'px';
   try{c.style.setProperty('--gc',GEMCSS[g.look==='glass'?'glass':GEMS[gemOf(h)].n])}catch(x){}box.appendChild(c);
+  // until the stone's picture is back from the graphics chip (a frame or two, longer on a slow one) its slot holds the stone's outline in its own colour, never a blank
+  {const F=glasses[h].pg,b=bbox(F),x=c.getContext('2d'),k=Math.min(n*20/24/b.w,n*20/24/b.h);x.beginPath();F.forEach((q,i)=>x[i?'lineTo':'moveTo'](n/2+(q[0]-b.x-b.w/2)*k,n/2+(q[1]-b.y-b.h/2)*k));x.closePath();x.globalAlpha=.6;x.fillStyle=c.style.getPropertyValue('--gc')||'#999';x.fill();x.globalAlpha=1}
   PG.h=h;PG.c=c;pgLive()}
 function pgLive(){const c=PG.c,G=glasses[PG.h];if(pwI<0||!c||!c.isConnected||!G)return;
   const FP=(G.foot&&G.C)?G.foot.map(f=>[G.C[0]+f[0]*.985,G.C[1]+f[1]*.985]):G.pg,b=bbox(FP),v=VIEW(),W=cv.width,H=cv.height,sx=W/v[2],sy=H/v[3];
@@ -4501,10 +4503,13 @@ function cvRect(X,Y,w,h){if(!RB.c)RB.c=document.createElement('canvas');const c=
   const fb=gl.getParameter(gl.FRAMEBUFFER_BINDING);if(fb)gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(X,cv.height-Y-h,w,h,gl.RGBA,gl.UNSIGNED_BYTE,RB.buf);if(fb)gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
   const x=c.getContext('2d'),d=x.createImageData(w,h);glToImage(RB.buf,d.data,w,h);x.putImageData(d,0,0);return c}
 function pwLater(){clearTimeout(pwT);pwT=setTimeout(()=>{const P=$('pwd');if(!P||pwI<0)return;if(P.matches(':hover')||P.querySelector('input').value)return;pwClose()},280)}
+// where gem h's row goes, in the stage's own pixels
+function pwSpot(h){const b=bbox(glasses[h].pg),r=$('stage').getBoundingClientRect(),w=Math.min(340,innerWidth-24),hh=44,lo=Math.max(8,8-r.left),hi=Math.min(r.width,innerWidth-r.left)-w-8;
+  return{w,x:Math.max(lo,Math.min(Math.round((b.x+b.w/2)/PW*r.width-w/2),hi)),y:Math.max(8,Math.min(Math.round((b.y+b.h)/PH*r.height-hh/2),r.height-hh-8))}}
 function pwOpen(h){
   const G=glasses[h];if(!G)return;const P=pwCard(),T=$('tip'),r=$('stage').getBoundingClientRect(),I0=P.querySelector('input');
   if(pwI===h&&P.classList.contains('on')){clearTimeout(pwT);try{I0.focus({preventScroll:true})}catch(x){}return}
-  const b=bbox(G.pg),cx=(b.x+b.w/2)/PW*r.width,cy=(b.y+b.h/2)/PH*r.height,by=(b.y+b.h)/PH*r.height;
+  const b=bbox(G.pg),cx=(b.x+b.w/2)/PW*r.width,cy=(b.y+b.h/2)/PH*r.height;
   const e={clientX:r.left+cx,clientY:r.top+cy};
   // a phone never hovered, so build the tag (and its small gem) first
   if(T&&T.dataset.h!==String(h)){pwI=-1;tipAt(e,h)}
@@ -4517,9 +4522,7 @@ function pwOpen(h){
   // centred on the gem and straddling its lower edge, kept inside the stage and the screen
   const was=P.classList.contains('on'),ox=parseFloat(P.style.left)||0,oy=parseFloat(P.style.top)||0;
   P.getAnimations().forEach(a=>{if(a.id==='pwm')a.cancel()});
-  P.style.translate='0 0';const w=Math.min(340,innerWidth-24),hh=44;
-  let x=Math.round(cx-w/2),y=Math.round(by-hh/2);
-  {const lo=Math.max(8,8-r.left),hi=Math.min(r.width,innerWidth-r.left)-w-8;x=Math.max(lo,Math.min(x,hi))}y=Math.max(8,Math.min(y,r.height-hh-8));
+  P.style.translate='0 0';const{x,y,w}=pwSpot(h);
   P.style.left=x+'px';P.style.top=y+'px';P.style.transformOrigin=Math.max(0,Math.min(w,cx-x))+'px 50%';
   // Dec 20, 3:07 AM: one height (44px, the hover tag's) and no pop. Opening, the row grows sideways out of a tag sized box; moving to another gem, it glides there
   if(!reduce){const E='cubic-bezier(.3,0,.25,1)';let a;
