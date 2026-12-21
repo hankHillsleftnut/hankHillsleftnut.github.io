@@ -3130,14 +3130,37 @@ void main(){vec3 c;
       for(let j=0;j<SEG;j++){const a=b+j,c=a+SEG+1;ix.push(a,c,a+1,a+1,c,c+1)}}
     return{v,ix,n:v.length/7}})();
   // the wire: a chain of points along one smooth curve (ropeStep), drawn as a tube
-  const RN=64;let rope=null,pu=0,pT=0,pOff=0,unT=0,plA=1,PW=null,pb=null,pi=null,wb=null,wi=null;
+  const RN=64;let rope=null,pu=0,pT=0,pOff=0,pDir=0,pTl=null,pX=-1,pRm=0,pNd=0,unT=0,plA=1,PW=null,pb=null,pi=null,wb=null,wi=null;
   const rot=(x,y,z,c)=>[x*c[0]+y*c[3]+z*c[6],x*c[1]+y*c[4]+z*c[7],x*c[2]+y*c[5]+z*c[8]];
   const unrot=(q,c)=>[q[0]*c[0]+q[1]*c[1]+q[2]*c[2],q[0]*c[3]+q[1]*c[4]+q[2]*c[5],q[0]*c[6]+q[1]*c[7]+q[2]*c[8]];
   const mat=()=>{const cX=Math.cos(rx*D),sX=Math.sin(rx*D),cY=Math.cos(ry*D),sY=Math.sin(ry*D);return[cY,sX*sY,-cX*sY,0,cX,sX,sY,-sX*cY,cX*cY]};
-  const pEase=u=>1-Math.pow(1-u,3);              // fast from above, slowing right down into the seat; played backwards it eases out of the jack and then speeds away. No overshoot
+  // Dec 20 2026, Shaurya: the shrink, the plug coming in and leaving were "very linear"; "when you like push in a headphone jack and at the last bit you have to put a little extra oomph into it".
+  // So plugging in is a short timeline of beats, each on its own easing curve (no springs, nothing overshoots):
+  // make room (the zoomed iPod eases to its plugged size), approach (the plug drops in fast and slows to a stop with its tip in the jack, 1.5 mm short of seated),
+  // resistance (it barely creeps against the contacts), the push (the last 1.3 mm on an ease-in that stops dead at the seat), and a tiny answer from the body.
+  // Unplugging: held, then it gives and speeds away (one ease-in), and the iPod grows back to the full screen while the plug is still leaving
+  const bz=(x1,y1,x2,y2)=>{const f=(a,b,t)=>((1-3*b+3*a)*t+(3*b-6*a))*t*t+3*a*t;return u=>{if(u<=0)return 0;if(u>=1)return 1;let t=u;for(let i=0;i<6;i++){const d=(3*(1-3*x2+3*x1)*t+2*(3*x2-6*x1))*t+3*x1;if(Math.abs(d)<1e-6)break;t-=(f(x1,x2,t)-u)/d;t=t<0?0:t>1?1:t}return f(y1,y2,t)}};
+  const E={io:bz(.65,0,.35,1),out:bz(.16,1,.3,1),creep:bz(.45,0,.55,1),push:bz(.55,0,1,.45),pull:u=>u*u*u*u,lin:u=>u};
+  const PT={room:.42,lap:.17,app:.38,res:.07,push:.11,nud:.16,nudA:.6,out:.46,grow:.45,growAt:.78,c1:1.5,c2:1.3}; // seconds, mm; nudA in units (about 1.5 px at desktop zoom)
+  const roomOn=()=>fsS<.999||Math.max(0,PLR*zf*fsS-(fsA-H*zf*fsS)/2)>.5; // does this screen need the iPod to shrink for the plug at all
+  // a timeline is a list of tracks [what, start s, length s, from, to, ease]; the plug's height above the seat (pX, units), the room (pRm 0..1) and the nudge (pNd, units) are read off it.
+  // A new one always starts from where things are now, so music stopping half way in (or starting half way out) turns the motion round without a jump
+  const plugPlan=dir=>{const tr=travel(),c1=PT.c1*MM,c2=PT.c2*MM,o=pX<0?tr:Math.min(pX,tr),r=pRm,T=[];
+    if(dir){let t=0;
+      if(roomOn()&&r<1){const d=Math.max(.12,PT.room*(1-r));T.push(['r',0,d,r,1,E.io]);t=Math.max(0,d-PT.lap)}else if(r<1)T.push(['r',0,0,1,1,E.lin]);
+      if(o>c1){const d=Math.max(.16,PT.app*Math.sqrt((o-c1)/Math.max(1,tr-c1)));T.push(['x',t,d,o,c1,E.out]);t+=d}
+      const a=Math.min(o,c1);if(a>c2){const d=PT.res*(a-c2)/(c1-c2);T.push(['x',t,d,a,c2,E.creep]);t+=d}
+      const b=Math.min(o,c2);if(b>0){const d=Math.max(.04,PT.push*b/c2);T.push(['x',t,d,b,0,E.push]);t+=d;T.push(['n',t,PT.nud,0,0,null])}
+      return T}
+    const d=Math.max(.2,PT.out*Math.sqrt(1-o/tr));T.push(['x',0,d,o,tr,E.pull]);
+    if(r>0)T.push(['r',o>=tr-1?0:d*PT.growAt,Math.max(.12,PT.grow*r),r,0,E.io]);return T};
+  const nudge=u=>u<=0||u>=1?0:PT.nudA*(u<.25?E.out(u/.25):1-E.io((u-.25)/.75)); // quick small give down the plug's axis, then eases back: no bounce
+  const plugRun=(dt)=>{const T=pTl.T;pTl.t+=dt;const t=pTl.t;let end=0;pNd=0;
+    for(const[k,a,d,f,to,e]of T){end=Math.max(end,a+d);if(k==='n'){pNd=nudge((t-a)/d);continue}if(t<a)continue;const v=d<=0||t>=a+d?to:f+(to-f)*e((t-a)/d);if(k==='x')pX=v;else pRm=v}
+    if(t>=end){pTl=null;pNd=0}};
   const travel=()=>{const top=(cvU()[1]/2);return Math.max(TIP+40,top-hh+TAIL+60)}; // from seated to clear of the top of the screen
   // where the plug is: its base point (the jack's mouth when seated) and its axis, in the camera's space
-  const plugAt=c=>{const off=(1-pEase(pu))*travel(),l=lift(),o=rot(JX,-hh-eNow/2-off,JZ,c),a=rot(0,-1,0,c);o[2]+=l;return{o,a}};
+  const plugAt=c=>{const off=pX<0?travel():pX,l=lift(),o=rot(JX,-hh-eNow/2-off,JZ,c),a=rot(0,-1,0,c);o[2]+=l;return{o,a}};
   const inBody=(q,c)=>{const l=lift(),p=unrot([q[0],q[1],q[2]-l],c),h=[hw,hh+eNow/2,T/2],R=Math.min(r,hw),dx=Math.abs(p[0])-(h[0]-R),dy=Math.abs(p[1])-(h[1]-R),dz=Math.abs(p[2])-h[2];
     const ex=Math.max(dx,0),ey=Math.max(dy,0),d2=Math.hypot(ex,ey)-R,d=Math.max(d2,dz),m=CR+1.2;if(d>=m)return null;
     // push straight out through the nearest face of the rounded slab
@@ -3215,10 +3238,11 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
   const playing=()=>want;
   const plugAim=()=>{clearTimeout(unT);if(playing()){pT=1;wake()}else unT=setTimeout(()=>{if(!playing()){pT=0;wake()}},400)};
   for(const ev of['play','playing','pause','ended','emptied','wantchange'])au.addEventListener(ev,plugAim);
-  const plugStep=dt=>{if(pu!==pT){if(reduce||!fsOn)pu=pT;else{pu+=(pT>pu?1/.65:-1/.45)*dt;pu=Math.max(0,Math.min(1,pu));if(Math.abs(pu-pT)<1e-4)pu=pT}}
+  const plugStep=dt=>{if(pT!==pDir){pDir=pT;if(reduce||!fsOn){pTl=null;pX=pT?0:-1;pRm=pT;pNd=0;pu=pT}else{if(pT)pu=1;pTl={t:0,T:plugPlan(pT)}}}
+    if(pTl){if(reduce||!fsOn){pTl=null;pX=pT?0:-1;pRm=pT;pNd=0}else plugRun(dt)}if(!pTl&&!pT){pu=0;pX=-1;pRm=0}
     if(!plugOn()){rope=null;return}const c=mat();let t=dt;while(t>1e-6){const h=Math.min(1/240,t);t-=h;ropeStep(h,c)}};
   const plugBusy=()=>{if(!fsOn)return false; // closing: the wire never holds the zoom layer up (it kept the page covered after a zoom out)
-    if(pu!==pT)return true;if(!plugOn()||!rope)return false;let m=0;for(let i=2;i<RN-1;i++){const n=rope[i];m=Math.max(m,Math.abs(n.p[0]-n.o[0])+Math.abs(n.p[1]-n.o[1])+Math.abs(n.p[2]-n.o[2]))}return m>.02};
+    if(pTl)return true;if(!plugOn()||!rope)return false;let m=0;for(let i=2;i<RN-1;i++){const n=rope[i];m=Math.max(m,Math.abs(n.p[0]-n.o[0])+Math.abs(n.p[1]-n.o[1])+Math.abs(n.p[2]-n.o[2]))}return m>.02};
 
   // the mini player (its ~100 KB of remote layers and the album cover) is built at the first play: a visitor who never plays a song downloads none of it
   {const mk=()=>{au.removeEventListener('play',mk);miniPlayer({au,root,get tracks(){return tracks},get idx(){return idx},toggle,next,prev,play,render})};au.addEventListener('play',mk)}
@@ -3242,11 +3266,11 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
     const ck=u.join();if(ck!==cvK){cvK=ck;cv.style.width=u[0]+'px';cv.style.height=u[1]+'px';cv.style.margin=`${-u[1]/2}px 0 0 ${-u[0]/2}px`}
     if(w!==glw||h!==glh){cv.width=glw=w;cv.height=glh=h}};
   let drawn='';  // what the canvas shows now: a frame that would come out the same is not drawn again (an untouched canvas keeps its picture)
-  const draw=()=>{if(!gl)return;size();let pk='';if(plugOn()){pk=pu.toFixed(4)+fp.toFixed(3);if(rope){let a=0;for(const n of rope)a+=n.p[0]*1.3+n.p[1]*.7+n.p[2];pk+=a.toFixed(2)}}const key=[rx,ry,eNow,lift(),gx,gy,glw,glh,fs?eF:0,fe[0],fe[1],fe[2],grain,pk].join();if(key===drawn)return;drawn=key;const cX=Math.cos(rx*D),sX=Math.sin(rx*D),cY=Math.cos(ry*D),sY=Math.sin(ry*D),rb=((ry-180)%360+540)%360-180,cu=cvU(),ch=cu[1];
+  const draw=()=>{if(!gl)return;size();let pk='';if(plugOn()){pk=pX.toFixed(3)+fp.toFixed(3);if(rope){let a=0;for(const n of rope)a+=n.p[0]*1.3+n.p[1]*.7+n.p[2];pk+=a.toFixed(2)}}const key=[rx,ry,eNow,lift(),gx,gy,glw,glh,fs?eF:0,fe[0],fe[1],fe[2],grain,pk].join();if(key===drawn)return;drawn=key;const cX=Math.cos(rx*D),sX=Math.sin(rx*D),cY=Math.cos(ry*D),sY=Math.sin(ry*D),rb=((ry-180)%360+540)%360-180,cu=cvU(),ch=cu[1];
     BP.bind();
     gl.viewport(0,0,glw,glh);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix3fv(U.uR,false,[cY,sX*sY,-cX*sY,0,cX,sX,sY,-sX*cY,cX*cY]);gl.uniform3f(U.uV,-cX*sY,sX,cX*cY);gl.uniform3f(U.uFe,fe[0],fe[1],fe[2]);
-    gl.uniform1f(U.uE,eNow);gl.uniform1f(U.uLift,lift());gl.uniform2f(U.uHalf,cu[0]/2,ch/2);gl.uniform1f(U.uPx,cu[0]/glw);gl.uniform1f(U.uGrain,grain);gl.uniform1f(U.uPlg,plugOn()&&(1-pEase(pu))*travel()<TIP?1:0);
+    gl.uniform1f(U.uE,eNow);gl.uniform1f(U.uLift,lift());gl.uniform2f(U.uHalf,cu[0]/2,ch/2);gl.uniform1f(U.uPx,cu[0]/glw);gl.uniform1f(U.uGrain,grain);gl.uniform1f(U.uPlg,plugOn()&&pX>=0&&pX<TIP?1:0);
     gl.uniform4f(U.uB,(50-rb*2.4-rx*1.2)/100,Math.max(0,Math.min(100,50+rx*1.5-rb*.35))/100,gx,gy);gl.uniform2f(U.uBk,hw-RI,hh-RI);
     gl.drawElements(gl.TRIANGLES,G.ix.length,gl.UNSIGNED_SHORT,0);drawPlug([cu[0]/2,ch/2])};
   // how far it is off the page: nothing lying flat, most when it stands on edge half way through a turn
@@ -3276,12 +3300,12 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
   // A click on the iPod lifts it out of the page to fill the screen (first a double tap, then press and hold, now a plain click); on a phone the body takes the screen's proportions.
   // It is laid out at its full size from the first frame and scaled down to start, so it is sharp the whole way and only transforms change while it moves.
   const fsDim=()=>{const vw=ov.clientWidth,vh=ov.clientHeight,m=Math.max(10,Math.min(vw,vh)*.03),aw=vw-2*m,ah=vh-2*m,z=Math.min(aw/W,ah/H);return{z,e:0,s:Math.min(1,ah/((H+PLR)*z)),ah}}; // Dec 20 2026, Shaurya: "when the wire is not connected, the iPod should take up the entire screen, calibrated to the screen"; it shrinks only while the plug is in (fsPut) // Dec 20 2026, Shaurya: on a tall phone "I'd like for it to stay proportionate to its original size, like the way that it shows up on web": it is never stretched, only scaled to fit
-  const fsPut=()=>{const b=ph.getBoundingClientRect(),q=fp,k=z0/zf,hd=root.parentNode;
+  const fsPut=()=>{const q=fp,b=q<1?ph.getBoundingClientRect():null,k=z0/zf,hd=root.parentNode;
     // "the iPod should like shrink down to show that the wire is connected": while the plug comes in the iPod eases to the size that leaves room above it for the plug and the wire's turn
     // (only as much as the screen lacks; on a phone held upright there is usually room already), and back to the full screen as the plug leaves. It is the same plug-in progress, so they never drift apart
-    {const L=pu<=0?0:pu>=1?1:pu*pu*(3-2*pu),s=fsS,z=zf,need=Math.max(0,PLR*z*s-(fsA-H*z*s)/2);fsc=1-(1-s)*L*q;fY=need*L*q}setE(eF*q);sty(ov.firstChild,'opacity',Math.max(0,Math.min(1,q)).toFixed(3));
+    {const L=pRm,s=fsS,z=zf,need=Math.max(0,PLR*z*s-(fsA-H*z*s)/2);fsc=1-(1-s)*L*q;fY=(need*L+pNd*z*fsc)*q}setE(eF*q);sty(ov.firstChild,'opacity',Math.max(0,Math.min(1,q)).toFixed(3));
     document.body.classList.toggle('podz',!!fsOn&&q>.995);if(cab){sty(cab,'opacity',pg.toFixed(3));sty(cab,'transform',`translateY(${(-(1-pg)*46*zf).toFixed(2)}px)`)}
-    hd.style.transform=`translate(-50%,-50%) translateY(${fY.toFixed(2)}px) translate(${((b.left+b.width/2-ov.clientWidth/2)*(1-q)).toFixed(2)}px,${((b.top+b.height/2-ov.clientHeight/2)*(1-q)).toFixed(2)}px) rotate(${(TILT*(1-q)+rz).toFixed(3)}deg) scale(${((k+(1-k)*q)*fsc).toFixed(5)})`};
+    hd.style.transform=`translate(-50%,-50%) translateY(${fY.toFixed(2)}px) translate(${(b?(b.left+b.width/2-ov.clientWidth/2)*(1-q):0).toFixed(2)}px,${(b?(b.top+b.height/2-ov.clientHeight/2)*(1-q):0).toFixed(2)}px) rotate(${(TILT*(1-q)+rz).toFixed(3)}deg) scale(${((k+(1-k)*q)*fsc).toFixed(5)})`};
   const cvH=e=>{cvK='';size()},fsFit=()=>{const d=fsDim();zf=d.z;eF=d.e;fsS=d.s;fsA=d.ah;root.style.zoom=zf;cvH(eF);if(cab){const up=!gl&&ov.clientHeight>ov.clientWidth*1.15;cab.style.display=up?'':'none';cab.style.width=90*zf+'px';cab.style.height=1100*zf+'px';cab.style.margin=`0 0 ${-4*zf}px ${(57.6-45)*zf}px`}};
   const fsEnd=()=>{document.body.classList.remove('podz');document.documentElement.classList.remove('podlock');fY=0;fsc=1;cab=null;pg=0;ph.replaceWith(root);ov.remove();sec.classList.remove('fson');ph=ov=null;fs=0;root.classList.remove('fs');root.style.zoom='';eF=0;cvH(0);setE(0);rez();put()};
   const fsOpen=()=>{if(fsOn)return;fsOn=1;hov=0;drag=null;document.documentElement.classList.add('podlock');
