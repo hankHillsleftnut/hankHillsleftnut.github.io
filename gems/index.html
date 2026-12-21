@@ -1452,6 +1452,11 @@ html[data-map="c"] .col .bu-jm ul li:last-child:nth-child(odd) span{flex:1 1 0;a
    pill, on the same curve and time, so the card changes as one piece. (Class bu-in: the page already styles a class named sw.) ---------- */
 .bu-live strong.bu-in{animation:busw .4s var(--bu-ease)}
 @media(prefers-reduced-motion:reduce){.bu-live strong.bu-in{animation:none}}
+/* ---------- Dec 21 craft round 9: looked at 2x (craft.md 7 and 8, "find small issues like this, and then fix them"). The map key and
+   its rule started 4px right of the step chips above them; the roadmap tick sat 3px in from the numbers it lines up with. ---------- */
+.bu .jm-key,.jm-key{margin-left:24px;margin-right:24px}
+.col.slim .bu .jm-key,.col.slim .jm-key{margin-left:14px;margin-right:14px}
+.bu-feat.imp>div:not(:has(b))::before{margin-left:6px}
 /*BU1*/
 /*BH0*/
 /* ---------- BHMC case study ----------
