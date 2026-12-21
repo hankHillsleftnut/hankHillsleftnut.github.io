@@ -4045,10 +4045,14 @@ function fillProject(h){
     bt.onclick=()=>{swapProject(nx);if(reduce){scrollTo(0,0);layPon()}};$('p-body').appendChild(bt)}
   [...$('film').children].forEach((b,i)=>b.setAttribute('aria-current',i===h?'true':'false'));
 }
+// background tracing (the hover tags' small gems, the GitHub square's strip) waits for a calm moment: each trace holds the main thread and reads the GPU back,
+// so run during a scroll, a hover or a key press it would drop frames right when the visitor is moving
+let lastInput=-1e9;for(const ev of['scroll','wheel','pointermove','pointerdown','touchstart','keydown'])addEventListener(ev,()=>{lastInput=performance.now()},{passive:true,capture:true});
+const calm=()=>performance.now()-lastInput>900;
 // the hover tag's small gems are traced ahead of time, one per idle moment, so a first hover never waits for one
 function warmCuts(i){i=i||0;
   if(!COL||!sceneReady||i>=glasses.length)return;
-  const go=()=>{if(proj<0&&!viewAnim&&!moving&&!pend.length){const K=mgDraw.K||(mgDraw.K={}),key=[i,g.look,glasses.length,cv.width,LAYB].join('|');if(!K[key])try{K[key]=gemCut(i,40,.8)}catch(e){}warmCuts(i+1)}else setTimeout(()=>warmCuts(i),400)};
+  const go=()=>{if(proj<0&&!viewAnim&&!moving&&!pend.length&&calm()){const K=mgDraw.K||(mgDraw.K={}),key=[i,g.look,glasses.length,cv.width,LAYB].join('|');if(!K[key])try{K[key]=gemCut(i,40,.8)}catch(e){}warmCuts(i+1)}else setTimeout(()=>warmCuts(i),400)};
   if(window.requestIdleCallback)requestIdleCallback(go,{timeout:1500});else setTimeout(go,60);
 }
 // one piece ray traced alone and cut out along its own outline: the real gem, small, on nothing
@@ -4087,6 +4091,7 @@ function filmstrip(){
 function ghGem(){
   // a square emerald is ray traced at ten depths, from a flat sliver to the full stone, into one strip of frames. A GitHub square plays the strip, so it really grows from flat to 3D
   const el=$('c-gh');if(!el||el.classList.contains('ready'))return;if(!sceneReady||proj>=0||viewAnim||glasses.length<3){setTimeout(ghGem,1500);return}
+  if(!calm()){setTimeout(ghGem,500);return}
   const F=32,tw=100,keep=[proj,view,viewAnim],saved=glasses,th0=g.thick,ch0=g.cham,cx0=120,cy0=300,hs=33;
   const sq=[[cx0-hs,cy0-hs],[cx0+hs,cy0-hs],[cx0+hs,cy0+hs],[cx0-hs,cy0+hs]],span=2*hs+30,vr=[cx0-span/2,cy0-span/2+3,span,span];
   const strip=document.createElement('canvas');strip.width=tw*F;strip.height=tw;const sx=strip.getContext('2d');
