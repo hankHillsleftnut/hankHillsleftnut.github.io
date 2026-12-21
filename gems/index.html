@@ -2849,7 +2849,9 @@ function miniPlayer(api){
     <div class="tag" aria-live="polite"><em></em><b></b><span></span></div>`;
   document.body.appendChild(wl);document.body.appendChild(el);
   const bs=[...el.querySelectorAll('.k')],cvb=el.querySelector('.cvb'),ci=cvb.querySelector('img'),tn=el.querySelector('.tag em'),tb=el.querySelector('.tag b'),ta=el.querySelector('.tag span');
-  let shownIdx=-1,started=false,inView=!api.always,to=0,wasPaused=null,gone=false;
+  let shownIdx=-1,started=false,inView=!api.always,to=0,wasPaused=null,gone=false,whole=!!api.lab;
+  // the player slides in only once its remote's layers are decoded (or after 1.5 s at most), so a slow network never shows the album without its remote
+  if(!whole)Promise.race([Promise.all([...el.querySelectorAll('img.ly'),...wl.querySelectorAll('img.ly')].map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,1500))]).then(()=>{whole=true;sync()});
   // Dec 21 2026: the bottom blur curves up behind the player (pbHump, by #pblur). It is told how far in from the right and up from the bottom the visible parts reach: the album frame, the tag, the remote and its left sleeve.
   // Offsets and rects relative to #mini, so its entrance slide does not count.
   const hump=()=>{if(!window.pbHump||api.lab)return;if(!el.classList.contains('on'))return pbHump(null);
@@ -2857,7 +2859,7 @@ function miniPlayer(api){
     const left=Math.min(fr.left-e.left,tg.offsetLeft,W*.2),top=Math.min(fr.top-e.top,tg.offsetTop);pbHump({r:W-left,t:H-top})};
   const tag=()=>{el.classList.add('show');clearTimeout(to);to=setTimeout(()=>el.classList.remove('show'),2600)};
   const sync=()=>{const t=api.tracks[api.idx];if((!au.paused||api.always)&&t)started=true;
-    const on=started&&!!t&&!inView&&!gone;
+    const on=started&&whole&&!!t&&!inView&&!gone;
     if(on!==el.classList.contains('on')){el.classList.toggle('on',on);wl.classList.toggle('on',on);el.inert=!on;if(on){shownIdx=-1;tag()}hump()}
     if(!t)return;
     if(shownIdx!==api.idx){const first=shownIdx<0;shownIdx=api.idx;tn.textContent=String(api.idx+1).padStart(2,'0');tb.textContent=t.title;ta.textContent=t.artist;
@@ -3220,6 +3222,11 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
 
   // the mini player (its ~100 KB of remote layers and the album cover) is built at the first play: a visitor who never plays a song downloads none of it
   {const mk=()=>{au.removeEventListener('play',mk);miniPlayer({au,root,get tracks(){return tracks},get idx(){return idx},toggle,next,prev,play,render})};au.addEventListener('play',mk)}
+  // its remote's layers are still fetched ahead, at low priority once the page has been up and quiet a while, so the first song (often a tap on shuffle,
+  // with the player straight on screen) finds them in the cache. Nothing here is on the first paint's path
+  {const warm=()=>setTimeout(()=>{const go=()=>{warm.keep=['shadow','cable','cableshadow','frame','frameshadow','gloss'].map(n=>{const i=new Image();i.fetchPriority='low';i.decoding='async';i.src='mini/'+n+'.webp';return i})};
+      window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):go()},3000);
+    document.readyState==='complete'?warm():addEventListener('load',warm,{once:true})}
   // the shuffle key beside the name: every press starts another song picked at random, with shuffle on, and the iPod's screen shows it
   const shuf=()=>{if(!tracks.length)return;shuffle=true;load(tracks.length>1?idx+1+Math.floor(Math.random()*(tracks.length-1)):0);play();stack=[{id:'main',sel:1},{id:'now',sel:0}];render()};
   {const b=$('shuf');if(b)b.addEventListener('click',()=>{shuf();b.classList.remove('on');void b.offsetWidth;b.classList.add('on')})}
