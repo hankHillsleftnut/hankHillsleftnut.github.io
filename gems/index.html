@@ -3043,7 +3043,7 @@ void main(){vec3 c;
   root.addEventListener('dragover',e=>{e.preventDefault();root.classList.add('drop')});root.addEventListener('dragleave',()=>root.classList.remove('drop'));
   root.addEventListener('drop',e=>{e.preventDefault();root.classList.remove('drop');add(e.dataTransfer.files)});
   // ----- click wheel: turning it scrolls, a tap on a quarter is menu / next / play / previous
-  const ang=(cx,cy,e)=>Math.atan2(e.clientY-cy,e.clientX-cx)*180/Math.PI;let wd=null,fsc=1; // fsc: an extra scale fsPut may give the zoom holder (read by rbox, so the wheel's middle follows); fY is its extra drop
+  const ang=(cx,cy,e)=>Math.atan2(e.clientY-cy,e.clientX-cx)*180/Math.PI;let wd=null;
   // where the wheel's middle is on screen. Dec 20 2026, Shaurya (phone, zoom mode): "I can no longer use the menu like circular or selector ... I can't scroll around or scrub".
   // In zoom mode the iPod is sized with CSS zoom, and WebKit has reported a zoomed element's box at the wrong place (its x and y divided by the zoom), which put the wheel's middle
   // off to one side, so a circle drawn with a finger read as no turn. There the middle is worked out from the overlay (never zoomed) and the iPod's own measures instead
