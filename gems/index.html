@@ -1371,6 +1371,26 @@ html[data-map="c"] .col .bu-jm ul li:last-child:nth-child(odd) span{flex:1 1 0;a
   .pay.bu-pay{aspect-ratio:auto;height:440px}
   .bu-lk{transform:translateX(-50%) scale(.78);bottom:-40px}
 }
+/* ---------- Dec 21 craft round 1: the column decides the case study's layout, not the window (craft.md 14). A short wide window
+   (a phone on its side, Instagram on a foldable, a 1280x700 laptop) has a 300 to 380px column but got the desktop grid: a two column
+   TLDR, a three part ticket, side by side notes and app screens wider than their card. .col.slim (column under 440px) now gets the
+   phone layout, and the app screens can never be wider than the grey card that holds them. ---------- */
+.lyc.bu-st,.lyc.bu-ph{grid-template-columns:minmax(0,1fr)}
+.col.slim #c-proj .pr h3{font-size:28px}.col.slim #c-proj .pr h4{font-size:22px}
+.col.slim .bu-tldr div{grid-template-columns:minmax(0,1fr);gap:2px}
+.col.slim .lyc.bu-st{padding:32px 16px}
+.col.slim .bu-feat,.col.slim .bu-feat.imp{grid-template-columns:minmax(0,1fr)}
+.col.slim .bu-feat.imp>div{grid-template-columns:76px minmax(0,1fr)}.col.slim .bu-feat.imp b{font-size:28px;margin-top:0}
+.col.slim .bu-jm .jm-row{padding:0 14px}.col.slim .bu-jm .jm-s{grid-template-columns:124px minmax(0,1fr)}.col.slim .bu-jm .jm-s:not(.e)::after{width:121.5px}.col.slim .jm-key{margin:12px 14px 0}
+.col.slim #c-proj .pr .meta{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:4px}
+.col.slim #c-proj .pr .meta::before{-webkit-mask:none;mask:none}.col.slim #c-proj .pr .meta::after{content:none}
+.col.slim #c-proj .pr .meta div,.col.slim #c-proj .pr .meta div:last-child{padding:14px 16px}
+.col.slim #c-proj .pr .meta div:last-child{grid-column:1/-1;border-top:1px dashed rgba(0,0,0,.22)}
+.col.slim .pay.bu-pay{aspect-ratio:auto;height:440px}
+.col.slim .bu-lk{transform:translateX(-50%) scale(.78);bottom:-40px}
+.col.slim .bu-acts{gap:6px}
+/* a very narrow column (320px phones): the three lock screen answers keep their words */
+@container (max-width:300px){.bu .bu-acts button{font-size:12px}.bu-acts{padding:8px;gap:5px}.bu-top{padding:12px 12px 10px}.bu-card{padding:16px 14px 14px}.bu-auto .bu-msg{margin:4px -14px 0;padding:12px 14px 14px}.bu-top strong{font-size:17px;line-height:22px}}
 /*BU1*/
 /*BH0*/
 /* ---------- BHMC case study ----------
