@@ -3737,6 +3737,7 @@ $('live').onclick=()=>{mode='live';playing=false;$('play').textContent='Play';ho
 function toPage(e){const r=cv.getBoundingClientRect(),v=VIEW();return[v[0]+(e.clientX-r.left)/r.width*v[2],v[1]+(e.clientY-r.top)/r.height*v[3]]}
 // touch: there is no hover, so a first tap picks a gem up (it lifts, tilts toward the finger and shows its tag),
 // a finger dragged on gems keeps them tilting (on the picked-up gem the page does not scroll), and a second tap on it opens it
+// Dec 21 2026, Shaurya: "tap for password is a weird interaction ... It's like double tap". While the case studies are shut, the first tap on a gem opens its password row (no "Tap for password" step)
 let heldI=-1,tch=null,tchUp=0;
 const isT=e=>!!e.pointerType&&e.pointerType!=='mouse';
 const gemAt=(p,touch)=>{if(!touch)return glassAt(p);const pad=Math.max(4,14*VIEW()[2]/(cv.getBoundingClientRect().width||1));return glasses.findIndex((G,i)=>(proj<0||i===proj)&&inFoot(G,p[0],p[1],pad))};
@@ -3776,7 +3777,7 @@ cv.addEventListener('pointercancel',e=>{tch=null;if(isT(e))drop();else leave()})
 cv.addEventListener('pointerup',e=>{pressI=-1;
   if(isT(e)){const t=tch;tch=null;tchUp=performance.now();
     if(!PROJECT_ON){const h=t&&!t.moved?t.h:-1;if(h<0)drop();else{hoverI=-1;tipAt(null,-1)}kick();return} // the glass study page keeps its own tap rules
-    if(t&&!t.moved&&t.h>=0&&t.h===t.was&&proj<0&&pwI<0){if(SHUT){pwOpen(t.h);return}if(!NOCASE){heldI=-1;openProject(t.h);return}}}
+    if(t&&!t.moved&&t.h>=0&&(SHUT||t.h===t.was)&&proj<0&&pwI<0){if(SHUT){pwOpen(t.h);return}if(!NOCASE){heldI=-1;openProject(t.h);return}}}
   kick()});
 
 /* ---------- project view: click a gem and it glides to the left of a bare sheet, its case study at the right ---------- */
@@ -4204,7 +4205,7 @@ function tipAt(e,h,touch){
   sparkAt(!e||proj>=0||!PROJECT_ON?-1:h);
   if(!e||h<0||proj>=0||!PROJECT_ON){if(!T.classList.contains('tap')||h>=0)tipOff(T);return}
   const r=$('stage').getBoundingClientRect(),tx=Math.round(e.clientX-r.left+16),ty=Math.round(e.clientY-r.top+18);T.style.transform=`translate(${tx}px,${ty}px)`;T.style.transformOrigin=`${tx+12}px ${ty+6}px`;
-  if(T.dataset.h!==h+(touch?'t':'')){T.dataset.h=h+(touch?'t':'');let st=COL?(PSTATE[projName(h)]||'Coming soon'):'Open';if(touch&&st==='Open')st='Tap to open';if(touch&&st==='Password')st='Tap for password';const mg=COL&&glasses[h]?'<span class="mgs"></span>':'';T.innerHTML=`${mg}<b>${String(h+1).padStart(2,'0')}</b>${projName(h)}${NOCASE?'':`<i>${st}</i>`}`}
+  if(T.dataset.h!==h+(touch?'t':'')){T.dataset.h=h+(touch?'t':'');let st=COL?(PSTATE[projName(h)]||'Coming soon'):'Open';if(touch&&st==='Open')st='Tap to open';const mg=COL&&glasses[h]?'<span class="mgs"></span>':'';T.innerHTML=`${mg}<b>${String(h+1).padStart(2,'0')}</b>${projName(h)}${NOCASE?'':`<i>${st}</i>`}`}
   if(touch)T.classList.add('tap'); // phones show the tag only with .tap
   if(COL&&glasses[h])mgDraw(T,h,e,r);
   if(touch&&glasses[h]){ // a finger covers the spot under it: the tag sits centred above the gem (below it at the top edge), inside the stage
