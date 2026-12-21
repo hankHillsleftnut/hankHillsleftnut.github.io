@@ -4064,7 +4064,7 @@ function gemCut(i,S,sq){ // sq: how far the outline is pulled toward a square (0
   const b=bbox(FP),pad=3,s=Math.max(b.w+2*pad,b.h+2*pad)/px,vr=[b.x+b.w/2-px*s/2,b.y+b.h/2-px*s/2,px*s,px*s];
   try{dOnly=i;draw(null,vr,px,px)}finally{dOnly=null;[proj,view,viewAnim,noEtch]=keep;G.pose=kp;focus=kf;mend(px,px)}
   const x=c.getContext('2d');x.beginPath();FP.forEach((q,k)=>{const X=(q[0]-vr[0])/s,Y=(q[1]-vr[1])/s;k?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();x.clip();
-  x.drawImage(cv,0,cv.height-px,px,px,0,0,px,px);
+  x.drawImage(cvRect(0,cv.height-px,px,px),0,0);
   const a=Math.pow(b.w/b.h,1-(sq||0)),ow=Math.round((a>=1?px:px*a)/2),oh=Math.round((a>=1?px/a:px)/2),o=document.createElement('canvas');o.width=ow;o.height=oh;
   const ox=o.getContext('2d');ox.imageSmoothingEnabled=true;ox.imageSmoothingQuality='high';ox.drawImage(c,(b.x-vr[0])/s,(b.y-vr[1])/s,b.w/s,b.h/s,0,0,ow,oh);return o;
 }
@@ -4101,7 +4101,7 @@ function ghGem(){
   noEtch=true;
   try{for(let f=0;f<F;f++){const t=f/(F-1),e=t*t*(3-2*t);g.thick=.8+e*23;g.cham=Math.max(.3,Math.min(8.5,g.thick*.42));EM.k=1.5*Math.pow(Math.min(6,23.8/g.thick),.6); // thin frames get a deeper colour per unit of path, so the sliver is already as green as the square it takes over from
     const G=buildGlass(sq,0);if(!G)continue;G.panel=-99;G.pg=sq;G.oh=0;G.rest=[0,0];G.pose={tx:.02*e,ty:-.03*e,lift:e*2.5,vx:0,vy:0,vl:0};
-    glasses=COL?[saved[0],G,saved[2]]:[saved[0],saved[1],G];uploadGlass();dOnly=COL?1:2;draw(null,vr,tw,tw);dOnly=null;sx.drawImage(cv,0,cv.height-tw,tw,tw,f*tw,0,tw,tw)}
+    glasses=COL?[saved[0],G,saved[2]]:[saved[0],saved[1],G];uploadGlass();dOnly=COL?1:2;draw(null,vr,tw,tw);dOnly=null;sx.drawImage(cvRect(0,cv.height-tw,tw,tw),f*tw,0)}
   }finally{EM.k=ek0;EM.a=ea0;g.thick=th0;g.cham=ch0;glasses=saved;uploadGlass();noEtch=false;[proj,view,viewAnim]=keep;mend(tw,tw)}
   // cut the stone out of the paper it was drawn on. Green (the stone) is kept and un-mixed from the paper, grey darker than the paper becomes a soft dark shadow,
   // grey lighter than it becomes a white glint, and the paper's own grain (a few levels either way) is dropped, so no faint box or light halo is left around the stone on any background.
@@ -4306,9 +4306,17 @@ function pgPoll(){PGR.raf=0;const J=PGR.job,F=PGR.fence;if(!J||!F||!gl||glLost)r
   gl.bindBuffer(gl.PIXEL_PACK_BUFFER,PGR.pbo);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,PGR.buf,0,n);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
   if(!PGR.c)PGR.c=document.createElement('canvas');const c=PGR.c;if(c.width!==w||c.height!==h){c.width=w;c.height=h;PGR.d=null}
   if(!PGR.d)PGR.d=c.getContext('2d').createImageData(w,h);
-  const src=PGR.buf,dst=PGR.d.data,row=w*4; // GL rows run bottom up; the drawing buffer is premultiplied, ImageData is not
-  for(let y=0;y<h;y++){let i=(h-1-y)*row,o=y*row;for(let k=0;k<row;k+=4,i+=4,o+=4){const a=src[i+3];if(a===255||a===0){dst[o]=src[i];dst[o+1]=src[i+1];dst[o+2]=src[i+2]}else{const f=255/a;dst[o]=Math.min(255,Math.round(src[i]*f));dst[o+1]=Math.min(255,Math.round(src[i+1]*f));dst[o+2]=Math.min(255,Math.round(src[i+2]*f))}dst[o+3]=a}}
-  c.getContext('2d').putImageData(PGR.d,0,0);J.cb({c,x:J.x,y:J.y})}
+  glToImage(PGR.buf,PGR.d.data,w,h);c.getContext('2d').putImageData(PGR.d,0,0);J.cb({c,x:J.x,y:J.y})}
+// GL pixel rows run bottom up and the drawing buffer is premultiplied; ImageData runs top down and is not
+function glToImage(src,dst,w,h){const row=w*4;
+  for(let y=0;y<h;y++){let i=(h-1-y)*row,o=y*row;for(let k=0;k<row;k+=4,i+=4,o+=4){const a=src[i+3];if(a===255||a===0){dst[o]=src[i];dst[o+1]=src[i+1];dst[o+2]=src[i+2]}else{const f=255/a;dst[o]=Math.min(255,Math.round(src[i]*f));dst[o+1]=Math.min(255,Math.round(src[i+1]*f));dst[o+2]=Math.min(255,Math.round(src[i+2]*f))}dst[o+3]=a}}}
+// a rectangle of the page's canvas (top left coordinates), read straight off the GPU into a small 2D canvas. drawImage(cv, ...) snapshots the whole
+// drawing buffer first (about 40 MB at 4096 px) even to copy a 100 px corner, which the GitHub strip did 32 times in a row and each hover gem once
+const RB={c:null,buf:null};
+function cvRect(X,Y,w,h){if(!RB.c)RB.c=document.createElement('canvas');const c=RB.c;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const n=w*h*4;if(!RB.buf||RB.buf.length<n)RB.buf=new Uint8Array(n);
+  const fb=gl.getParameter(gl.FRAMEBUFFER_BINDING);if(fb)gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(X,cv.height-Y-h,w,h,gl.RGBA,gl.UNSIGNED_BYTE,RB.buf);if(fb)gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+  const x=c.getContext('2d'),d=x.createImageData(w,h);glToImage(RB.buf,d.data,w,h);x.putImageData(d,0,0);return c}
 function pwLater(){clearTimeout(pwT);pwT=setTimeout(()=>{const P=$('pwd');if(!P||pwI<0)return;if(P.matches(':hover')||P.querySelector('input').value)return;pwClose()},280)}
 function pwOpen(h){
   const G=glasses[h];if(!G)return;const P=pwCard(),T=$('tip'),r=$('stage').getBoundingClientRect(),I0=P.querySelector('input');
