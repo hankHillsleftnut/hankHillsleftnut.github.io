@@ -1419,6 +1419,24 @@ html[data-map="c"] .col .bu-jm ul li:last-child:nth-child(odd) span{flex:1 1 0;a
 #p-body:has(.bu-chat)>p.t,#p-body:has(.bu-chat) .bu-tldr dd{line-height:1.6}
 .col.slim #p-body:has(.bu-chat)>p.t:not(h3+p.t),.col.slim #p-body:has(.bu-chat) .bu-tldr dd{font-size:14px}
 .col.slim #p-body:has(.bu-chat) .bu-feat p{font-size:12.5px}
+/* ---------- Dec 21 craft round 6: spacing by relationship on the site's scale (craft.md 2; tokens 4 8 12 16 24 32 48 64 from PR 92).
+   Before: 6, 10, 20, 12, 32, 52, 56, 24 and 16 px, picked one at a time. Now the gap says how related two things are:
+   8 a label, its headline and its text; 12 a notes heading and its notes; 16 a figure after a figure, cards after a headline;
+   24 text to its figure; 32 a figure to the notes about it; 48 the ticket to the TLDR; 64 one section to the next. ---------- */
+#p-body:has(.bu-chat)>*{margin-top:0}#p-body:has(.bu-chat)>*:not(#z){margin-bottom:0}
+#p-body:has(.bu-chat)>.nxt{margin-top:64px}
+#p-body:has(.bu-chat)>h3+p.t.t{margin-top:8px}
+#p-body:has(.bu-chat)>.meta{margin-top:24px}
+#p-body:has(.bu-chat)>.mono.k.k{margin-top:64px}
+#p-body:has(.bu-chat)>.meta+.mono.k.k{margin-top:48px}
+#p-body:has(.bu-chat)>.mono.k+h4,#p-body:has(.bu-chat)>h4+p.t.t{margin-top:8px}
+#p-body:has(.bu-chat)>.mono.k+dl{margin-top:12px}
+#p-body:has(.bu-chat)>p.t+figure{margin-top:24px}
+#p-body:has(.bu-chat)>figure+figure{margin-top:16px}
+#p-body:has(.bu-chat)>figure+.bu-fh{margin-top:32px}
+#p-body:has(.bu-chat)>.bu-fh+.bu-feat{margin-top:12px}
+#p-body:has(.bu-chat)>h4+.bu-feat{margin-top:16px}
+#p-body:has(.bu-chat)>.bu-feat+figure.pay1{margin-top:64px}
 /*BU1*/
 /*BH0*/
 /* ---------- BHMC case study ----------
