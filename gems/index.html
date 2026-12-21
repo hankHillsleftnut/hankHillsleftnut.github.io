@@ -1682,12 +1682,12 @@ body.colp .col .fo .fmade{margin-top:var(--sp-4)}
 /* Dec 21 2026, Shaurya (iPhone): "the spacing here is not good at the bottom between the logo the buttons and the text".
    The stamp hung loose: absolutely placed by its 64px canvas, whose ink (32x43) sits 16px in from each side, so the ink stopped
    10px short of the column edge, crowded the chips (13px) and sat lower than the text. Now the stamp is in the flow, on the
-   signature's row: ink centred on the text, ink's right edge on the column edge, one --sp-4 gap between chips and that row.
+   signature's row: ink centred on the text, ink's right edge on the column edge, one --sp-8 (32px) gap between chips and that row (Shaurya, 7 PM: 16px was "a little too close").
    The negative margins trim the canvas's empty border so the layout measures the ink, not the canvas. */
 body.colp .col .fo.fi.ff .acs{flex:1 0 100%}
 body.colp .col .fo.fi.ff .fmade{flex:1 1 0;min-width:0;padding-right:0;margin-top:0;align-self:center}
 body.colp .col .fo.fi.ff .fstamp{position:static;flex:none;align-self:center;margin:-10px -16px -11px 0} /* left: the row's 8px gap + the canvas's 16px border = 24px (--sp-6) from text to ink */
-body.colp .col .fo.fi.ff{row-gap:var(--sp-4)}
+body.colp .col .fo.fi.ff{row-gap:var(--sp-8)}
 </style>
 </head>
 <body>
