@@ -1715,6 +1715,10 @@ body.colp .col .wk li,body.colp .col ul.ach li{align-items:baseline}
 .col>section a:focus-visible,.col .top a:focus-visible,#c-foot a:focus-visible,.col button.podhint:focus-visible,.ipod .ipod-center:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .col .bio a.co:focus-visible{border-radius:2px}.col .wk a.co:focus-visible{outline-offset:4px;border-radius:2px}#c-foot a.ac:focus-visible{outline-offset:2px}
 #mini button:focus-visible{outline-color:#1d1a18}
+/* footer: a chip that is a link takes a 44px touch and presses in like the shuffle chip; the dashed line starts and ends on a dash at every width */
+.fo.ff a.ac{position:relative;-webkit-tap-highlight-color:transparent}.fo.ff a.ac::after{content:"";position:absolute;inset:-10px -4px}
+.fo.ff a.ac:active{transform:translateY(.5px) scale(.97);box-shadow:0 0 0 .5px rgba(0,0,0,.15),0 .5px 1px rgba(0,0,0,.12),inset 0 1px 0 #fff}
+@media(max-width:640px){.col #c-foot{background:linear-gradient(90deg,rgba(29,26,24,.28) 25%,transparent 25% 75%,rgba(29,26,24,.28) 75%) 0 0/12px 1px round no-repeat}}
 </style>
 </head>
 <body>
