@@ -919,7 +919,12 @@ body.colp .podsec.fson{z-index:90}
   opacity:0;transform:translate(18px,22px);pointer-events:none;transition:opacity .22s ease-out,transform .5s cubic-bezier(.22,1,.36,1)}
 #mini.on{opacity:1;transform:none}
 /* Dec 20 2026 10:36 AM, Shaurya: where the wire meets the bottom of the screen it had "a hard cutoff" against the bottom blur; it should blur "seamlessly into the bottom of Safari's navigation" and run on down below it. The wires now live in their own layer (#miniw) UNDER the bottom blur (#pblur is z 50), so the strip blurs them like the page, and the left wire carries on 320px past the bottom edge (.wx), which iOS 26 Safari shows behind its floating bar. */
-#miniw{position:fixed;right:0;bottom:0;z-index:49;width:var(--mw,412px);aspect-ratio:2160/1130;opacity:0;transform:translate(18px,22px);pointer-events:none;transition:opacity .22s ease-out,transform .5s cubic-bezier(.22,1,.36,1)}
+/* Dec 20 2026 4:00 PM, Shaurya (Safari screenshot, the whole wire a blurred smear): "I should still see a little bit of the wire, even when it's being blended in ... coming out of the remote". The wire is now drawn twice and cross-faded by height: a sharp copy in #mini (.ws, above the blur) that fades out inside the top half of the blur strip, and the copy under the blur (#miniw) that only exists from there down. --pbh mirrors #pblur's --pb-h. */
+#mini,#miniw{--pbh:calc(clamp(36px,6vh,56px) + env(safe-area-inset-bottom,0px))}
+#mini .ws{position:absolute;inset:0;pointer-events:none;-webkit-mask-image:linear-gradient(to top,transparent 0,transparent calc(var(--pbh)*.45),#000 var(--pbh));mask-image:linear-gradient(to top,transparent 0,transparent calc(var(--pbh)*.45),#000 var(--pbh))}
+#miniw{-webkit-mask-image:linear-gradient(to top,#000 0,#000 calc(340px + var(--pbh)*.45),transparent calc(340px + var(--pbh)));mask-image:linear-gradient(to top,#000 0,#000 calc(340px + var(--pbh)*.45),transparent calc(340px + var(--pbh)))}
+#miniw .wb{position:relative;aspect-ratio:2160/1130}
+#miniw{position:fixed;right:0;bottom:-340px;padding-bottom:340px;z-index:49;width:var(--mw,412px);opacity:0;transform:translate(18px,22px);pointer-events:none;transition:opacity .22s ease-out,transform .5s cubic-bezier(.22,1,.36,1)}
 #miniw.on{opacity:1;transform:none}
 #miniw .wx{position:absolute;top:calc(100% - 1px);height:320px;transform-origin:50% 0;transform:skewX(5.2deg)}
 #miniw .wx.c{left:7.500%;width:1.836%;background:linear-gradient(90deg,rgba(199,199,199,0.20) 0%,rgba(229,229,229,1.00) 13%,rgba(241,241,241,1.00) 26%,rgba(243,243,243,1.00) 39%,rgba(242,242,242,1.00) 52%,rgba(235,235,235,1.00) 65%,rgba(222,222,222,1.00) 78%,rgba(196,196,196,1.00) 91%,rgba(162,162,162,0.82) 100%)}
@@ -927,9 +932,9 @@ body.colp .podsec.fson{z-index:90}
 #mini .ly,#miniw .ly{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
 #mini .sh,#miniw img.sh{opacity:var(--mi-sh,1)}
 /* Dec 20 2026, Shaurya: "have the wire move a little bit as I scroll, like sway up and down, not too much". Each wire is its own layer (drawn on a frame wider than the corner, so its cut end never shows), hinged where it leaves its sleeve; --sw is set by the scroll spring in miniPlayer. */
-#miniw .wr{position:absolute;left:0;top:0;width:118.52%;height:126.55%;pointer-events:none}
-#miniw .wl{clip-path:inset(0 50% -340px 0);transform-origin:20.27% 46.85%;transform:rotate(var(--sw,0deg))}
-#miniw .wrr{clip-path:inset(0 0 0 50%);transform-origin:78.13% 46.85%;transform:rotate(calc(var(--sw,0deg)*-1))}
+#miniw .wr,#mini .wr{position:absolute;left:0;top:0;width:118.52%;height:126.55%;pointer-events:none}
+#miniw .wl,#mini .wl{clip-path:inset(0 50% -340px 0);transform-origin:20.27% 46.85%;transform:rotate(var(--sw,0deg))}
+#miniw .wrr,#mini .wrr{clip-path:inset(0 0 0 50%);transform-origin:78.13% 46.85%;transform:rotate(calc(var(--sw,0deg)*-1))}
 #mini .fl{-webkit-mask:var(--mi-fm) 0 0/100% 100% no-repeat;mask:var(--mi-fm) 0 0/100% 100% no-repeat}
 #mini button{position:absolute;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:0;min-width:0;pointer-events:none;display:grid;place-items:center}
 #mini.on button{pointer-events:auto}
@@ -2802,9 +2807,9 @@ function miniPlayer(api){
   el.style.setProperty('--mi-fm',`url(${B}floor.webp)`);
   const wire=(c,x)=>`<div class="wr ${c}"><img class="ly sh" src="${B}cableshadow.webp" alt=""><img class="ly" src="${B}cable.webp" alt="">${x||''}</div>`;
   // the wires are a layer of their own under the bottom blur (see the CSS note); wv mirrors what both layers share
-  const wl=document.createElement('div');wl.id='miniw';wl.setAttribute('aria-hidden','true');wl.innerHTML=wire('wl','<i class="wx s"></i><i class="wx c"></i>')+wire('wrr');
+  const wl=document.createElement('div');wl.id='miniw';wl.setAttribute('aria-hidden','true');wl.innerHTML='<div class="wb">'+wire('wl','<i class="wx s"></i><i class="wx c"></i>')+wire('wrr')+'</div>';
   const wv=(k,v)=>{for(const n of[el,wl])v==null?n.style.removeProperty(k):n.style.setProperty(k,v)};
-  el.innerHTML=`<img class="ly sh" src="${B}shadow.webp" alt="">${api.lab?`<img class="ly mt" src="${B}matte.webp" alt="">`:''}<img class="ly gl" src="${B}gloss.webp" alt="">${api.lab?`<img class="ly xg" src="${B}xgloss.webp" alt="" style="opacity:0"><div class="ly fl"></div>`:''}
+  el.innerHTML=`<div class="ws">${wire('wl')}${wire('wrr')}</div><img class="ly sh" src="${B}shadow.webp" alt="">${api.lab?`<img class="ly mt" src="${B}matte.webp" alt="">`:''}<img class="ly gl" src="${B}gloss.webp" alt="">${api.lab?`<img class="ly xg" src="${B}xgloss.webp" alt="" style="opacity:0"><div class="ly fl"></div>`:''}
     <div class="al"><img class="ly sh" src="${B}frameshadow.webp" alt=""><img class="ly fr" src="${B}frame.webp" alt=""><button type="button" class="cvb" aria-label="Show the iPod"><img alt=""></button><button type="button" class="cx" aria-label="Close the player and pause the music"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1l-8 8"/></svg></button></div>
     <button type="button" class="k k0" aria-label="Previous song">${I.prev}</button><button type="button" class="k k1" aria-label="Pause">${I.pause}</button><button type="button" class="k k2" aria-label="Next song">${I.next}</button>
     <div class="tag" aria-live="polite"><em></em><b></b><span></span></div>`;
