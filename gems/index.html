@@ -1440,7 +1440,7 @@ html[data-map="c"] .col .bu-jm ul li:last-child:nth-child(odd) span{flex:1 1 0;a
 /* ---------- Dec 21 craft round 7: every state holds and every target is big enough (craft.md 10). Answers on the lock screen and a
    sent suggestion used to undo themselves after 3.2 s, so a visitor who looked away came back to the start; now they stay until
    tapped again, as the payoff does. Small controls get a 44px touch area without changing how they look. ---------- */
-.bu .bu-send,.bu .bu-replay,.bu .bu-tabs button,.bu .bu-check button,.bu .bu-b{position:relative}
+.bu .bu-send,.bu .bu-tabs button,.bu .bu-check button,.bu .bu-b{position:relative}/* not .bu-replay: it is already placed absolutely above the sheet */
 .bu .bu-send::after{content:"";position:absolute;inset:-7px}
 .bu .bu-replay::after{content:"";position:absolute;inset:-12px -8px}
 .bu .bu-tabs button::after{content:"";position:absolute;inset:-6px 0}
