@@ -4283,9 +4283,32 @@ function pwGem(h){const P=$('pwd'),box=P.querySelector('.g');box.innerHTML='';
 function pgLive(){const c=PG.c,G=glasses[PG.h];if(pwI<0||!c||!c.isConnected||!G)return;
   const FP=(G.foot&&G.C)?G.foot.map(f=>[G.C[0]+f[0]*.985,G.C[1]+f[1]*.985]):G.pg,b=bbox(FP),v=VIEW(),W=cv.width,H=cv.height,sx=W/v[2],sy=H/v[3];
   const x=c.getContext('2d'),n=c.width,fit=Math.min(n*20/24/b.w,n*20/24/b.h),w=b.w*fit,h=b.h*fit,ox=(n-w)/2,oy=(n-h)/2;
-  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,n,n);x.save();x.beginPath();FP.forEach((q,k)=>{const X=ox+(q[0]-b.x)*fit,Y=oy+(q[1]-b.y)*fit;k?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();x.clip();
-  x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
-  try{x.drawImage(cv,(b.x-v[0])*sx,(b.y-v[1])*sy,b.w*sx,b.h*sy,ox,oy,w,h)}catch(e){}x.restore()}
+  const sw=b.w*sx,sh=b.h*sy;
+  pgAsk((b.x-v[0])*sx,(b.y-v[1])*sy,sw,sh,R=>{if(PG.c!==c)return;
+    x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,n,n);x.save();x.beginPath();FP.forEach((q,k)=>{const X=ox+(q[0]-b.x)*fit,Y=oy+(q[1]-b.y)*fit;k?x.lineTo(X,Y):x.moveTo(X,Y)});x.closePath();x.clip();
+    x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+    try{x.drawImage(R.c,R.x,R.y,sw,sh,ox,oy,w,h)}catch(e){}x.restore()})}
+// the small gem is read off the GPU without waiting for it. drawImage(cv) (and a plain readPixels) makes the page stop until the GPU has finished the frame
+// it is still tracing, on every frame of a hover. Instead only the stone's rectangle is copied into a pixel buffer on the GPU, and picked up a frame or
+// two later once a fence says the copy is done, so the small gem trails the big one by a frame and nothing waits
+const PGR={c:null,d:null,buf:null,pbo:null,cap:0,fence:null,job:null,raf:0};
+function pgAsk(x0,y0,w0,h0,cb){const W=cv.width,H=cv.height,X0=Math.max(0,Math.floor(x0)),Y0=Math.max(0,Math.floor(y0)),X1=Math.min(W,Math.ceil(x0+w0)),Y1=Math.min(H,Math.ceil(y0+h0)),w=X1-X0,h=Y1-Y0;
+  if(w<1||h<1||!gl||glLost)return;const n=w*h*4;
+  if(!PGR.pbo)PGR.pbo=gl.createBuffer();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,PGR.pbo);if(n>PGR.cap){gl.bufferData(gl.PIXEL_PACK_BUFFER,n,gl.STREAM_READ);PGR.cap=n}
+  const fb=gl.getParameter(gl.FRAMEBUFFER_BINDING);if(fb)gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  gl.readPixels(X0,H-Y1,w,h,gl.RGBA,gl.UNSIGNED_BYTE,0);if(fb)gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+  if(PGR.fence)gl.deleteSync(PGR.fence);PGR.fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
+  PGR.job={w,h,x:x0-X0,y:y0-Y0,cb};if(!PGR.raf)PGR.raf=requestAnimationFrame(pgPoll)}
+function pgPoll(){PGR.raf=0;const J=PGR.job,F=PGR.fence;if(!J||!F||!gl||glLost)return;
+  if(gl.getSyncParameter(F,gl.SYNC_STATUS)!==gl.SIGNALED){PGR.raf=requestAnimationFrame(pgPoll);return}
+  gl.deleteSync(F);PGR.fence=null;PGR.job=null;const {w,h}=J,n=w*h*4;
+  if(!PGR.buf||PGR.buf.length<n)PGR.buf=new Uint8Array(PGR.cap);
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER,PGR.pbo);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,PGR.buf,0,n);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+  if(!PGR.c)PGR.c=document.createElement('canvas');const c=PGR.c;if(c.width!==w||c.height!==h){c.width=w;c.height=h;PGR.d=null}
+  if(!PGR.d)PGR.d=c.getContext('2d').createImageData(w,h);
+  const src=PGR.buf,dst=PGR.d.data,row=w*4; // GL rows run bottom up; the drawing buffer is premultiplied, ImageData is not
+  for(let y=0;y<h;y++){let i=(h-1-y)*row,o=y*row;for(let k=0;k<row;k+=4,i+=4,o+=4){const a=src[i+3];if(a===255||a===0){dst[o]=src[i];dst[o+1]=src[i+1];dst[o+2]=src[i+2]}else{const f=255/a;dst[o]=Math.min(255,Math.round(src[i]*f));dst[o+1]=Math.min(255,Math.round(src[i+1]*f));dst[o+2]=Math.min(255,Math.round(src[i+2]*f))}dst[o+3]=a}}
+  c.getContext('2d').putImageData(PGR.d,0,0);J.cb({c,x:J.x,y:J.y})}
 function pwLater(){clearTimeout(pwT);pwT=setTimeout(()=>{const P=$('pwd');if(!P||pwI<0)return;if(P.matches(':hover')||P.querySelector('input').value)return;pwClose()},280)}
 function pwOpen(h){
   const G=glasses[h];if(!G)return;const P=pwCard(),T=$('tip'),r=$('stage').getBoundingClientRect(),I0=P.querySelector('input');
