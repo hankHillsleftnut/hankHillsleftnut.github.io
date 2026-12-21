@@ -2376,9 +2376,10 @@ const START={seed:658,sky:4};
 const OPT=k=>{const q=new URLSearchParams(location.search).get(k);if(q)return q;try{return new URLSearchParams(window.name||'').get(k)}catch(e){return null}}; // choices made with the links at the foot of the page are kept in window.name, which survives a reload even where the address cannot change
 const LAYB=OPT('layout')==='b',SEED7=+OPT('s7')||573;
 let g={...GDEF},seed=LAYB&&SEED7?SEED7:START.seed,skySeed=START.sky,home=-1,panel=-1,glassSet=[];
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){Object.assign(g,s.g||{});if(s.seed){seed=s.seed;skySeed=s.sky;home=s.home;panel=s.panel;glassSet=s.set||[]}}}catch(e){}
+// Dec 20 2026 performance loop: a layout is only saved and read back at ?saved=1 (for working with the hidden study controls). The controls that changed it are hidden, so what was saved came from older versions of the site: returning visitors saw an old arrangement, old material settings and no still picture while the gems loaded (the stills are of the default layout)
+if(OPT('saved')==='1')try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){Object.assign(g,s.g||{});if(s.seed){seed=s.seed;skySeed=s.sky;home=s.home;panel=s.panel;glassSet=s.set||[]}}}catch(e){}
 const LOOK_ARCH=OPT('look')==='glass';g.look=LOOK_ARCH?'glass':'gem';g.ior=LOOK_ARCH?2.2:2.05; // glass look archived (Dec 19 2026)
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({g,seed,sky:skySeed,home,panel,set:glassSet}))}catch(e){}};
+const save=()=>{if(OPT('saved')==='1')try{localStorage.setItem(KEY,JSON.stringify({g,seed,sky:skySeed,home,panel,set:glassSet}))}catch(e){}};
 let headline='Product designer';
 try{const h=localStorage.getItem(KEY+'.headline');if(h)headline=h}catch(e){}
 
