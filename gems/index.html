@@ -4650,24 +4650,25 @@ addEventListener('resize',()=>{if(cur)draw(cur)})})()</script>
     `<feGaussianBlur in="SourceAlpha" stdDeviation=".375"/><feOffset dy="1" result="o1"/><feFlood flood-opacity=".13"/><feComposite in2="o1" operator="in" result="s1"/>`+
     `<feGaussianBlur in="SourceAlpha" stdDeviation=".75"/><feOffset dy="1.5" result="o2"/><feFlood flood-opacity=".05"/><feComposite in2="o2" operator="in" result="s2"/>`+
     `<feMerge><feMergeNode in="s2"/><feMergeNode in="s1"/></feMerge></filter>`+
-    `<path id="bubb"/><path id="bubt"/></defs>`+
-    `<g filter="url(#bubsh)"><use href="#bubb"/><use href="#bubt"/></g>`+
-    `<g fill="none" stroke="rgba(0,0,0,.14)" stroke-width="1" stroke-linejoin="round"><use href="#bubb"/><use href="#bubt"/></g>`+
-    `<g fill="#fcfcfc"><use href="#bubb"/><use href="#bubt"/></g>`;
+    `<path id="bubb"/></defs>`+
+    `<g filter="url(#bubsh)"><use href="#bubb"/></g>`+
+    `<g fill="none" stroke="rgba(0,0,0,.14)" stroke-width="1" stroke-linejoin="round"><use href="#bubb"/></g>`+
+    `<g fill="#fcfcfc"><use href="#bubb"/></g>`;
   rec.insertBefore(svg,p);rec.classList.add('hasbub');
-  const body=svg.querySelector('#bubb'),tail=svg.querySelector('#bubt'),flt=svg.querySelector('#bubsh');
-  // the iMessage tail traced from Shaurya's screenshot (Dec 20, approved): the corner flows into a hook ~9px under the bubble
-  const TAIL='C24.5 24 22.5 25 20.4 26.4C18.6 27.6 16.8 28.9 15.4 29.7C13.6 30.8 12.2 31.6 11 31.9C9.4 32.3 8.5 31.2 9 30C9.8 28.2 11.6 25.6 11.6 23.4C11.6 21.4 10.2 20 8.4 18.8C4 15.8 0 11 0 2';
-  const n=v=>+v.toFixed(2);
-  // draw the bubble w x h at (x,y) inside .rec; k scales the tail (1 = at rest, body and tail as one path)
-  const draw=(x,y,w,h,k)=>{const r=Math.min(20,h/2);
+  const body=svg.querySelector('#bubb'),flt=svg.querySelector('#bubsh');
+  // Dec 21: the tail is the iOS Messages one: the left edge runs straight down, flares out in one concave curve to a softly
+  // rounded tip level with the bottom edge. It is part of the same path at every size, so while the bubble grows the corner
+  // simply turns into the tail (k 0 = plain rounded corner, k 1 = full tail), with no second piece to show a seam.
+  const n=v=>+v.toFixed(2),L=(a,b,k)=>a+(b-a)*k;
+  // draw the bubble w x h at (x,y) inside .rec
+  // bottom-left points from the corner (0,h): [x,y] at k 1 (the tail); at k 0 every point sits on a plain rounded corner
+  const TL=[[4,0],[1,0],[-5,1.6],[-9.4,2.4],[-11.2,2.6],[-11.6,1],[-10.2,-.2],[-4.8,-5],[0,-12],[0,-24]];
+  const draw=(x,y,w,h,k)=>{const r=Math.min(20,h/2),c=r*.4477,K=[[r,0],[r,0],[r,0],[r,0],[r,0],[r,0],[r,0],[c,0],[0,c-r],[0,-r]],
+      P=TL.map(([a,b],i)=>n(L(K[i][0],a,k))+' '+n(h+L(K[i][1],b,k)));
     svg.setAttribute('width',n(w));svg.setAttribute('height',n(h));svg.style.transform=`translate(${n(x)}px,${n(y)}px)`;
-    flt.setAttribute('x',-6);flt.setAttribute('y',-6);flt.setAttribute('width',n(w+12));flt.setAttribute('height',n(h+22));
-    if(k>=1&&h>=48){const Y=h-24,t=TAIL.replace(/(-?[\d.]+) (-?[\d.]+)/g,(m,a,b)=>n(+a)+' '+n(+b+Y));
-      body.setAttribute('d',`M20 0H${n(w-r)}A${r} ${r} 0 0 1 ${n(w)} ${r}V${n(h-r)}A${r} ${r} 0 0 1 ${n(w-r)} ${n(h)}H27${t}V20A20 20 0 0 1 20 0Z`);tail.removeAttribute('d');tail.removeAttribute('transform')}
-    else{const q=Math.min(24,h/2);
-      body.setAttribute('d',`M${r} 0H${n(w-r)}A${r} ${r} 0 0 1 ${n(w)} ${r}V${n(h-r)}A${r} ${r} 0 0 1 ${n(w-r)} ${n(h)}H${q}A${q} ${q} 0 0 1 0 ${n(h-q)}V${r}A${r} ${r} 0 0 1 ${r} 0Z`);
-      tail.setAttribute('d','M0 0H30V24H27'+TAIL+'Z');tail.setAttribute('transform',`translate(0 ${n(h)}) scale(${n(k)}) translate(0 -24)`)}};
+    flt.setAttribute('x',-16);flt.setAttribute('y',-6);flt.setAttribute('width',n(w+22));flt.setAttribute('height',n(h+14));
+    body.setAttribute('d',`M${r} 0H${n(w-r)}A${r} ${r} 0 0 1 ${n(w)} ${r}V${n(h-r)}A${r} ${r} 0 0 1 ${n(w-r)} ${n(h)}`+
+      `L${P[0]}C${P[1]} ${P[2]} ${P[3]}C${P[4]} ${P[5]} ${P[6]}C${P[7]} ${P[8]} ${P[9]}V${r}A${r} ${r} 0 0 1 ${r} 0Z`)};
   const box=()=>{const a=rec.getBoundingClientRect(),b=p.getBoundingClientRect();return {x:b.left-a.left,y:b.top-a.top,w:b.width,h:b.height}};
   let busy=false;
   const fit=()=>{const pre=rec.classList.contains('pre');rec.classList.remove('pre');p.style.width='';const r=document.createRange();r.selectNodeContents(p);
@@ -4685,7 +4686,7 @@ addEventListener('resize',()=>{if(cur)draw(cur)})})()</script>
     p.style.opacity='0';rec.classList.remove('pre');rec.classList.add('go');tp.classList.add('out');
     const frame=now=>{if(!t0)t0=now;const t=Math.min(T,(now-t0)/1000),e=t>=T?1:spring(t);
       const w=w0+(W-w0)*e,h=h0+(H-h0)*e,l=l0*(1-e);
-      if(t<T){draw(B.x+l,yb-h,w,h,.3+.7*e);const r=Math.min(20,h/2);p.style.clipPath=`inset(${n(H-h)}px ${n(W-w-l)}px 0 ${n(l)}px round ${n(r)}px)`;const o=clamp((t-.34)/.3,0,1);p.style.opacity=String(o*o*(3-2*o));requestAnimationFrame(frame)}
+      if(t<T){draw(B.x+l,yb-h,w,h,e);const r=Math.min(20,h/2);p.style.clipPath=`inset(${n(H-h)}px ${n(W-w-l)}px 0 ${n(l)}px round ${n(r)}px)`;const o=clamp((t-.34)/.3,0,1);p.style.opacity=String(o*o*(3-2*o));requestAnimationFrame(frame)}
       else{busy=false;p.style.clipPath='';p.style.opacity='';tp.remove();fit()}};
     requestAnimationFrame(frame)};
   const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();
