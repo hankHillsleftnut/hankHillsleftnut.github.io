@@ -4447,7 +4447,8 @@ function pwCard(){let P=$('pwd');if(P)return P;P=document.createElement('form');
   cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')pwLater()});
   // a press anywhere else puts it away (a press on another gem opens that gem's card instead)
   document.addEventListener('pointerdown',e=>{if(pwI>=0&&!P.contains(e.target)&&(e.target!==cv||glassAt(toPage(e))<0))pwClose()},true);
-  addEventListener('resize',()=>pwClose());
+  // a phone's keyboard or address bar changes only the window's height: that must not take the row away from someone about to type
+  let pwW=innerWidth;addEventListener('resize',()=>{const w=innerWidth;if(w!==pwW||!matchMedia('(pointer:coarse)').matches)pwClose();pwW=w});
   return P}
 // Dec 20, 2:41 AM: the row shows on hover, no click needed. It is pinned across the gem's lower edge (not to the pointer), so the pointer can travel from the gem onto it
 var pwT=0,pwEsc=-1;
