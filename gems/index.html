@@ -2292,6 +2292,8 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
     tr=mix(tr,veil,(.075+.06*g)*fr+et*(uFrost>.12?0.:uEr.y));
     col=tr*(1.-F)+env(reflect(dw,nw),mix(.012,.12,min(uFrost*8.,1.))+.3*fr)*F*mix(1.,.42,gemK);
     {float eh=dot(eg,normalize(uLight.xy+1e-4))/.62;col*=1.-(uEq.w*et+uEq.x*esh+uEq.y*max(eh,0.))*(uEtchK-1.)*.5;col+=uEq.z*pow(max(-eh,0.),1.6)*(uEtchK-1.)*.5;} // a deeper cut: a shaded floor, one wall in shadow and the facing wall lit
+    // a clear stone has no colour for a pale mark to stand against, so its mark is stained a cool grey (the BHMC name was white on near white)
+    col*=mix(vec3(1.),vec3(.40,.43,.50),et*step(uAbs[G].r+uAbs[G].g+uAbs[G].b,.012));
     float sp=step(.9965,hash(floor(p.xy*2.2)))*fr;
     col+=sp*.22*lit;
   }else{
@@ -2812,6 +2814,17 @@ function cornerFit(poly,w,h,cx,cy,m=9){ // top left of a w by h box inside poly,
     if(!ok)continue;const dd=Math.hypot(x+cx*w-tx,(y+cy*h-ty)*1.5);if(!best||dd<best.d)best={x,y,d:dd}}
   return best;
 }
+// the spot for a w by h label inside a frame that no gem covers, nearest the frame's top right corner; null when there is none
+function openSpot(poly,w,h,m=3,gap=2.5){
+  const q=cleanPoly(poly);if(q.length<3)return null;const E=edgeLines(q,centroid(q)),b=bbox(q),feet=glasses.map(G=>{const F=cleanPoly(G.foot.map(v=>[G.C[0]+v[0],G.C[1]+v[1]])),o=bbox(F);return{o,e:edgeLines(F,centroid(F))}}),S=[];
+  for(let x=b.x;x<=b.x+b.w-w;x+=2)for(let y=b.y;y<=b.y+b.h-h;y+=2)S.push([Math.hypot(x+w-b.x-b.w,y-b.y),x,y]);
+  S.sort((a,c)=>a[0]-c[0]); // nearest first, so the first one that fits is the answer
+  // clear of a gem: outside its bounds, or wholly beyond one of its sides
+  const clear=(B,x,y,{o,e})=>x-o.x-o.w>=gap||o.x-x-w>=gap||y-o.y-o.h>=gap||o.y-y-h>=gap||e.some(([nx,ny,c])=>B.every(([px,py])=>nx*px+ny*py-c>=gap));
+  for(const[,x,y]of S){const B=[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+    if(!E.some(([nx,ny,c])=>B.some(([px,py])=>c-nx*px-ny*py<m))&&feet.every(F=>clear(B,x,y,F)))return{x,y}}
+  return null;
+}
 // follower counts printed beside the graph. Only a count Shaurya has given is printed; null prints TBC.
 const SOCIAL=[['LinkedIn',null],['X',null],['Instagram',null],['Email',null,'mailto:shaurya@berkeley.edu']]; // Dec 20 2026, Shaurya: LinkedIn first, then X, then email; no TikTok, no previous site
 function inkDetails(x,k){
@@ -2822,7 +2835,10 @@ function inkDetails(x,k){
     if(grid&&i===gridPanel&&f.y<grid.oy+7*grid.pitch+4&&f.y+h>grid.oy-4&&f.x<grid.ox+53*grid.pitch+4&&f.x+w>grid.ox-4)return; // never over the graph
     lines.forEach((t,j)=>put(t,cx?f.x+w:f.x,f.y+S*1.05+j*S*1.45,!!cx))};
   const n=L.polys.length;
-  L.polys.forEach((p,i)=>inP(i,[pad(i+1)+'/'+pad(n)],1,0));
+  // centre column: a gem lies on nearly every inch of its frame, so a number takes the free spot nearest its frame's top right corner and is left out where none is whole.
+  // It is the gem's own number, the one its password row shows (it was the frame's drawing order, which did not match)
+  if(COL)glasses.forEach((G,i)=>{const w=5*CW,h=S*.8,f=openSpot(L.polys[G.panel],w,h);if(f)put(pad(i+1)+'/'+pad(n),f.x+w,f.y+h,true)});
+  else L.polys.forEach((p,i)=>inP(i,[pad(i+1)+'/'+pad(n)],1,0));
   if(namePanel>=0)inP(namePanel,['SHAURYANARANG.COM'],0,1);
   if(SQ&&!COL)put('SHAURYANARANG.COM',56,SQ.y+342);
   if(g.graph&&grid){const gy=grid.oy+3*grid.pitch+S*2.1,one=!!SQ;put('GITHUB  LAST 21 DAYS',grid.ox+(one?0:3),gy);put('NEWEST LAST',grid.ox+(one?0:3),gy+S*1.5);
@@ -3603,8 +3619,8 @@ function setLayout(fresh){
   L=fullLayout(seed,seedB,pageOpts());PH=L.H;nTop=L.nTop;
   if(fresh||!glassSet.length){glassSet=L.polys.map((p,i)=>i).filter(i=>i<nTop&&i!==namePanel).sort((a,b)=>(b===home)-(a===home)||area(L.polys[b])-area(L.polys[a]));panel=home}
   glassSet=glassSet.filter(i=>i<nTop&&i!==namePanel);if(!glassSet.length)glassSet=[home];
-  $('stage').style.aspectRatio=PW+'/'+PH;inkName();
-  glasses=[];rebuildGlass();printPage();save();
+  $('stage').style.aspectRatio=PW+'/'+PH;
+  glasses=[];rebuildGlass();inkName();printPage();save(); // the ink comes after the gems: the frame numbers are placed clear of them
 }
 // a layout whose lines make sense: no two junctions (plus marks) crowded together, and no sliver panels
 function cleanLines(T){const J=[];for(const p of T.polys)for(const v of p)if(!J.some(j=>Math.hypot(j[0]-v[0],j[1]-v[1])<2))J.push(v);
