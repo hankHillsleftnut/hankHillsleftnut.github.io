@@ -1701,6 +1701,12 @@ body.colp .col .fo .fmade{margin-top:var(--sp-4)}
 .col.slim .wk li b{grid-column:auto;padding-left:0;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:12.5px}
 .col.slim .wk li>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .col.tight .nmr .shuf{padding:0 7px}.col.tight .shuf span{display:none}
+/* ---------- Dec 21, ten rounds ---------- */
+/* the line under the name breaks between its two facts, never inside one ("1,581 / GitHub contributions"): .two = the column is narrower than the whole line */
+#c-hl span{white-space:nowrap}.col.two #c-hl span{display:block}.col.two #c-hl i{display:none}
+/* the grey words at the right of a row stand on the same baseline as the name at its left. The empty item gives a name with a logo a text baseline to line up by, centred when the name takes two lines */
+body.colp .col .wk li,body.colp .col ul.ach li{align-items:baseline}
+.wk li>span::before{content:"\200b";width:0}
 </style>
 </head>
 <body>
@@ -2410,7 +2416,7 @@ try{const h=localStorage.getItem(KEY+'.headline');if(h)headline=h}catch(e){}
 
 /* Shaurya's public GitHub contribution calendar (hankHillsleftnut), read from github.com on 16 Dec 2026.
    One digit per day, level 0 to 4 as GitHub shades them, starting Sunday 14 Dec 2025. A snapshot: it does not update itself. */
-const GH={from:'14 Dec 2025',to:'16 Dec 2026',total:'1,576',
+const GH={from:'14 Dec 2025',to:'16 Dec 2026',total:'1,581',
   levels:'00000000000000000000000000000000000000000000000000000010000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000110000001100000000000000000000000000241443103310000244110000110112110000001000000121011110101000'};
 
 let gridPanel=-1,grid=null,namePanel=-1,nTop=0,seedB=1;
@@ -3578,7 +3584,7 @@ function colFill(){
     d.addEventListener('click',e=>{const f=e.target.closest('button[data-f]');if(f){setF(f.dataset.f);let p;try{p=new URLSearchParams(window.name||'')}catch(x){p=new URLSearchParams()}p.set('footer',f.dataset.f);window.name=p.toString();return}
       const a=e.target.closest('a[data-o]');if(!a)return;e.preventDefault();const [k,v]=a.dataset.o.split('=');let p;try{p=new URLSearchParams(window.name||'')}catch(x){p=new URLSearchParams()}p.set(k,v);window.name=p.toString();const u=new URLSearchParams(location.search);if(u.has(k)){u.delete(k);try{location.search=u.toString();return}catch(x){}}location.reload()})}
 
-  $('c-name').textContent=$('nm').textContent;if(COL){$('c-hl').innerHTML='Product designer<i aria-hidden="true">\u00b7</i><span>1,581 GitHub contributions this year</span>'}else $('c-hl').textContent=headline;
+  $('c-name').textContent=$('nm').textContent;if(COL){$('c-hl').innerHTML='Product designer<i aria-hidden="true">\u00b7</i><span>'+GH.total+' GitHub contributions this year</span>'}else $('c-hl').textContent=headline;
 }
 function inkName(){
   const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE)/2,4096),h=Math.round(w*PH/PW),k=w/PW;
@@ -4716,7 +4722,7 @@ addEventListener('resize',()=>{if(cur)draw(cur)})})()</script>
 <script>
 /* slim column: see the Slim column rule in the style */
 (()=>{const c=document.querySelector('.col');if(!c||!window.ResizeObserver)return;
-  const f=()=>{const w=c.clientWidth;if(!w)return;c.classList.toggle('slim',w<440);c.classList.toggle('tight',w<=330)};
+  const f=()=>{const w=c.clientWidth;if(!w)return;c.classList.toggle('slim',w<440);c.classList.toggle('tight',w<=330);c.classList.toggle('two',w<382)};
   f();new ResizeObserver(f).observe(c)})();
 </script>
 </body>
