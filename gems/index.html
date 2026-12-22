@@ -4719,13 +4719,17 @@ addEventListener('resize',()=>{if(cur)draw(cur)})})()</script>
   const n=v=>+v.toFixed(2),L=(a,b,k)=>a+(b-a)*k;
   // draw the bubble w x h at (x,y) inside .rec
   // bottom-left points from the corner (0,h): [x,y] at k 1 (the tail); at k 0 every point sits on a plain rounded corner
-  const TL=[[4,0],[1,0],[-5,1.6],[-9.4,2.4],[-11.2,2.6],[-11.6,1],[-10.2,-.2],[-4.8,-5],[0,-12],[0,-24]];
-  const draw=(x,y,w,h,k)=>{const r=Math.min(20,h/2),c=r*.4477,K=[[r,0],[r,0],[r,0],[r,0],[r,0],[r,0],[r,0],[c,0],[0,c-r],[0,-r]],
-      P=TL.map(([a,b],i)=>n(L(K[i][0],a,k))+' '+n(h+L(K[i][1],b,k)));
+  // Dec 21 evening: back to the Dec 20 tail Shaurya approved (traced from their Messages screenshot: the corner pinches in,
+  // then a plump hook ~8px under the bubble). Points from the corner (0,h); start, then 7 cubic segments.
+  const TL=[[27,0],[24.5,0],[22.5,1],[20.4,2.4],[18.6,3.6],[16.8,4.9],[15.4,5.7],[13.6,6.8],[12.2,7.6],[11,7.9],
+    [9.4,8.3],[8.5,7.2],[9,6],[9.8,4.2],[11.6,1.6],[11.6,-.6],[11.6,-2.6],[10.2,-4],[8.4,-5.2],[4,-8.2],[0,-13],[0,-22]];
+  // k 0 = a plain rounded corner (every point but the last segment sits on the corner's start), k 1 = the tail; one outline at every k
+  const draw=(x,y,w,h,k)=>{const r=Math.min(20,h/2),c=r*.4477,m=TL.length-3,Q=[[c,0],[0,c-r],[0,-r]],
+      P=TL.map(([a,b],i)=>{const q=i<m?[r,0]:Q[i-m];return n(L(q[0],a,k))+' '+n(h+L(q[1],b,k))});
+    let d=`L${P[0]}`;for(let i=1;i<P.length;i+=3)d+=`C${P[i]} ${P[i+1]} ${P[i+2]}`;
     svg.setAttribute('width',n(w));svg.setAttribute('height',n(h));svg.style.transform=`translate(${n(x)}px,${n(y)}px)`;
-    flt.setAttribute('x',-16);flt.setAttribute('y',-6);flt.setAttribute('width',n(w+22));flt.setAttribute('height',n(h+14));
-    body.setAttribute('d',`M${r} 0H${n(w-r)}A${r} ${r} 0 0 1 ${n(w)} ${r}V${n(h-r)}A${r} ${r} 0 0 1 ${n(w-r)} ${n(h)}`+
-      `L${P[0]}C${P[1]} ${P[2]} ${P[3]}C${P[4]} ${P[5]} ${P[6]}C${P[7]} ${P[8]} ${P[9]}V${r}A${r} ${r} 0 0 1 ${r} 0Z`)};
+    flt.setAttribute('x',-16);flt.setAttribute('y',-6);flt.setAttribute('width',n(w+22));flt.setAttribute('height',n(h+20));
+    body.setAttribute('d',`M${r} 0H${n(w-r)}A${r} ${r} 0 0 1 ${n(w)} ${r}V${n(h-r)}A${r} ${r} 0 0 1 ${n(w-r)} ${n(h)}${d}V${r}A${r} ${r} 0 0 1 ${r} 0Z`)};
   const box=()=>{const a=rec.getBoundingClientRect(),b=p.getBoundingClientRect();return {x:b.left-a.left,y:b.top-a.top,w:b.width,h:b.height}};
   let busy=false;
   const fit=()=>{const pre=rec.classList.contains('pre');rec.classList.remove('pre');p.style.width='';const r=document.createRange();r.selectNodeContents(p);
