@@ -2321,8 +2321,12 @@ vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
     tr=mix(tr,veil,(.075+.06*g)*fr+et*(uFrost>.12?0.:uEr.y));
     col=tr*(1.-F)+env(reflect(dw,nw),mix(.012,.12,min(uFrost*8.,1.))+.3*fr)*F*mix(1.,.42,gemK);
     {float eh=dot(eg,normalize(uLight.xy+1e-4))/.62;col*=1.-(uEq.w*et+uEq.x*esh+uEq.y*max(eh,0.))*(uEtchK-1.)*.5;col+=uEq.z*pow(max(-eh,0.),1.6)*(uEtchK-1.)*.5;} // a deeper cut: a shaded floor, one wall in shadow and the facing wall lit
-    // a clear stone has no colour for a pale mark to stand against, so its mark is stained a cool grey (the BHMC name was white on near white)
-    col*=mix(vec3(1.),vec3(.40,.43,.50),et*step(uAbs[G].r+uAbs[G].g+uAbs[G].b,.012));
+    // Dec 21 2026, Shaurya: "it should feel etched like everything else is on the page" (it had been stained a flat grey, which read as print). A clear stone has no colour for the white frost
+    // to stand against, so its mark gets the same frost, only whiter, and the same edges, only deeper: the wall in shadow is a cool slate and the facing wall is lit
+    if(uAbs[G].r+uAbs[G].g+uAbs[G].b<.012){float wl=min(length(eg)/.62,1.),eh=dot(eg,normalize(uLight.xy+1e-4))/.62;
+      col=mix(col,vec3(.955,.965,.985)*(.92+.08*g+.05*(hash(floor(p.xy*2.6))-.5)),et*.74*(1.-.5*wl));
+      col*=mix(vec3(1.),vec3(.22,.26,.36),min(.8*max(eh,0.)+.12*wl,1.));
+      col+=.4*max(-eh,0.);}
     float sp=step(.9965,hash(floor(p.xy*2.2)))*fr;
     col+=sp*.22*lit;
   }else{
