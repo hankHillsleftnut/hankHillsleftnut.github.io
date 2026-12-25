@@ -4467,7 +4467,7 @@ function nope(h,e){
   // on a phone there is no hover, so the tag stays a moment and then goes
   clearTimeout(nopeT);if(touch)nopeT=setTimeout(()=>tipOff(T),Math.max(1600,(id||0)+200));
 }
-// Dec 20, 1:50 AM: clicking a gem asks for a password in a card where the tag was. No password opens anything yet: every try is answered "Wrong password". Nothing typed is kept or sent anywhere
+// Dec 20, 1:50 AM: clicking a gem asks for a password in a card where the tag was. Sentra opens with its password; every other gem answers "Wrong password"
 var pwI=-1;
 function pwCard(){let P=$('pwd');if(P)return P;P=document.createElement('form');P.id='pwd';P.autocomplete='off';P.noValidate=true;
   P.innerHTML='<span class="g"></span><b></b><span class="nm"></span>'
@@ -4476,13 +4476,23 @@ function pwCard(){let P=$('pwd');if(P)return P;P=document.createElement('form');
    +'<p class="msg vh" role="status" aria-live="polite"></p>';
   $('stage').appendChild(P);
   const I=P.querySelector('input'),M=P.querySelector('.msg');
-  P.addEventListener('submit',e=>{e.preventDefault();if(!I.value){I.focus();return}
-    I.value='';M.textContent='';M.textContent='Wrong password';
+  const bad=t=>{I.value='';M.textContent='';M.textContent=t;
     // wrong: the Enter key shakes and flushes red, then eases back to white
     const B=P.querySelector('button'),red={background:'#fdeceb',color:'#d4382c',boxShadow:'0 0 0 .5px rgba(212,56,44,.45),0 1px 1.5px rgba(212,56,44,.2),0 2px 4px -2px rgba(212,56,44,.15),inset 0 1px 0 #fff'};
     B.getAnimations().forEach(a=>{if(a.id==='bad')a.cancel()});
     const a=B.animate(reduce?[Object.assign({},red),Object.assign({offset:.6},red),{}]:[{translate:'0 0'},Object.assign({translate:'-4px 0',offset:.08},red),{translate:'3.5px 0',offset:.17},{translate:'-2.5px 0',offset:.26},{translate:'1.5px 0',offset:.35},Object.assign({translate:'0 0',offset:.42},red),Object.assign({offset:.7},red),{translate:'0 0'}],{duration:1000,easing:'cubic-bezier(.3,0,.25,1)'});a.id='bad';
-    I.focus()});
+    I.focus()};
+  P.addEventListener('submit',async e=>{e.preventDefault();if(!I.value){I.focus();return}
+    // Dec 25, 3:21 PM: the Sentra gem opens for real. The site itself checks the word (src/worker.js in the domain's repo), so nothing here knows it. The other gems still say no
+    if(projName(pwI)!=='Sentra'){bad('Wrong password');return}
+    if(!/(^|\.)(shauryanarang\.com|workers\.dev|localhost)$/.test(location.hostname)){ // this copy of the page has no lock of its own: ask the real one
+      const f=document.createElement('form'),n=document.createElement('input');f.method='post';f.action='https://shauryanarang.com/sentra/';n.type='hidden';n.name='password';n.value=I.value;f.append(n);document.body.append(f);f.submit();return}
+    if(P.dataset.busy)return;P.dataset.busy=1;const h=pwI;
+    try{const r=await fetch('/sentra/',{method:'POST',headers:{accept:'application/json'},body:new URLSearchParams({password:I.value})}),d=await r.json();
+      if(d.ok){M.textContent='Opening Sentra';location.href='/sentra/';return}
+      if(pwI===h)bad(d.text||'Wrong password')}
+    catch(x){if(pwI===h)bad('That did not work. Try again')}
+    finally{delete P.dataset.busy}});
     P.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();pwEsc=pwI;pwClose(true)}});
   P.addEventListener('pointerenter',()=>clearTimeout(pwT));P.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')pwLater()});
   cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')pwLater()});
