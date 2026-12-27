@@ -948,7 +948,7 @@ body.colp .podsec.fson{z-index:90}
 /* Dec 20 2026 2:10 PM, Shaurya sent a product photo: "update the earpods remote body to look like this", then "just make the icons more subtle, and rounded". The layers are re-rendered to it (blunt squared ends, sleeves half the body's width, thicker wire, pale recess); icons lighter (#c2c3c6) with a rounder stroke (--mi-ir 9). */
 /* Dec 20 2026 5:26 to 7:03 PM, Shaurya: the remote "feels a little bit too sharp", wants it "more bubbly", "a little bit thicker"; picked the look between soft and bubbly; pause area grey with a fine rendered micro-texture that "reacts to light"; each wire one pen-tool bezier. Layers from blender/pen.sh. */
 /* now playing mini player (Dec 20 2026, Shaurya): once a song plays on the iPod and the iPod leaves the screen, the EarPods remote sits in the bottom right corner of the page, its wires running off the right and bottom edges, the album in a white frame above it. The remote is a Blender render in layers (mini/*.webp): left end back, grey middle play/pause, right end next. Every --mi-* value can be tuned in the lab. */
-#mini{--mw:412px;--mi-sh:1;--mi-np:#b9babe;--mi-pp:#7f8085;--mi-is:1.36;--mi-ir:3;--mi-as:1.42;--mi-tilt:.5deg;--mi-ax:-10%;--mi-ay:5%;--mi-fr:1;--mi-cr:6.1%;   /* Shaurya's Remote lab settings, Dec 20 2026 4:16 AM; 10:05 AM: album "a little smaller" (1.56 to 1.42) and the cover corner concentric with the frame (frame outer radius 44 of 563, border 22, so the cover gets 22 = 6.1% of its own width) */
+#mini{--mw:412px;--mi-sh:1;--mi-np:#b9babe;--mi-pp:#7f8085;--mi-is:1.36;--mi-ir:3;--mi-as:1.42;--mi-tilt:.5deg;--mi-ax:15.9%;--mi-ay:5%;--mi-fr:1;--mi-cr:6.1%;   /* Shaurya's Remote lab settings, Dec 20 2026 4:16 AM; 10:05 AM: album "a little smaller" (1.56 to 1.42) and the cover corner concentric with the frame (frame outer radius 44 of 563, border 22, so the cover gets 22 = 6.1% of its own width) */
   position:fixed;right:0;bottom:0;z-index:60;width:var(--mw);aspect-ratio:2160/1130;font-family:var(--body);
   opacity:0;transform:translate(18px,22px);pointer-events:none;transition:opacity .22s ease-out,transform .5s cubic-bezier(.22,1,.36,1)}
 #mini.on{opacity:1;transform:none}
@@ -980,6 +980,7 @@ body.colp .podsec.fson{z-index:90}
 #mini .k:active svg{transform:scale(.92);opacity:.8}
 #mini .k0 svg{translate:-6% 0}#mini .k2 svg{translate:6% 0}
 #mini .al{position:absolute;left:27.69%;top:calc(-.18% - 34px);width:26.06%;aspect-ratio:1;translate:var(--mi-ax) var(--mi-ay);rotate:var(--mi-tilt);scale:var(--mi-as);transform-origin:50% 50%}
+/* Dec 27 2026, Shaurya: "make it left aligned". --mi-ax puts the tilted frame's leftmost point on the same line as the tag and the remote's body (30.9% of --mw); it used to hang out over the left sleeve. */
 #mini .al .fr{opacity:var(--mi-fr)}
 #mini .al .cvb{position:absolute;left:18.1%;top:18.1%;width:63.8%;height:63.8%;rotate:6deg;border-radius:var(--mi-cr);overflow:hidden;background:#d9dadc}
 #mini .al .cvb img{display:block;width:100%;height:100%;object-fit:cover}
@@ -1623,8 +1624,9 @@ html{overflow-x:hidden}
   -webkit-mask-size:100% var(--pb-f),100% 100%;mask-size:100% var(--pb-f),100% 100%;-webkit-mask-position:0 100%,0 var(--hy,0px);mask-position:0 100%,0 var(--hy,0px);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
   transition:-webkit-mask-position .5s cubic-bezier(.22,1,.36,1),mask-position .5s cubic-bezier(.22,1,.36,1)}
 /* Dec 21 2026, Shaurya: "when the mini player at the bottom right is engaged ... the progressive blur kind of like curves up to meet it. So like there is a progressive blur behind it, and therefore it's still easier to read and interact with."
-   The flat strip keeps its own masks (first mask layer, held to the strip's height at the bottom). The hump is a second mask layer per blur layer, drawn on a canvas by pbHump() below: the strip and a rounded box behind the player are joined with a smooth fillet,
-   and each layer's band is read off the distance below that curved top edge, so the blur grows the same way it does in the strip, only along the curve. The hump slides up with the player and back down when it leaves (mask-position, not opacity, which would cut the backdrop). */
+   Dec 27 2026, Shaurya: "The blur should only be around the elements ... no blur area that doesn't have an element on it". The hump used to be one box behind the whole player, which also blurred the empty corner right of the album; it now hugs each part.
+   The flat strip keeps its own masks (first mask layer, held to the strip's height at the bottom). The hump is a second mask layer per blur layer, drawn on a canvas by pbHump() below: a shape per part (album frame, close button, tag, remote, sleeves), each with a 14px soft edge,
+   joined to each other and to the strip with a small fillet. The blur grows from nothing at the outside of that edge to full where the part itself begins. The hump slides up with the player and back down when it leaves (mask-position, not opacity, which would cut the backdrop). */
 #pblur{--pb-f:calc(var(--pb-h) + var(--pb-x) + env(safe-area-inset-bottom,0px))}
 #pblur b{position:absolute;left:0;top:0;width:1px;visibility:hidden;pointer-events:none}
 #pblur b.a{height:var(--pb-h)}#pblur b.c{height:var(--pb-f)}
@@ -3010,11 +3012,15 @@ function miniPlayer(api){
   let shownIdx=-1,started=false,inView=!api.always,to=0,wasPaused=null,gone=false,whole=!!api.lab;
   // the player slides in only once its remote's layers are decoded (or after 1.5 s at most), so a slow network never shows the album without its remote
   if(!whole)Promise.race([Promise.all([...el.querySelectorAll('img.ly'),...wl.querySelectorAll('img.ly')].map(i=>i.decode().catch(()=>{}))),new Promise(r=>setTimeout(r,1500))]).then(()=>{whole=true;sync()});
-  // Dec 21 2026: the bottom blur curves up behind the player (pbHump, by #pblur). It is told how far in from the right and up from the bottom the visible parts reach: the album frame, the tag, the remote and its left sleeve.
-  // Offsets and rects relative to #mini, so its entrance slide does not count.
+  // The bottom blur hugs the player's visible parts (pbHump, by #pblur). Each part is a rounded box: centre x in from the right edge and y up from the bottom edge, half width, half height, corner radius, tilt (px, radians).
+  // Offsets, and rects relative to #mini, so its entrance slide does not count.
   const hump=()=>{if(!window.pbHump||api.lab)return;if(!el.classList.contains('on'))return pbHump(null);
-    const W=el.offsetWidth,H=el.offsetHeight,e=el.getBoundingClientRect(),fr=el.querySelector('.al .fr').getBoundingClientRect(),tg=el.querySelector('.tag');
-    const left=Math.min(fr.left-e.left,tg.offsetLeft,W*.2),top=Math.min(fr.top-e.top,tg.offsetTop);pbHump({r:W-left,t:H-top})};
+    const W=el.offsetWidth,H=el.offsetHeight,e=el.getBoundingClientRect(),al=el.querySelector('.al'),tg=el.querySelector('.tag');
+    const mid=n=>{const q=n.getBoundingClientRect();return{x:e.right-(q.left+q.right)/2,y:e.bottom-(q.top+q.bottom)/2}};
+    const box=(l,t,w,h,r)=>({x:W-l-w/2,y:H-t-h/2,w:w/2,h:h/2,r,a:0});
+    const f=al.offsetWidth*(parseFloat(getComputedStyle(al).scale)||1)*.346;   // the frame fills 69.2% of its picture, tilted 6.5 degrees
+    pbHump([{...mid(al.querySelector('.fr')),w:f,h:f,r:f*.156,a:.1134},{...mid(al.querySelector('.cx')),w:11,h:11,r:11,a:0},
+      box(tg.offsetLeft,tg.offsetTop,tg.offsetWidth,tg.offsetHeight,8),box(W*.306,H*.492,W*.555,H*.202,W*.03),box(W*.235,H*.553,W*.695,H*.08,W*.01)])};
   const tag=()=>{el.classList.add('show');clearTimeout(to);to=setTimeout(()=>el.classList.remove('show'),2600)};
   const sync=()=>{const t=api.tracks[api.idx];if((!au.paused||api.always)&&t)started=true;
     const on=started&&whole&&!!t&&!inView&&!gone;
@@ -4690,19 +4696,22 @@ window.__glass={etch:o=>{Object.assign(EV,o);drawEtch();needFull=true;kick()},ge
 <div id="pblur" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b class="a"></b><b class="c"></b></div>
 <script>(()=>{const b=document.getElementById('pblur'),e=document.scrollingElement||document.documentElement,za=b.querySelector('b.a'),zc=b.querySelector('b.c'),L=[...b.querySelectorAll('i')];let o=-1;
 const f=()=>{const t=b.offsetHeight||1,h=zc.offsetHeight-160,r=e.scrollHeight-scrollY-innerHeight,v=Math.max(0,Math.min(1,r/Math.max(h,1)));const q=Math.round((1-v)*t);if(q!==o){o=q;b.style.setProperty('--pb-y',q+'px')}};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);addEventListener('load',f);f();
-// the hump behind the mini player. g = {r, t}: how far the player's visible parts reach in from the right edge and up from the bottom edge (px), or null when it is away
+// the blur behind the mini player. g = its visible parts as rounded boxes {x, y, w, h, r, a}, measured from the bottom right corner of the window (see hump() in miniPlayer), or null when it is away
 let cur=null,shown=false,tm=0;
 const band=(t,k,ph)=>{const a=.2*k,u=k===3?1+1/ph:a+.6;if(t<=a)return 0;if(t<a+.2)return(t-a)/.2;if(k===4||t<=a+.4)return 1;if(t>=u)return 0;return(u-t)/(u-a-.4)};
 const draw=g=>{const ph=za.offsetHeight||48,ft=zc.offsetHeight,W=b.offsetWidth;
   // element coordinates: the strip's top edge sits ft above the element's bottom; the viewport's bottom edge sits --pb-x (160) above it
-  const lift=160,top=g.t,H=Math.max(ft,Math.ceil(top+lift+ph*.2));b.style.height=H+'px';
-  const yS=H-ft,yT=H-lift-top,xL=W-g.r-14,rad=Math.min(28,(yS-yT)*.5),rise=Math.max(0,yS-yT),kf=Math.max(28,Math.min(110,rise*.55,W*.12));
-  const s=3,cw=Math.ceil(W/s),chh=Math.ceil(H/s),c=document.createElement('canvas');c.width=cw;c.height=chh;const x=c.getContext('2d');
-  const im=L.map(()=>x.createImageData(cw,chh));
-  for(let j=0;j<chh;j++){const y=(j+.5)*s,d1=y-yS;
-    for(let i=0;i<cw;i++){const X=(i+.5)*s,qx=xL+rad-X,qy=yT+rad-y,mx=Math.max(qx,0),my=Math.max(qy,0),d2=-(Math.hypot(mx,my)+Math.min(Math.max(qx,qy),0)-rad);
-      const hh=Math.max(kf-Math.abs(d1-d2),0)/kf,d=Math.max(d1,d2)+hh*hh*kf/4;if(d<=0||d<=d1+.01)continue;
-      const tu=d/ph,tf=d1/ph,o4=(j*cw+i)*4+3;
+  const lift=160,edge=14,join=.5,top=Math.max(...g.map(p=>p.y+Math.hypot(p.w,p.h)))+edge,H=Math.max(ft,Math.ceil(top+lift));b.style.height=H+'px';
+  const yS=H-ft,s=2,cw=Math.ceil(W/s),chh=Math.ceil(H/s),c=document.createElement('canvas');c.width=cw;c.height=chh;const x=c.getContext('2d');
+  const P=g.map(p=>({...p,X:W-p.x,Y:H-lift-p.y,c:Math.cos(p.a),s:Math.sin(p.a)})),i0=Math.max(0,Math.floor((Math.min(...P.map(p=>p.X-Math.hypot(p.w,p.h)))-edge*3)/s));
+  const im=L.map(()=>x.createImageData(cw,chh)),sm=(a,b)=>{const h=Math.max(join-Math.abs(a-b),0)/join;return Math.max(a,b)+h*h*join/4};
+  // depth is 0 at the outside of the soft edge and 1 at full blur, both for the strip (over its height) and for the parts (over 14px)
+  for(let j=0;j<chh;j++){const y=(j+.5)*s,tf=(y-yS)/ph;
+    for(let i=i0;i<cw;i++){const X=(i+.5)*s;let tu=-9;
+      for(const p of P){const dx=X-p.X,dy=y-p.Y,qx=Math.abs(dx*p.c+dy*p.s)-p.w+p.r,qy=Math.abs(dy*p.c-dx*p.s)-p.h+p.r;
+        tu=sm(tu,1-(Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-p.r)/edge)}
+      tu=sm(tu,tf);if(tu<=0||tu<=tf+.001)continue;
+      const o4=(j*cw+i)*4+3;
       for(let k=0;k<5;k++){const u=band(tu,k,ph),fl=band(tf,k,ph);if(u>fl&&fl<1)im[k].data[o4]=Math.round(255*(u-fl)/(1-fl))}}}
   L.forEach((l,k)=>{x.putImageData(im[k],0,0);l.style.setProperty('--h',`url(${c.toDataURL()})`)});return H};
 window.pbHump=g=>{clearTimeout(tm);
