@@ -1733,8 +1733,14 @@ body.colp .col .wk li,body.colp .col ul.ach li{align-items:baseline}
 .fo.ff a.ac:active{transform:translateY(.5px) scale(.97);box-shadow:0 0 0 .5px rgba(0,0,0,.15),0 .5px 1px rgba(0,0,0,.12),inset 0 1px 0 #fff}
 @media(max-width:640px){.col #c-foot{background:linear-gradient(90deg,rgba(29,26,24,.28) 25%,transparent 25% 75%,rgba(29,26,24,.28) 75%) 0 0/12px 1px round no-repeat}}
 </style>
+<style>/* the Sentra stone between the two pages: its own cover for the spot it left (.pt), the plain sheet in the page's own grey (.sh), the stone (.fx sideways, .fy up and size) */
+#fly{position:fixed;inset:0;z-index:2147483000;pointer-events:none}#fly>i{position:absolute;inset:0;opacity:0}#fly .pt{filter:blur(5px)}#fly .pt b{position:absolute;inset:0;background:#f0f0ef}#fly .sh{background:#f0f0ef;will-change:opacity}
+#fly .fx{position:absolute;will-change:transform}#fly .fy{width:100%;height:100%;will-change:transform}#fly :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;max-width:none}#fly canvas{opacity:0}#fly .fy:has(canvas[style*="opacity: 1"]) img{opacity:0}</style>
 </head>
 <body>
+<script>/* Back from the Sentra case study on a fresh load: its stone is at the top, on the same grey, from the very first frame, and flies home once the page is ready (SF, further down) */
+try{const b=sessionStorage.getItem('sentra:back');sessionStorage.removeItem('sentra:back');if(b&&/^data:image\/webp/.test(b)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){window.SENTRA_BACK=1;const F=document.createElement('div'),w=document.documentElement.clientWidth,s=w<=720,h=s?328.2:437.65,q=h*320/372;F.id='fly';F.setAttribute('aria-hidden','true');
+F.innerHTML='<i class="pt"><b></b></i><i class="sh" style="opacity:1"></i><div class="fx" style="left:'+(w/2-q/2)+'px;top:'+((s?180:212)-h/2)+'px;width:'+q+'px;height:'+h+'px"><div class="fy"><img alt="" decoding="sync"><canvas></canvas></div></div>';F.querySelector('img').src=b;document.body.append(F)}}catch(e){}</script>
 <div class="sheet">
   <div class="stage" id="stage">
     <canvas id="pp" aria-hidden="true"></canvas><canvas id="xf" aria-hidden="true"></canvas>
@@ -3791,7 +3797,7 @@ const ROLL=[null,{gap:.06,D:1.25,k:.34,lift:12,e:EIO},{gap:0,D:1.5,k:.4,lift:10,
 let intro=null,introUsed=false;const introQ=[];
 function introAfter(f){if(intro)introQ.push(f);else f()}
 function introArm(){
-  if(introUsed)return;introUsed=true;
+  if(introUsed)return;introUsed=true;if(window.SENTRA_BACK)return; // back from the Sentra page: its stone flies home instead, over stones already at rest
   const r=cv.getBoundingClientRect();
   if(reduce||!glasses.length||proj>=0||r.bottom<40||r.top>innerHeight-40)return; // no motion wanted, or the stones are not on screen: they are simply there
   const idx=glasses.map((G,i)=>i),cx=PW/2,cy=PH/2;
@@ -3971,7 +3977,7 @@ cv.addEventListener('click',e=>{
   if(proj>=0)return;
   if(PROJECT_ON&&performance.now()-tchUp<800)return; // touch taps are handled on pointerup
   const p=toPage(e),h=glassAt(p);
-  if(PROJECT_ON&&h>=0){if(SHUT)pwOpen(h);else if(!NOCASE)openProject(h);return}
+  if(PROJECT_ON&&h>=0){if(SHUT)gemPress(h);else if(!NOCASE)openProject(h);return}
   if(h>=0){if(h!==focus){focus=h;glass=glasses[h];panel=glass.panel;save();thumbsSoon()}return}
   const i=L.polys.findIndex((poly,k)=>k<nTop&&k!==namePanel&&!glassSet.includes(k)&&inside(poly,p)&&buildGlass(poly,-3.5));
   if(i>=0&&glassSet.length<MAXG){glassSet.push(i);panel=i;mode='live';rebuildGlass();const G=glasses.find(G=>G.panel===i);if(G)G.pose.lift=14;save();thumbsSoon();kick()}
@@ -3987,7 +3993,7 @@ cv.addEventListener('pointercancel',e=>{tch=null;if(isT(e))drop();else leave()})
 cv.addEventListener('pointerup',e=>{pressI=-1;
   if(isT(e)){const t=tch;tch=null;tchUp=performance.now();
     if(!PROJECT_ON){const h=t&&!t.moved?t.h:-1;if(h<0)drop();else{hoverI=-1;tipAt(null,-1)}kick();return} // the glass study page keeps its own tap rules
-    if(t&&!t.moved&&t.h>=0&&(SHUT||t.h===t.was)&&proj<0&&pwI<0){if(SHUT){pwOpen(t.h);return}if(!NOCASE){heldI=-1;openProject(t.h);return}}}
+    if(t&&!t.moved&&t.h>=0&&(SHUT||t.h===t.was)&&proj<0&&pwI<0){if(SHUT){gemPress(t.h);return}if(!NOCASE){heldI=-1;openProject(t.h);return}}}
   kick()});
 
 /* ---------- project view: click a gem and it glides to the left of a bare sheet, its case study at the right ---------- */
@@ -4426,7 +4432,7 @@ function tipAt(e,h,touch){
   sparkAt(!e||proj>=0||!PROJECT_ON?-1:h);
   if(!e||h<0||proj>=0||!PROJECT_ON){if(!T.classList.contains('tap')||h>=0)tipOff(T);return}
   const r=$('stage').getBoundingClientRect(),tx=Math.round(e.clientX-r.left+16),ty=Math.round(e.clientY-r.top+18);T.style.transform=`translate(${tx}px,${ty}px)`;T.style.transformOrigin=`${tx+12}px ${ty+6}px`;
-  if(T.dataset.h!==h+(touch?'t':'')){T.dataset.h=h+(touch?'t':'');let st=COL?(PSTATE[projName(h)]||'Coming soon'):'Open';if(touch&&st==='Open')st='Tap to open';const mg=COL&&glasses[h]?'<span class="mgs"></span>':'';T.innerHTML=`${mg}<b>${String(h+1).padStart(2,'0')}</b>${projName(h)}${NOCASE?'':`<i>${st}</i>`}`}
+  if(T.dataset.h!==h+(touch?'t':'')){T.dataset.h=h+(touch?'t':'');let st=COL?(PSTATE[projName(h)]||'Coming soon'):'Open';if(SF.free(h))st='Open';if(touch&&st==='Open')st='Tap to open';const mg=COL&&glasses[h]?'<span class="mgs"></span>':'';T.innerHTML=`${mg}<b>${String(h+1).padStart(2,'0')}</b>${projName(h)}${NOCASE?'':`<i>${st}</i>`}`}
   if(touch)T.classList.add('tap'); // phones show the tag only with .tap
   if(COL&&glasses[h])mgDraw(T,h,e,r);
   if(touch&&glasses[h]){ // a finger covers the spot under it: the tag sits centred above the gem (below it at the top edge), inside the stage
@@ -4488,7 +4494,7 @@ function pwCard(){let P=$('pwd');if(P)return P;P=document.createElement('form');
       const f=document.createElement('form'),n=document.createElement('input');f.method='post';f.action='https://shauryanarang.com/sentra/';n.type='hidden';n.name='password';n.value=I.value;f.append(n);document.body.append(f);f.submit();return}
     if(P.dataset.busy)return;P.dataset.busy=1;const h=pwI;
     try{const r=await fetch('/sentra/',{method:'POST',headers:{accept:'application/json'},body:new URLSearchParams({password:I.value})}),d=await r.json();
-      if(d.ok){M.textContent='Opening Sentra';location.href='/sentra/';return}
+      if(d.ok){M.textContent='Opening Sentra';SF.know(true);sentraGo(h);return}
       if(pwI===h)bad(d.text||'Wrong password')}
     catch(x){if(pwI===h)bad('That did not work. Try again')}
     finally{delete P.dataset.busy}});
@@ -4503,7 +4509,7 @@ function pwCard(){let P=$('pwd');if(P)return P;P=document.createElement('form');
 // Dec 20, 2:41 AM: the row shows on hover, no click needed. It is pinned across the gem's lower edge (not to the pointer), so the pointer can travel from the gem onto it
 var pwT=0,pwEsc=-1;
 function pwHover(e,h){if(!SHUT||e.pointerType!=='mouse')return;if(h!==pwEsc)pwEsc=-1;
-  if(h>=0&&h!==pwEsc){clearTimeout(pwT);if(pwI!==h)pwOpen(h)}else if(pwI>=0)pwLater()}
+  if(h>=0&&h!==pwEsc&&!SF.free(h)){clearTimeout(pwT);if(pwI!==h)pwOpen(h)}else if(pwI>=0)pwLater()}
 // Dec 20, 1:04 PM, "super high res, no anti-aliasing, no artifacting", and 1:21 / 1:47 PM: no looping glimmer; the small gem should move and catch the light
 // exactly as the big gem does under the pointer. So it is not a separate animation at all: it is the big stone itself, read straight off the page's canvas
 // (kept between frames) each time the page draws a new frame, cut to the stone's outline and painted into a canvas of exactly the screen's pixels,
@@ -4567,7 +4573,7 @@ function pwOpen(h){
   I.setAttribute('aria-label','Password for the '+projName(h)+' case study');
   P.querySelector(':scope>b').textContent=String(h+1).padStart(2,'0');P.querySelector('.nm').textContent=projName(h);
   // the row's small gem: the big stone itself, live
-  pwGem(h);
+  pwGem(h);if(projName(h)==='Sentra')SF.load();
   if(T)tipOff(T);sparkAt(-1);
   // centred on the gem and straddling its lower edge, kept inside the stage and the screen
   const was=P.classList.contains('on'),ox=parseFloat(P.style.left)||0,oy=parseFloat(P.style.top)||0;
@@ -4584,6 +4590,68 @@ function pwOpen(h){
   // a phone keyboard only opens on a real tap; desktop focuses straight away
   setTimeout(()=>{try{I.focus({preventScroll:true})}catch(x){}},reduce?0:60);
 }
+/* Dec 26 2026, Shaurya: "the gem needs to very smoothly transition to the top center of the page". The right password lifts the Sentra stone off the page, a plain
+   sheet in the same grey comes up under it, and the stone lands exactly where the case study's own first frame shows it, so the
+   page change in between cannot be seen. Back is the same flight the other way. The stone is the real one, ray traced alone at rest
+   (sentra-stone.webp) and leaning into the flight in 24 small steps (sentra-fly-out.webp and -back.webp, six by four); each picture is a 320 by 372 piece of the page around the
+   point 663.9, 282.6, wide enough for all the light it throws. Everything that moves is a transform or an opacity.
+   Dec 27 2026, Shaurya: "animates linearly, it needs to have a much more buttery motion". One curve now drives all of it (SF.at): it starts from rest without a jolt, and spends more than
+   half of its time settling. The path is worked out ahead in small steps, so every browser plays exactly that curve, and the lean follows the stone's real speed instead of the clock. */
+const SF={W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',imgs:null,
+  spot:()=>{const w=document.documentElement.clientWidth,s=w<=720;return{x:w/2,y:s?180:212,h:s?328.2:437.65}}, // where the case study shows it (sharp.css .stone): change both together
+  load(out=true){const g=u=>{const i=new Image();i.src=u;return i};if(!SF.imgs)SF.imgs=[g('sentra-stone.webp'),{}];const n=out?'out':'back';
+    // the leaning steps for this way, decoded before they are used
+    if(!reduce&&!SF.imgs[1][n]){SF.imgs[1][n]={};fetch(`sentra-fly-${n}.webp`).then(r=>r.blob()).then(b=>createImageBitmap(b)).then(b=>{SF.imgs[1][n].b=b}).catch(()=>{})}
+    return SF.imgs},
+  home(){const G=glasses[PROJECTS.indexOf('Sentra')],r=$('stage').getBoundingClientRect(),k=r.width/PW,own=seed===START.seed&&!LAYB;
+    if(own)return{x:r.left+SF.CX*k,y:r.top+SF.CY*k,h:SF.H*k,G,k,r};
+    const b=bbox(G.pg);return{x:r.left+(b.x+b.w/2)*k,y:r.top+(b.y+b.h/2)*k,h:b.h*k/.548,G,k,r}}, // shuffled: the stone here has another shape, so the flight starts at its middle and size
+  layer(src){let F=$('fly');if(F)F.remove();F=document.createElement('div');F.id='fly';F.setAttribute('aria-hidden','true');
+    F.innerHTML='<i class="pt"><b></b></i><i class="sh"></i><div class="fx"><div class="fy"><img alt="" decoding="sync"><canvas></canvas></div></div>';
+    const s=SF.spot(),x=F.querySelector('.fx'),w=s.h*SF.W/SF.H;x.style.cssText=`left:${s.x-w/2}px;top:${s.y-s.h/2}px;width:${w}px;height:${s.h}px`;F.querySelector('img').src=src;document.body.appendChild(F);return F},
+  // the page's own stone is gone while the other one is in the air: the page draws its place empty, lines and all. Where it cannot draw, the place is covered with paper, soft at the edge
+  patch(F){const o=SF.home();if(!o.G)return;if(gl&&sceneReady){SF.there(o.G,0);return}const p=F.querySelector('.pt b');p.style.clipPath='polygon('+o.G.pg.map(q=>`${(o.r.left+q[0]*o.k).toFixed(1)}px ${(o.r.top+q[1]*o.k).toFixed(1)}px`).join(',')+')';p.parentNode.style.opacity=1},
+  there(G,v){if(G.vis===v)return;G.vis=G.shd=v;hoverI=pressI=-1;const b=boxOf(G);drawMoving(b);if(v)later(b);kick()},
+  // how far along at time t (both 0 to 1): speed and push are zero at both ends, and a larger p lands longer and softer
+  at:(t,p)=>{const u=1-Math.pow(1-t,p);return u*u*u*(u*(u*6-15)+10)},
+  // out: from the page to the top; otherwise back. The path bends a little because upward runs just ahead of sideways
+  fly(F,out){const s=SF.spot(),o=SF.home(),D=out?1080:1040,N=60,k=o.h/s.h,X=o.x-s.x,Y=o.y-s.y,fx=F.querySelector('.fx'),fy=F.querySelector('.fy'),sh=F.querySelector('.sh');
+    const T=[...Array(N+1)].map((_,i)=>i/N),far=(t,p)=>out?1-SF.at(t,p):SF.at(t,p),opt={duration:D,easing:'linear',fill:'both'}; // far: 1 at the homepage's place, 0 at the top
+    fx.animate(T.map(t=>({transform:`translateX(${(X*far(t,1.3)).toFixed(3)}px)`})),opt);
+    const a=fy.animate(T.map(t=>{const f=far(t,1.42);return{transform:`translateY(${(Y*f).toFixed(3)}px) scale(${(1+(k-1)*f).toFixed(5)})`}}),opt);
+    sh.animate(T.map(t=>{const q=Math.max(0,Math.min(1,out?t/.62:(t-.12)/.62)),v=q*q*(3-2*q);return{opacity:(out?v:1-v).toFixed(4)}}),opt);
+    const im=SF.imgs&&SF.imgs[1],c=fy.querySelector('canvas');
+    if(im){const V=t=>SF.at(Math.min(1,t+.005),1.36)-SF.at(Math.max(0,t-.005),1.36),top=Math.max(...T.map(V));let was=-1; // the lean: this moment's speed against the fastest one
+      const turn=()=>{if(!F.isConnected)return;const t=Math.min(1,(a.currentTime||0)/D),m=im[out?'out':'back']?.b,n=t<1?Math.round(V(t)/top*23):0;if(m&&t<1&&n!==was){was=n;SF.step(c,m,n)}if(t<1)requestAnimationFrame(turn);else{c.style.opacity=0;c.previousSibling.style.opacity=1}};requestAnimationFrame(turn)}
+    return a.finished},
+  // one step of the lean, 0 to 23, copied whole: nothing is mixed, so no edge is ever drawn twice
+  step(c,m,n){const w=m.width/6,h=m.height/4;if(c.width!==w){c.width=w;c.height=h}const x=c.getContext('2d');x.globalCompositeOperation='copy';x.drawImage(m,n%6*w,(n/6|0)*h,w,h,0,0,w,h);c.style.opacity=n?1:0;c.previousSibling.style.opacity=n?0:1}};
+/* Dec 27 2026, Shaurya: "if someone enters a password and goes back and then clicks on Centra again, they should not have to re-enter the password". The lock itself stays on the server:
+   the right word sets a cookie for 30 days that this script cannot read. This only remembers that it happened (sentra:open), asks the server once whether it still holds, and if so skips the row.
+   If it is wrong, the page behind it still asks for the password. */
+SF.free=h=>!!SF.open&&projName(h)==='Sentra';
+SF.know=v=>{SF.open=v;const T=$('tip');if(T)T.dataset.h='';try{v?localStorage.setItem('sentra:open','1'):localStorage.removeItem('sentra:open')}catch(e){}};
+SF.ask=()=>{let v=null;try{v=localStorage.getItem('sentra:open')}catch(e){}if(!v){SF.open=false;return}SF.open=true;fetch(SF.url,{method:'HEAD',cache:'no-store'}).then(r=>{if(r.status===401)SF.know(false)}).catch(()=>{})};
+SF.ask();addEventListener('pageshow',e=>{if(e.persisted)SF.ask()});
+function gemPress(h){SF.free(h)?sentraGo(h):pwOpen(h)}
+function sentraGo(h){
+  if(SF.on)return;SF.on=1;SF.load();try{sessionStorage.setItem('sentra:from',Date.now())}catch(e){}
+  // the case study is fetched (Chrome builds it whole) while the stone is in the air
+  if(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules')){const s=document.createElement('script');s.type='speculationrules';s.textContent=JSON.stringify({prerender:[{urls:[SF.url],eagerness:'immediate'}]});document.head.append(s)}
+  else fetch(SF.url,{headers:{accept:'text/html'}}).catch(()=>{});
+  const go=()=>{location.href=SF.url};if(reduce){go();return}
+  const im=SF.imgs[0],ready=im.decode?Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,400))]):Promise.resolve();
+  ready.then(()=>{const F=SF.layer(im.src);pwClose();cv.style.pointerEvents='none';F.querySelector('.fx').animate([{opacity:0},{opacity:1}],{duration:90,fill:'both'}).finished.then(()=>SF.patch(F)); // it may be leaning towards the pointer, so the two trade places softly
+    return SF.fly(F,true)}).then(go,go)}
+function sentraBack(F){ // the stone is at the top, as the case study left it: fly it home
+  const end=()=>{F.remove();cv.style.pointerEvents='';SF.on=0;window.SENTRA_BACK=0;try{sessionStorage.removeItem('sentra:back');sessionStorage.removeItem('sentra:from')}catch(e){}document.querySelectorAll('script[type=speculationrules]').forEach(s=>s.remove())};
+  if(reduce){end();return}
+  const c=F.querySelector('canvas');c.style.opacity=0;F.getAnimations({subtree:true}).forEach(a=>a.cancel());F.querySelector('.sh').style.opacity=1;SF.patch(F);SF.load(false);
+  const down=()=>{const G=SF.home().G;if(!G||!gl||!sceneReady){end();return} // landed: the page's own stone is drawn under it at full quality, then the flying one goes
+    SF.there(G,1);const t0=performance.now(),w=()=>{if(pend.length&&performance.now()-t0<600)requestAnimationFrame(w);else F.animate([{opacity:1},{opacity:0}],{duration:120,fill:'both'}).finished.then(end,end)};requestAnimationFrame(w)};
+  requestAnimationFrame(()=>requestAnimationFrame(()=>SF.fly(F,false).then(down,down)))}
+addEventListener('pageshow',e=>{if(e.persisted&&SF.on){const F=$('fly');F?sentraBack(F):(SF.on=0,cv.style.pointerEvents='')}});
+if(window.SENTRA_BACK){SF.on=1;let n=0;const w=setInterval(()=>{const F=$('fly');if(!F){clearInterval(w);return}SF.load(false);if((sceneReady&&painted&&!pend.length)||(!gl&&n>4&&glasses.length)||++n>50){clearInterval(w);glasses.length?sentraBack(F):(F.remove(),SF.on=0)}},50)}
 function pwClose(back){const P=$('pwd');if(!P||pwI<0)return;const h=pwI;pwI=-1;P.classList.remove('on','bad');if(document.activeElement&&P.contains(document.activeElement)){document.activeElement.blur();if(back){const b=$('plist')&&$('plist').children[h];if(b)b.focus({preventScroll:true})}}}
 // the small gem in the hover tag: the real piece, ray traced alone with no engraving, pulled toward a square, cut to its outline. It turns with the pointer's place on the gem on the page
 function mgDraw(T,h,e,r){
@@ -4641,8 +4709,8 @@ if(PROJECT_ON){const t=document.createElement('div');t.id='tip';t.setAttribute('
   // keyboard: the pieces are also a list of buttons for Tab and Enter
   const pl=document.createElement('div');pl.id='plist';pl.className='vh';$('stage').appendChild(pl);
   const say=document.createElement('div');say.id='tipsay';say.className='vh';say.setAttribute('role','status');$('stage').appendChild(say)}
-function projList(){const pl=$('plist');if(!pl||NOCASE)return;pl.innerHTML='';glasses.forEach((G,i)=>{const b=document.createElement('button');b.type='button';b.textContent=SHUT?projName(i)+' case study, password needed':'Open '+projName(i)+' case study';
-  b.onfocus=()=>{if(proj>=0)return;mode='live';ptr=[G.C[0],G.C[1]];hoverI=i;kick()};b.onblur=()=>{if(hoverI===i){hoverI=-1;kick()}};b.onclick=()=>SHUT?pwOpen(i):openProject(i);pl.appendChild(b)})}
+function projList(){const pl=$('plist');if(!pl||NOCASE)return;pl.innerHTML='';glasses.forEach((G,i)=>{const b=document.createElement('button');b.type='button';b.textContent=SHUT?projName(i)+(SF.free(i)?' case study':' case study, password needed'):'Open '+projName(i)+' case study';
+  b.onfocus=()=>{if(proj>=0)return;mode='live';ptr=[G.C[0],G.C[1]];hoverI=i;kick()};b.onblur=()=>{if(hoverI===i){hoverI=-1;kick()}};b.onclick=()=>SHUT?gemPress(i):openProject(i);pl.appendChild(b)})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&proj>=0)closeProject()});
 
 /* ---------- controls ---------- */
