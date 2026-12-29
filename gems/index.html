@@ -3837,11 +3837,11 @@ const LD=(()=>{
   const mix=(a,b,e)=>a+(b-a)*e,FEEL=[1,2,3].includes(+OPT('spring'))?+OPT('spring'):1;
   // w stiffness and z damping (1 = never overshoots) for place, size and turn; gap between stones; how far a stone leans into its own speed; every = seconds a face is held
   const F=[null,
-    {place:[7.4,1],size:[6.6,1],turn:[13.5,1],soft:17,gap:.035,lean:.17,every:.54},
+    {place:[7.4,1],size:[6.6,1],turn:[13.5,1,17],soft:15,gap:.035,lean:.17,every:.54},
     {place:[7.2,.7],size:[7,.8],turn:[12,.8],soft:13,gap:.05,lean:.21,every:.38},
     {place:[9.6,.84],size:[9,.9],turn:[14,.9],soft:18,gap:.1,lean:.15,every:.37}][FEEL];
   // a spring following goal(t), worked out once in fine steps and then read at any time, so a late frame lands where it should. The goal is softened first: a spring that is let go all at once starts with a jerk
-  const spring=([w,z],goal,x0=0)=>{const N=1920,T=4,d=T/N,A=new Float32Array(N+2);let g=x0,gv=0,x=x0,v=0;const c=F.soft;
+  const spring=([w,z,c=F.soft],goal,x0=0)=>{const N=1920,T=4,d=T/N,A=new Float32Array(N+2);let g=x0,gv=0,x=x0,v=0;
     for(let i=0;i<=N+1;i++){A[i]=x;gv+=(c*c*(goal(i*d)-g)-2*c*gv)*d;g+=gv*d;v+=(w*w*(g-x)-2*z*w*v)*d;x+=v*d}
     const f=t=>{const q=Math.min(N,Math.max(0,t/d)),i=Math.floor(q);return A[i]+(A[i+1]-A[i])*(q-i)};f.v=t=>t<=0?0:(f(t+.004)-f(t-.004))/.008;return f};
   const PLACE=spring(F.place,()=>1),SIZE=spring(F.size,()=>1),SWAY=spring([4.2,1],t=>t<.15?-.6:.6,-.6),WAVE=spring([3.4,1],t=>t>.05?1:0);
