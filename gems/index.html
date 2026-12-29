@@ -1751,10 +1751,10 @@ html.ld #ldr,html.ldo #ldr{display:block;position:absolute;left:0;top:0;width:10
 html.ldo #ldb{opacity:0;transform:scaleX(.6);transition:opacity .25s ease-out,transform .45s cubic-bezier(.2,0,0,1)}html.ldo #ldg{display:none}
 html.ld .stage,html.ldo .stage{overflow:visible!important;z-index:6}
 html.ld #gl,html.ldo #gl{pointer-events:none}
-html.ld .stage>:is(#pp,#gfl,picture){opacity:0}html.ld #col>*,html.ld #pblur{opacity:0}
+html.ld .stage>:is(#pp,#gfl,picture){opacity:0}html.ld #col>*,html.ld #pblur>*{opacity:0}
 html.ld #col>*{transform:translateY(14px)}
 html.ldo .stage>#gfl{transition:opacity .7s ease-in-out .35s}
-html.ldo #pblur{transition:opacity .6s ease-out .5s}
+html.ldo #pblur>*{transition:opacity .6s ease-out .5s}
 html.ldo #col>*{transition:opacity .75s cubic-bezier(.3,0,.2,1) .5s,transform 1s cubic-bezier(.2,0,0,1) .5s}
 html.ldo #col>#c-stamp{transition-delay:.42s}
 </style>
@@ -3827,17 +3827,33 @@ let flyView=null,flyEnd=null;
    There is no swap anywhere: the small stone is the page's own stone, traced live by the same shader, marks and all. Each stone gets its own pass with its own window onto the page
    (draw's vw), so making it small and moving it is only a choice of window: its cut, light and carving stay exact at any size.
    The canvas itself is slid to the middle of the window and glides back on the same curve, so on a phone, where the middle lies below the gem square, nothing is cut off.
+   Motion (Dec 28, 10:18 PM, Shaurya: "smooth, butterier springs"): nothing runs on a timed curve. Every stone's place, size and turn is a damped spring, and each lean comes from the stone's
+   own speed, so it tips as it gets going and rocks flat as it slows. ?spring=1 silk, no overshoot; 2 float, drifts a little past and comes back; 3 ripple, one after another.
    ?load=1 one stone turning; 2 the stones take turns, each change hidden while the stone is edge on; 3 all six in miniature. */
 const LD=(()=>{
   const V=[1,2,3].includes(+OPT('load'))?+OPT('load'):2,rot=(a,b)=>[0,1,2].flatMap(i=>[0,1,2].map(j=>a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j]));
   const RY=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,s,0,1,0,-s,0,c]},RX=a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,c,-s,0,s,c]},RZ=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,-s,0,s,c,0,0,0,1]};
   const lean=(tx,ty)=>{const l=Math.hypot(tx,ty,1),x=tx/l,y=ty/l,z=1/l,k=1/(1+z);return[1-x*x*k,-x*y*k,x,-x*y*k,1-y*y*k,y,-x,-y,z]};
-  const mix=(a,b,e)=>a+(b-a)*e,TURN=bez(.3,0,.6,1),GO=bez(.5,0,.12,1);
-  const o={on:false,pass:false,fresh:false,V,L:V===2?2.3:1.7,D:1.25,GAP:.045,t0:0,go:0,step:0,base:17,gs:[],bad:0,ORD:[0,2,3,4,5,1]};
+  const mix=(a,b,e)=>a+(b-a)*e,FEEL=[1,2,3].includes(+OPT('spring'))?+OPT('spring'):1;
+  // w stiffness and z damping (1 = never overshoots) for place, size and turn; gap between stones; how far a stone leans into its own speed; every = seconds a face is held
+  const F=[null,
+    {place:[7.4,1],size:[6.6,1],turn:[13,1],soft:15,gap:.035,lean:.17,every:.37},
+    {place:[7.2,.7],size:[7,.8],turn:[12,.8],soft:13,gap:.05,lean:.21,every:.38},
+    {place:[9.6,.84],size:[9,.9],turn:[14,.9],soft:18,gap:.1,lean:.15,every:.37}][FEEL];
+  // a spring following goal(t), worked out once in fine steps and then read at any time, so a late frame lands where it should. The goal is softened first: a spring that is let go all at once starts with a jerk
+  const spring=([w,z],goal,x0=0)=>{const N=1920,T=4,d=T/N,A=new Float32Array(N+2);let g=x0,gv=0,x=x0,v=0;const c=F.soft;
+    for(let i=0;i<=N+1;i++){A[i]=x;gv+=(c*c*(goal(i*d)-g)-2*c*gv)*d;g+=gv*d;v+=(w*w*(g-x)-2*z*w*v)*d;x+=v*d}
+    const f=t=>{const q=Math.min(N,Math.max(0,t/d)),i=Math.floor(q);return A[i]+(A[i+1]-A[i])*(q-i)};f.v=t=>t<=0?0:(f(t+.004)-f(t-.004))/.008;return f};
+  const PLACE=spring(F.place,()=>1),SIZE=spring(F.size,()=>1),SWAY=spring([4.2,1],t=>t<.15?-.6:.6,-.6);
+  const o={on:false,pass:false,fresh:false,V,L:1.7,t0:0,go:0,step:0,base:17,gs:[],bad:0,ORD:[0,2,3,4,5,1]};
+  // the turn: a goal that steps half a turn at a time, each face held a moment, with a spring running after it
+  o.goal=t=>Math.PI*Math.min(o.cap??99,(o.n||o.ORD.length)-1,Math.max(0,Math.floor((t-.12)/F.every)+1)*(t>=.12?1:0));
+  o.faces=()=>{if(V!==2)return;o.turn=spring(F.turn,o.goal);if(o.cap===undefined)o.L=.12+F.every*((o.n||o.ORD.length)-2)+.46};
+  o.lead=go=>{if(o.lg!==go){o.lg=go;o.front=V===2?o.ORD[Math.round(o.turn(go)/Math.PI)]:V===1?0:-1;const far=i=>Math.hypot(glasses[i].C[0]-PW/2,glasses[i].C[1]-PH/2);o.rest=o.ORD.filter(i=>i!==o.front).sort((a,b)=>far(b)-far(a))}return o.front};
   o.arm=()=>{const root=document.documentElement;if(!root.classList.contains('ld')||!window.LDP)return false;
     if(reduce||glasses.length<3||proj>=0){LDOUT();return false}
     window.LDRUN=1;o.on=true;const u=LDP.W/PW; // css pixels to a page unit
-    o.c=[PW/2,PH/2];o.dy=LDP.cy-PH/2*u;
+    o.u=u;o.c=[PW/2,PH/2];o.dy=LDP.cy-PH/2*u;o.faces();
     o.sz=glasses.map(G=>{const b=bbox(G.pg);return Math.min(LDP.px/u/Math.sqrt(b.w*b.h),LDP.px*1.55/u/Math.max(b.w,b.h))});
     {const T=bbox(glasses[V===2?1:0].pg),q=Math.min(T.w,T.h)*o.sz[V===2?1:0]*.62;o.s0=glasses.map(G=>{const b=bbox(G.pg);return q/Math.hypot(b.w,b.h)})} // small enough to start out of sight behind the stone in front
     o.ORD=o.ORD.filter(i=>i<glasses.length);
@@ -3845,21 +3861,26 @@ const LD=(()=>{
     const skip=()=>{if(!o.go&&o.t0)o.skip=true};['pointerdown','wheel','touchmove','keydown'].forEach(n=>addEventListener(n,skip,{once:true,passive:true}));
     return true};
   // six stones at full length; if setting up took long already, four, at the same pace, so the whole wait stays about the same
-  o.pace=()=>{if(V===2&&performance.now()-(LDP.t||0)>900){o.ORD=o.ORD.filter(i=>i!==2&&i!==4||glasses.length<6);const rest=[2,4];o.ORD=o.ORD.concat(rest);o.n=4;o.L=1.55}};
+  o.pace=()=>{if(V===2&&performance.now()-(LDP.t||0)>900){o.ORD=o.ORD.filter(i=>i!==2&&i!==4||glasses.length<6);const rest=[2,4];o.ORD=o.ORD.concat(rest);o.n=4;o.faces()}};
   // where stone i is at time t (go: when the flight began, or 0): place on the page, size, turn, height
-  o.at=(i,t,go)=>{
-    const G=glasses[i],k=o.ORD.indexOf(i),n=o.n||o.ORD.length,x=Math.min(1,t/o.L),sm=o.sz[i];let s={x:o.c[0],y:o.c[1],k:sm,yaw:0,pit:.1,rol:0,z:100,show:false,top:0};
-    if(V===3){const m=LDP.px*1.5/LDP.W*PW/520,w=t*2.6-(G.C[0]+G.C[1])*.006;s.x=o.c[0]+(G.C[0]-500)*m;s.y=o.c[1]+(G.C[1]-294)*m;s.k=m;s.yaw=.5*Math.sin(w);s.pit=.3*Math.cos(w);s.z=70;s.show=true}
-    else if(V===1){s.show=k===0;s.yaw=-.62+1.24*TURN(x);s.pit=.16*Math.cos(x*Math.PI);s.top=k===0?1:0}
-    else{const a=Math.PI*((n-1)*TURN(x)),h=Math.min(n-1,Math.floor(a/Math.PI+.5));s.show=k===h;s.yaw=a-h*Math.PI;s.top=s.show?1:0}
-    if(go){const f=t-go-(V===3?0:o.GAP*(k===n-1?0:k<n?k+1:k)),e=GO(f/o.D),q=1-e,dx=G.C[0]-o.c[0],dy=G.C[1]-o.c[1],l=Math.hypot(dx,dy)||1,arc=Math.sin(Math.PI*Math.min(1,Math.max(0,e)))*l*.16;
-      if(V!==3&&!s.top){s.k=o.s0[i];s.yaw=0;s.pit=0;s.z=60;s.show=f>0}
-      s.x=mix(s.x,G.C[0],e)-dy/l*arc;s.y=mix(s.y,G.C[1],e)+dx/l*arc;s.k=Math.exp(mix(Math.log(s.k),0,e));
-      const tip=.5*Math.sin(Math.PI*Math.min(1,e))*.9+.0;s.yaw=s.yaw*q+dx/l*tip;s.pit=s.pit*q-dy/l*tip;s.rol=(k%2?1:-1)*.28*Math.sin(Math.PI*e)*q;
-      s.z=s.z*q;s.done=f>=o.D}
+  o.at=(i,t,go)=>{ // x and y are on the page as the window sees it; paint takes off the canvas's own slide
+    const G=glasses[i],hy=o.dy/o.u,s={x:o.c[0],y:o.c[1]+hy,k:o.sz[i],yaw:0,pit:.1,rol:0,z:100,show:false,top:0,e:0};
+    if(V===3){const m=LDP.px*1.5/LDP.W*PW/520,w=t*2.6-(G.C[0]+G.C[1])*.006;s.x+=(G.C[0]-500)*m;s.y+=(G.C[1]-294)*m;s.k=m;s.yaw=.5*Math.sin(w);s.pit=.3*Math.cos(w);s.z=70;s.show=true}
+    else if(V===1){s.show=i===0;s.yaw=SWAY(t);s.top=s.show?1:0}
+    else{const a=o.turn(t),h=Math.round(a/Math.PI);s.show=i===o.ORD[h];s.yaw=a-h*Math.PI;s.top=s.show?1:0}
+    if(go){const lead=o.lead(go)===i,f=t-go-(lead?0:F.gap*(o.rest.indexOf(i)+(V===3?0:1))),e=PLACE(f),v=PLACE.v(f),q=SIZE(f),dx=G.C[0]-s.x,dy=G.C[1]-s.y,l=Math.hypot(dx,dy)||1,far=Math.min(1,l/200),arc=Math.sin(Math.PI*e)*l*.14;
+      if(V!==3&&!lead){s.k=o.s0[i];s.yaw=0;s.pit=0;s.z=60;s.show=f>0;s.top=0}
+      s.x=mix(s.x,G.C[0],e)-dy/l*arc;s.y=mix(s.y,G.C[1],e)+dx/l*arc;s.k=Math.exp(mix(Math.log(s.k),0,q));
+      s.yaw=s.yaw*(V===2?1:1-e)+dx/l*v*F.lean*far;s.pit=s.pit*(1-e)-dy/l*v*F.lean*far;s.rol=(i%2?1:-1)*v*F.lean*.3*far;
+      s.z*=1-e;s.e=e;s.done=f>.4&&Math.abs(1-e)<.0004&&Math.abs(1-q)<.0004&&v*v<2e-5;
+      if(s.done){s.x=G.C[0];s.y=G.C[1];s.k=1;s.yaw=s.pit=s.rol=s.z=0}}
     s.M=rot(rot(RY(s.yaw),RX(s.pit)),rot(RZ(s.rol),lean(...G.rest)));return s};
   o.paint=(t,go)=>{ // one frame: every visible stone in its own pass, over a clear canvas
     const W=cv.width,H=cv.height,S=glasses.map((G,i)=>({i,...o.at(i,t,go)})).filter(s=>s.show).sort((a,b)=>a.top-b.top);
+    { // where the canvas stands: anywhere that holds every stone. The stones are placed against it exactly, so its slide is never seen; whole device pixels keep it sharp
+      let lo=-1e9,hi=1e9,m=0;for(const s of S){const r=(bbox(glasses[s.i].pg).h*.6+20)*s.k*(1+s.z/1700);lo=Math.max(lo,s.y+r-PH+64/o.u);hi=Math.min(hi,s.y-r);m+=s.e/S.length}
+      const top=o.dy/o.u,at=Math.max(Math.min(0,top),Math.min(Math.max(0,top),lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,top*(1-m))))),px=Math.round(at*o.u*devicePixelRatio)/devicePixelRatio;
+      o.off=go&&S.every(s=>s.done)?0:px;for(const s of S)s.y-=o.off/o.u;cv.style.transform=o.off?`translateY(${o.off}px)`:''}
     // small stones are traced at full quality; big or late frames step down (o.step, see tick). Everything goes through one buffer in one blend state:
     // on Apple chips each new combination costs a compile of its own at first use, a third of a second in the middle of the motion
     let px=0;for(const s of S)px+=area(glasses[s.i].pg)*Math.pow(s.k*W/PW,2);
@@ -3872,7 +3893,6 @@ const LD=(()=>{
     finally{dOnly=null;focus=kp;o.pass=false;gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
     if(fine){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,fx.fb);gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null)}
     else{gl.clear(gl.COLOR_BUFFER_BIT);fxLay(w,h,[0,0,W,H])}
-    const e=go?GO((t-go)/o.D):0;cv.style.transform=go&&e>=1?'':`translateY(${o.dy*(1-e)}px)`;
     return go&&S.every(s=>s.done)};
   o.tick=now=>{
     if(!o.t0){ // the first frame, under the still picture of the same stone: everything the motion will need is compiled here, then the clock starts
@@ -3884,7 +3904,8 @@ const LD=(()=>{
     if(gap<100){o.gs.push(gap);if(o.gs.length>=5){const m=o.gs.sort((a,b)=>a-b)[2];o.gs=[];o.base=Math.min(o.base,m);
       if(m>o.base*1.45){if(!o.step)o.m0=m;if(++o.step>=3&&m>o.m0*.85){o.base=m;o.step=0}o.step=Math.min(4,o.step)}}}
     const t=(now-o.t0)/1000;
-    if(!o.go&&(t>=o.L||o.skip||o.bad>4)){o.go=t;o.leave()}
+    if(!o.go&&(o.skip||o.bad>4)&&V===2&&o.cap===undefined){o.cap=o.goal(t)/Math.PI;o.faces()} // asked to hurry: finish this face, then go
+    if(!o.go&&(t>=o.L||o.cap!==undefined&&Math.abs(o.turn(t)-o.cap*Math.PI)<.35||V!==2&&(o.skip||o.bad>4))){o.go=t;o.leave()}
     if(o.paint(t,o.go)||o.bad>14)o.end();
     kick()};
   o.leave=()=>{const b=document.querySelector('#ldb b');if(b){const f=getComputedStyle(b).transform;b.style.animation='none';b.animate([{transform:f},{transform:'scaleX(1)'}],{duration:220,easing:'cubic-bezier(.2,0,0,1)',fill:'both'})}setTimeout(LDOUT,200)};
