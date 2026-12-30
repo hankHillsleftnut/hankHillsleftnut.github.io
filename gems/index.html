@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shaurya Narang</title>
+<script>/* a case study opened over the homepage (CASE, further down) has a link home: the real homepage is still there underneath, so it takes over instead of loading a second one inside the window */
+try{if(parent!==self&&parent.CASE&&parent.CASE.f){parent.CASE.home();window.stop()}}catch(e){}</script>
 <!-- Dec 21 2026, round 10: what a shared link shows. The text is the bio's second and third paragraphs, word for word: change them together. The picture is the gems at rest, cut from the same render as still.webp. -->
 <meta name="description" content="I started designing apps in middle school, after finding a Galaxy Note 2 on the ground. Since then, I've worked with Duolingo, DoorDash, Bumble, Serval, and YC startups on experiences used by hundreds of millions of people.">
 <meta property="og:type" content="website">
@@ -1017,6 +1019,12 @@ html.dark #mini .sh,html.dark #miniw .sh{opacity:calc(var(--mi-sh,1)*1.3)}
 @media(max-width:640px),(max-height:500px){#mini,#miniw{--mw:clamp(230px,70vw,290px)}}
 #mini.sm .tag{height:23px;padding:0 8px;font-size:11px;bottom:calc(50.9% + 5px)}
 #mini .k::before{content:"";position:absolute;inset:-11px 0}   /* the keys are small on phones: the tap area reaches 11px above and below what you see */
+/* Dec 30 2026, Shaurya: "if I click into a case study, the music should still be playing from the main screen, and it should show you the iPod selector". With music on, the case study opens in a window over this page (CASE), so the song never stops.
+   The order from the back: the homepage (not painted), the flying stone (59), the case study (60), the wires, the bottom blur, the remote, the iPod full screen (.fson, 90) */
+html.incase #casef{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60}
+html.incase #fly{z-index:59}html.incase #miniw{z-index:61}html.incase #pblur{z-index:62}html.incase #mini{z-index:63}
+html.casein{overflow:hidden}
+html.casein .stage,html.casein .col>*:not(.podsec),html.casein .podsec>*:not(.ipod-fs),html.casein:not(.minion) #pblur,html.casein body.podz #casef{visibility:hidden}
 @media(prefers-reduced-motion:reduce){#mini,#mini.on,#miniw,#miniw.on{transform:none;transition:opacity .2s}#mini .tag{transition:none;translate:0 0}#mini .k svg{transition:none}}
 /*BU0*/
 /* ---------- Bumble case study: live UI ---------- */
@@ -2995,6 +3003,7 @@ function stampArm(c,d){
   stampIO.observe(c);
 }
 // ---------- now playing mini player: the album cover with an EarPods cable wrapped round it; the remote on the cable is the control (one raymarched scene, drawn only when something changes) ----------
+const CASE=window.CASE={on:false,f:null,music:()=>false,sync(){}};   // the case study window (see sentraGo); here because the player asks it where it is
 function miniPlayer(api){
   if(document.getElementById('mini'))return;
   const B=api.base||'mini/',au=api.au;
@@ -3022,7 +3031,7 @@ function miniPlayer(api){
   const hump=()=>{if(!window.pbHump||api.lab)return;pbHump(el.classList.contains('on')?{w:el.offsetWidth*.95,h:el.offsetHeight*.73}:null)};
   const tag=()=>{el.classList.add('show');clearTimeout(to);to=setTimeout(()=>el.classList.remove('show'),2600)};
   const sync=()=>{const t=api.tracks[api.idx];if((!au.paused||api.always)&&t)started=true;
-    const on=started&&whole&&!!t&&!inView&&!gone;
+    const on=started&&whole&&!!t&&(!inView||CASE.on)&&!gone;document.documentElement.classList.toggle('minion',on);
     if(on!==el.classList.contains('on')){el.classList.toggle('on',on);wl.classList.toggle('on',on);el.inert=!on;if(on){shownIdx=-1;tag()}hump()}
     if(!t)return;
     if(shownIdx!==api.idx){const first=shownIdx<0;shownIdx=api.idx;tn.textContent=String(api.idx+1).padStart(2,'0');tb.textContent=t.title;ta.textContent=t.artist;
@@ -3036,24 +3045,25 @@ function miniPlayer(api){
   const act=[()=>api.prev(),()=>api.toggle(),()=>api.next()];
   bs.forEach((b,k)=>b.addEventListener('click',()=>{act[k]();api.render();sync()}));
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-  cvb.addEventListener('click',()=>api.root&&api.root.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'center'}));
+  cvb.addEventListener('click',()=>CASE.on?(window.focus(),api.root._fs(true)):api.root&&api.root.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'center'}));
   // the wires sway with the scroll: a soft spring chases the scroll speed (at most about 2.6 degrees) and rings out once the page stops
   {let y0=scrollY,t0=performance.now(),tgt=0,ang=0,vel=0,raf=0,tp=0;
     const step=t=>{const dt=Math.min(.034,(t-tp)/1000||.016);tp=t;tgt*=Math.exp(-dt*9);vel+=(-70*(ang-tgt)-5.2*vel)*dt;ang+=vel*dt;
       wv('--sw',ang.toFixed(3)+'deg');
       if(Math.abs(ang)<.01&&Math.abs(vel)<.05&&Math.abs(tgt)<.01){raf=0;wv('--sw');ang=vel=tgt=0;return}
       raf=requestAnimationFrame(step)};
-    addEventListener('scroll',()=>{const t=performance.now(),y=scrollY,dt=Math.max(8,t-t0),v=(y-y0)/dt;y0=y;t0=t;
+    const sway=(y,jump)=>{const t=performance.now(),dt=Math.max(8,t-t0),v=jump?0:(y-y0)/dt;y0=y;t0=t;
       if(reduce.matches||!el.classList.contains('on'))return;
-      tgt=Math.max(-2.6,Math.min(2.6,v*1.3));if(!raf){tp=t;raf=requestAnimationFrame(step)}},{passive:true})}
+      tgt=Math.max(-2.6,Math.min(2.6,v*1.3));if(!raf){tp=t;raf=requestAnimationFrame(step)}};addEventListener('scroll',()=>sway(scrollY),{passive:true});CASE.sway=sway}
   // sizing system (see the CSS note): compact windows take a share of the width, roomy ones fill the gutter right of the text column
   if(!api.lab){const col=document.querySelector('.col');
     const fit=()=>{const w=innerWidth,h=innerHeight,cl=(a,v,b)=>Math.max(a,Math.min(b,v));let mw;
       if(w<=640||h<=500)mw=cl(230,w*.7,290);
-      else{const g=col?w-col.getBoundingClientRect().right:w*.3;mw=cl(260,(g-16)/.76,412)}
+      else{const g=CASE.on?(w-Math.min(880,w-32))/2:col?w-col.getBoundingClientRect().right:w*.3; // a case study's column is 880px wide
+        mw=cl(260,(g-16)/.76,412)}
       mw=Math.round(mw);wv('--mw',mw+'px');el.classList.toggle('sm',mw<340);if(el.classList.contains('on'))hump()};
-    fit();addEventListener('resize',fit);if(col&&window.ResizeObserver)new ResizeObserver(fit).observe(col)}
-  sync();return{el,sync};
+    fit();CASE.fit=fit;addEventListener('resize',fit);if(col&&window.ResizeObserver)new ResizeObserver(fit).observe(col)}
+  CASE.sync=()=>{if(CASE.fit)CASE.fit();sync()};CASE.music=()=>started&&!gone;CASE.pod=api.root;sync();return{el,sync};
 }
 // ---------- the iPod: layered CSS 3D body, silver finish, working click wheel. Songs are added by the visitor (menu or drop) and live only in this tab ----------
 function podBuild(){
@@ -3470,7 +3480,7 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
     document.body.classList.toggle('podz',!!fsOn&&q>.995);if(cab){sty(cab,'opacity',pg.toFixed(3));sty(cab,'transform',`translateY(${(-(1-pg)*46*zf).toFixed(2)}px)`)}
     hd.style.transform=`translate(-50%,-50%) translateY(${fY.toFixed(2)}px) translate(${(b?(b.left+b.width/2-ov.clientWidth/2)*(1-q):0).toFixed(2)}px,${(b?(b.top+b.height/2-ov.clientHeight/2)*(1-q):0).toFixed(2)}px) rotate(${(TILT*(1-q)+rz).toFixed(3)}deg) scale(${((k+(1-k)*q)*fsc).toFixed(5)})`};
   const cvH=e=>{cvK='';size()},fsFit=()=>{const d=fsDim();zf=d.z;eF=d.e;fsS=d.s;fsA=d.ah;root.style.zoom=zf;cvH(eF);if(cab){const up=!gl&&ov.clientHeight>ov.clientWidth*1.15;cab.style.display=up?'':'none';cab.style.width=90*zf+'px';cab.style.height=1100*zf+'px';cab.style.margin=`0 0 ${-4*zf}px ${(57.6-45)*zf}px`}};
-  const fsEnd=()=>{document.body.classList.remove('podz');document.documentElement.classList.remove('podlock');fY=0;fsc=1;cab=null;pg=0;ph.replaceWith(root);ov.remove();sec.classList.remove('fson');ph=ov=null;fs=0;root.classList.remove('fs');root.style.zoom='';eF=0;cvH(0);setE(0);rez();put();if(kb){kb=false;hand.focus({preventScroll:true})}};
+  const fsEnd=()=>{document.body.classList.remove('podz');document.documentElement.classList.remove('podlock');fY=0;fsc=1;cab=null;pg=0;ph.replaceWith(root);ov.remove();sec.classList.remove('fson');ph=ov=null;fs=0;root.classList.remove('fs');root.style.zoom='';eF=0;cvH(0);setE(0);rez();put();if(CASE.f)CASE.f.contentWindow.focus();else if(kb){kb=false;hand.focus({preventScroll:true})}};
   const fsOpen=()=>{if(fsOn)return;fsOn=1;hov=0;drag=null;document.documentElement.classList.add('podlock');
     if(!fs){rez();z0=zp;ph=document.createElement('div');ph.className='ipod-ph';ph.style.cssText=`width:${W*z0}px;height:${H*z0}px`;root.before(ph);
       ov=document.createElement('div');ov.className='ipod-fs';const bk=document.createElement('b'),hd=document.createElement('div');ov.appendChild(bk);ov.appendChild(hd);sec.appendChild(ov);sec.classList.add('fson');hd.appendChild(root);root.classList.add('fs');fs=1;
@@ -4635,16 +4645,16 @@ SF.ask=()=>{let v=null;try{v=localStorage.getItem('sentra:open')}catch(e){}if(!v
 SF.ask();addEventListener('pageshow',e=>{if(e.persisted)SF.ask()});
 function gemPress(h){SF.free(h)?sentraGo(h):pwOpen(h)}
 function sentraGo(h){
-  if(SF.on)return;SF.on=1;SF.load();try{sessionStorage.setItem('sentra:from',Date.now())}catch(e){}
+  if(SF.on)return;SF.on=1;SF.load();const over=CASE.music();try{sessionStorage.setItem('sentra:from',Date.now())}catch(e){}
   // the case study is fetched (Chrome builds it whole) while the stone is in the air
-  if(HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules')){const s=document.createElement('script');s.type='speculationrules';s.textContent=JSON.stringify({prerender:[{urls:[SF.url],eagerness:'immediate'}]});document.head.append(s)}
+  if(!over&&HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules')){const s=document.createElement('script');s.type='speculationrules';s.textContent=JSON.stringify({prerender:[{urls:[SF.url],eagerness:'immediate'}]});document.head.append(s)}
   else fetch(SF.url,{headers:{accept:'text/html'}}).catch(()=>{});
-  const go=()=>{location.href=SF.url};if(reduce){go();return}
+  const go=()=>{over?CASE.open(SF.url,true):location.href=SF.url};if(over)CASE.lift(true);if(reduce){go();return}
   const im=SF.imgs[0],ready=im.decode?Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,400))]):Promise.resolve();
   ready.then(()=>{const F=SF.layer(im.src);pwClose();cv.style.pointerEvents='none';F.querySelector('.fx').animate([{opacity:0},{opacity:1}],{duration:90,fill:'both'}).finished.then(()=>SF.patch(F)); // it may be leaning towards the pointer, so the two trade places softly
     return SF.fly(F,true)}).then(go,go)}
 function sentraBack(F){ // the stone is at the top, as the case study left it: fly it home
-  const end=()=>{F.remove();cv.style.pointerEvents='';SF.on=0;window.SENTRA_BACK=0;try{sessionStorage.removeItem('sentra:back');sessionStorage.removeItem('sentra:from')}catch(e){}document.querySelectorAll('script[type=speculationrules]').forEach(s=>s.remove())};
+  const end=()=>{CASE.lift(false);F.remove();cv.style.pointerEvents='';SF.on=0;window.SENTRA_BACK=0;try{sessionStorage.removeItem('sentra:back');sessionStorage.removeItem('sentra:from')}catch(e){}document.querySelectorAll('script[type=speculationrules]').forEach(s=>s.remove())};
   if(reduce){end();return}
   const c=F.querySelector('canvas');c.style.opacity=0;F.getAnimations({subtree:true}).forEach(a=>a.cancel());F.querySelector('.sh').style.opacity=1;SF.patch(F);SF.load(false);
   const down=()=>{const G=SF.home().G;if(!G||!gl||!sceneReady){end();return} // landed: the page's own stone is drawn under it at full quality, then the flying one goes
@@ -4652,6 +4662,24 @@ function sentraBack(F){ // the stone is at the top, as the case study left it: f
   requestAnimationFrame(()=>requestAnimationFrame(()=>SF.fly(F,false).then(down,down)))}
 addEventListener('pageshow',e=>{if(e.persisted&&SF.on){const F=$('fly');F?sentraBack(F):(SF.on=0,cv.style.pointerEvents='')}});
 if(window.SENTRA_BACK){SF.on=1;let n=0;const w=setInterval(()=>{const F=$('fly');if(!F){clearInterval(w);return}SF.load(false);if((sceneReady&&painted&&!pend.length)||(!gl&&n>4&&glasses.length)||++n>50){clearInterval(w);glasses.length?sentraBack(F):(F.remove(),SF.on=0)}},50)}
+/* Dec 30 2026: music keeps playing into a case study. A song stops the moment its page is left, and Safari will not start one again on the next page without a press. So when the player is
+   out, the case study opens in a window laid over this page instead: the same player, the same song, no gap. The address, the title, Back and Forward work as if it were its own page.
+   With no music the case study is its own page as before. Nothing in the case studies has to know about this. */
+Object.assign(CASE,{
+  lift(v){CASE.on=v;document.documentElement.classList.toggle('incase',v);CASE.sync()},
+  open(url,push){if(CASE.f)return;const f=CASE.f=document.createElement('iframe');f.id='casef';f.title='Case study';CASE.t=document.title;
+    if(push)history.pushState({case:url},'',url);CASE.lift(true);SF.on=1;f.addEventListener('load',()=>CASE.ready(f));f.src=url;document.body.append(f);document.documentElement.classList.add('casein')},
+  // each page shown in the window (one case study can lead to the next) gives this one its address and title
+  ready(f){if(CASE.f!==f)return;try{const w=f.contentWindow,p=w.location.pathname;if(p==='blank')return;document.title=f.title=f.contentDocument.title||CASE.t;if(p!==location.pathname)history.replaceState({case:p},'',p);
+      let first=true;w.addEventListener('scroll',()=>{if(CASE.sway)CASE.sway(w.scrollY,first);first=false},{passive:true});if(!document.body.classList.contains('podz'))w.focus()}catch(e){}},
+  // back on the homepage: the stone flies home from where the case study left it
+  close(){const f=CASE.f;if(!f)return;let b=null;try{b=sessionStorage.getItem('sentra:back');sessionStorage.removeItem('sentra:back')}catch(e){}
+    if(document.documentElement.classList.contains('podlock'))CASE.pod._fs(false);
+    CASE.f=null;document.title=CASE.t;document.documentElement.classList.remove('casein');const old=$('fly');
+    if(!reduce&&(old||b)){const F=SF.layer(/^data:image\/webp/.test(b||'')?b:SF.load(false)[0].src);F.querySelector('.sh').style.opacity=1;f.remove();sentraBack(F)}
+    else{f.remove();if(old)old.remove();SF.on=0;cv.style.pointerEvents='';CASE.lift(false)}},
+  home(){history.replaceState(null,'','/');CASE.close()}});
+addEventListener('popstate',e=>{const u=e.state&&e.state.case;if(CASE.f){if(!u)CASE.close()}else if(u)CASE.open(u,false)});
 function pwClose(back){const P=$('pwd');if(!P||pwI<0)return;const h=pwI;pwI=-1;P.classList.remove('on','bad');if(document.activeElement&&P.contains(document.activeElement)){document.activeElement.blur();if(back){const b=$('plist')&&$('plist').children[h];if(b)b.focus({preventScroll:true})}}}
 // the small gem in the hover tag: the real piece, ray traced alone with no engraving, pulled toward a square, cut to its outline. It turns with the pointer's place on the gem on the page
 function mgDraw(T,h,e,r){
