@@ -1745,7 +1745,7 @@ body.colp .col .wk li,body.colp .col ul.ach li{align-items:baseline}
 #fly{position:fixed;inset:0;z-index:2147483000;pointer-events:none}#fly>i{position:absolute;inset:0;opacity:0}#fly .pt{filter:blur(5px)}#fly .pt b{position:absolute;inset:0;background:#f0f0ef}#fly .sh{background:#f0f0ef;will-change:opacity}
 #fly .fx{position:absolute;will-change:transform}#fly .fy{width:100%;height:100%;will-change:transform}#fly :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;max-width:none}#fly canvas{opacity:0}#fly .lv{inset:-17.5%;width:135%;height:135%}#fly .fy:has(canvas[style*="opacity: 1"]) img{opacity:0}</style>
 </head>
-<body class="colp">
+<body>
 <script>/* Back from the Sentra case study on a fresh load: its stone is at the top, on the same grey, from the very first frame, and flies home once the page is ready (SF, further down) */
 try{const b=sessionStorage.getItem('sentra:back');sessionStorage.removeItem('sentra:back');if(b&&/^data:image\/webp/.test(b)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){window.SENTRA_BACK=1;const F=document.createElement('div'),w=document.documentElement.clientWidth,s=w<=720,h=s?328.2:437.65,q=h*320/372;F.id='fly';F.setAttribute('aria-hidden','true');
 F.innerHTML='<i class="pt"><b></b></i><i class="sh" style="opacity:1"></i><div class="fx" style="left:'+(w/2-q/2)+'px;top:'+((s?180:212)-h/2)+'px;width:'+q+'px;height:'+h+'px"><div class="fy"><img alt="" decoding="sync"><canvas></canvas></div></div>';F.querySelector('img').src=b;document.body.append(F)}}catch(e){}</script>
@@ -1754,345 +1754,6 @@ F.innerHTML='<i class="pt"><b></b></i><i class="sh" style="opacity:1"></i><div c
     <canvas id="pp" aria-hidden="true"></canvas><canvas id="xf" aria-hidden="true"></canvas>
     <img id="gfl" src="still-lines.webp" alt="" aria-hidden="true" fetchpriority="high"><picture><source media="(prefers-reduced-motion: reduce)" srcset="still.webp"><img id="gfb" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" aria-hidden="true" decoding="async"></picture>
     <canvas id="gl" aria-label="Gems, one for each project. Select a gem to open its case study."></canvas>
-<script>/* The gems' program is asked for here, before the rest of the page's code has even arrived, because it is the longest wait on the page. Everything else about the gems is in the big script below. */
-const GEMGL=(()=>{
-const cv=document.getElementById('gl');
-const SOFTOK=/[?&]soft=1/.test(location.search);// a computer with no usable graphics chip draws WebGL in software (SwiftShader, llvmpipe, Microsoft Basic Render): far too slow for live ray traced gems, so the still picture stands in
-const gl=(c=>{if(!c||SOFTOK)return c;try{const e=c.getExtension('WEBGL_debug_renderer_info'),r=String(e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):c.getParameter(c.RENDERER));if(/swiftshader|llvmpipe|softpipe|software|basic render/i.test(r)){c.getExtension('WEBGL_lose_context')?.loseContext();return null}}catch(e){}return c})(cv.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!/[?&]soft=1/.test(location.search)}));
-if(!gl)return{gl};
-const VS=`#version 300 es
-in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
-// Dec 31 2026: a visitor's Windows PC froze for over a minute here. Windows (Direct3D) copies a function's whole body into every place that calls it, copies inside copies, and its
-// translator's time grows much faster than the code does. RULE for this shader: a heavy function (tex, lightAt, env, exitTrace, hitGlass) is called from as few places as possible, best one, and runs in a loop
-// instead. The picture is the same to the pixel; the translation went from minutes to seconds. Check the Windows time again after any change here
-const FS=`#version 300 es
-precision highp float;precision highp int;
-// QUICK is the same shader without what only a finished picture or the project view needs: one ray a pixel, as every frame of the entrance already uses. It is ready about twice as fast on Windows,
-// so the stones can arrive while the whole shader is still being translated
-const int MAXP=44,MAXS=14;
-uniform sampler2D uScene;
-uniform vec2 uRes,uPage;uniform vec4 uView;
-uniform vec3 uCam,uLight;
-const int MAXG=12;
-uniform highp sampler2D uPl;           // one row of planes per glass piece, n.x <= d
-uniform sampler2D uPaper;uniform int uOnly;uniform float uPlain,uPaperV;uniform int uSS,uNW,uSkip;uniform float uCut,uEtOn;uniform int uMov; // samples per pixel and wavelengths per sample: fewer while a piece moves // project view: bare paper, and only one piece drawn
-uniform vec4 uEp,uEq,uEr; // how the mark is cut: uEp = ramp start, ramp gain, wall slope, profile; uEq = inner shadow, dark wall, lit wall, floor shade; uEr = floor frost, floor veil, sign (1 cut in, -1 raised), unused
-float edp(float b){int m=int(uEp.w+.5);
-#ifndef QUICK
-  if(m==1)return smoothstep(.08,.92,b);                           // cove: a rounded scoop
-  if(m==2)return clamp(1.-abs(b-.5)*uEp.y,0.,1.);                  // line: a groove along the outline only
-  if(m==3)return .5*clamp((b-.14)*6.,0.,1.)+.5*clamp((b-.56)*6.,0.,1.); // stepped: two terraces
-#endif
-  return clamp((b-uEp.x)*uEp.y,0.,1.);}                            // chamfer or V: a straight slope
-uniform sampler2D uEtch;               // logo etched into each piece's top face, in the piece's resting page position
-uniform sampler2D uInk;                // the name and headline, a mask printed in red ink
-uniform sampler2D uGrid;uniform vec4 uGridG; // green graph: origin xy, pitch, on
-uniform int uNG;uniform int uNPs[MAXG];
-uniform vec3 uPiv[MAXG];uniform mat3 uRs[MAXG]; // glass local -> page space
-const float uEtchK=3.6;
-uniform vec3 uAbs[MAXG],uGem[MAXG];     // per piece: absorption per unit of path, and the gem's own colour (zero for plain glass)
-uniform vec4 uBnd[MAXG];               // centre xy, radius, chamfer
-uniform vec4 uVS[6];                   // how present each piece is (uVS[0..2]) and its shadow (uVS[3..5]), four pieces to a vec4: 0 not there yet, 1 fully there (only the intro uses the values between)
-float visOf(int g){return uVS[g>>2][g&3];}float shdOf(int g){return uVS[3+(g>>2)][g&3];}
-uniform float uIor,uDisp,uFrost,uTpu,uPxU,uLod0;
-out vec4 outC;
-int G=0,uNP=0;vec3 uPivot;mat3 uR;     // the piece being shaded
-float gEL=0.,gS=0.;                     // the mark's mip level, set once a pixel, and which ray of the pixel this is
-vec3 gFl;
-vec4 pl(int i){return texelFetch(uPl,ivec2(i,G),0);}
-void setGlass(int g){G=g;uNP=uNPs[g];uPivot=uPiv[g];uR=uRs[g];}
-
-float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
-  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
-float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
-// green riso ink: a grid of rounded squares whose strength comes from a small data texture.
-// w is the width of the blur footprint in page units, so the grid filters cleanly under frost.
-
-vec3 tex(vec2 p,float lod){
-#ifndef QUICK
-  if(uPlain>.5)return textureLod(uPaper,p/uPage*vec2(1.,uPaperV),lod).rgb;
-#endif
-  vec2 uv=clamp(p/uPage,0.,1.);
-  vec3 c=textureLod(uScene,uv,lod).rgb;
-  float w=exp2(lod)/uTpu,sharp=1.-clamp(w*.6,0.,1.);
-  vec2 pj=p;float sp=1.;
-  if(sharp>.01){
-    pj+=(vec2(vnoise(p*1.4),vnoise(p*1.4+31.))-.5)*1.1*sharp;        // rough drum edges
-    sp=1.-.55*smoothstep(.56,.82,vnoise(p*2.7+3.))*sharp;            // speckle where ink did not take
-    sp*=1.-.25*sharp*(hash(floor(p*4.))-.5);
-  }
-  { // red type and the logo stamp, same press
-    // two inks in one mask: red channel is the type, printed near black; green is the logo stamp, a pinkish red
-    const vec3 TXT=vec3(.035,.031,.029),STP=vec3(.72,.045,.13);
-    vec2 m=textureLod(uInk,pj/uPage,lod).rg;
-    if(m.r>.003)c*=mix(vec3(1.),TXT,clamp(m.r*mix(1.,sp,.8),0.,1.)*.93);
-    if(m.g>.003)c*=mix(vec3(1.),STP,clamp(m.g*mix(1.,sp,.8),0.,1.)*.95);
-    if(sharp>.01){vec2 m2=textureLod(uInk,(pj+vec2(1.3,.9))/uPage,lod).rg;c*=mix(vec3(1.),TXT,m2.r*.12*sharp)*mix(vec3(1.),STP,m2.g*.16*sharp);}
-  }
-  return c;
-}
-// the same at the blurriest level, where the ragged edges and speckle are all off
-vec3 tex7(vec2 p){
-#ifndef QUICK
-  if(uPlain>.5)return textureLod(uPaper,p/uPage*vec2(1.,uPaperV),7.).rgb;
-#endif
-  vec3 c=textureLod(uScene,clamp(p/uPage,0.,1.),7.).rgb;vec2 m=textureLod(uInk,p/uPage,7.).rg;
-  if(m.r>.003)c*=mix(vec3(1.),vec3(.035,.031,.029),clamp(m.r,0.,1.)*.93);
-  if(m.g>.003)c*=mix(vec3(1.),vec3(.72,.045,.13),clamp(m.g,0.,1.)*.95);
-  return c;
-}
-// light that reaches the paper: soft shadow of the glass, a darker band under the chamfer,
-// and the thin bright line the chamfer throws inward
-vec3 lightAt(vec2 p,float detail){
-  vec3 m=vec3(1.);
-  for(int g=0;g<uNG;g++){if((uOnly!=-1&&g!=uOnly)||g==uSkip||visOf(g)<=0.)continue;
-    vec4 b=uBnd[g];vec3 piv=uPiv[g];
-    mat3 R=uRs[g];
-    vec3 o3=(vec3(p,0.)-piv)*R,d3=uLight*R;
-    float t=-o3.z/d3.z;if(t<0.||distance(p,b.xy)>b.z+piv.z*1.2+12.)continue;
-    vec2 q=o3.xy+t*d3.xy;
-    float sd=-1e9;int ns=(uNPs[g]-2)/3;
-    for(int i=0;i<ns;i++){vec4 P=texelFetch(uPl,ivec2(2+3*i,g),0);sd=max(sd,dot(P.xy,q)-P.w);}
-    float soft=.8+.2*t,ch=b.w;
-    float sh=1.-smoothstep(-soft,soft,sd);
-    float ra=(sd+ch*.4)/(ch*.45+soft*.7),ha=(sd+ch*1.9)/(ch*.4+soft*.5);
-    float rim=exp(-ra*ra);vec3 hs=vec3(ha)+vec3(-1.,0.,1.)*uDisp*26.,hot=exp(-hs*hs); // the caustic line splits into its colours too
-    vec3 gc=uGem[g];float gk=step(.01,gc.r+gc.g+gc.b);
-    vec3 k=mix(vec3(1.),mix(vec3(.85,.87,.92),.5+.62*gc,gk*.8),sh);   // a gem's shadow is filled with its own colour
-    k*=1.-.26*rim*mix(.5,1.,detail);
-    k+=(.14+uDisp*2.2)*hot*detail*mix(vec3(1.),.6+1.6*gc,gk);
-    m*=mix(vec3(1.),k,shdOf(g));
-  }
-  return m;
-}
-
-float rectL(vec3 d,vec3 L,vec2 sz,float soft){
-  float z=dot(d,L);if(z<=.02)return 0.;
-  vec3 U=normalize(cross(vec3(0,0,1),L)),V=cross(L,U);
-  vec2 uv=vec2(dot(d,U),dot(d,V))/z;
-  vec2 a=smoothstep(sz+soft,sz-soft,abs(uv));return a.x*a.y;
-}
-// a small studio: key softbox, a tall cool strip, a low warm fill, one overhead box
-vec3 env(vec3 d,float r){
-  float s=.04+r;
-  vec3 c=mix(vec3(.34,.33,.35),vec3(.05,.055,.07),smoothstep(-.1,.8,d.z));
-  for(int i=0;i<5;i++){
-    vec3 k=vec3(.92,.94,1.)*10.,L=normalize(vec3(-.5,-.62,.6));vec3 z=vec3(.5,.3,1.);
-    if(i==1){k=vec3(.9,.93,1.)*14.;L=normalize(vec3(.95,.12,.3));z=vec3(.09,.55,1.);}
-    if(i==2){k=vec3(.96,.9,1.)*6.;L=normalize(vec3(-.25,.95,.22));z=vec3(.6,.1,1.);}
-    if(i==3){k=vec3(4.4,4.6,5.4);L=normalize(vec3(.22,-.16,.96));z=vec3(.2,.2,1.5);}
-    if(i==4){k=vec3(1.,.98,.94)*70.;L=normalize(vec3(-.3,-.38,.87));z=vec3(.035,.035,.5);} // one small hard lamp, for the sharp glint
-    c+=k*rectL(d,L,z.xy,s*z.z);
-  }
-  if(d.z<0.)c=mix(c,gFl,smoothstep(0.,-.3,d.z));
-  return c;
-}
-
-bool hitGlass(vec3 o,vec3 d,out float tN,out int idN){
-  tN=-1e9;float tF=1e9;idN=0;bool miss=false;
-  for(int i=0;i<uNP;i++){
-    vec4 f=pl(i);float dn=dot(f.xyz,d),ds=f.w-dot(f.xyz,o);
-    if(dn<-1e-6){float t=ds/dn;if(t>tN){tN=t;idN=i;}}
-    else if(dn>1e-6){tF=min(tF,ds/dn);}
-    else if(ds<0.)miss=true;
-  }
-  return !miss&&tN<tF&&tN>0.;
-}
-// follow a ray inside the glass until it leaves, bouncing on total internal reflection
-vec3 exitTrace(vec3 p,vec3 d,float ior,out float len,out vec3 pe){
-  len=0.;bool out1=false;
-  for(int b=0;b<5&&!out1;b++){
-    float tF=1e9;
-    vec3 n=vec3(0.);for(int i=0;i<uNP;i++){vec4 f=pl(i);float dn=dot(f.xyz,d);
-      if(dn>1e-5){float t=(f.w-dot(f.xyz,p))/dn;if(t<tF){tF=t;n=f.xyz;}}}
-    tF=max(tF,0.);p+=d*tF;len+=tF;
-    vec3 r=refract(d,-n,ior);
-    out1=dot(r,r)>.5;if(out1)d=r;else{d=reflect(d,n);p-=n*2e-3;}
-  }
-  pe=p;return d;
-}
-
-vec3 tmL(vec3 c){vec3 x=max(c-.8,0.);return min(c,.8)+.2*(1.-exp(-x*5.));} // soft shoulder, still linear
-vec3 tm(vec3 c){return pow(tmL(c),vec3(1./2.2));}
-// one ray through the pixel at offset off. Glass and paper are tone mapped per sample, before they are averaged, so a bright
-// glint next to a dark facet blends into a soft edge instead of a hard stair step
-float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
-  vec2 fc=gl_FragCoord.xy+off;
-  vec2 P=uView.xy+vec2(fc.x/uRes.x,1.-fc.y/uRes.y)*uView.zw;
-  vec3 cam=vec3(uCam.x,P.y,uCam.z);   // the eye travels down the page with the row it looks at
-  vec3 dw=normalize(vec3(P,0.)-cam);
-  bool hit=false;
-  float best=1e9;int bg=0,bid=0;
-  for(int g=0;g<uNG;g++){if((uOnly!=-1&&g!=uOnly)||g==uSkip||visOf(g)<=0.)continue;
-    vec4 b=uBnd[g];float tz=(uPiv[g].z-cam.z)/dw.z;
-    if(distance(cam.xy+dw.xy*tz,b.xy)>b.z*1.12+uPiv[g].z+8.)continue;
-    setGlass(g);float tN;int id;
-    if(hitGlass((cam-uPivot)*uR,dw*uR,tN,id)&&tN<best){best=tN;bg=g;bid=id;hit=true;}
-  }
-  vec3 c=vec3(0.),pc=vec3(0.),cutL=vec3(-1.);float vv=0.;vec2 px=gl_FragCoord.xy;
-  // what the ray meets on a stone, worked out once
-  vec3 o,d,p,n,n2,nn,spec=vec3(0.),ws=vec3(1e-4);vec2 eg=vec2(0.);float e=1e9,et=0.,esh=0.,fq=0.,fr=0.,g=0.,F0=0.,gemK=0.,u0=0.;bool frosted=false,matte=false,mono=false;
-  if(hit){
-    setGlass(bg);gS=s;gFl=tex7(uPivot.xy)*.7;vv=visOf(bg);o=(cam-uPivot)*uR;d=dw*uR;
-
-  p=o+d*best;n=pl(bid).xyz;
-  frosted=n.z>.9;
-  // distance to the nearest facet edge, for the bright line where two facets meet
-  n2=n;nn=n;
-  for(int i=0;i<uNP;i++){if(i==bid)continue;
-    vec4 f=pl(i);float s=f.w-dot(f.xyz,p),c=dot(n,f.xyz);
-    float de=s/sqrt(max(1.-c*c,1e-4));if(de<e){e=de;n2=f.xyz;}}
-  F0=pow((uIor-1.)/(uIor+1.),2.);gemK=step(.01,uGem[G].r+uGem[G].g+uGem[G].b); // a denser stone mirrors more of the room
-  if(frosted){
-    // etching: the mark is cut a little into the face. Its floor takes the opposite finish to the face around it
-    // (ground matt in polished glass, polished in frosted glass) and its cut walls lean, so they catch the light
-    vec2 eu=(p.xy+uBnd[G].xy)/uPage,ed=vec2(.2)/uPage;
-    // chamfered deboss: depth is the middle of the softened mark's ramp, so the floor and the face are flat and the wall between them is one straight slope with a hard crease at each end
-    // seven looks at the mark: its middle, its four sides, and two steps toward the light for the shadow the wall throws
-    vec2 eL=normalize(uLight.xy+1e-4),el=vec2(0.);float es=0.;
-    for(int i=0;i<7;i++){vec2 u=i==1?vec2(ed.x,0.):i==2?vec2(-ed.x,0.):i==3?vec2(0.,ed.y):i==4?vec2(0.,-ed.y):i==5?-eL*uEr.z*.9/uPage:i==6?-eL*uEr.z*1.7/uPage:vec2(0.);
-      float v=edp(textureLod(uEtch,eu+u,gEL).r)*uEtOn;if(i==0)et=v;else if(i==1)el.x+=v;else if(i==2)el.x-=v;else if(i==3)el.y+=v;else if(i==4)el.y-=v;else es+=v;}
-    esh=et*(1.-.5*es);
-    eg=el*uEp.z;eg*=min(1.,.62/max(length(eg),1e-4))*uEr.z;
-    // the wall nearest the light throws a short shadow across the floor: the cue that the mark sits below the face
-    fq=mix(uFrost,uFrost>.12?.015:uEr.x,et); // the floor is etched: ground matt where the face is polished
-    fr=min(fq*2.5,1.);
-    g=vnoise(p.xy*1.7)*.6+vnoise(p.xy*5.3)*.4;
-    nn=normalize(n+vec3((vec2(vnoise(p.xy*3.1+7.),vnoise(p.xy*3.1+19.))-.5)*.1*fr+eg*mix(.3,.55,min(uFrost*8.,1.))*uEtchK,0.));
-  }
-  matte=frosted&&!(fq<.02&&uDisp>1e-4);mono=matte||uDisp<=1e-4;
-    u0=fract(uSS<4?.5+(ign(px)-.5)*.4+gS*.5:ign(px)+.5*hash(px*.37)+gS*.61803);
-  }
-  // every look at the paper, through a stone (one per wavelength) or straight at it (the last one), goes through this loop, so the ink and the light on the paper are written once
-  for(int k=hit?0:uNW;k<=uNW;k++){
-    bool bare=k==uNW;vec2 h=P;vec3 w=vec3(1.);float len=0.,rad=0.,lod=uLod0;
-    if(bare){if(vv>=1.)break;}
-    else{
-      if(mono&&k>0)continue;
-      float l=(float(k)+u0)/float(uNW);
-      if(!mono)w=vec3(exp(-pow((l-.12)/.2,2.))+.25*exp(-pow((l-1.)/.12,2.)),exp(-pow((l-.47)/.19,2.)),exp(-pow((l-.8)/.19,2.)));
-      float ior=mono?uIor:uIor+uDisp*2.2*l;vec3 pe,dx=exitTrace(p-(matte?n:nn)*2e-3,refract(d,nn,1./ior),ior,len,pe);
-      vec3 pw=uPivot+uR*pe,dxw=uR*dx;
-      if(dxw.z>-1e-3){spec+=(env(dxw,matte?.4:.06)*exp(-len*uAbs[G])+uGem[G]*(1.-exp(-len*.018))*.07)*w;ws+=w;continue;}
-      float t=-pw.z/dxw.z;h=pw.xy+t*dxw.xy;
-      if(matte){rad=fq*(len/uIor+t);lod=max(uLod0,log2(max(rad*uTpu*.5,1.)));}
-    }
-    vec3 lt=lightAt(h,matte&&!bare?0.:1.);
-#ifndef QUICK
-    if(bare&&!hit&&uCut>.5){accL+=lt;cutL=lt;continue;}
-#endif
-    vec3 ac=vec3(0.);float wt=0.,a0=(ign(px)+gS*.61803)*6.2832;
-    int J=matte&&!bare?10:1;for(int j=0;j<J;j++){float fk=float(j)+.5,rr=sqrt(fk/10.),a=a0+fk*2.39996,wj=matte&&!bare?exp(-1.6*rr*rr):1.;
-      ac+=tex(h+rad*rr*vec2(cos(a),sin(a)),lod)*wj;wt+=wj;}
-    vec3 q=ac/wt*lt;
-    if(bare)pc=tmL(q);else{spec+=(q*exp(-len*uAbs[G])+uGem[G]*(1.-exp(-len*.018))*.07)*w;ws+=w;}
-  }
-  if(hit){
-    if(!mono)spec/=ws;
-    vec3 col;
-  float F=F0+(1.-F0)*pow(1.-max(-dot(d,nn),0.),5.);
-  vec3 tr=spec,nw=uR*nn,mir=vec3(0.),mi2=vec3(0.);
-  // the room is mirrored twice: by the face, and by the bright line where two facets meet
-  for(int k=0;k<2;k++){vec3 m=env(reflect(dw,k==0?nw:normalize(uR*(n+n2))),k==1?.14:frosted?mix(.012,.12,min(uFrost*8.,1.))+.3*fr:0.);if(k==0)mir=m*F;else mi2=m;}
-  if(frosted){
-    float lit=pow(max(dot(nw,uLight),0.),3.);
-    vec3 veil=vec3(.9,.925,.95)*(.6+.85*lit);  // milky scatter of the room light in the frosted face
-    tr=mix(tr,veil,(.075+.06*g)*fr+et*(uFrost>.12?0.:uEr.y));
-    col=tr*(1.-F)+mir*mix(1.,.42,gemK);
-    {float eh=dot(eg,normalize(uLight.xy+1e-4))/.62;col*=1.-(uEq.w*et+uEq.x*esh+uEq.y*max(eh,0.))*(uEtchK-1.)*.5;col+=uEq.z*pow(max(-eh,0.),1.6)*(uEtchK-1.)*.5;} // a deeper cut: a shaded floor, one wall in shadow and the facing wall lit
-    // Dec 21 2026, Shaurya: "it should feel etched like everything else is on the page" (it had been stained a flat grey, which read as print). A clear stone has no colour for the white frost
-    // to stand against, so its mark gets the same frost, only whiter, and the same edges, only deeper: the wall in shadow is a cool slate and the facing wall is lit
-    if(uAbs[G].r+uAbs[G].g+uAbs[G].b<.012){float wl=min(length(eg)/.62,1.),eh=dot(eg,normalize(uLight.xy+1e-4))/.62;
-      col=mix(col,vec3(.955,.965,.985)*(.92+.08*g+.05*(hash(floor(p.xy*2.6))-.5)),et*.74*(1.-.5*wl));
-      col*=mix(vec3(1.),vec3(.22,.26,.36),min(.8*max(eh,0.)+.12*wl,1.));
-      col+=.4*max(-eh,0.);}
-    float sp=step(.9965,hash(floor(p.xy*2.2)))*fr;
-    col+=sp*.22*lit;
-  }else col=tr*(1.-F)+mir;
-  float w=max(.42,uPxU*1.15);
-  float gl=smoothstep(w,0.,e);
-  col+=gl*(mi2*.2+.09)*(1.+1.6*gemK);
-    c=tmL(col);if(vv<1.)c=mix(pc,c,vv);
-  }else c=pc;
-  if(cutL.x>=0.)return dot(cutL,vec3(.3,.55,.15));
-  acc+=c;if(hit)nh+=1.;
-  return dot(c,vec3(.3,.55,.15));
-}
-// while pieces move, uMov is the set of moving ones, and a pixel none of them can change is left exactly as it was drawn at rest:
-// not under a moving piece, not near its edge, and not in its shadow or the light it throws on the paper
-bool still(){
-  vec2 P=uView.xy+vec2(gl_FragCoord.x/uRes.x,1.-gl_FragCoord.y/uRes.y)*uView.zw;
-  vec3 cam=vec3(uCam.x,P.y,uCam.z),dw=normalize(vec3(P,0.)-cam);
-  for(int g=0;g<uNG;g++){if(((uMov>>g)&1)==0)continue;
-    vec3 piv=uPiv[g];mat3 R=uRs[g];float ch=uBnd[g].w;int ns=(uNPs[g]-2)/3;
-    vec2 qv=((cam+dw*((piv.z-cam.z)/dw.z)-piv)*R).xy;                 // where the eye's ray crosses the piece's own height
-    vec3 o3=(vec3(P,0.)-piv)*R,d3=uLight*R;float t=-o3.z/d3.z;vec2 ql=o3.xy+t*d3.xy; // where the lamp's ray to this bit of paper crosses it
-    float sv=-1e9,sl=-1e9;
-    for(int i=0;i<ns;i++){vec4 pl4=texelFetch(uPl,ivec2(2+3*i,g),0);sv=max(sv,dot(pl4.xy,qv)-pl4.w);sl=max(sl,dot(pl4.xy,ql)-pl4.w);}
-    if(sv<6.+1.2*piv.z)return false;
-    if(t>0.&&sl<3.*(.8+.2*t)+1.4*ch+26.)return false;                 // 26: a neighbour refracts paper from a little to the side
-  }
-  return true;
-}
-void main(){
-  if(uMov!=0&&still())discard;
-  // the carved mark is read at a set level of its texture, never the one the GPU would guess: inside these loops and branches
-  // that guess is undefined, and it used to pick blurry levels at random, which showed as speckle and stepped curves in the marks
-  gEL=max(0.,log2(uPxU*float(textureSize(uEtch,0).x)/uPage.x)-1.);
-  vec3 acc=vec3(0.),accL=vec3(0.);float nh=0.,n=0.,lo=9.,hi=-9.;
-  vec2 jr=vec2(hash(gl_FragCoord.xy*.71),hash(gl_FragCoord.yx*1.37+3.1));
-#ifdef QUICK
-  smp(vec2(0.),0.,acc,accL,nh);n=1.;
-#else
-  int S=uSS<4?uSS:20;for(int s=0;s<S;s++){
-    vec2 off;
-    if(s<4){
-      off=uSS==1?vec2(0.):s==0?vec2(.125,.375):s==1?vec2(-.375,.125):s==2?vec2(.375,-.125):vec2(-.125,-.375);
-    }else{
-      if(s==4&&!(uSS>=4&&(hi-lo>.035||(nh>0.&&nh<n))))break;
-      int k=s-4;vec2 cell=vec2(float(k-4*(k/4)),float(k/4));
-      off=(cell+fract(jr+vec2(hash(cell+jr),hash(cell.yx+jr*1.9))))/4.-.5;
-    }
-    float y=smp(off,float(s),acc,accL,nh);n+=1.;
-    if(s<4){lo=min(lo,y);hi=max(hi,y);}
-  }
-  if(uCut>.5){
-    // project view: this canvas holds only the piece and its shadow, see-through elsewhere, so the piece can travel over the layers beneath
-    vec2 Pc=uView.xy+vec2(gl_FragCoord.x/uRes.x,1.-gl_FragCoord.y/uRes.y)*uView.zw;
-    float cov=nh/n;vec3 gcol=nh>0.?pow(acc/nh,vec3(1./2.2)):vec3(0.);
-    vec3 pl=textureLod(uPaper,Pc/uPage*vec2(1.,uPaperV),uLod0).rgb,L=nh<n?accL/(n-nh):vec3(1.),d0=tm(pl),f=tm(pl*L)/max(d0,vec3(1e-3));
-    float a=clamp(1.-min(f.r,min(f.g,f.b)),0.,1.);
-    vec3 bgc=d0*max(f-(1.-a),0.);
-    outC=vec4(gcol*cov+(1.-cov)*bgc,cov+(1.-cov)*a);return;
-  }
-#endif
-  outC=vec4(pow(acc/n,vec3(1./2.2))+(ign(gl_FragCoord.xy+7.)-.5)/255.,1.);
-}`;
-const FX=`#version 300 es
-precision highp float;uniform sampler2D uT;uniform vec2 uTs,uCs;out vec4 o;
-float L(vec4 c){return dot(c.rgb,vec3(.299,.587,.114));}
-void main(){
-  vec2 uv=gl_FragCoord.xy/uCs,px=1./uTs;vec4 m=texture(uT,uv);
-  if(m.a<.004)discard;
-  vec4 nw=texture(uT,uv+vec2(-.5,-.5)*px),ne=texture(uT,uv+vec2(.5,-.5)*px),sw=texture(uT,uv+vec2(-.5,.5)*px),se=texture(uT,uv+vec2(.5,.5)*px);
-  float lnw=L(nw),lne=L(ne),lsw=L(sw),lse=L(se),lm=L(m),lo=min(lm,min(min(lnw,lne),min(lsw,lse))),hi=max(lm,max(max(lnw,lne),max(lsw,lse)));
-  if(hi-lo<max(.03,hi*.1)||min(min(nw.a,ne.a),min(sw.a,se.a))<.99){o=m;return;}   // flat, or at the rim of what was traced: as it is
-  vec2 d=vec2(-((lnw+lne)-(lsw+lse)),(lnw+lsw)-(lne+lse));
-  float rd=max((lnw+lne+lsw+lse)*.03125,.0078125),k=1./(min(abs(d.x),abs(d.y))+rd);
-  d=clamp(d*k,-8.,8.)*px;
-  vec4 a=.5*(texture(uT,uv+d*(1./3.-.5))+texture(uT,uv+d*(2./3.-.5))),b=a*.5+.25*(texture(uT,uv-d*.5)+texture(uT,uv+d*.5));
-  float lb=L(b);o=(lb<lo||lb>hi)?a:b;
-}`;
-// A program is asked for without waiting for it: asking "did it work?" straight away holds the whole page until the browser has translated it. `par` can ask "are you done?" without holding anything
-const par=gl&&gl.getExtension('KHR_parallel_shader_compile');
-function build(vs,fs,at0){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},p=gl.createProgram();p.v=sh(gl.VERTEX_SHADER,vs);p.f=sh(gl.FRAGMENT_SHADER,fs);
-  gl.attachShader(p,p.v);gl.attachShader(p,p.f);gl.bindAttribLocation(p,0,at0);gl.linkProgram(p);return p}
-function built(p){if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getShaderInfoLog(p.f)||gl.getShaderInfoLog(p.v)||gl.getProgramInfoLog(p)||'link');return p}
-const all=()=>build(VS,FS,'a'),quick=par&&/Windows/.test(navigator.userAgent)?build(VS,FS.replace('es\n','es\n#define QUICK\n'),'a'):null; // only Windows translates slowly enough to need the quick one first
-return{gl,par,built,all,quick,gem:quick?null:all(),fx:build(VS,FX,'a')};
-})();
-</script>
     <svg id="ghost" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 2l14 8-6 1.6L8 18z" fill="#fff" stroke="#0d0d0d" stroke-width="1.5" stroke-linejoin="round"/></svg>
     <h1 class="vh" id="nm">Shaurya Narang</h1>
     <div id="proj" aria-hidden="true">
@@ -2161,7 +1822,7 @@ return{gl,par,built,all,quick,gem:quick?null:all(),fx:build(VS,FX,'a')};
     </fieldset>
   </div>
 </section>
-<script type="text/plain" id="app">
+<script>
 {
 /*GEN-START*/
 const DEF={style:'mix',ratio:'0.625',dens:50,tiers:0,chaos:60,shards:55,gutter:0,margin:60,bleed:8,insets:0,
@@ -2465,6 +2126,320 @@ function svgString(seed,skySeed,o,mode){ // mode: view | export | panel:i
 const SG={"S":[596,"M455 -689 478 -697Q491 -697 493 -689Q514 -568 514 -546.5Q514 -525 500 -525Q491 -525 482.5 -546.5Q474 -568 462.5 -586Q451 -604 446 -609Q441 -614 420 -633Q366 -681 296.5 -681Q227 -681 185 -651Q143 -621 143 -573Q143 -525 167.5 -496Q192 -467 233 -451Q274 -435 319 -421Q440 -383 498 -322Q538 -279 538 -215Q538 -110 471 -48.5Q404 13 305 13Q236 13 194 5.5Q152 -2 108 -25Q95 -33 77 -103Q59 -173 59 -190.5Q59 -208 72.5 -208Q86 -208 89 -198Q126 -109 176 -72Q230 -31 306.5 -31Q383 -31 428.5 -70.5Q474 -110 474 -174Q474 -221 443 -252.5Q412 -284 372 -298Q223 -348 170 -379Q79 -433 79 -524Q79 -615 143.5 -668.5Q208 -722 311 -722Q349 -722 401.5 -705.5Q454 -689 455 -689Z"],"N":[798,"M144 2 59 4Q37 4 37 -12Q37 -21 50 -23.5Q63 -26 82 -39Q101 -52 109 -81.5Q117 -111 126 -274Q135 -437 135 -511Q135 -585 111 -627.5Q87 -670 33 -676Q20 -677 20 -691Q20 -697 27 -702.5Q34 -708 45 -708L83 -707L132 -709Q141 -709 153 -703.5Q165 -698 167 -693.5Q169 -689 178 -678.5Q187 -668 202 -651Q217 -634 229 -618Q365 -441 593 -191Q599 -184 607.5 -175Q616 -166 619.5 -161.5Q623 -157 627 -153Q634 -146 638 -146Q648 -146 648 -208V-325L646 -530V-537Q646 -629 614 -654Q602 -663 594 -665.5Q586 -668 571 -671Q530 -679 530 -693.5Q530 -708 549 -708L644 -707Q644 -707 734 -709Q751 -709 757.5 -705.5Q764 -702 764 -695Q764 -688 758 -684Q750 -679 729 -672Q696 -654 696 -559V-521L685 -26V-6Q685 17 671 17Q662 17 655 10Q323 -375 258.5 -447.5Q194 -520 187 -520Q177 -520 177 -438.5Q177 -357 173 -247.5Q169 -138 169 -128Q169 -83 184.5 -59.5Q200 -36 218 -33Q236 -30 251.5 -26.5Q267 -23 267 -12.5Q267 -2 263.5 1Q260 4 251 4Z"],"L":[603,"M115 -355 118 -528Q118 -555 116 -619Q115 -648 91 -664Q67 -680 46 -680.5Q25 -681 22.5 -684.5Q20 -688 20 -695Q20 -713 47 -713L74 -711L161 -707L266 -711Q283 -711 283 -701Q283 -687 271 -682.5Q259 -678 244.5 -676.5Q230 -675 216.5 -654.5Q203 -634 201 -594Q199 -554 196 -375Q193 -196 193 -175V-135Q193 -63 217.5 -55.5Q242 -48 260 -48Q410 -48 476 -72Q536 -94 548 -118Q561 -143 571 -143Q583 -143 583 -126Q583 -83 540 -39Q497 5 465 5Q393 5 302.5 0Q212 -5 190 -5L65 3Q36 3 36 -9Q36 -16 41.5 -20.5Q47 -25 57 -25Q67 -25 83 -37Q99 -49 107 -86.5Q115 -124 115 -231Z"],"D":[792,"M114 -369 113 -623Q113 -640 96.5 -657.5Q80 -675 63 -676Q46 -677 39.5 -678Q33 -679 26.5 -684.5Q20 -690 20 -699.5Q20 -709 28.5 -710.5Q37 -712 71 -712H158L353 -716Q498 -716 618 -634Q676 -595 712 -531.5Q748 -468 748 -394Q748 -320 738.5 -268.5Q729 -217 707 -179.5Q685 -142 663 -118.5Q641 -95 607 -67Q573 -39 516 -18Q459 3 399 3L159 -2Q124 -2 94 0.5Q64 3 59 3Q35 3 35 -10Q35 -18 38.5 -21.5Q42 -25 53.5 -28Q65 -31 70 -33Q86 -40 99.5 -59.5Q113 -79 113 -98Q113 -98 114 -369ZM198 -354 197 -141Q197 -94 207 -74Q212 -65 226 -61Q240 -57 258 -52Q276 -47 299.5 -40.5Q323 -34 361 -34H381Q449 -34 497 -53.5Q545 -73 589 -115Q663 -186 663 -345Q663 -425 631.5 -490Q600 -555 549 -594Q444 -673 320 -673H280Q232 -673 216 -656Q208 -648 206.5 -642Q205 -636 202.5 -618.5Q200 -601 200 -588V-546Z"],"gur":{"upm":1000,"w":2647,"d":"M437 0V-218H229Q229 -166 215 -132Q201 -98 176.5 -82Q152 -66 120 -66Q89 -66 65.5 -85Q42 -104 42 -147Q42 -164 47.5 -185.5Q53 -207 67.5 -232Q82 -257 107 -284Q106 -323 99 -362Q92 -401 82 -439Q72 -477 59 -512H-7V-622H658V-512H571V0ZM230 -328H437V-512H198Q209 -479 216 -447Q223 -415 226.5 -385.5Q230 -356 230 -328ZM311 8Q274 8 253 -12Q232 -32 232 -64Q232 -96 253 -116Q274 -136 311 -136Q349 -136 369 -116Q389 -96 389 -64Q389 -32 369 -12Q349 8 311 8ZM354 -671Q345 -690 340 -714Q335 -738 335 -756Q335 -817 382 -851Q429 -885 505 -885Q584 -885 628.5 -852Q673 -819 673 -757Q673 -738 667.5 -714.5Q662 -691 654 -671L543 -689Q548 -703 551 -714.5Q554 -726 554 -737Q554 -763 541 -775Q528 -787 504 -787Q481 -787 467.5 -774.5Q454 -762 454 -737Q454 -726 457 -715Q460 -704 465 -689ZM313 -749Q274 -749 245 -759.5Q216 -770 195.5 -795.5Q175 -821 160 -867L269 -896Q280 -870 295 -858.5Q310 -847 335 -847Q352 -847 369.5 -851.5Q387 -856 409 -867L423 -787Q397 -768 367 -758.5Q337 -749 313 -749ZM731 0V-512H644V-622H731V-656Q731 -775 784.5 -835.5Q838 -896 954 -896Q1015 -896 1063.5 -876.5Q1112 -857 1141 -817Q1170 -777 1170 -713Q1170 -697 1169 -683Q1168 -669 1165 -655L1032 -663Q1034 -672 1034.5 -682.5Q1035 -693 1035 -707Q1035 -749 1013.5 -768Q992 -787 956 -787Q917 -787 897.5 -769Q878 -751 871.5 -719.5Q865 -688 865 -646V-622H953V-512H865V0ZM1284 0Q1221 0 1165.5 -21.5Q1110 -43 1067.5 -80Q1025 -117 1001 -164.5Q977 -212 977 -265Q977 -300 991 -327Q1005 -354 1027 -373Q1056 -397 1100 -408.5Q1144 -420 1223 -420H1354V-512H938V-622H1575V-512H1488V-175Q1488 -113 1465 -74.5Q1442 -36 1397 -18Q1352 0 1284 0ZM1278 -110Q1298 -110 1313 -113.5Q1328 -117 1338 -127Q1346 -135 1350 -147Q1354 -159 1354 -188V-310H1242Q1192 -310 1168.5 -305.5Q1145 -301 1130 -290Q1120 -282 1116 -271Q1112 -260 1112 -246Q1112 -223 1126.5 -199Q1141 -175 1165 -155Q1189 -135 1218.5 -122.5Q1248 -110 1278 -110ZM2447 -242V-512H2381V-622H2654V-512H2581V-242ZM2174 0V-352L2184 -318Q2163 -313 2139.5 -304.5Q2116 -296 2093.5 -284.5Q2071 -273 2050 -259L2063 -276Q2062 -215 2049.5 -174Q2037 -133 2013 -112Q1989 -91 1952 -91Q1921 -91 1897.5 -110Q1874 -129 1874 -175Q1874 -198 1889 -235.5Q1904 -273 1938 -307Q1938 -331 1933 -357.5Q1928 -384 1921.5 -404.5Q1915 -425 1909 -429L1925 -428Q1906 -423 1882 -411.5Q1858 -400 1835 -387Q1812 -374 1795 -362L1807 -378Q1807 -321 1795.5 -280Q1784 -239 1760 -217Q1736 -195 1696 -195Q1665 -195 1641.5 -213.5Q1618 -232 1618 -275Q1618 -313 1636.5 -347.5Q1655 -382 1683 -412Q1682 -467 1670.5 -502.5Q1659 -538 1649 -551L1691 -512H1561V-622H1763Q1771 -604 1779.5 -575Q1788 -546 1793.5 -514.5Q1799 -483 1799 -455L1748 -442Q1774 -466 1815 -490.5Q1856 -515 1904 -535Q1952 -555 2000 -563Q2009 -549 2018.5 -523.5Q2028 -498 2035.5 -468.5Q2043 -439 2048 -411Q2053 -383 2053 -363L1999 -338Q2022 -360 2052.5 -379Q2083 -398 2117 -413Q2151 -428 2184 -437L2174 -406V-622H2396V-512H2308V0Z"}};
 
 /* ---------- glass shader: the whole scene is ray traced per pixel ---------- */
+const VS=`#version 300 es
+in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
+const FS=`#version 300 es
+precision highp float;precision highp int;
+const int MAXP=44,MAXS=14;
+uniform sampler2D uScene;
+uniform vec2 uRes,uPage;uniform vec4 uView;
+uniform vec3 uCam,uLight;
+const int MAXG=12;
+uniform highp sampler2D uPl;           // one row of planes per glass piece, n.x <= d
+uniform sampler2D uPaper;uniform int uOnly;uniform float uPlain,uPaperV;uniform int uSS,uNW,uSkip;uniform float uCut,uEtOn;uniform int uMov; // samples per pixel and wavelengths per sample: fewer while a piece moves // project view: bare paper, and only one piece drawn
+uniform vec4 uEp,uEq,uEr; // how the mark is cut: uEp = ramp start, ramp gain, wall slope, profile; uEq = inner shadow, dark wall, lit wall, floor shade; uEr = floor frost, floor veil, sign (1 cut in, -1 raised), unused
+float edp(float b){int m=int(uEp.w+.5);
+  if(m==1)return smoothstep(.08,.92,b);                           // cove: a rounded scoop
+  if(m==2)return clamp(1.-abs(b-.5)*uEp.y,0.,1.);                  // line: a groove along the outline only
+  if(m==3)return .5*clamp((b-.14)*6.,0.,1.)+.5*clamp((b-.56)*6.,0.,1.); // stepped: two terraces
+  return clamp((b-uEp.x)*uEp.y,0.,1.);}                            // chamfer or V: a straight slope
+uniform sampler2D uEtch;               // logo etched into each piece's top face, in the piece's resting page position
+uniform sampler2D uInk;                // the name and headline, a mask printed in red ink
+uniform sampler2D uGrid;uniform vec4 uGridG; // green graph: origin xy, pitch, on
+uniform int uNG;uniform int uNPs[MAXG];
+uniform vec3 uPiv[MAXG];uniform mat3 uRs[MAXG]; // glass local -> page space
+const float uEtchK=3.6;
+uniform vec3 uAbs[MAXG],uGem[MAXG];     // per piece: absorption per unit of path, and the gem's own colour (zero for plain glass)
+uniform vec4 uBnd[MAXG];               // centre xy, radius, chamfer
+uniform vec4 uVS[6];                   // how present each piece is (uVS[0..2]) and its shadow (uVS[3..5]), four pieces to a vec4: 0 not there yet, 1 fully there (only the intro uses the values between)
+float visOf(int g){return uVS[g>>2][g&3];}float shdOf(int g){return uVS[3+(g>>2)][g&3];}
+uniform float uIor,uDisp,uFrost,uTpu,uPxU,uLod0;
+out vec4 outC;
+int G=0,uNP=0;vec3 uPivot;mat3 uR;     // the piece being shaded
+float gEL=0.,gS=0.;                     // the mark's mip level, set once a pixel, and which ray of the pixel this is
+vec4 pl(int i){return texelFetch(uPl,ivec2(i,G),0);}
+void setGlass(int g){G=g;uNP=uNPs[g];uPivot=uPiv[g];uR=uRs[g];}
+
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+// green riso ink: a grid of rounded squares whose strength comes from a small data texture.
+// w is the width of the blur footprint in page units, so the grid filters cleanly under frost.
+float cellInk(vec2 p,float w){
+  float pitch=uGridG.z;vec2 gs=vec2(64.),gp=(p-uGridG.xy)/pitch;
+  if(gp.x<0.||gp.y<0.||gp.x>54.||gp.y>54.)return 0.;
+  float vB=textureLod(uGrid,gp/gs,0.).r,vS=textureLod(uGrid,(floor(gp)+.5)/gs,0.).r;
+  if(vB+vS<.002)return 0.;
+  vec2 f=(fract(gp)-.5)*pitch,q=abs(f)-pitch*.39+1.7;
+  float sd=length(max(q,0.))+min(max(q.x,q.y),0.)-1.7;
+  float m=smoothstep(w*.5+.22,-w*.5-.22,sd);
+  return mix(vS*m,vB*.61,clamp(w/pitch,0.,1.));
+}
+vec3 tex(vec2 p,float lod){
+  if(uPlain>.5)return textureLod(uPaper,p/uPage*vec2(1.,uPaperV),lod).rgb;
+  vec2 uv=clamp(p/uPage,0.,1.);
+  vec3 c=textureLod(uScene,uv,lod).rgb;
+  float w=exp2(lod)/uTpu,sharp=1.-clamp(w*.6,0.,1.);
+  vec2 pj=p;float sp=1.;
+  if(sharp>.01){
+    pj+=(vec2(vnoise(p*1.4),vnoise(p*1.4+31.))-.5)*1.1*sharp;        // rough drum edges
+    sp=1.-.55*smoothstep(.56,.82,vnoise(p*2.7+3.))*sharp;            // speckle where ink did not take
+    sp*=1.-.25*sharp*(hash(floor(p*4.))-.5);
+  }
+  if(uGridG.w>.5){
+    float d=cellInk(pj,w);
+    if(d>0.)c*=mix(vec3(1.),vec3(.0,.33,.075),clamp(d*sp,0.,1.)*.94);
+    if(sharp>.01){float d2=cellInk(pj+vec2(1.5,-1.),w);c*=mix(vec3(1.),vec3(.0,.33,.075),d2*.2*sharp);} // misregistered ghost
+  }
+  { // red type and the logo stamp, same press
+    // two inks in one mask: red channel is the type, printed near black; green is the logo stamp, a pinkish red
+    const vec3 TXT=vec3(.035,.031,.029),STP=vec3(.72,.045,.13);
+    vec2 m=textureLod(uInk,pj/uPage,lod).rg;
+    if(m.r>.003)c*=mix(vec3(1.),TXT,clamp(m.r*mix(1.,sp,.8),0.,1.)*.93);
+    if(m.g>.003)c*=mix(vec3(1.),STP,clamp(m.g*mix(1.,sp,.8),0.,1.)*.95);
+    if(sharp>.01){vec2 m2=textureLod(uInk,(pj+vec2(1.3,.9))/uPage,lod).rg;c*=mix(vec3(1.),TXT,m2.r*.12*sharp)*mix(vec3(1.),STP,m2.g*.16*sharp);}
+  }
+  return c;
+}
+// light that reaches the paper: soft shadow of the glass, a darker band under the chamfer,
+// and the thin bright line the chamfer throws inward
+vec3 lightAt(vec2 p,float detail){
+  vec3 m=vec3(1.);
+  for(int g=0;g<uNG;g++){if((uOnly!=-1&&g!=uOnly)||g==uSkip||visOf(g)<=0.)continue;
+    vec4 b=uBnd[g];vec3 piv=uPiv[g];
+    if(distance(p,b.xy)>b.z+piv.z*1.2+12.)continue;
+    mat3 R=uRs[g];
+    vec3 o3=(vec3(p,0.)-piv)*R,d3=uLight*R;
+    float t=-o3.z/d3.z;if(t<0.)continue;
+    vec2 q=o3.xy+t*d3.xy;
+    float sd=-1e9;int ns=(uNPs[g]-2)/3;
+    for(int i=0;i<ns;i++){vec4 P=texelFetch(uPl,ivec2(2+3*i,g),0);sd=max(sd,dot(P.xy,q)-P.w);}
+    float soft=.8+.2*t,ch=b.w;
+    float sh=1.-smoothstep(-soft,soft,sd);
+    float ra=(sd+ch*.4)/(ch*.45+soft*.7),ha=(sd+ch*1.9)/(ch*.4+soft*.5);
+    float rim=exp(-ra*ra);vec3 hs=vec3(ha)+vec3(-1.,0.,1.)*uDisp*26.,hot=exp(-hs*hs); // the caustic line splits into its colours too
+    vec3 gc=uGem[g];float gk=step(.01,gc.r+gc.g+gc.b);
+    vec3 k=mix(vec3(1.),mix(vec3(.85,.87,.92),.5+.62*gc,gk*.8),sh);   // a gem's shadow is filled with its own colour
+    k*=1.-.26*rim*mix(.5,1.,detail);
+    k+=(.14+uDisp*2.2)*hot*detail*mix(vec3(1.),.6+1.6*gc,gk);
+    m*=mix(vec3(1.),k,shdOf(g));
+  }
+  return m;
+}
+
+float rectL(vec3 d,vec3 L,vec2 sz,float soft){
+  float z=dot(d,L);if(z<=.02)return 0.;
+  vec3 U=normalize(cross(vec3(0,0,1),L)),V=cross(L,U);
+  vec2 uv=vec2(dot(d,U),dot(d,V))/z;
+  vec2 a=smoothstep(sz+soft,sz-soft,abs(uv));return a.x*a.y;
+}
+// a small studio: key softbox, a tall cool strip, a low warm fill, one overhead box
+vec3 env(vec3 d,float r){
+  float s=.04+r;
+  vec3 c=mix(vec3(.34,.33,.35),vec3(.05,.055,.07),smoothstep(-.1,.8,d.z));
+  c+=vec3(.92,.94,1.)*10.*rectL(d,normalize(vec3(-.5,-.62,.6)),vec2(.5,.3),s);
+  c+=vec3(.9,.93,1.)*14.*rectL(d,normalize(vec3(.95,.12,.3)),vec2(.09,.55),s);
+  c+=vec3(.96,.9,1.)*6.*rectL(d,normalize(vec3(-.25,.95,.22)),vec2(.6,.1),s);
+  c+=vec3(4.4,4.6,5.4)*rectL(d,normalize(vec3(.22,-.16,.96)),vec2(.2,.2),s*1.5);
+  c+=vec3(1.,.98,.94)*70.*rectL(d,normalize(vec3(-.3,-.38,.87)),vec2(.035,.035),s*.5); // one small hard lamp, for the sharp glint
+  if(d.z<0.)c=mix(c,tex(uPivot.xy,7.)*.7,smoothstep(0.,-.3,d.z));
+  return c;
+}
+
+bool hitGlass(vec3 o,vec3 d,out float tN,out int idN){
+  tN=-1e9;float tF=1e9;idN=0;
+  for(int i=0;i<uNP;i++){
+    float dn=dot(pl(i).xyz,d),ds=pl(i).w-dot(pl(i).xyz,o);
+    if(dn<-1e-6){float t=ds/dn;if(t>tN){tN=t;idN=i;}}
+    else if(dn>1e-6){tF=min(tF,ds/dn);}
+    else if(ds<0.)return false;
+  }
+  return tN<tF&&tN>0.;
+}
+// follow a ray inside the glass until it leaves, bouncing on total internal reflection
+vec3 exitTrace(vec3 p,vec3 d,float ior,out float len,out vec3 pe){
+  len=0.;
+  for(int b=0;b<5;b++){
+    float tF=1e9;int id=0;
+    for(int i=0;i<uNP;i++){float dn=dot(pl(i).xyz,d);
+      if(dn>1e-5){float t=(pl(i).w-dot(pl(i).xyz,p))/dn;if(t<tF){tF=t;id=i;}}}
+    tF=max(tF,0.);p+=d*tF;len+=tF;
+    vec3 n=pl(id).xyz,r=refract(d,-n,ior);
+    if(dot(r,r)>.5){pe=p;return r;}
+    d=reflect(d,n);p-=n*2e-3;
+  }
+  pe=p;return d;
+}
+vec3 clearPath(vec3 p,vec3 d,vec3 n,float ior){
+  vec3 dr=refract(d,n,1./ior);float len;vec3 pe;
+  vec3 dx=exitTrace(p-n*2e-3,dr,ior,len,pe);
+  vec3 pw=uPivot+uR*pe,dw=uR*dx;
+  vec3 ab=exp(-len*uAbs[G]);
+  // gems: colour deepens with the length of the path through the stone (Beer-Lambert), and a little light scattered inside keeps long paths glowing instead of going black
+  vec3 glow=uGem[G]*(1.-exp(-len*.018))*.07;
+  if(dw.z>-1e-3)return env(dw,.06)*ab+glow;
+  float t=-pw.z/dw.z;vec2 h=pw.xy+t*dw.xy;
+  return tex(h,uLod0)*lightAt(h,1.)*ab+glow;
+}
+vec3 shadeGlass(vec3 o,vec3 d,float tN,int id,vec2 px){
+  vec3 p=o+d*tN,n=pl(id).xyz,dw=uR*d;
+  bool frosted=n.z>.9;
+  // distance to the nearest facet edge, for the bright line where two facets meet
+  float e=1e9;vec3 n2=n;
+  for(int i=0;i<uNP;i++){if(i==id)continue;
+    float s=pl(i).w-dot(pl(i).xyz,p),c=dot(n,pl(i).xyz);
+    float de=s/sqrt(max(1.-c*c,1e-4));if(de<e){e=de;n2=pl(i).xyz;}}
+  float F0=pow((uIor-1.)/(uIor+1.),2.),gemK=step(.01,uGem[G].r+uGem[G].g+uGem[G].b); // a denser stone mirrors more of the room
+  vec3 col;
+  if(frosted){
+    // etching: the mark is cut a little into the face. Its floor takes the opposite finish to the face around it
+    // (ground matt in polished glass, polished in frosted glass) and its cut walls lean, so they catch the light
+    vec2 eu=(p.xy+uBnd[G].xy)/uPage,ed=vec2(.2)/uPage;
+    // chamfered deboss: depth is the middle of the softened mark's ramp, so the floor and the face are flat and the wall between them is one straight slope with a hard crease at each end
+    #define ED(u) (edp(textureLod(uEtch,u,gEL).r)*uEtOn)
+    float e1=ED(eu+vec2(ed.x,0.)),e2=ED(eu-vec2(ed.x,0.)),e3=ED(eu+vec2(0.,ed.y)),e4=ED(eu-vec2(0.,ed.y));
+    float et=ED(eu);
+    vec2 eg=vec2(e1-e2,e3-e4)*uEp.z;eg*=min(1.,.62/max(length(eg),1e-4))*uEr.z;
+    // the wall nearest the light throws a short shadow across the floor: the cue that the mark sits below the face
+    vec2 eL=normalize(uLight.xy+1e-4);float esh=et*(1.-.5*(ED(eu-eL*uEr.z*.9/uPage)+ED(eu-eL*uEr.z*1.7/uPage)));
+    float fq=mix(uFrost,uFrost>.12?.015:uEr.x,et); // the floor is etched: ground matt where the face is polished
+    float fr=min(fq*2.5,1.);
+    float g=vnoise(p.xy*1.7)*.6+vnoise(p.xy*5.3)*.4;
+    vec3 nn=normalize(n+vec3((vec2(vnoise(p.xy*3.1+7.),vnoise(p.xy*3.1+19.))-.5)*.1*fr+eg*mix(.3,.55,min(uFrost*8.,1.))*uEtchK,0.));
+    float F=F0+(1.-F0)*pow(1.-max(-dot(d,nn),0.),5.);
+    vec3 tr;
+    if(fq<.02&&uDisp>1e-4){ // a polished face: the same spectrum as the cut edges, so the pavilion facets under it throw rainbows
+      float u0=fract(uSS<4?.5+(ign(px)-.5)*.4+gS*.5:ign(px)+.5*hash(px*.37)+gS*.61803);vec3 acc=vec3(0.),ws=vec3(1e-4);
+      for(int k=0;k<5;k++){if(k>=uNW)break;float l=(float(k)+u0)/float(uNW);
+        vec3 w=vec3(exp(-pow((l-.12)/.2,2.))+.25*exp(-pow((l-1.)/.12,2.)),exp(-pow((l-.47)/.19,2.)),exp(-pow((l-.8)/.19,2.)));
+        acc+=clearPath(p,d,nn,uIor+uDisp*2.2*l)*w;ws+=w;}
+      tr=acc/ws;
+    }else{
+    vec3 dr=refract(d,nn,1./uIor);float len;vec3 pe;
+    vec3 dx=exitTrace(p-n*2e-3,dr,uIor,len,pe);
+    vec3 pw=uPivot+uR*pe,dxw=uR*dx;
+    vec3 ab=exp(-len*uAbs[G]);
+    if(dxw.z>-1e-3)tr=env(dxw,.4);
+    else{
+      float t=-pw.z/dxw.z;vec2 h=pw.xy+t*dxw.xy;
+      float rad=fq*(len/uIor+t);            // scatter cone times distance to the paper
+      float lod=max(uLod0,log2(max(rad*uTpu*.5,1.)));
+      float a0=(ign(px)+gS*.61803)*6.2832;vec3 acc=vec3(0.);float ws=0.;
+      for(int k=0;k<10;k++){float fk=float(k)+.5,rr=sqrt(fk/10.),a=a0+fk*2.39996,w=exp(-1.6*rr*rr);
+        acc+=tex(h+rad*rr*vec2(cos(a),sin(a)),lod)*w;ws+=w;}
+      tr=acc/ws*lightAt(h,0.);
+    }
+    tr=tr*ab+uGem[G]*(1.-exp(-len*.018))*.07;}
+    vec3 nw=uR*nn;
+    float lit=pow(max(dot(nw,uLight),0.),3.);
+    vec3 veil=vec3(.9,.925,.95)*(.6+.85*lit);  // milky scatter of the room light in the frosted face
+    tr=mix(tr,veil,(.075+.06*g)*fr+et*(uFrost>.12?0.:uEr.y));
+    col=tr*(1.-F)+env(reflect(dw,nw),mix(.012,.12,min(uFrost*8.,1.))+.3*fr)*F*mix(1.,.42,gemK);
+    {float eh=dot(eg,normalize(uLight.xy+1e-4))/.62;col*=1.-(uEq.w*et+uEq.x*esh+uEq.y*max(eh,0.))*(uEtchK-1.)*.5;col+=uEq.z*pow(max(-eh,0.),1.6)*(uEtchK-1.)*.5;} // a deeper cut: a shaded floor, one wall in shadow and the facing wall lit
+    // Dec 21 2026, Shaurya: "it should feel etched like everything else is on the page" (it had been stained a flat grey, which read as print). A clear stone has no colour for the white frost
+    // to stand against, so its mark gets the same frost, only whiter, and the same edges, only deeper: the wall in shadow is a cool slate and the facing wall is lit
+    if(uAbs[G].r+uAbs[G].g+uAbs[G].b<.012){float wl=min(length(eg)/.62,1.),eh=dot(eg,normalize(uLight.xy+1e-4))/.62;
+      col=mix(col,vec3(.955,.965,.985)*(.92+.08*g+.05*(hash(floor(p.xy*2.6))-.5)),et*.74*(1.-.5*wl));
+      col*=mix(vec3(1.),vec3(.22,.26,.36),min(.8*max(eh,0.)+.12*wl,1.));
+      col+=.4*max(-eh,0.);}
+    float sp=step(.9965,hash(floor(p.xy*2.2)))*fr;
+    col+=sp*.22*lit;
+  }else{
+    float F=F0+(1.-F0)*pow(1.-max(-dot(d,n),0.),5.);
+    vec3 tr;
+    if(uDisp>1e-4){
+      // a prism's spectrum: five wavelengths per sample, red bent least and violet most, weighted so that they add up to white.
+      // Flat areas stay neutral and every edge seen through the glass opens into a rainbow.
+      // The wavelengths are jittered per sample, so the bands blend into a continuous spectrum instead of five steps
+      float u0=fract(uSS<4?.5+(ign(px)-.5)*.4+gS*.5:ign(px)+.5*hash(px*.37)+gS*.61803);vec3 acc=vec3(0.),ws=vec3(1e-4);
+      for(int k=0;k<5;k++){if(k>=uNW)break;float l=(float(k)+u0)/float(uNW);
+        vec3 w=vec3(exp(-pow((l-.12)/.2,2.))+.25*exp(-pow((l-1.)/.12,2.)),exp(-pow((l-.47)/.19,2.)),exp(-pow((l-.8)/.19,2.)));
+        acc+=clearPath(p,d,n,uIor+uDisp*2.2*l)*w;ws+=w;}
+      tr=acc/ws;
+    }else tr=clearPath(p,d,n,uIor);
+    col=tr*(1.-F)+env(reflect(dw,uR*n),0.)*F;
+  }
+  float w=max(.42,uPxU*1.15);
+  float gl=smoothstep(w,0.,e);
+  vec3 bis=normalize(uR*(n+n2));
+  col+=gl*(env(reflect(dw,bis),.14)*.2+.09)*(1.+1.6*gemK);
+  return col;
+}
+vec3 tmL(vec3 c){vec3 x=max(c-.8,0.);return min(c,.8)+.2*(1.-exp(-x*5.));} // soft shoulder, still linear
+vec3 tm(vec3 c){return pow(tmL(c),vec3(1./2.2));}
+// one ray through the pixel at offset off. Glass and paper are tone mapped per sample, before they are averaged, so a bright
+// glint next to a dark facet blends into a soft edge instead of a hard stair step
+float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
+  vec2 fc=gl_FragCoord.xy+off;
+  vec2 P=uView.xy+vec2(fc.x/uRes.x,1.-fc.y/uRes.y)*uView.zw;
+  vec3 cam=vec3(uCam.x,P.y,uCam.z);   // the eye travels down the page with the row it looks at
+  vec3 dw=normalize(vec3(P,0.)-cam);
+  bool hit=false;
+  float best=1e9;int bg=0,bid=0;
+  for(int g=0;g<uNG;g++){if((uOnly!=-1&&g!=uOnly)||g==uSkip||visOf(g)<=0.)continue;
+    vec4 b=uBnd[g];float tz=(uPiv[g].z-cam.z)/dw.z;
+    if(distance(cam.xy+dw.xy*tz,b.xy)>b.z*1.12+uPiv[g].z+8.)continue;
+    setGlass(g);float tN;int id;
+    if(hitGlass((cam-uPivot)*uR,dw*uR,tN,id)&&tN<best){best=tN;bg=g;bid=id;hit=true;}
+  }
+  vec3 c=vec3(0.);float vv=0.;
+  if(hit){setGlass(bg);gS=s;c=tmL(shadeGlass((cam-uPivot)*uR,dw*uR,best,bid,gl_FragCoord.xy));vv=visOf(bg);}
+  if(vv<1.){ // the paper, or the paper showing through a stone that is still arriving: one place lights it, so the shader stays as small as it was
+    vec3 L=lightAt(P,1.);
+    if(!hit&&uCut>.5){accL+=L;return dot(L,vec3(.3,.55,.15));}
+    vec3 pc=tmL(tex(P,uLod0)*L);c=hit?mix(pc,c,vv):pc;}
+  acc+=c;if(hit)nh+=1.;
+  return dot(c,vec3(.3,.55,.15));
+}
+// while pieces move, uMov is the set of moving ones, and a pixel none of them can change is left exactly as it was drawn at rest:
+// not under a moving piece, not near its edge, and not in its shadow or the light it throws on the paper
+bool still(){
+  vec2 P=uView.xy+vec2(gl_FragCoord.x/uRes.x,1.-gl_FragCoord.y/uRes.y)*uView.zw;
+  vec3 cam=vec3(uCam.x,P.y,uCam.z),dw=normalize(vec3(P,0.)-cam);
+  for(int g=0;g<uNG;g++){if(((uMov>>g)&1)==0)continue;
+    vec3 piv=uPiv[g];mat3 R=uRs[g];float ch=uBnd[g].w;int ns=(uNPs[g]-2)/3;
+    vec2 qv=((cam+dw*((piv.z-cam.z)/dw.z)-piv)*R).xy;                 // where the eye's ray crosses the piece's own height
+    vec3 o3=(vec3(P,0.)-piv)*R,d3=uLight*R;float t=-o3.z/d3.z;vec2 ql=o3.xy+t*d3.xy; // where the lamp's ray to this bit of paper crosses it
+    float sv=-1e9,sl=-1e9;
+    for(int i=0;i<ns;i++){vec4 pl4=texelFetch(uPl,ivec2(2+3*i,g),0);sv=max(sv,dot(pl4.xy,qv)-pl4.w);sl=max(sl,dot(pl4.xy,ql)-pl4.w);}
+    if(sv<6.+1.2*piv.z)return false;
+    if(t>0.&&sl<3.*(.8+.2*t)+1.4*ch+26.)return false;                 // 26: a neighbour refracts paper from a little to the side
+  }
+  return true;
+}
+void main(){
+  if(uMov!=0&&still())discard;
+  // the carved mark is read at a set level of its texture, never the one the GPU would guess: inside these loops and branches
+  // that guess is undefined, and it used to pick blurry levels at random, which showed as speckle and stepped curves in the marks
+  gEL=max(0.,log2(uPxU*float(textureSize(uEtch,0).x)/uPage.x)-1.);
+  vec3 acc=vec3(0.),accL=vec3(0.);float nh=0.,n=0.,lo=9.,hi=-9.;
+  for(int s=0;s<4;s++){
+    if(s>=uSS)break;
+    vec2 off=uSS==1?vec2(0.):s==0?vec2(.125,.375):s==1?vec2(-.375,.125):s==2?vec2(.375,-.125):vec2(-.125,-.375);
+    float y=smp(off,float(s),acc,accL,nh);n+=1.;lo=min(lo,y);hi=max(hi,y);
+  }
+  // at rest, a pixel whose four rays disagree (an edge between facets, a refracted edge, the rim of a stone) takes 16 more on a
+  // jittered 4x4 grid: 20 levels across an edge instead of 5, so long shallow edges read as smooth lines, not stairs
+  if(uSS>=4&&(hi-lo>.035||(nh>0.&&nh<n))){
+    vec2 jr=vec2(hash(gl_FragCoord.xy*.71),hash(gl_FragCoord.yx*1.37+3.1));
+    for(int k=0;k<16;k++){
+      vec2 cell=vec2(float(k-4*(k/4)),float(k/4));
+      vec2 off=(cell+fract(jr+vec2(hash(cell+jr),hash(cell.yx+jr*1.9))))/4.-.5;
+      smp(off,float(4+k),acc,accL,nh);n+=1.;
+    }
+  }
+  if(uCut>.5){
+    // project view: this canvas holds only the piece and its shadow, see-through elsewhere, so the piece can travel over the layers beneath
+    vec2 Pc=uView.xy+vec2(gl_FragCoord.x/uRes.x,1.-gl_FragCoord.y/uRes.y)*uView.zw;
+    float cov=nh/n;vec3 gcol=nh>0.?pow(acc/nh,vec3(1./2.2)):vec3(0.);
+    vec3 pl=tex(Pc,uLod0),L=nh<n?accL/(n-nh):vec3(1.),d0=tm(pl),f=tm(pl*L)/max(d0,vec3(1e-3));
+    float a=clamp(1.-min(f.r,min(f.g,f.b)),0.,1.);
+    vec3 bgc=d0*max(f-(1.-a),0.);
+    outC=vec4(gcol*cov+(1.-cov)*bgc,cov+(1.-cov)*a);return;
+  }
+  outC=vec4(pow(acc/n,vec3(1./2.2))+(ign(gl_FragCoord.xy+7.)-.5)/255.,1.);
+}`;
 
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
@@ -2626,30 +2601,24 @@ function poseAt(s){
 
 /* ---------- WebGL ---------- */
 const cv=$('gl');
-const{gl,par,built,quick:quickPr,fx:fxPr}=GEMGL;let gemPr=GEMGL.gem; // the drawing context and the programs, asked for right after the canvas
+const SOFTOK=/[?&]soft=1/.test(location.search);// a computer with no usable graphics chip draws WebGL in software (SwiftShader, llvmpipe, Microsoft Basic Render): far too slow for live ray traced gems, so the still picture stands in
+const gl=(c=>{if(!c||SOFTOK)return c;try{const e=c.getExtension('WEBGL_debug_renderer_info'),r=String(e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):c.getParameter(c.RENDERER));if(/swiftshader|llvmpipe|softpipe|software|basic render/i.test(r)){c.getExtension('WEBGL_lose_context')?.loseContext();return null}}catch(e){}return c})(cv.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!/[?&]soft=1/.test(location.search)}));
 /* A still picture of the stones at rest (gems/still.webp, the default arrangement) lies under the canvas. It shows when the gems cannot be drawn:
    no WebGL 2, the graphics chip drops the drawing context, or nothing has been drawn 5 s after load. It hides again once the canvas draws. */
-let glLost=false,painted=false,stood=false;const gfb=$('gfb'),STILL=seed===START.seed&&!LAYB&&g.look==='gem'&&OPT('theme')!=='dark';
+let glLost=false,painted=false;const gfb=$('gfb'),STILL=seed===START.seed&&!LAYB&&g.look==='gem'&&OPT('theme')!=='dark';
 const gfl=$('gfl'),still=on=>{if(gfl)gfl.style.display='none';if(gfb){if(on&&STILL&&!/still\.webp/.test(gfb.currentSrc))gfb.src='still.webp';gfb.style.display=on&&STILL?'block':'none'}};if(!STILL){if(gfl)gfl.style.display='none';if(gfb)gfb.style.display='none'}
-if(!gl){still(true);cv.style.opacity=0}else{cv.addEventListener('webglcontextlost',e=>{e.preventDefault();glLost=true;still(true)});setTimeout(()=>{if(!painted){stood=true;still(true)}},5000)}
+if(!gl){still(true);cv.style.opacity=0}else{cv.addEventListener('webglcontextlost',e=>{e.preventDefault();glLost=true;still(true)});setTimeout(()=>{if(!painted)still(true)},5000)}
 let pressI=-1,paperTex=null,proj=-1,view=null,viewAnim=null,dOnly=null,dSkip=-1;
 let U={},sceneTex=null,planeTex=null,gridTex=null,inkTex=null,tpu=2;
 const gridData=new Uint8Array(64*64),VAL=[36,128,182,224,255];
-let progReady=false,onProg=null; // onProg: what waits for the gem program: the first picture
-// On Windows the quick program (one ray a pixel, all the entrance needs) comes first and the whole one is asked for right after it. `full` = the whole one is in use; what needs it waits in fullQ
-let curPr=null,full=false;const fullQ=[],whenFull=f=>{full?f():fullQ.push(f)},done=p=>!par||gl.getProgramParameter(p,par.COMPLETION_STATUS_KHR);
-function progWait(){
-  if(glLost||gl.isContextLost())return;
-  if(quickPr&&!gemPr&&done(quickPr)){gemPr=GEMGL.all();try{progInit(quickPr);progUse()}catch(e){}} // if the quick one fails, the whole one is simply waited for
-  if(!gemPr||!done(gemPr)){setTimeout(progWait,8);return}
-  introAfter(()=>{ // never in the middle of the entrance, whose frames are the same with either
-    try{progInit(gemPr)}catch(e){status('The glass shader failed to start: '+e.message);still(true);return}
-    full=true;progUse();while(fullQ.length)fullQ.shift()();if(sceneReady)kick()});
-}
-function progUse(){progReady=true;if(onProg){const f=onProg;onProg=null;f()}}
 function initGL(){
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
+  gl.useProgram(pr);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  const loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  for(const n of['uScene','uPl','uInk','uGrid','uGridG','uRes','uPage','uView','uCam','uLight','uNG','uNPs','uPiv','uRs','uBnd','uIor','uDisp','uFrost','uTpu','uPxU','uLod0','uAbs','uGem','uEtch','uEtOn','uEp','uEq','uEr','uPaper','uOnly','uPlain','uPaperV','uSS','uNW','uSkip','uCut','uMov','uVS'])U[n]=gl.getUniformLocation(pr,n);
   const nearest=()=>{for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)};
   gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
   planeTex=gl.createTexture();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,planeTex);
@@ -2658,19 +2627,15 @@ function initGL(){
   gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,64,64,0,gl.RED,gl.UNSIGNED_BYTE,gridData);nearest();
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   inkTex=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,inkTex);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array([0]));nearest();
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array([0]));nearest();gl.uniform1i(U.uInk,3);
   etchTex=gl.createTexture();gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,etchTex);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array([0]));nearest();
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,1,1,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array([0]));nearest();gl.uniform1i(U.uEtch,4);
   paperTex=gl.createTexture();gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,paperTex);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([247,247,244,255]));nearest();gl.activeTexture(gl.TEXTURE3);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([247,247,244,255]));nearest();gl.uniform1i(U.uPaper,5);gl.activeTexture(gl.TEXTURE3);
   sceneTex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sceneTex);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([232,232,228,255]));
-}
-function progInit(p){ // the program is ready: everything it has to be told once
-  const pr=curPr=built(p);U={};gl.useProgram(pr);
-  for(const n of['uScene','uPl','uInk','uGrid','uGridG','uRes','uPage','uView','uCam','uLight','uNG','uNPs','uPiv','uRs','uBnd','uIor','uDisp','uFrost','uTpu','uPxU','uLod0','uAbs','uGem','uEtch','uEtOn','uEp','uEq','uEr','uPaper','uOnly','uPlain','uPaperV','uSS','uNW','uSkip','uCut','uMov','uVS'])U[n]=gl.getUniformLocation(pr,n);
-  gl.uniform1i(U.uScene,0);gl.uniform1i(U.uPl,1);gl.uniform1i(U.uInk,3);gl.uniform1i(U.uEtch,4);gl.uniform1i(U.uPaper,5);
-  gl.uniform3f(U.uCam,CAMX,0,CAMZ);gl.uniform3fv(U.uLight,LIGHT);glassUniforms();
+  gl.uniform1i(U.uScene,0);gl.uniform1i(U.uPl,1);gl.uniform1i(U.uGrid,2);
+  gl.uniform3f(U.uCam,CAMX,0,CAMZ);gl.uniform3fv(U.uLight,LIGHT);
 }
 // gem colours: c is the stone's colour, a how strongly each of red, green and blue is absorbed per unit of path
 const GEMK=.5; // how deep the stones' colour runs: lower is clearer, less like candy
@@ -2725,14 +2690,9 @@ const ETCH_W=4096;
 var EV={s:.5,o:.2,g:2.4,nk:1.4,m:0,sh:0,wd:.3,wl:.5,fd:-.1,fr:.34,ve:.3,sg:-1}; // Shaurya's pick, Dec 17: frosted like an acid etch and slightly raised with a crisp lit edge
 function uploadGlass(){
   if(!noEtch)drawEtch();
-  const P=new Float32Array(44*MAXG*4);
-  glasses.forEach((G,k)=>G.P.forEach((p,i)=>P.set(p,(k*44+i)*4)));
+  const P=new Float32Array(44*MAXG*4),np=new Int32Array(MAXG),bnd=new Float32Array(MAXG*4);
+  glasses.forEach((G,k)=>{G.P.forEach((p,i)=>P.set(p,(k*44+i)*4));np[k]=G.P.length;bnd.set([G.C[0],G.C[1],G.maxR,G.c],k*4)});
   gl.activeTexture(gl.TEXTURE1);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,44,MAXG,gl.RGBA,gl.FLOAT,P);gl.activeTexture(gl.TEXTURE0);
-  glassUniforms()
-}
-function glassUniforms(){ // while the program is still being built U is empty and these do nothing; progInit runs them again
-  if(!glasses.length||!U.uNG)return;const np=new Int32Array(MAXG),bnd=new Float32Array(MAXG*4);
-  glasses.forEach((G,k)=>{np[k]=G.P.length;bnd.set([G.C[0],G.C[1],G.maxR,G.c],k*4)});
   gl.uniform1i(U.uNG,glasses.length);gl.uniform1iv(U.uNPs,np);gl.uniform4fv(U.uBnd,bnd);
   const ab=new Float32Array(MAXG*3),gm=new Float32Array(MAXG*3);
   glasses.forEach((G,k)=>{const c=GEMS_ON&&g.look!=='glass'?GEMS[gemOf(k)]:null;ab.set(c?c.a.map(v=>v*(c.k||GEMK)):[.0017,.0014,.0016],k*3);gm.set(c?c.c:[0,0,0],k*3)});
@@ -2838,8 +2798,7 @@ function printPage(){
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-    tpu=w/PW;const show=()=>{if(job!==printJob)return;sceneReady=true;needFull=true;status('');thumbsSoon();if(stood)introUsed=true;introArm();kick();if(COL)whenFull(()=>introAfter(()=>{setTimeout(ghGem,intro?300:900);setTimeout(warmCuts,intro?900:1600)}))};
-    if(progReady)show();else onProg=show; // the page is printed while the gems' program is still being built
+    tpu=w/PW;sceneReady=true;needFull=true;status('');thumbsSoon();introArm();kick();if(COL)introAfter(()=>{setTimeout(ghGem,intro?300:900);setTimeout(warmCuts,intro?900:1600)})
   };
   parts.forEach((svg,k)=>{
     const url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'})),img=new Image();imgs[k]=img;
@@ -2943,7 +2902,7 @@ function inkDetails(x,k){
 }
 let stampDone=false;
 function colStamp(){
-  const cs=[$('c-stamp'),...document.querySelectorAll('canvas.fstamp')].filter(Boolean);if(!cs.length)return;const N=440,t=document.createElement('canvas');t.width=t.height=N;const x=t.getContext('2d',{willReadFrequently:true}); // read back below: kept off the graphics chip, whose answer the whole page would wait for
+  const cs=[$('c-stamp'),...document.querySelectorAll('canvas.fstamp')].filter(Boolean);if(!cs.length)return;const N=440,t=document.createElement('canvas');t.width=t.height=N;const x=t.getContext('2d');
   x.fillStyle='#000';x.fillRect(0,0,N,N);drawStamp(x,{x:N/2,y:N/2,S:N*.86},1);
   const d=x.getImageData(0,0,N,N),a=d.data;for(let i=0;i<a.length;i+=4){const v=a[i+1];a[i]=214;a[i+1]=54;a[i+2]=98;a[i+3]=v}
   for(const c of cs){c.width=c.height=N;c.getContext('2d').putImageData(d,0,0);if(c.classList.contains('fstamp'))stampArm(c,d)}stampDone=true;
@@ -3223,16 +3182,14 @@ void main(){vec3 c;
   let gl=null,U=null,BP=null,glw=0,glh=0;
   const glInit=()=>{try{gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'})}catch(e){gl=null}
     if(!gl){root.classList.add('nogl');return}
-    const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o}; // nothing is asked about it yet: the answer would hold the page until the browser has translated it
+    const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn('ipod shader',gl.getShaderInfoLog(o));return o};
     const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
-    const g0=gl,par=gl.getExtension('KHR_parallel_shader_compile');let late=false;BP=null;
-    const go=()=>{if(gl!==g0)return;if(par&&!gl.getProgramParameter(pr,par.COMPLETION_STATUS_KHR)){late=true;setTimeout(go,16);return}
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.warn('ipod program',gl.getProgramInfoLog(pr));gl=null;root.classList.add('nogl');return}
     gl.useProgram(pr);U={};for(const n of['uR','uV','uFe','uE','uLift','uHalf','uPx','uGrain','uB','uBk','uPlg'])U[n]=gl.getUniformLocation(pr,n);
     const vb=gl.createBuffer(),ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,G.v,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,G.ix,gl.STATIC_DRAW);
     const at=[['aP',3,0],['aN',4,3],['aO',3,7]].map(([n,k,o])=>[gl.getAttribLocation(pr,n),k,o]);
     BP={bind(){gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);for(const[l,k,o]of at){gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,k,gl.FLOAT,false,40,o*4)}}};BP.bind();
-    gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);look();if(late){drawn='';put()}};go()};
+    gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);look()};
   let fe=[.68,.71,.75],grain=0;
   const look=()=>{const cs=getComputedStyle(root),m=/^#([0-9a-f]{6})$/i.exec(cs.getPropertyValue('--fe').trim());if(m)fe=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)/255);grain=root.dataset.tex? .5:0};
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null});cv.addEventListener('webglcontextrestored',()=>{glw=glh=0;drawn='';glInit();put()});
@@ -3441,9 +3398,8 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
   c=mix(c,vec3(1.),clamp(.55*fr+.22*smoothstep(.55,1.,el),0.,1.));c+=vec3(.5)*pow(max(0.,dot(reflect(-L,n),vec3(0.,0.,1.))),60.);}
  else{c=vec3(.955)*(.72+.3*dl)-vec3(.13,.12,.1)*pow(rim,2.);c+=vec3(.05)*pow(rim,3.);}
  gl_FragColor=vec4(clamp(c,0.,1.)*uA,uA);}`;
-  let pwP=null;const pwAsk=()=>{const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,PVS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,PFS));gl.linkProgram(pr);pwP={gl,pr}};
-  {const f=()=>setTimeout(()=>idle(()=>{if(gl&&BP&&!pwP)pwAsk()}),5000);document.readyState==='complete'?f():addEventListener('load',f)} // asked for in a quiet moment, so the first full screen does not wait for it
-  const pwInit=()=>{if(!pwP||pwP.gl!==gl)pwAsk();const pr=pwP.pr;
+  const pwInit=()=>{const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn('plug shader',gl.getShaderInfoLog(o));return o};
+    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,PVS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,PFS));gl.linkProgram(pr);
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.warn('plug program',gl.getProgramInfoLog(pr));return null}
     const o={gl,pr,aP:gl.getAttribLocation(pr,'aP'),aN:gl.getAttribLocation(pr,'aN'),aM:gl.getAttribLocation(pr,'aM'),uHalf:gl.getUniformLocation(pr,'uHalf'),uA:gl.getUniformLocation(pr,'uA'),b:gl.createBuffer(),i:gl.createBuffer()};return o};
   // plug on screen: only in zoom mode, faded in over the last of the zoom so its wire never shows a cut end while the canvas is still small
@@ -3495,7 +3451,7 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
     const ck=u.join();if(ck!==cvK){cvK=ck;cv.style.width=u[0]+'px';cv.style.height=u[1]+'px';cv.style.margin=`${-u[1]/2}px 0 0 ${-u[0]/2}px`}
     if(w!==glw||h!==glh){cv.width=glw=w;cv.height=glh=h}};
   let drawn='';  // what the canvas shows now: a frame that would come out the same is not drawn again (an untouched canvas keeps its picture)
-  const draw=()=>{if(!gl||!BP)return;size();let pk='';if(plugOn()){pk=pX.toFixed(3)+pAn.toFixed(3)+fp.toFixed(3);if(rope){let a=0;for(const n of rope)a+=n.p[0]*1.3+n.p[1]*.7+n.p[2];pk+=a.toFixed(2)}}const key=[rx,ry,eNow,lift(),gx,gy,glw,glh,fs?eF:0,fe[0],fe[1],fe[2],grain,pk].join();if(key===drawn)return;drawn=key;const cX=Math.cos(rx*D),sX=Math.sin(rx*D),cY=Math.cos(ry*D),sY=Math.sin(ry*D),rb=((ry-180)%360+540)%360-180,cu=cvU(),ch=cu[1];
+  const draw=()=>{if(!gl)return;size();let pk='';if(plugOn()){pk=pX.toFixed(3)+pAn.toFixed(3)+fp.toFixed(3);if(rope){let a=0;for(const n of rope)a+=n.p[0]*1.3+n.p[1]*.7+n.p[2];pk+=a.toFixed(2)}}const key=[rx,ry,eNow,lift(),gx,gy,glw,glh,fs?eF:0,fe[0],fe[1],fe[2],grain,pk].join();if(key===drawn)return;drawn=key;const cX=Math.cos(rx*D),sX=Math.sin(rx*D),cY=Math.cos(ry*D),sY=Math.sin(ry*D),rb=((ry-180)%360+540)%360-180,cu=cvU(),ch=cu[1];
     BP.bind();
     gl.viewport(0,0,glw,glh);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix3fv(U.uR,false,[cY,sX*sY,-cX*sY,0,cX,sX,sY,-sX*cY,cX*cY]);gl.uniform3f(U.uV,-cX*sY,sX,cX*cY);gl.uniform3f(U.uFe,fe[0],fe[1],fe[2]);
@@ -3732,7 +3688,7 @@ function setLayout(fresh){
   if(fresh||!glassSet.length){glassSet=L.polys.map((p,i)=>i).filter(i=>i<nTop&&i!==namePanel).sort((a,b)=>(b===home)-(a===home)||area(L.polys[b])-area(L.polys[a]));panel=home}
   glassSet=glassSet.filter(i=>i<nTop&&i!==namePanel);if(!glassSet.length)glassSet=[home];
   $('stage').style.aspectRatio=PW+'/'+PH;
-  glasses=[];printPage();rebuildGlass();inkName();save(); // the page's two pictures are asked for first: the browser unpacks them while the rest is drawn. The ink comes after the gems: the frame numbers are placed clear of them
+  glasses=[];rebuildGlass();inkName();printPage();save(); // the ink comes after the gems: the frame numbers are placed clear of them
 }
 // a layout whose lines make sense: no two junctions (plus marks) crowded together, and no sliver panels
 function cleanLines(T){const J=[];for(const p of T.polys)for(const v of p)if(!J.some(j=>Math.hypot(j[0]-v[0],j[1]-v[1])<2))J.push(v);
@@ -3775,13 +3731,30 @@ function pxRect(sc,vw,w,h){return[Math.max(0,Math.floor((sc[0]-vw[0])/vw[2]*w)),
 /* A piece in motion changes only itself, its shadow and its light on the paper. Those pixels are traced into a buffer of their own (the
    rest are skipped by the shader and keep their finished, at-rest picture) and laid over the canvas through a small edge smoothing
    filter (FXAA), so the one or two rays a pixel that a moving frame can afford do not show as stair steps. */
+const FX=`#version 300 es
+precision highp float;uniform sampler2D uT;uniform vec2 uTs,uCs;out vec4 o;
+float L(vec4 c){return dot(c.rgb,vec3(.299,.587,.114));}
+void main(){
+  vec2 uv=gl_FragCoord.xy/uCs,px=1./uTs;vec4 m=texture(uT,uv);
+  if(m.a<.004)discard;
+  vec4 nw=texture(uT,uv+vec2(-.5,-.5)*px),ne=texture(uT,uv+vec2(.5,-.5)*px),sw=texture(uT,uv+vec2(-.5,.5)*px),se=texture(uT,uv+vec2(.5,.5)*px);
+  float lnw=L(nw),lne=L(ne),lsw=L(sw),lse=L(se),lm=L(m),lo=min(lm,min(min(lnw,lne),min(lsw,lse))),hi=max(lm,max(max(lnw,lne),max(lsw,lse)));
+  if(hi-lo<max(.03,hi*.1)||min(min(nw.a,ne.a),min(sw.a,se.a))<.99){o=m;return;}   // flat, or at the rim of what was traced: as it is
+  vec2 d=vec2(-((lnw+lne)-(lsw+lse)),(lnw+lsw)-(lne+lse));
+  float rd=max((lnw+lne+lsw+lse)*.03125,.0078125),k=1./(min(abs(d.x),abs(d.y))+rd);
+  d=clamp(d*k,-8.,8.)*px;
+  vec4 a=.5*(texture(uT,uv+d*(1./3.-.5))+texture(uT,uv+d*(2./3.-.5))),b=a*.5+.25*(texture(uT,uv-d*.5)+texture(uT,uv+d*.5));
+  float lb=L(b);o=(lb<lo||lb>hi)?a:b;
+}`;
 let fx=null;
 function fxInit(){
-  const p=built(fxPr);
+  const main=gl.getParameter(gl.CURRENT_PROGRAM),sh=(t,c)=>{const o=gl.createShader(t);gl.shaderSource(o,c);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
+  const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FX));gl.bindAttribLocation(p,gl.getAttribLocation(main,'a'),'a');gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
   const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,tex);
   for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.activeTexture(gl.TEXTURE0);
-  fx={p,tex,fb:gl.createFramebuffer(),w:0,h:0,uT:gl.getUniformLocation(p,'uT'),uTs:gl.getUniformLocation(p,'uTs'),uCs:gl.getUniformLocation(p,'uCs')};
+  fx={main,p,tex,fb:gl.createFramebuffer(),w:0,h:0,uT:gl.getUniformLocation(p,'uT'),uTs:gl.getUniformLocation(p,'uTs'),uCs:gl.getUniformLocation(p,'uCs')};
 }
 function drawChanged(r,mask){ // the moving pieces in mask, inside page rectangle r
   const vw=VIEW(),W=cv.width,H=cv.height,[s,ss]=LAD[lvl];fastSS=ss;
@@ -3798,7 +3771,7 @@ function drawChanged(r,mask){ // the moving pieces in mask, inside page rectangl
     gl.useProgram(fx.p);gl.viewport(0,0,W,H);gl.uniform1i(fx.uT,7);gl.uniform2f(fx.uTs,w,h);gl.uniform2f(fx.uCs,W,H);
     gl.enable(gl.SCISSOR_TEST);gl.scissor(q[0],H-q[3],q[2]-q[0],q[3]-q[1]);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     gl.drawArrays(gl.TRIANGLES,0,3);
-    gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.useProgram(curPr)}
+    gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.useProgram(fx.main)}
 }
 function drawMoving(sc){
   const vw=VIEW(),W=cv.width,H=cv.height,r=sc||[vw[0],vw[1],vw[0]+vw[2],vw[1]+vw[3]],[s,ss]=LAD[lvl];fastSS=ss;
@@ -3894,7 +3867,7 @@ function tick(now){
   if(gap>3&&gap<100){const lt=gap>hz*1.5,ok=gap<=hz*1.2;
     if(lastWork===1){if(lt){okRun=0;if(++late>=3&&lvl<LAD.length-1){lvl++;late=0}}else{late=Math.max(0,late-.34);if(ok&&++okRun>=90&&lvl>0){lvl--;okRun=0}}}
     else if(lastWork===2&&band){band=lt?Math.max(cv.width*8,band*.6):ok?Math.min(cv.width*cv.height,band*1.15):band}}
-  if(!full)lvl=Math.max(lvl,2);lastWork=0; // the quick program knows one ray a pixel, no more
+  lastWork=0;
   let busy=false,cur;const dirty=[];
   if(playing){scrub=Math.min(5,scrub+dt/.95);$('scrub').value=scrub;if(scrub>=5){playing=false;$('play').textContent='Play'}else busy=true}
   if(mode==='frames'&&glass)cur=poseAt(scrub);
@@ -3942,7 +3915,7 @@ function tick(now){
     // long job for the graphics chip; a slow or busy one can run past the system's time limit, the browser then drops the drawing context and
     // nothing more is drawn. The first picture is now a quick quarter size one, finished at full quality band by band over the next frames;
     // later full redraws go in strips, each sent to the chip on its own
-    if(firstPaint||introFull||!full){const sv=lvl;if(firstPaint)lvl=LAD.length-1;firstPaint=introFull=false;drawMoving();lvl=sv;const v=VIEW();later([v[0],v[1],v[0]+v[2],v[1]+v[3]])}
+    if(firstPaint||introFull){const sv=lvl;if(firstPaint)lvl=LAD.length-1;firstPaint=introFull=false;drawMoving();lvl=sv;const v=VIEW();later([v[0],v[1],v[0]+v[2],v[1]+v[3]])}
     else drawStrips();
     lastWork=1;needFull=false;glasses.forEach(G=>G.rough=false);if(xfAfter){xfAfter=false;const xf=$('xf');xf.style.transition='none';xf.style.opacity=0}}
   else{
@@ -3951,9 +3924,9 @@ function tick(now){
     let mask=0;for(const G of dirty)mask|=1<<glasses.indexOf(G);
     for(const b of bs){if(proj<0&&dOnly===null&&mask)drawChanged(b,mask);else drawMoving(b)}if(bs.length)lastWork=1;
     for(const G of glasses)if(G.rough&&!dirty.includes(G)){later(box(G));G.rough=false}
-    if(!bs.length&&pend.length&&full){refineStep();lastWork=2}
+    if(!bs.length&&pend.length){refineStep();lastWork=2}
     if(!pend.length&&xfAfter){xfAfter=false;const xf=$('xf');xf.style.transition='none';xf.style.opacity=0}
-    if(fixPx&&full){const v=VIEW(),W=cv.width,H=cv.height;draw(null,v,W,H,[v[0],v[1]+(H-fixPx[1]-2)/H*v[3],v[0]+(fixPx[0]+2)/W*v[2],v[1]+v[3]],false);fixPx=null}
+    if(fixPx){const v=VIEW(),W=cv.width,H=cv.height;draw(null,v,W,H,[v[0],v[1]+(H-fixPx[1]-2)/H*v[3],v[0]+(fixPx[0]+2)/W*v[2],v[1]+v[3]],false);fixPx=null}
   }
   if(!painted&&lastWork&&sceneReady){painted=true;still(false)}
   if(pend.length||xfAfter)busy=true;
@@ -4327,7 +4300,6 @@ function warmCuts(i){i=i||0;
 }
 // one piece ray traced alone and cut out along its own outline: the real gem, small, on nothing
 function gemCut(i,S,sq){ // sq: how far the outline is pulled toward a square (0 true shape, 1 square)
-  if(!full)throw Error('not yet'); // its callers try again
   const G=glasses[i],px=Math.min(Math.round(S*6),cv.width,cv.height),c=document.createElement('canvas');c.width=c.height=px;if(!G)return c;
   const keep=[proj,view,viewAnim,noEtch],kp=G.pose,kf=focus;proj=-1;viewAnim=null;noEtch=true;focus=-1;G.pose={tx:0,ty:0,lift:0,vx:0,vy:0,vl:0}; // lying flat and still, so the outline cut matches the stone
   const FP=(G.foot&&G.C)?G.foot.map(f=>[G.C[0]+f[0]*.985,G.C[1]+f[1]*.985]):G.pg; // the stone's own outline, a hair inside so no paper shows at the rim
@@ -4669,7 +4641,7 @@ const SF={base:document.baseURI,W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',img
     c.style.cssText=`inset:auto;left:${R.left}px;top:${R.top}px;width:${R.width}px;height:${R.height}px;opacity:1`;F.insertBefore(c,front?null:F.querySelector('.fx'));return c},
   there(G,v){if(G.vis===v)return;G.vis=G.shd=v;hoverI=pressI=-1;const b=boxOf(G);drawMoving(b);if(v)later(b);kick()},
   // the live stone. It is fetched and set up once, when a flight becomes likely; without a usable graphics chip it stays away and the pictures are used
-  arm(){return SF.armed||(SF.armed=import(new URL('gem-fly.js?v=5ba48e5f9d',SF.base).href).then(m=>{const S=m.flyer(SOFTOK);return S?S.ready.then(()=>{SF.live=S}):0}).catch(()=>{}))},
+  arm(){return SF.armed||(SF.armed=import(new URL('gem-fly.js?v=ab7bbb2184',SF.base).href).then(m=>{const S=m.flyer(SOFTOK);return S?S.ready.then(()=>{SF.live=S}):0}).catch(()=>{}))},
   // the stone's whole way, worked out ahead on springs, 120 steps a second. x, y: how far along; tx, ty: its lean; r: its turn; l: how high it is
   path(out,dx,dy,p0){const c=out?.78:1,R=SF.live?SF.live.rest:[-.017,-.017],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,H=1/480,D=out?1.8*c:1.66,ramp=out?0.5:.42,L0=p0?p0.l:0,wx=out?10.6:8,wy=out?10.8:12.4,lean=out?0.17:.225,wt=11,wr=10,wl=10,up=out?78:54;
     // sideways and upward run at different speeds, which bends the path. Every part is damped just enough to never swing: it only ever eases towards its place
@@ -4704,15 +4676,11 @@ const SF={base:document.baseURI,W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',img
 /* Dec 27 2026, Shaurya: "if someone enters a password and goes back and then clicks on Centra again, they should not have to re-enter the password". The lock itself stays on the server:
    the right word sets a cookie for 30 days that this script cannot read. This only remembers that it happened (sentra:open), asks the server once whether it still holds, and if so skips the row.
    If it is wrong, the page behind it still asks for the password. */
-// Dec 31 2026: the AnswersAI gem opens the same way in a browser where that case study is already unlocked (answers:open). It has no flight of its own: it goes straight there
-const ANS={url:'/answersai/',open:false,ask(){let v=null;try{v=localStorage.getItem('answers:open')}catch(e){}ANS.open=!!v;if(v)fetch(ANS.url,{method:'HEAD',cache:'no-store'}).then(r=>{if(r.status!==401)return;ANS.open=false;const T=$('tip');if(T)T.dataset.h='';try{localStorage.removeItem('answers:open')}catch(e){}}).catch(()=>{})},
-  go(){pwClose();CASE.music()?CASE.open(ANS.url,true):location.href=ANS.url}};
-ANS.ask();addEventListener('pageshow',e=>{if(e.persisted)ANS.ask()});
-SF.free=h=>projName(h)==='Sentra'?!!SF.open:projName(h)==='AnswersAi'&&ANS.open;
+SF.free=h=>!!SF.open&&projName(h)==='Sentra';
 SF.know=v=>{SF.open=v;const T=$('tip');if(T)T.dataset.h='';try{v?localStorage.setItem('sentra:open','1'):localStorage.removeItem('sentra:open')}catch(e){}};
 SF.ask=()=>{let v=null;try{v=localStorage.getItem('sentra:open')}catch(e){}if(!v){SF.open=false;return}SF.open=true;fetch(SF.url,{method:'HEAD',cache:'no-store'}).then(r=>{if(r.status===401)SF.know(false)}).catch(()=>{})};
 SF.ask();if(SF.open&&!reduce)setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>SF.arm(),{timeout:3000}),3500);addEventListener('pageshow',e=>{if(e.persisted)SF.ask()});
-function gemPress(h){SF.free(h)?projName(h)==='Sentra'?sentraGo(h):ANS.go():pwOpen(h)}
+function gemPress(h){SF.free(h)?sentraGo(h):pwOpen(h)}
 function sentraGo(h){
   if(SF.on)return;SF.on=1;SF.load();const over=CASE.music();try{sessionStorage.setItem('sentra:from',Date.now())}catch(e){}
   // the case study is fetched (Chrome builds it whole) while the stone is in the air
@@ -4764,7 +4732,7 @@ function mgDraw(T,h,e,r){
   c.style.transform=reduce?'none':`rotateX(${(-v*20).toFixed(1)}deg) rotateY(${(u*20).toFixed(1)}deg)`;
 }
 function openProject(h){
-  const G=glasses[h];if(!G||proj>=0||!sceneReady||!full)return;
+  const G=glasses[h];if(!G||proj>=0||!sceneReady)return;
   // three layers: bare paper at the bottom, the page without this piece above it (it fades away), and this canvas on top holding only the piece
   sizeCanvas();const w=cv.width,hh=cv.height;
   // the page without this piece is the canvas as it stands, with only this piece's box traced again without it (not two whole pages, which stalled the click)
@@ -4845,8 +4813,7 @@ function measureName(){try{const x=document.createElement('canvas').getContext('
 const fontsP=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('100px "Hedvig Letters Serif"'),document.fonts.load('30px "Hedvig Letters Sans"'),document.fonts.load('500 12px "JetBrains Mono"')]):Promise.resolve();
 fontsP.then(()=>{measureName();if(L&&gl){drawEtch();needFull=true;kick()}},()=>{});
 if(!gl){if(COL)(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{try{colStamp()}catch(e){}});if(!STILL)status('This browser has no WebGL 2, so the glass cannot be drawn')}
-else{progWait();
-Promise.race([fontsP.catch(()=>{}),new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(()=>setTimeout(()=>{try{initGL();syncUI();setLayout(false);kick()}catch(e){status('The glass shader failed to start: '+e.message)}},0)))}
+else Promise.race([fontsP.catch(()=>{}),new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(()=>setTimeout(()=>{try{initGL();syncUI();setLayout(false);kick()}catch(e){status('The glass shader failed to start: '+e.message)}},0)));
 window.__glass={etch:o=>{Object.assign(EV,o);drawEtch();needFull=true;kick()},gemCut,clean:(s,n)=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1});return T.polys.length===(n||6)&&cleanLines(T)?T.polys.length:0},ghGem,setPose:s=>{mode='frames';scrub=s;kick()},state:()=>({panel,home,seed,seedB,sceneReady,set:glassSet,gridPanel,grid,namePanel}),
   spot:()=>{const f=fitName(L.polys[namePanel]);return{f,NAME_W,poly:L.polys[namePanel],a:stampSpot(f,Math.min(f.s,64)),b:stampSpot(f,40)}},
   go:(s,k)=>{seed=s;if(k)skySeed=k;home=-1;sceneReady=false;setLayout(true)},probe:s=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1}),i=goodTriangle(T),n=cornerPanel(T);if(i<0||n<0||i===n)return null;const b=chooseGrid(T,[i,n]);const bb=bbox(T.polys[n]);return b&&!b.rot?[s,i,n,+fitName(T.polys[n]).s.toFixed(1),+b.s.toFixed(1),T.polys.length,cleanPoly(T.polys[i]).length,Math.round(bb.w),Math.round(bb.h),Math.round(bbox(T.polys[b.i]).w)]:null},
@@ -4938,15 +4905,6 @@ addEventListener('resize',()=>{if(cur)draw(cur)})})()</script>
 (()=>{const c=document.querySelector('.col');if(!c||!window.ResizeObserver)return;
   const f=()=>{const w=c.clientWidth;if(!w)return;c.classList.toggle('slim',w<440);c.classList.toggle('tight',w<=330);c.classList.toggle('two',w<382)};
   f();new ResizeObserver(f).observe(c)})();
-</script>
-<script>
-/* Dec 31: the big script (#app, type text/plain so the browser does not run it by itself) starts once the page has been drawn once. The name, the text and the frame lines need none of it,
-   and on a slow computer they used to wait for all of it. It starts right away in a background tab, which is never drawn,
-   and on a reload or a step back, where the browser needs the page at its full height to return to the place it was scrolled to. */
-(()=>{const cv=document.getElementById('gl');if(!GEMGL.gl)cv.style.visibility='hidden';
-  let on=false;const go=()=>{if(on)return;on=true;cv.style.visibility='';const a=document.getElementById('app'),s=document.createElement('script');s.textContent=a.textContent;a.replaceWith(s)};
-  let back=false;try{back=performance.getEntriesByType('navigation')[0].type!=='navigate'}catch(e){}
-  if(back||document.hidden)go();else{requestAnimationFrame(()=>setTimeout(go,0));document.addEventListener('visibilitychange',go,{once:true});setTimeout(go,3000)}})();
 </script>
 </body>
 </html>
