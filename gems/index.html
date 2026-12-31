@@ -2790,7 +2790,7 @@ function draw(fp,vw,w,h,sc,fast){
   gl.uniform1f(U.uIor,g.ior);gl.uniform1f(U.uDisp,g.disp/100*.045*Math.min(1,(g.ior-1)*4));
   gl.uniform1f(U.uFrost,g.frost/100*1.05);gl.uniform1f(U.uTpu,tpu);
   gl.uniform4f(U.uGridG,grid?grid.ox:0,grid?grid.oy:0,grid?grid.pitch:10,g.graph&&grid?1:0);
-  gl.uniform1i(U.uSS,fast?fastSS:4);gl.uniform1i(U.uMov,fast&&proj<0&&dOnly===null?dMov:0);gl.uniform1f(U.uEtOn,noEtch?0:1);gl.uniform4f(U.uEp,EV.o,EV.g,EV.nk,EV.m);gl.uniform4f(U.uEq,EV.sh,EV.wd,EV.wl,EV.fd);gl.uniform4f(U.uEr,EV.fr,EV.ve,EV.sg,0);gl.uniform1i(U.uNW,fast?3:5);gl.uniform1i(U.uXR,LD.pass?LD.xr:16);
+  gl.uniform1i(U.uSS,fast?fastSS:4);gl.uniform1i(U.uMov,fast&&proj<0&&dOnly===null?dMov:0);gl.uniform1f(U.uEtOn,noEtch?0:1);gl.uniform4f(U.uEp,EV.o,EV.g,EV.nk,EV.m);gl.uniform4f(U.uEq,EV.sh,EV.wd,EV.wl,EV.fd);gl.uniform4f(U.uEr,EV.fr,EV.ve,EV.sg,0);gl.uniform1i(U.uNW,LD.pass?LD.nw:fast?3:5);gl.uniform1i(U.uXR,LD.pass?LD.xr:16);
   const only=dOnly!==null?dOnly:proj;gl.uniform1i(U.uOnly,only);gl.uniform1f(U.uPlain,only!==-1&&!LD.pass?1:0);gl.uniform1i(U.uSkip,dSkip);gl.uniform1f(U.uCut,LD.pass||proj>=0&&dOnly===null?1:0);gl.uniform1f(U.uPaperV,PH/(2*BOTH));
   gl.uniform1f(U.uPxU,pxu);gl.uniform1f(U.uLod0,Math.max(0,Math.log2(pxu*tpu)));
   gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST);
@@ -3891,7 +3891,7 @@ const LD=(()=>{
     for(let i=0;i<=N+1;i++){A[i]=x;gv+=(c*c*(goal(i*d)-g)-2*c*gv)*d;g+=gv*d;v+=(w*w*(g-x)-2*z*w*v)*d;x+=v*d}
     const f=t=>{const q=Math.min(N,Math.max(0,t/d)),i=Math.floor(q);return A[i]+(A[i+1]-A[i])*(q-i)};f.v=t=>t<=0?0:(f(t+.004)-f(t-.004))/.008;return f};
   const bb=[],BB=i=>bb[i]||(bb[i]=bbox(glasses[i].pg)),PLACE=spring(F.place,()=>1),SIZE=spring(F.size,()=>1);
-  const o={xr:0,on:false,pass:false,fresh:false,L:0,t0:0,go:0,step:0,base:17,gs:[],bad:0,n:6,ORD:[0,2,3,4,5,1]};
+  const o={xr:0,nw:3,on:false,pass:false,fresh:false,L:0,t0:0,go:0,step:0,base:17,gs:[],bad:0,n:6,ORD:[0,2,3,4,5,1]};
   // the turn: a goal that steps half a turn at a time, each face held a moment, with a spring running after it. The flight starts while the last stone is still turning to face you, so nothing ever stands still
   o.goal=t=>Math.PI*Math.min(o.cap??99,o.n-1,t>=F.first?Math.floor((t-F.first)/F.every)+1:0);
   o.faces=()=>{o.turn=spring(F.turn,o.goal);if(o.cap===undefined)o.L=F.first+F.every*(o.n-2)+F.out};
@@ -3930,16 +3930,17 @@ const LD=(()=>{
       let lo=-1e9,hi=1e9,m=0;for(const s of S){const r=(BB(s.i).h*.6+20)*s.k*(1+s.z/1700);lo=Math.max(lo,s.y+r-PH+64/o.u);hi=Math.min(hi,s.y-r);m+=s.e/S.length}
       const top=o.dy/o.u,at=Math.max(Math.min(0,top),Math.min(Math.max(0,top),lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,top*(1-m))))),px=Math.round(at*o.u*devicePixelRatio)/devicePixelRatio;
       o.off=go&&S.every(s=>s.done)?0:px;for(const s of S)s.y-=o.off/o.u;cv.style.transform=o.off?`translateY(${o.off}px)`:''}
-    // [resolution, rays a pixel]: four rays while small, then down a ladder when frames run late (o.step, see tick). The quick program (Windows, see GEMGL) knows one ray only, so its extra rays are extra pixels.
+    // [resolution, rays a pixel], then down a ladder when frames run late (o.step, see tick). While small: twice the pixels each way and one ray each, smoothed down. That is the same four looks a pixel as the finished
+    // picture, for an eighth of the time (1.4 against 10.5 ms on Shaurya's Mac, Dec 31). The quick program (Windows, see GEMGL) knows one ray only, so in the flight too its extra rays are extra pixels
     // Everything goes through one buffer in one blend state: on Apple chips each new combination costs a compile of its own at first use, a third of a second in the middle of the motion
-    const big=Math.min(2,4096/Math.max(W,H),Math.sqrt(1.2e7/(W*H))),R=full?[[1,4],[1,2],[1,1],[.72,1],[.5,1]]:[[Math.max(1,big),1],[Math.max(1,Math.min(1.4,big)),1],[1,1],[.72,1],[.5,1]];
-    const[q,ss]=R[Math.min(4,go?Math.max(1,o.step+1):o.step)],w=Math.max(2,Math.round(W*q)),h=Math.max(2,Math.round(H*q));fastSS=ss;
+    const big=Math.min(2,4096/Math.max(W,H),Math.sqrt(1.6e7/(W*H))),R=full?[[Math.max(1,big),1],[1,2],[1,1],[.72,1],[.5,1]]:[[Math.max(1,big),1],[Math.max(1,Math.min(1.4,big)),1],[1,1],[.72,1],[.5,1]];
+    const[q,ss]=R[Math.min(4,go?Math.max(1,o.step+1):o.step)],w=Math.max(2,Math.round(W*q)),h=Math.max(2,Math.round(H*q));fastSS=ss;o.nw=go?3:5;
     fxTo(w,h);gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.pass=true;const kp=focus;focus=-1;let all=[1e9,1e9,-1e9,-1e9];
     try{for(const s of S){const G=glasses[s.i],keep=G.pose,sc=o.box(G,s.M,s.z),vw=[G.C[0]-s.x/s.k,G.C[1]-s.y/s.k,PW/s.k,PH/s.k];
       all=[Math.min(all[0],(sc[0]-vw[0])/vw[2]*W),Math.min(all[1],(sc[1]-vw[1])/vw[3]*H),Math.max(all[2],(sc[2]-vw[0])/vw[2]*W),Math.max(all[3],(sc[3]-vw[1])/vw[3]*H)];
       G.pose={...keep,tx:0,ty:0,lift:0,M:s.M,Z:s.z};dOnly=s.i;G.ldsh=s.sh;
-      draw(null,vw,w,h,sc,ss<4);G.pose=keep;G.ldsh=1}}
+      draw(null,vw,w,h,sc,true);G.pose=keep;G.ldsh=1}}
     finally{dOnly=null;focus=kp;o.pass=false;gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
     all=[Math.max(0,Math.floor(all[0])-2),Math.max(0,Math.floor(all[1])-2),Math.min(W,Math.ceil(all[2])+2),Math.min(H,Math.ceil(all[3])+2)];gl.clear(gl.COLOR_BUFFER_BIT);
     fxLay(w,h,all);
