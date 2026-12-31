@@ -38,6 +38,7 @@ srv.listen(8899,async()=>{try{
       say(`${part} ${visit}`,Object.entries(m).map(([k,v])=>`${k} ${Math.round(v)}`).join(', '));
       if(visit!=='first visit again')say(visit+' timeline',(await p.evaluate(()=>__tl)).sort((a,b)=>parseInt(a)-parseInt(b)).slice(0,60).join(' | '));
       if(visit==='first visit'){await p.waitForTimeout(part.startsWith('page-new')?20000:1000);await p.screenshot({path:path.join(OUT,part+'.png'),timeout:120000}).catch(e=>say('shot',e.message.slice(0,80)))}
+      if(visit==='first visit'){const t=await p.evaluate(()=>{const c=document.getElementById('gl'),o=document.createElement('canvas');o.width=360;o.height=Math.round(360*c.height/c.width);const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,o.width,o.height);return o.toDataURL('image/jpeg',.7).split(',')[1]});for(let i=0,k=0;i<t.length;i+=3000,k++)say('thumb '+k,t.slice(i,i+3000))}
       await p.close();
     }
     await c.close();
