@@ -2786,7 +2786,7 @@ function draw(fp,vw,w,h,sc,fast){
   else gl.disable(gl.SCISSOR_TEST);
   gl.uniform2f(U.uRes,w,h);gl.uniform4fv(U.uView,vw);gl.uniform2f(U.uPage,PW,PH);
   gl.uniform3fv(U.uPiv,pivs);gl.uniformMatrix3fv(U.uRs,false,rots);vss.set(viss.subarray(0,12),0);vss.set(shds.subarray(0,12),12);gl.uniform4fv(U.uVS,vss);
-  const pxu=vw[2]/w;
+  const pxu=vw[2]/w*(LD.pass?LD.q:1);
   gl.uniform1f(U.uIor,g.ior);gl.uniform1f(U.uDisp,g.disp/100*.045*Math.min(1,(g.ior-1)*4));
   gl.uniform1f(U.uFrost,g.frost/100*1.05);gl.uniform1f(U.uTpu,tpu);
   gl.uniform4f(U.uGridG,grid?grid.ox:0,grid?grid.oy:0,grid?grid.pitch:10,g.graph&&grid?1:0);
@@ -3891,7 +3891,7 @@ const LD=(()=>{
     for(let i=0;i<=N+1;i++){A[i]=x;gv+=(c*c*(goal(i*d)-g)-2*c*gv)*d;g+=gv*d;v+=(w*w*(g-x)-2*z*w*v)*d;x+=v*d}
     const f=t=>{const q=Math.min(N,Math.max(0,t/d)),i=Math.floor(q);return A[i]+(A[i+1]-A[i])*(q-i)};f.v=t=>t<=0?0:(f(t+.004)-f(t-.004))/.008;return f};
   const bb=[],BB=i=>bb[i]||(bb[i]=bbox(glasses[i].pg)),PLACE=spring(F.place,()=>1),SIZE=spring(F.size,()=>1);
-  const o={xr:0,nw:3,on:false,pass:false,fresh:false,L:0,t0:0,go:0,step:0,base:17,gs:[],bad:0,n:6,ORD:[0,2,3,4,5,1]};
+  const o={xr:0,nw:3,q:1,on:false,pass:false,fresh:false,L:0,t0:0,go:0,step:0,base:17,gs:[],bad:0,n:6,ORD:[0,2,3,4,5,1]};
   // the turn: a goal that steps half a turn at a time, each face held a moment, with a spring running after it. The flight starts while the last stone is still turning to face you, so nothing ever stands still
   o.goal=t=>Math.PI*Math.min(o.cap??99,o.n-1,t>=F.first?Math.floor((t-F.first)/F.every)+1:0);
   o.faces=()=>{o.turn=spring(F.turn,o.goal);if(o.cap===undefined)o.L=F.first+F.every*(o.n-2)+F.out};
@@ -3934,7 +3934,8 @@ const LD=(()=>{
     // picture, for an eighth of the time (1.4 against 10.5 ms on Shaurya's Mac, Dec 31). The quick program (Windows, see GEMGL) knows one ray only, so in the flight too its extra rays are extra pixels
     // Everything goes through one buffer in one blend state: on Apple chips each new combination costs a compile of its own at first use, a third of a second in the middle of the motion
     const big=Math.min(2,4096/Math.max(W,H),Math.sqrt(1.6e7/(W*H))),R=full?[[Math.max(1,big),1],[1,2],[1,1],[.72,1],[.5,1]]:[[Math.max(1,big),1],[Math.max(1,Math.min(1.4,big)),1],[1,1],[.72,1],[.5,1]];
-    const[q,ss]=R[Math.min(4,go?Math.max(1,o.step+1):o.step)],w=Math.max(2,Math.round(W*q)),h=Math.max(2,Math.round(H*q));fastSS=ss;o.nw=go?3:5;
+    const[q,ss]=R[Math.min(4,go?Math.max(1,o.step+1):o.step)],w=Math.max(2,Math.round(W*q)),h=Math.max(2,Math.round(H*q));fastSS=ss;o.nw=go?3:5;o.q=Math.max(1,q); // lines and marks keep the width they have at the canvas's own size
+    
     fxTo(w,h);gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.pass=true;const kp=focus;focus=-1;let all=[1e9,1e9,-1e9,-1e9];
     try{for(const s of S){const G=glasses[s.i],keep=G.pose,sc=o.box(G,s.M,s.z),vw=[G.C[0]-s.x/s.k,G.C[1]-s.y/s.k,PW/s.k,PH/s.k];
