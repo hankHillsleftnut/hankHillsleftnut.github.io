@@ -1743,7 +1743,7 @@ body.colp .col .wk li,body.colp .col ul.ach li{align-items:baseline}
 </style>
 <style>/* the Sentra stone between the two pages: its own cover for the spot it left (.pt), the plain sheet in the page's own grey (.sh), the stone (.fx sideways, .fy up and size) */
 #fly{position:fixed;inset:0;z-index:2147483000;pointer-events:none}#fly>i{position:absolute;inset:0;opacity:0}#fly .pt{filter:blur(5px)}#fly .pt b{position:absolute;inset:0;background:#f0f0ef}#fly .sh{background:#f0f0ef;will-change:opacity}
-#fly .fx{position:absolute;will-change:transform}#fly .fy{width:100%;height:100%;will-change:transform}#fly :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;max-width:none}#fly canvas{opacity:0}#fly .fy:has(canvas[style*="opacity: 1"]) img{opacity:0}</style>
+#fly .fx{position:absolute;will-change:transform}#fly .fy{width:100%;height:100%;will-change:transform}#fly :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;max-width:none}#fly canvas{opacity:0}#fly .lv{inset:-17.5%;width:135%;height:135%}#fly .fy:has(canvas[style*="opacity: 1"]) img{opacity:0}</style>
 </head>
 <body>
 <script>/* Back from the Sentra case study on a fresh load: its stone is at the top, on the same grey, from the very first frame, and flies home once the page is ready (SF, further down) */
@@ -4454,7 +4454,7 @@ function tipAt(e,h,touch){
   sparkAt(!e||proj>=0||!PROJECT_ON?-1:h);
   if(!e||h<0||proj>=0||!PROJECT_ON){if(!T.classList.contains('tap')||h>=0)tipOff(T);return}
   const r=$('stage').getBoundingClientRect(),tx=Math.round(e.clientX-r.left+16),ty=Math.round(e.clientY-r.top+18);T.style.transform=`translate(${tx}px,${ty}px)`;T.style.transformOrigin=`${tx+12}px ${ty+6}px`;
-  if(T.dataset.h!==h+(touch?'t':'')){T.dataset.h=h+(touch?'t':'');let st=COL?(PSTATE[projName(h)]||'Coming soon'):'Open';if(SF.free(h))st='Open';if(touch&&st==='Open')st='Tap to open';const mg=COL&&glasses[h]?'<span class="mgs"></span>':'';T.innerHTML=`${mg}<b>${String(h+1).padStart(2,'0')}</b>${projName(h)}${NOCASE?'':`<i>${st}</i>`}`}
+  if(T.dataset.h!==h+(touch?'t':'')){if(!reduce&&projName(h)==='Sentra')SF.arm();T.dataset.h=h+(touch?'t':'');let st=COL?(PSTATE[projName(h)]||'Coming soon'):'Open';if(SF.free(h))st='Open';if(touch&&st==='Open')st='Tap to open';const mg=COL&&glasses[h]?'<span class="mgs"></span>':'';T.innerHTML=`${mg}<b>${String(h+1).padStart(2,'0')}</b>${projName(h)}${NOCASE?'':`<i>${st}</i>`}`}
   if(touch)T.classList.add('tap'); // phones show the tag only with .tap
   if(COL&&glasses[h])mgDraw(T,h,e,r);
   if(touch&&glasses[h]){ // a finger covers the spot under it: the tag sits centred above the gem (below it at the top edge), inside the stage
@@ -4617,13 +4617,15 @@ function pwOpen(h){
    page change in between cannot be seen. Back is the same flight the other way. The stone is the real one, ray traced alone at rest
    (sentra-stone.webp) and leaning into the flight in 24 small steps (sentra-fly-out.webp and -back.webp, six by four); each picture is a 320 by 372 piece of the page around the
    point 663.9, 282.6, wide enough for all the light it throws. Everything that moves is a transform or an opacity.
-   Dec 27 2026, Shaurya: "animates linearly, it needs to have a much more buttery motion". One curve now drives all of it (SF.at): it starts from rest without a jolt, and spends more than
-   half of its time settling. The path is worked out ahead in small steps, so every browser plays exactly that curve, and the lean follows the stone's real speed instead of the clock. */
-const SF={W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',imgs:null,
+   Dec 31 2026, Shaurya: "it just feels like it's like taking an image and moving it", "it doesn't feel like there's like a spring or a weight to it", and it should lean "as if it's being affected by drag, like
+   wind speed". The stone is now drawn live all the way (gem-fly.js) and moves on springs worked out ahead (SF.path): it is picked up first, its trailing corner rides high,
+   and it comes down onto the paper last. The first try swung past its place; Shaurya: "This is too bouncy, need the gems to move much more smoothly". So nothing in it overshoots.
+   Then, from ten versions: "I like high lift, curved path. It like speeding up and slowing down." The way up floats high and comes down into its place last. Where it cannot be drawn live, the 24 pictures follow the same springs. */
+const SF={base:document.baseURI,W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',imgs:null,
   spot:()=>{const w=document.documentElement.clientWidth,s=w<=720;return{x:w/2,y:s?180:212,h:s?328.2:437.65}}, // where the case study shows it (sharp.css .stone): change both together
   load(out=true){const g=u=>{const i=new Image();i.src=u;return i};if(!SF.imgs)SF.imgs=[g('sentra-stone.webp'),{}];const n=out?'out':'back';
-    // the leaning steps for this way, decoded before they are used
-    if(!reduce&&!SF.imgs[1][n]){SF.imgs[1][n]={};fetch(`sentra-fly-${n}.webp`).then(r=>r.blob()).then(b=>createImageBitmap(b)).then(b=>{SF.imgs[1][n].b=b}).catch(()=>{})}
+    // only where the stone cannot be drawn live: the leaning steps for this way, decoded before they are used
+    if(!reduce)SF.arm().then(()=>{if(SF.live||SF.imgs[1][n])return;SF.imgs[1][n]={};fetch(`sentra-fly-${n}.webp`).then(r=>r.blob()).then(b=>createImageBitmap(b)).then(b=>{SF.imgs[1][n].b=b}).catch(()=>{})});
     return SF.imgs},
   home(){const G=glasses[PROJECTS.indexOf('Sentra')],r=$('stage').getBoundingClientRect(),k=r.width/PW,own=seed===START.seed&&!LAYB;
     if(own)return{x:r.left+SF.CX*k,y:r.top+SF.CY*k,h:SF.H*k,G,k,r};
@@ -4634,18 +4636,36 @@ const SF={W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',imgs:null,
   // the page's own stone is gone while the other one is in the air: the page draws its place empty, lines and all. Where it cannot draw, the place is covered with paper, soft at the edge
   patch(F){const o=SF.home();if(!o.G)return;if(gl&&sceneReady){SF.there(o.G,0);return}const p=F.querySelector('.pt b');p.style.clipPath='polygon('+o.G.pg.map(q=>`${(o.r.left+q[0]*o.k).toFixed(1)}px ${(o.r.top+q[1]*o.k).toFixed(1)}px`).join(',')+')';p.parentNode.style.opacity=1},
   there(G,v){if(G.vis===v)return;G.vis=G.shd=v;hoverI=pressI=-1;const b=boxOf(G);drawMoving(b);if(v)later(b);kick()},
-  // how far along at time t (both 0 to 1): speed and push are zero at both ends, and a larger p lands longer and softer
-  at:(t,p)=>{const u=1-Math.pow(1-t,p);return u*u*u*(u*(u*6-15)+10)},
-  // out: from the page to the top; otherwise back. The path bends a little because upward runs just ahead of sideways
-  fly(F,out){const s=SF.spot(),o=SF.home(),D=out?1080:1040,N=60,k=o.h/s.h,X=o.x-s.x,Y=o.y-s.y,fx=F.querySelector('.fx'),fy=F.querySelector('.fy'),sh=F.querySelector('.sh');
-    const T=[...Array(N+1)].map((_,i)=>i/N),far=(t,p)=>out?1-SF.at(t,p):SF.at(t,p),opt={duration:D,easing:'linear',fill:'both'}; // far: 1 at the homepage's place, 0 at the top
-    fx.animate(T.map(t=>({transform:`translateX(${(X*far(t,1.3)).toFixed(3)}px)`})),opt);
-    const a=fy.animate(T.map(t=>{const f=far(t,1.42);return{transform:`translateY(${(Y*f).toFixed(3)}px) scale(${(1+(k-1)*f).toFixed(5)})`}}),opt);
-    sh.animate(T.map(t=>{const q=Math.max(0,Math.min(1,out?t/.62:(t-.12)/.62)),v=q*q*(3-2*q);return{opacity:(out?v:1-v).toFixed(4)}}),opt);
-    const im=SF.imgs&&SF.imgs[1],c=fy.querySelector('canvas');
-    if(im){const V=t=>SF.at(Math.min(1,t+.005),1.36)-SF.at(Math.max(0,t-.005),1.36),top=Math.max(...T.map(V));let was=-1; // the lean: this moment's speed against the fastest one
-      const turn=()=>{if(!F.isConnected)return;const t=Math.min(1,(a.currentTime||0)/D),m=im[out?'out':'back']?.b,n=t<1?Math.round(V(t)/top*23):0;if(m&&t<1&&n!==was){was=n;SF.step(c,m,n)}if(t<1)requestAnimationFrame(turn);else{c.style.opacity=0;c.previousSibling.style.opacity=1}};requestAnimationFrame(turn)}
-    return a.finished},
+  // the live stone. It is fetched and set up once, when a flight becomes likely; without a usable graphics chip it stays away and the pictures are used
+  arm(){return SF.armed||(SF.armed=import(new URL('gem-fly.js?v=ab7bbb2184',SF.base).href).then(m=>{const S=m.flyer(SOFTOK);return S?S.ready.then(()=>{SF.live=S}):0}).catch(()=>{}))},
+  // the stone's whole way, worked out ahead on springs, 120 steps a second. x, y: how far along; tx, ty: its lean; r: its turn; l: how high it is
+  path(out,dx,dy,p0){const R=SF.live?SF.live.rest:[-.017,-.017],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,H=1/480,D=out?1.8:1.66,ramp=out?0.5:.42,L0=p0?p0.l:0,wx=out?10.6:8,wy=out?10.8:12.4,lean=out?0.17:.225,wt=11,wr=10,wl=10,up=out?78:54;
+    // sideways and upward run at different speeds, which bends the path. Every part is damped just enough to never swing: it only ever eases towards its place
+    const ease=q=>{q=Math.max(0,Math.min(1,q));return q*q*q*(q*(q*6-15)+10)},go=(o,k,to,w)=>{o[k+'v']=(o[k+'v']||0)+(w*w*(to-o[k])-2*w*(o[k+'v']||0))*H;o[k]+=o[k+'v']*H};
+    const f=[],o={x:0,y:0,tx:p0?p0.tx:R[0],ty:p0?p0.ty:R[1],r:0,l:L0};
+    for(let i=0,n=Math.round(D*120);i<=n;i++){const t=i/120,e=1-ease((t-D+.3)/.3);f.push({x:1+(o.x-1)*e,y:1+(o.y-1)*e,tx:R[0]+(o.tx-R[0])*e,ty:R[1]+(o.ty-R[1])*e,r:o.r*e,l:o.l*e});
+      for(let j=0;j<4;j++){const s=t+j*H,q=Math.min(1,s/ramp),g=q*q*(3-2*q);go(o,'x',g,wx);go(o,'y',g,wy);
+        const vx=o.xv/2.2,vy=o.yv/2.2,v=(vx+vy)/2; // the drag, each way on its own, so the lean follows the curve. It pushes the trailing corner up and turns the stone a little, and both follow late
+        go(o,'tx',R[0]+lean*ux*vx,wt);go(o,'ty',R[1]+lean*uy*vy,wt);go(o,'r',.1*ux*v,wr);go(o,'l',(L0+(up-L0)*ease(s/.25))*(1-ease((s-(out?0.42:.3))/(out?0.95:.7))),wl)}}
+    return{D:D*1000,f}},
+  // the live stone in this pose, shown instead of the picture
+  pose(F,p,disp,q=1){const S=SF.live,fy=F.querySelector('.fy');if(!S||!S.ok||!p)return false;if(S.cv.parentNode!==fy)fy.appendChild(S.cv);S.size(parseFloat(F.querySelector('.fx').style.height)*1.35,Math.min(2.5,devicePixelRatio||1)*(q>1?1:SF.res||1));
+    if(!S.draw({tx:p.tx,ty:p.ty,sp:p.r||0,l:p.l},disp,q>1?2:SF.res<1?0:1)){S.cv.style.opacity=0;return false}S.cv.style.opacity=1;fy.querySelectorAll('img,canvas:not(.lv)').forEach(e=>{e.style.opacity=0});return true},
+  // out: from the page to the top; otherwise back
+  fly(F,out,p0){const s=SF.spot(),o=SF.home(),k=o.h/s.h,X=o.x-s.x,Y=o.y-s.y,{D,f}=SF.path(out,out?-X:X,out?-Y:Y,p0),n=f.length-1,fx=F.querySelector('.fx'),fy=F.querySelector('.fy'),sh=F.querySelector('.sh'),opt={duration:D,easing:'linear',fill:'both'};
+    const live=!!SF.live&&SF.pose(F,f[0],out?.045:.09),far=v=>out?1-v:v; // far: 1 at the homepage's place, 0 at the top
+    fx.animate(f.map(p=>({transform:`translateX(${(X*far(p.x)).toFixed(3)}px)`})),opt);
+    // drawn live, the turn and the height are in the picture itself; the pictures are turned and enlarged a little instead
+    const a=fy.animate(f.map(p=>{const v=far(p.y);return{transform:`translateY(${(Y*v).toFixed(3)}px) scale(${((1+(k-1)*v)*(live?1:1+p.l*.0007)).toFixed(5)})${live?'':` rotate(${p.r.toFixed(5)}rad)`}`}}),opt);
+    sh.animate([...Array(61)].map((_,i)=>{const t=i/60*D,q=Math.max(0,Math.min(1,out?(t-60)/600:(t-150)/560)),v=q*q*(3-2*q);return{opacity:(out?v:1-v).toFixed(4)}}),opt);
+    const im=SF.imgs&&SF.imgs[1],c=fy.querySelector('canvas:not(.lv)'),img=fy.querySelector('img');let was=-1,last=0,late=0;SF.res=SF.res||1;
+    const at=t=>{const u=Math.min(n,t/D*n),i=Math.min(n-1,u|0),w=u-i,p=f[i],q=f[i+1],m={};for(const e in p)m[e]=p[e]+(q[e]-p[e])*w;return m};
+    const turn=now=>{if(!F.isConnected)return;const t=Math.min(D,a.currentTime||0),end=t>=D,p=at(t),disp=.045+.045*(1-Math.max(0,Math.min(1,far(p.y))));
+      if(live){const gap=last?now-last:0;last=now;if(gap>24&&gap<400&&!SOFTOK){if(++late>4&&SF.res>.5){SF.res-=.25;late=0}}else late=Math.max(0,late-.25); // too slow here: fewer rays and pixels, never fewer frames
+        if(end&&SF.live.ok||SF.pose(F,p,disp)){if(!end)requestAnimationFrame(turn);return}img.style.opacity=1}
+      const m=im&&im[out?'out':'back']&&im[out?'out':'back'].b,R=[-.017,-.017],v=Math.max(0,((p.tx-R[0])*(out?-1:1)+(p.ty-R[1])*(out?-1:1))/.62),j=end?0:Math.min(23,Math.round(v*23));
+      if(m&&j!==was){was=j;SF.step(c,m,j)}if(end){c.style.opacity=0;img.style.opacity=1}else requestAnimationFrame(turn)};requestAnimationFrame(turn);
+    return a.finished.then(()=>{if(live)SF.pose(F,f[n],out?.09:.045,2)})},
   // one step of the lean, 0 to 23, copied whole: nothing is mixed, so no edge is ever drawn twice
   step(c,m,n){const w=m.width/6,h=m.height/4;if(c.width!==w){c.width=w;c.height=h}const x=c.getContext('2d');x.globalCompositeOperation='copy';x.drawImage(m,n%6*w,(n/6|0)*h,w,h,0,0,w,h);c.style.opacity=n?1:0;c.previousSibling.style.opacity=n?0:1}};
 /* Dec 27 2026, Shaurya: "if someone enters a password and goes back and then clicks on Centra again, they should not have to re-enter the password". The lock itself stays on the server:
@@ -4654,7 +4674,7 @@ const SF={W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',imgs:null,
 SF.free=h=>!!SF.open&&projName(h)==='Sentra';
 SF.know=v=>{SF.open=v;const T=$('tip');if(T)T.dataset.h='';try{v?localStorage.setItem('sentra:open','1'):localStorage.removeItem('sentra:open')}catch(e){}};
 SF.ask=()=>{let v=null;try{v=localStorage.getItem('sentra:open')}catch(e){}if(!v){SF.open=false;return}SF.open=true;fetch(SF.url,{method:'HEAD',cache:'no-store'}).then(r=>{if(r.status===401)SF.know(false)}).catch(()=>{})};
-SF.ask();addEventListener('pageshow',e=>{if(e.persisted)SF.ask()});
+SF.ask();if(SF.open&&!reduce)setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>SF.arm(),{timeout:3000}),3500);addEventListener('pageshow',e=>{if(e.persisted)SF.ask()});
 function gemPress(h){SF.free(h)?sentraGo(h):pwOpen(h)}
 function sentraGo(h){
   if(SF.on)return;SF.on=1;SF.load();const over=CASE.music();try{sessionStorage.setItem('sentra:from',Date.now())}catch(e){}
@@ -4662,16 +4682,16 @@ function sentraGo(h){
   if(!over&&HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules')){const s=document.createElement('script');s.type='speculationrules';s.textContent=JSON.stringify({prerender:[{urls:[SF.url],eagerness:'immediate'}]});document.head.append(s)}
   else fetch(SF.url,{headers:{accept:'text/html'}}).catch(()=>{});
   const go=()=>{over?CASE.open(SF.url,true):location.href=SF.url};if(over)CASE.lift(true);if(reduce){go();return}
-  const im=SF.imgs[0],ready=im.decode?Promise.race([im.decode().catch(()=>{}),new Promise(r=>setTimeout(r,400))]):Promise.resolve();
-  ready.then(()=>{const F=SF.layer(im.src);pwClose();cv.style.pointerEvents='none';F.querySelector('.fx').animate([{opacity:0},{opacity:1}],{duration:90,fill:'both'}).finished.then(()=>SF.patch(F)); // it may be leaning towards the pointer, so the two trade places softly
-    return SF.fly(F,true)}).then(go,go)}
+  const im=SF.imgs[0],ready=Promise.race([Promise.all([im.decode?im.decode().catch(()=>{}):0,SF.arm()]),new Promise(r=>setTimeout(r,400))]);
+  ready.then(()=>{const F=SF.layer(im.src);pwClose();cv.style.pointerEvents='none';const G=SF.home().G,p=G&&G.pose,p0=p&&{tx:p.tx,ty:p.ty,l:Math.max(0,p.lift)};SF.pose(F,p0,.045);F.querySelector('.fx').animate([{opacity:0},{opacity:1}],{duration:70,fill:'both'}).finished.then(()=>SF.patch(F)); // it is picked up exactly as it lies, leaning towards the pointer or not
+    return SF.fly(F,true,p0)}).then(go,go)}
 function sentraBack(F){ // the stone is at the top, as the case study left it: fly it home
   const end=()=>{CASE.lift(false);F.remove();cv.style.pointerEvents='';SF.on=0;window.SENTRA_BACK=0;try{sessionStorage.removeItem('sentra:back');sessionStorage.removeItem('sentra:from')}catch(e){}document.querySelectorAll('script[type=speculationrules]').forEach(s=>s.remove())};
   if(reduce){end();return}
   const c=F.querySelector('canvas');c.style.opacity=0;F.getAnimations({subtree:true}).forEach(a=>a.cancel());F.querySelector('.sh').style.opacity=1;SF.patch(F);SF.load(false);
   const down=()=>{const G=SF.home().G;if(!G||!gl||!sceneReady){end();return} // landed: the page's own stone is drawn under it at full quality, then the flying one goes
-    SF.there(G,1);const t0=performance.now(),w=()=>{if(pend.length&&performance.now()-t0<600)requestAnimationFrame(w);else F.animate([{opacity:1},{opacity:0}],{duration:120,fill:'both'}).finished.then(end,end)};requestAnimationFrame(w)};
-  requestAnimationFrame(()=>requestAnimationFrame(()=>SF.fly(F,false).then(down,down)))}
+    SF.there(G,1);const t0=performance.now(),w=()=>{if(pend.length&&performance.now()-t0<600)requestAnimationFrame(w);else F.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-in-out',fill:'both'}).finished.then(end,end)};requestAnimationFrame(w)};
+  Promise.race([SF.arm(),new Promise(r=>setTimeout(r,500))]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>SF.fly(F,false).then(down,down))))}
 addEventListener('pageshow',e=>{if(e.persisted&&SF.on){const F=$('fly');F?sentraBack(F):(SF.on=0,cv.style.pointerEvents='')}});
 if(window.SENTRA_BACK){SF.on=1;let n=0;const w=setInterval(()=>{const F=$('fly');if(!F){clearInterval(w);return}SF.load(false);if((sceneReady&&painted&&!pend.length)||(!gl&&n>4&&glasses.length)||++n>50){clearInterval(w);glasses.length?sentraBack(F):(F.remove(),SF.on=0)}},50)}
 /* Dec 30 2026: music keeps playing into a case study. A song stops the moment its page is left, and Safari will not start one again on the next page without a press. So when the player is
