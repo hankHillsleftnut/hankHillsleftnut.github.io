@@ -7,8 +7,8 @@ permissions:
 jobs:
   film:
     runs-on: windows-latest
-    timeout-minutes: 12
-    strategy: { fail-fast: false, matrix: { kind: [medium, low] } }
+    timeout-minutes: 10
+    strategy: { fail-fast: false, matrix: { kind: [low, one] } }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "win-test\n", sparse-checkout-cone-mode: true }
@@ -27,7 +27,7 @@ jobs:
     needs: film
     if: always()
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { kind: [medium, low], n: [0, 1, 2, 3, 4] } }
+    strategy: { fail-fast: false, matrix: { kind: [low, one], n: [0, 1, 2, 3, 4] } }
     steps:
       - uses: actions/download-artifact@v4
         with: { name: "film-${{ matrix.kind }}" }
