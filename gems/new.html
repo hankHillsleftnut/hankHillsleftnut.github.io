@@ -2943,7 +2943,7 @@ function inkDetails(x,k){
 }
 let stampDone=false;
 function colStamp(){
-  const cs=[$('c-stamp'),...document.querySelectorAll('canvas.fstamp')].filter(Boolean);if(!cs.length)return;const N=440,t=document.createElement('canvas');t.width=t.height=N;const x=t.getContext('2d');
+  const cs=[$('c-stamp'),...document.querySelectorAll('canvas.fstamp')].filter(Boolean);if(!cs.length)return;const N=440,t=document.createElement('canvas');t.width=t.height=N;const x=t.getContext('2d',{willReadFrequently:true}); // read back below: kept off the graphics chip, whose answer the whole page would wait for
   x.fillStyle='#000';x.fillRect(0,0,N,N);drawStamp(x,{x:N/2,y:N/2,S:N*.86},1);
   const d=x.getImageData(0,0,N,N),a=d.data;for(let i=0;i<a.length;i+=4){const v=a[i+1];a[i]=214;a[i+1]=54;a[i+2]=98;a[i+3]=v}
   for(const c of cs){c.width=c.height=N;c.getContext('2d').putImageData(d,0,0);if(c.classList.contains('fstamp'))stampArm(c,d)}stampDone=true;
@@ -3729,7 +3729,7 @@ function setLayout(fresh){
   if(fresh||!glassSet.length){glassSet=L.polys.map((p,i)=>i).filter(i=>i<nTop&&i!==namePanel).sort((a,b)=>(b===home)-(a===home)||area(L.polys[b])-area(L.polys[a]));panel=home}
   glassSet=glassSet.filter(i=>i<nTop&&i!==namePanel);if(!glassSet.length)glassSet=[home];
   $('stage').style.aspectRatio=PW+'/'+PH;
-  glasses=[];rebuildGlass();inkName();printPage();save(); // the ink comes after the gems: the frame numbers are placed clear of them
+  glasses=[];printPage();rebuildGlass();inkName();save(); // the page's two pictures are asked for first: the browser unpacks them while the rest is drawn. The ink comes after the gems: the frame numbers are placed clear of them
 }
 // a layout whose lines make sense: no two junctions (plus marks) crowded together, and no sliver panels
 function cleanLines(T){const J=[];for(const p of T.polys)for(const v of p)if(!J.some(j=>Math.hypot(j[0]-v[0],j[1]-v[1])<2))J.push(v);
@@ -4662,7 +4662,7 @@ const SF={base:document.baseURI,W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',img
   patch(F){const o=SF.home();if(!o.G)return;if(gl&&sceneReady){SF.there(o.G,0);return}const p=F.querySelector('.pt b');p.style.clipPath='polygon('+o.G.pg.map(q=>`${(o.r.left+q[0]*o.k).toFixed(1)}px ${(o.r.top+q[1]*o.k).toFixed(1)}px`).join(',')+')';p.parentNode.style.opacity=1},
   there(G,v){if(G.vis===v)return;G.vis=G.shd=v;hoverI=pressI=-1;const b=boxOf(G);drawMoving(b);if(v)later(b);kick()},
   // the live stone. It is fetched and set up once, when a flight becomes likely; without a usable graphics chip it stays away and the pictures are used
-  arm(){return SF.armed||(SF.armed=import(new URL('gem-fly.js?v=ab7bbb2184',SF.base).href).then(m=>{const S=m.flyer(SOFTOK);return S?S.ready.then(()=>{SF.live=S}):0}).catch(()=>{}))},
+  arm(){return SF.armed||(SF.armed=import(new URL('gem-fly.js?v=5ba48e5f9d',SF.base).href).then(m=>{const S=m.flyer(SOFTOK);return S?S.ready.then(()=>{SF.live=S}):0}).catch(()=>{}))},
   // the stone's whole way, worked out ahead on springs, 120 steps a second. x, y: how far along; tx, ty: its lean; r: its turn; l: how high it is
   path(out,dx,dy,p0){const R=SF.live?SF.live.rest:[-.017,-.017],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,H=1/480,D=out?1.8:1.66,ramp=out?0.5:.42,L0=p0?p0.l:0,wx=out?10.6:8,wy=out?10.8:12.4,lean=out?0.17:.225,wt=11,wr=10,wl=10,up=out?78:54;
     // sideways and upward run at different speeds, which bends the path. Every part is damped just enough to never swing: it only ever eases towards its place
