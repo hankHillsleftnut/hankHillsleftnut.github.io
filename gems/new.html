@@ -3441,8 +3441,9 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
   c=mix(c,vec3(1.),clamp(.55*fr+.22*smoothstep(.55,1.,el),0.,1.));c+=vec3(.5)*pow(max(0.,dot(reflect(-L,n),vec3(0.,0.,1.))),60.);}
  else{c=vec3(.955)*(.72+.3*dl)-vec3(.13,.12,.1)*pow(rim,2.);c+=vec3(.05)*pow(rim,3.);}
  gl_FragColor=vec4(clamp(c,0.,1.)*uA,uA);}`;
-  const pwInit=()=>{const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.warn('plug shader',gl.getShaderInfoLog(o));return o};
-    const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,PVS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,PFS));gl.linkProgram(pr);
+  let pwP=null;const pwAsk=()=>{const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,PVS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,PFS));gl.linkProgram(pr);pwP={gl,pr}};
+  addEventListener('load',()=>setTimeout(()=>idle(()=>{if(gl&&BP&&!pwP)pwAsk()}),5000)); // asked for in a quiet moment, so the first full screen does not wait for it
+  const pwInit=()=>{if(!pwP||pwP.gl!==gl)pwAsk();const pr=pwP.pr;
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.warn('plug program',gl.getProgramInfoLog(pr));return null}
     const o={gl,pr,aP:gl.getAttribLocation(pr,'aP'),aN:gl.getAttribLocation(pr,'aN'),aM:gl.getAttribLocation(pr,'aM'),uHalf:gl.getUniformLocation(pr,'uHalf'),uA:gl.getUniformLocation(pr,'uA'),b:gl.createBuffer(),i:gl.createBuffer()};return o};
   // plug on screen: only in zoom mode, faded in over the last of the zoom so its wire never shows a cut end while the canvas is still small
