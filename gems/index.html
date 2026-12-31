@@ -4671,11 +4671,15 @@ const SF={base:document.baseURI,W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',img
 /* Dec 27 2026, Shaurya: "if someone enters a password and goes back and then clicks on Centra again, they should not have to re-enter the password". The lock itself stays on the server:
    the right word sets a cookie for 30 days that this script cannot read. This only remembers that it happened (sentra:open), asks the server once whether it still holds, and if so skips the row.
    If it is wrong, the page behind it still asks for the password. */
-SF.free=h=>!!SF.open&&projName(h)==='Sentra';
+// Dec 31 2026: the AnswersAI gem opens the same way in a browser where that case study is already unlocked (answers:open). It has no flight of its own: it goes straight there
+const ANS={url:'/answersai/',open:false,ask(){let v=null;try{v=localStorage.getItem('answers:open')}catch(e){}ANS.open=!!v;if(v)fetch(ANS.url,{method:'HEAD',cache:'no-store'}).then(r=>{if(r.status!==401)return;ANS.open=false;const T=$('tip');if(T)T.dataset.h='';try{localStorage.removeItem('answers:open')}catch(e){}}).catch(()=>{})},
+  go(){pwClose();CASE.music()?CASE.open(ANS.url,true):location.href=ANS.url}};
+ANS.ask();addEventListener('pageshow',e=>{if(e.persisted)ANS.ask()});
+SF.free=h=>projName(h)==='Sentra'?!!SF.open:projName(h)==='AnswersAi'&&ANS.open;
 SF.know=v=>{SF.open=v;const T=$('tip');if(T)T.dataset.h='';try{v?localStorage.setItem('sentra:open','1'):localStorage.removeItem('sentra:open')}catch(e){}};
 SF.ask=()=>{let v=null;try{v=localStorage.getItem('sentra:open')}catch(e){}if(!v){SF.open=false;return}SF.open=true;fetch(SF.url,{method:'HEAD',cache:'no-store'}).then(r=>{if(r.status===401)SF.know(false)}).catch(()=>{})};
 SF.ask();if(SF.open&&!reduce)setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>SF.arm(),{timeout:3000}),3500);addEventListener('pageshow',e=>{if(e.persisted)SF.ask()});
-function gemPress(h){SF.free(h)?sentraGo(h):pwOpen(h)}
+function gemPress(h){SF.free(h)?projName(h)==='Sentra'?sentraGo(h):ANS.go():pwOpen(h)}
 function sentraGo(h){
   if(SF.on)return;SF.on=1;SF.load();const over=CASE.music();try{sessionStorage.setItem('sentra:from',Date.now())}catch(e){}
   // the case study is fetched (Chrome builds it whole) while the stone is in the air
