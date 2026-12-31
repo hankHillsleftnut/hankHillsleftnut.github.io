@@ -5,12 +5,12 @@ const part=process.argv[2],ROOT=path.resolve(__dirname,'..'),OUT=path.join(__dir
 const ty={html:'text/html',js:'text/javascript',webp:'image/webp',woff2:'font/woff2',css:'text/css',glsl:'text/plain',png:'image/png'};
 const say=(t,m)=>console.log(`::notice title=${t}::${m}`);
 const srv=http.createServer((q,r)=>{let p=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(p.endsWith(path.sep))p+='index.html';fs.readFile(p,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':ty[p.split('.').pop()]||'application/octet-stream','cache-control':'no-store'});r.end(b)})});
-const launch=()=>chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(),'cr-')),{channel:'chrome',headless:false,viewport:{width:1280,height:800},args:['--use-gl=angle','--use-angle=d3d11','--ignore-gpu-blocklist','--disable-gpu-watchdog',...(part.startsWith('page-new2')?['--disable-gpu-compositing','--disable-accelerated-2d-canvas']:[]),'--disable-features=CalculateNativeWinOcclusion']});
+const launch=()=>chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(),'cr-')),{channel:'chrome',headless:false,viewport:{width:1280,height:800},args:['--use-gl=angle','--use-angle=d3d11','--ignore-gpu-blocklist','--disable-gpu-watchdog',...(/2/.test(part)?['--disable-gpu-compositing','--disable-accelerated-2d-canvas']:[]),'--disable-features=CalculateNativeWinOcclusion']});
 const guard=c=>c.route('**/*',r=>r.request().url().includes('localhost')?r.continue():r.abort());
 srv.listen(8899,async()=>{try{
   say('machine',`${os.cpus()[0].model} x${os.cpus().length}`);
   if(part==='shaders'||part==='base'){const D=part==='base'?'base':'shaders';
-    for(const round of[1,2])for(const f of fs.readdirSync(path.join(__dirname,D)).sort((a,b)=>/today/.test(a)-/today/.test(b)||(a<b?-1:1))){
+    for(const round of[1,2])for(const f of fs.readdirSync(path.join(__dirname,D)).filter(f=>f.endsWith('.glsl')).sort((a,b)=>/today/.test(a)-/today/.test(b)||(a<b?-1:1))){
       if(round===2&&/today/.test(f))continue;
       const c=await launch();const p=await c.newPage();await p.goto('http://localhost:8899/win-test/blank.html');
       const r=await p.evaluate(async([f,D])=>{const src=await(await fetch('/win-test/'+D+'/'+f)).text();const gl=document.createElement('canvas').getContext('webgl2',{antialias:false});if(!gl)return'no webgl2';
