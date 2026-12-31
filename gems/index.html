@@ -4620,7 +4620,7 @@ function pwOpen(h){
    Dec 31 2026, Shaurya: "it just feels like it's like taking an image and moving it", "it doesn't feel like there's like a spring or a weight to it", and it should lean "as if it's being affected by drag, like
    wind speed". The stone is now drawn live all the way (gem-fly.js) and moves on springs worked out ahead (SF.path): it is picked up first, its trailing corner rides high,
    and it comes down onto the paper last. The first try swung past its place; Shaurya: "This is too bouncy, need the gems to move much more smoothly". So nothing in it overshoots.
-   Then, from ten versions: "I like high lift, curved path. It like speeding up and slowing down." Where it cannot be drawn live, the 24 pictures follow the same springs. */
+   Then, from ten versions: "I like high lift, curved path. It like speeding up and slowing down." The way up is the way home turned around: rise, slide in, set down. Where it cannot be drawn live, the 24 pictures follow the same springs. */
 const SF={base:document.baseURI,W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',imgs:null,
   spot:()=>{const w=document.documentElement.clientWidth,s=w<=720;return{x:w/2,y:s?180:212,h:s?328.2:437.65}}, // where the case study shows it (sharp.css .stone): change both together
   load(out=true){const g=u=>{const i=new Image();i.src=u;return i};if(!SF.imgs)SF.imgs=[g('sentra-stone.webp'),{}];const n=out?'out':'back';
@@ -4639,7 +4639,7 @@ const SF={base:document.baseURI,W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',img
   // the live stone. It is fetched and set up once, when a flight becomes likely; without a usable graphics chip it stays away and the pictures are used
   arm(){return SF.armed||(SF.armed=import(new URL('gem-fly.js?v=ab7bbb2184',SF.base).href).then(m=>{const S=m.flyer(SOFTOK);return S?S.ready.then(()=>{SF.live=S}):0}).catch(()=>{}))},
   // the stone's whole way, worked out ahead on springs, 120 steps a second. x, y: how far along; tx, ty: its lean; r: its turn; l: how high it is
-  path(out,dx,dy,p0){const R=SF.live?SF.live.rest:[-.017,-.017],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,H=1/480,D=out?1.6:1.66,ramp=.42,L0=p0?p0.l:0,wx=out?12.8:8,wy=out?8.1:12.4,lean=out?.2:.225,wt=11,wr=10,wl=10,up=out?50:54;
+  path(out,dx,dy,p0){const R=SF.live?SF.live.rest:[-.017,-.017],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,H=1/480,D=out?1.66:1.66,ramp=out?0.42:.42,L0=p0?p0.l:0,wx=out?8:8,wy=out?12.4:12.4,lean=out?0.225:.225,wt=11,wr=10,wl=10,up=out?54:54;
     // sideways and upward run at different speeds, which bends the path. Every part is damped just enough to never swing: it only ever eases towards its place
     const ease=q=>{q=Math.max(0,Math.min(1,q));return q*q*q*(q*(q*6-15)+10)},go=(o,k,to,w)=>{o[k+'v']=(o[k+'v']||0)+(w*w*(to-o[k])-2*w*(o[k+'v']||0))*H;o[k]+=o[k+'v']*H};
     const f=[],o={x:0,y:0,tx:p0?p0.tx:R[0],ty:p0?p0.ty:R[1],r:0,l:L0};
