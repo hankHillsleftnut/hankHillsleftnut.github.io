@@ -24,9 +24,10 @@ srv.listen(8899,async()=>{try{
   }else{
     const url=part==='page-new'?'http://localhost:8899/gems/new.html?soft=1':'http://localhost:8899/gems/?soft=1';
     if(part==='page-new'&&!fs.existsSync(path.join(ROOT,'gems/new.html'))){say(part,'no new page yet');return}
-    const c=await launch();const ctxs=[['first',c]];await guard(c);
-    for(const visit of['first visit','second visit']){
-      const p=await c.newPage();p.on('pageerror',e=>say('page error',e.message));
+    let c;
+    for(const visit of['first visit','first visit again','second visit']){
+      if(visit!=='second visit'){if(c)await c.close();c=await launch();await guard(c);const w=await c.newPage();await w.goto('http://localhost:8899/win-test/blank.html');await w.waitForTimeout(4000)} // a visitor's browser is already running
+      const p=await c.newPage();await p.addInitScript(fs.readFileSync(path.join(__dirname,'timeline.js'),'utf8'));p.on('pageerror',e=>say('page error',e.message));
       await p.addInitScript(()=>{const M=window.__m={gap:0};let l=0;(function f(){const n=performance.now();if(l&&n-l>M.gap){M.gap=n-l;M.at=l}l=n;setTimeout(f,0)})();
         const P=WebGL2RenderingContext.prototype;for(const k of['linkProgram','drawArrays']){const o=P[k];P[k]=function(...a){if(M[k]===undefined)M[k]=performance.now();const r=o.apply(this,a);return r}}
         const o=P.getProgramParameter;P.getProgramParameter=function(x,y){const r=o.call(this,x,y);if(y===this.LINK_STATUS&&M.linked===undefined)M.linked=performance.now();return r}});
@@ -35,6 +36,7 @@ srv.listen(8899,async()=>{try{
       await p.waitForTimeout(500);
       const m=await p.evaluate(()=>({...__m,fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime,dcl:performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd}));
       say(`${part} ${visit}`,Object.entries(m).map(([k,v])=>`${k} ${Math.round(v)}`).join(', '));
+      if(visit!=='first visit again')say(visit+' timeline',(await p.evaluate(()=>__tl)).sort((a,b)=>parseInt(a)-parseInt(b)).slice(0,60).join(' | '));
       if(visit==='first visit'){await p.waitForTimeout(part==='page-new'?20000:1000);await p.screenshot({path:path.join(OUT,part+'.png'),timeout:120000}).catch(e=>say('shot',e.message.slice(0,80)))}
       await p.close();
     }
