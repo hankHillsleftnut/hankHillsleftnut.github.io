@@ -4620,7 +4620,7 @@ function pwOpen(h){
    Dec 31 2026, Shaurya: "it just feels like it's like taking an image and moving it", "it doesn't feel like there's like a spring or a weight to it", and it should lean "as if it's being affected by drag, like
    wind speed". The stone is now drawn live all the way (gem-fly.js) and moves on springs worked out ahead (SF.path): it is picked up first, its trailing corner rides high,
    and it comes down onto the paper last. The first try swung past its place; Shaurya: "This is too bouncy, need the gems to move much more smoothly". So nothing in it overshoots.
-   Then, from ten versions: "I like high lift, curved path. It like speeding up and slowing down." The way up is the way home turned around: rise, slide in, set down. Where it cannot be drawn live, the 24 pictures follow the same springs. */
+   Then, from ten versions: "I like high lift, curved path. It like speeding up and slowing down." The way up floats high and comes down into its place last. Where it cannot be drawn live, the 24 pictures follow the same springs. */
 const SF={base:document.baseURI,W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',imgs:null,
   spot:()=>{const w=document.documentElement.clientWidth,s=w<=720;return{x:w/2,y:s?180:212,h:s?328.2:437.65}}, // where the case study shows it (sharp.css .stone): change both together
   load(out=true){const g=u=>{const i=new Image();i.src=u;return i};if(!SF.imgs)SF.imgs=[g('sentra-stone.webp'),{}];const n=out?'out':'back';
@@ -4639,14 +4639,14 @@ const SF={base:document.baseURI,W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',img
   // the live stone. It is fetched and set up once, when a flight becomes likely; without a usable graphics chip it stays away and the pictures are used
   arm(){return SF.armed||(SF.armed=import(new URL('gem-fly.js?v=ab7bbb2184',SF.base).href).then(m=>{const S=m.flyer(SOFTOK);return S?S.ready.then(()=>{SF.live=S}):0}).catch(()=>{}))},
   // the stone's whole way, worked out ahead on springs, 120 steps a second. x, y: how far along; tx, ty: its lean; r: its turn; l: how high it is
-  path(out,dx,dy,p0){const R=SF.live?SF.live.rest:[-.017,-.017],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,H=1/480,D=out?1.66:1.66,ramp=out?0.42:.42,L0=p0?p0.l:0,wx=out?8:8,wy=out?12.4:12.4,lean=out?0.225:.225,wt=11,wr=10,wl=10,up=out?54:54;
+  path(out,dx,dy,p0){const R=SF.live?SF.live.rest:[-.017,-.017],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,H=1/480,D=out?1.8:1.66,ramp=out?0.5:.42,L0=p0?p0.l:0,wx=out?10.6:8,wy=out?10.8:12.4,lean=out?0.17:.225,wt=11,wr=10,wl=10,up=out?78:54;
     // sideways and upward run at different speeds, which bends the path. Every part is damped just enough to never swing: it only ever eases towards its place
     const ease=q=>{q=Math.max(0,Math.min(1,q));return q*q*q*(q*(q*6-15)+10)},go=(o,k,to,w)=>{o[k+'v']=(o[k+'v']||0)+(w*w*(to-o[k])-2*w*(o[k+'v']||0))*H;o[k]+=o[k+'v']*H};
     const f=[],o={x:0,y:0,tx:p0?p0.tx:R[0],ty:p0?p0.ty:R[1],r:0,l:L0};
     for(let i=0,n=Math.round(D*120);i<=n;i++){const t=i/120,e=1-ease((t-D+.3)/.3);f.push({x:1+(o.x-1)*e,y:1+(o.y-1)*e,tx:R[0]+(o.tx-R[0])*e,ty:R[1]+(o.ty-R[1])*e,r:o.r*e,l:o.l*e});
       for(let j=0;j<4;j++){const s=t+j*H,q=Math.min(1,s/ramp),g=q*q*(3-2*q);go(o,'x',g,wx);go(o,'y',g,wy);
         const vx=o.xv/2.2,vy=o.yv/2.2,v=(vx+vy)/2; // the drag, each way on its own, so the lean follows the curve. It pushes the trailing corner up and turns the stone a little, and both follow late
-        go(o,'tx',R[0]+lean*ux*vx,wt);go(o,'ty',R[1]+lean*uy*vy,wt);go(o,'r',.1*ux*v,wr);go(o,'l',(L0+(up-L0)*ease(s/.25))*(1-ease((s-.3)/.7)),wl)}}
+        go(o,'tx',R[0]+lean*ux*vx,wt);go(o,'ty',R[1]+lean*uy*vy,wt);go(o,'r',.1*ux*v,wr);go(o,'l',(L0+(up-L0)*ease(s/.25))*(1-ease((s-(out?0.42:.3))/(out?0.95:.7))),wl)}}
     return{D:D*1000,f}},
   // the live stone in this pose, shown instead of the picture
   pose(F,p,disp,q=1){const S=SF.live,fy=F.querySelector('.fy');if(!S||!S.ok||!p)return false;if(S.cv.parentNode!==fy)fy.appendChild(S.cv);S.size(parseFloat(F.querySelector('.fx').style.height)*1.35,Math.min(2.5,devicePixelRatio||1)*(q>1?1:SF.res||1));
