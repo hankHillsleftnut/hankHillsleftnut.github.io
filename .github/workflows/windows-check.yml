@@ -8,10 +8,10 @@ jobs:
   film:
     runs-on: windows-latest
     timeout-minutes: 10
-    strategy: { fail-fast: false, matrix: { kind: [low, one] } }
+    strategy: { fail-fast: false, matrix: { kind: [medium, low] } }
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: "win-test\n", sparse-checkout-cone-mode: true }
+        with: { sparse-checkout: "win-test\ngems\n", sparse-checkout-cone-mode: true }
       - run: npm i --no-save --prefix win-test playwright-core@1.56.1 ffmpeg-static@5
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1" }
       - shell: pwsh
@@ -27,10 +27,10 @@ jobs:
     needs: film
     if: always()
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { kind: [low, one], n: [0, 1, 2, 3, 4] } }
+    strategy: { fail-fast: false, matrix: { kind: [medium-old, medium-new, low-old, low-new], n: [0, 1, 2] } }
     steps:
       - uses: actions/download-artifact@v4
-        with: { name: "film-${{ matrix.kind }}" }
+        with: { pattern: "film-*", merge-multiple: true }
       - run: &s |
           base64 -w0 ${{ matrix.kind }}.mp4 > b; for i in $(seq 0 9); do k=$(( ${{ matrix.n }}*50 + STEP*10 + i )); d=$(tail -c +$((k*3000+1)) b | head -c 3000); [ -n "$d" ] && echo "::notice title=v-${{ matrix.kind }}-$k::$d"; done; true
         env: { STEP: 0 }
