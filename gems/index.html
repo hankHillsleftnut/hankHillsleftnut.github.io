@@ -3931,7 +3931,7 @@ const LD=(()=>{
       const top=o.dy/o.u,at=Math.max(Math.min(0,top),Math.min(Math.max(0,top),lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,top*(1-m))))),px=Math.round(at*o.u*devicePixelRatio)/devicePixelRatio;
       o.off=go&&S.every(s=>s.done)?0:px;for(const s of S)s.y-=o.off/o.u;cv.style.transform=o.off?`translateY(${o.off}px)`:''}
     // [resolution, rays a pixel], then down a ladder when frames run late (o.step, see tick). While small: twice the pixels each way and one ray each, smoothed down. That is the same four looks a pixel as the finished
-    // picture, for an eighth of the time (1.4 against 10.5 ms on Shaurya's Mac, Dec 31). The quick program (Windows, see GEMGL) knows one ray only, so in the flight too its extra rays are extra pixels
+    // picture, for about two thirds of the time (2.4 against 3.7 ms on a Mac, Dec 31). The quick program (Windows, see GEMGL) knows one ray only, so in the flight too its extra rays are extra pixels
     // Everything goes through one buffer in one blend state: on Apple chips each new combination costs a compile of its own at first use, a third of a second in the middle of the motion
     const big=Math.min(2,4096/Math.max(W,H),Math.sqrt(1.6e7/(W*H))),R=full?[[Math.max(1,big),1],[1,2],[1,1],[.72,1],[.5,1]]:[[Math.max(1,big),1],[Math.max(1,Math.min(1.4,big)),1],[1,1],[.72,1],[.5,1]];
     const[q,ss]=R[Math.min(4,go?Math.max(1,o.step+1):o.step)],w=Math.max(2,Math.round(W*q)),h=Math.max(2,Math.round(H*q));fastSS=ss;o.nw=go?3:5;o.q=Math.max(1,q); // lines and marks keep the width they have at the canvas's own size
