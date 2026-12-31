@@ -9,16 +9,16 @@ const launch=()=>chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tm
 const guard=c=>c.route('**/*',r=>r.request().url().includes('localhost')?r.continue():r.abort());
 srv.listen(8899,async()=>{try{
   say('machine',`${os.cpus()[0].model} x${os.cpus().length}`);
-  if(part==='shaders'){
-    for(const round of[1,2])for(const f of fs.readdirSync(path.join(__dirname,'shaders')).sort((a,b)=>/today/.test(a)-/today/.test(b)||(a<b?-1:1))){
+  if(part==='shaders'||part==='base'){const D=part==='base'?'base':'shaders';
+    for(const round of[1,2])for(const f of fs.readdirSync(path.join(__dirname,D)).sort((a,b)=>/today/.test(a)-/today/.test(b)||(a<b?-1:1))){
       if(round===2&&/today/.test(f))continue;
       const c=await launch();const p=await c.newPage();await p.goto('http://localhost:8899/win-test/blank.html');
-      const r=await p.evaluate(async f=>{const src=await(await fetch('/win-test/shaders/'+f)).text();const gl=document.createElement('canvas').getContext('webgl2',{antialias:false});if(!gl)return'no webgl2';
+      const r=await p.evaluate(async([f,D])=>{const src=await(await fetch('/win-test/'+D+'/'+f)).text();const gl=document.createElement('canvas').getContext('webgl2',{antialias:false});if(!gl)return'no webgl2';
         const e=gl.getExtension('WEBGL_debug_renderer_info'),par=gl.getExtension('KHR_parallel_shader_compile'),R=gl.getParameter(e.UNMASKED_RENDERER_WEBGL);
         const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},t0=performance.now(),pr=gl.createProgram(),fs=sh(gl.FRAGMENT_SHADER,src);
         gl.attachShader(pr,sh(gl.VERTEX_SHADER,'#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));gl.attachShader(pr,fs);gl.linkProgram(pr);
         let gap=0,last=performance.now();if(par)while(!gl.getProgramParameter(pr,par.COMPLETION_STATUS_KHR)){await new Promise(r=>setTimeout(r,10));const n=performance.now();gap=Math.max(gap,n-last);last=n}
-        const ok=gl.getProgramParameter(pr,gl.LINK_STATUS);return`${Math.round(performance.now()-t0)} ms, ok ${ok}, longest page pause ${Math.round(gap)} ms, parallel ${!!par}, ${R} ${ok?'':gl.getShaderInfoLog(fs)+gl.getProgramInfoLog(pr)}`},f);
+        const ok=gl.getProgramParameter(pr,gl.LINK_STATUS);return`${Math.round(performance.now()-t0)} ms, ok ${ok}, longest page pause ${Math.round(gap)} ms, parallel ${!!par}, ${R} ${ok?'':gl.getShaderInfoLog(fs)+gl.getProgramInfoLog(pr)}`},[f,D]);
       say(`${f} #${round}`,r);await c.close();
     }
   }else{
@@ -31,7 +31,7 @@ srv.listen(8899,async()=>{try{
         const P=WebGL2RenderingContext.prototype;for(const k of['linkProgram','drawArrays']){const o=P[k];P[k]=function(...a){if(M[k]===undefined)M[k]=performance.now();const r=o.apply(this,a);return r}}
         const o=P.getProgramParameter;P.getProgramParameter=function(x,y){const r=o.call(this,x,y);if(y===this.LINK_STATUS&&M.linked===undefined)M.linked=performance.now();return r}});
       await p.goto(url,{waitUntil:'commit'});
-      await p.waitForFunction(()=>window.__glass&&__glass.state().sceneReady&&__m.drawArrays,null,{timeout:part==='page-new'?120000:900000,polling:200});
+      await p.waitForFunction(()=>window.__glass&&__glass.state().sceneReady&&__m.drawArrays,null,{timeout:part==='page-new'?120000:1500000,polling:200});
       await p.waitForTimeout(500);
       const m=await p.evaluate(()=>({...__m,fcp:performance.getEntriesByName('first-contentful-paint')[0]?.startTime,dcl:performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd}));
       say(`${part} ${visit}`,Object.entries(m).map(([k,v])=>`${k} ${Math.round(v)}`).join(', '));

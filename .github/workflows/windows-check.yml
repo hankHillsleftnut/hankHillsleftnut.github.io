@@ -4,7 +4,6 @@ on:
     branches: [windows-check]
 permissions:
   contents: read
-concurrency: { group: windows-check, cancel-in-progress: true }
 jobs:
   time:
     runs-on: windows-latest

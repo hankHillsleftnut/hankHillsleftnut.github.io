@@ -1,0 +1,21 @@
+name: Windows baseline
+on:
+  push:
+    branches: [windows-check]
+    paths: [win-test/base/**]
+permissions:
+  contents: read
+jobs:
+  time:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { part: [base, page-today] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "gems\nwin-test\n", sparse-checkout-cone-mode: true }
+      - run: npm i --no-save --prefix win-test playwright-core@1.56.1
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1" }
+      - run: node win-test/run.cjs ${{ matrix.part }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "out-${{ matrix.part }}", path: win-test/out, if-no-files-found: ignore }
