@@ -1743,9 +1743,10 @@ body.colp .col .wk li,body.colp .col ul.ach li{align-items:baseline}
 </style>
 <style>/* the Sentra stone between the two pages: its own cover for the spot it left (.pt), the plain sheet in the page's own grey (.sh), the stone (.fx sideways, .fy up and size) */
 #fly{position:fixed;inset:0;z-index:2147483000;pointer-events:none}#fly>i{position:absolute;inset:0;opacity:0}#fly .pt{filter:blur(5px)}#fly .pt b{position:absolute;inset:0;background:#f0f0ef}#fly .sh{background:#f0f0ef;will-change:opacity}
-#fly .fx{position:absolute;will-change:transform}#fly .fy{width:100%;height:100%;will-change:transform}#fly :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;max-width:none}#fly canvas{opacity:0}#fly .lv{inset:-17.5%;width:135%;height:135%}#fly .fy:has(canvas[style*="opacity: 1"]) img{opacity:0}</style>
+#fly .fx{position:absolute;will-change:transform}#fly .fy{width:100%;height:100%;will-change:transform}#fly :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;max-width:none}#fly canvas{opacity:0}#fly .lv{inset:-17.5%;width:135%;height:135%}#fly .fy:has(canvas[style*="opacity: 1"]) img{opacity:0}/* Dec 31: the text waits for the letters of the name (at most .4 s), so it never shows with the name missing. Lifted by the last script on the page */ body.fw .col{visibility:hidden}
+</style><noscript><style>body.fw .col{visibility:visible}</style></noscript>
 </head>
-<body class="colp">
+<body class="colp fw">
 <script>/* Back from the Sentra case study on a fresh load: its stone is at the top, on the same grey, from the very first frame, and flies home once the page is ready (SF, further down) */
 try{const b=sessionStorage.getItem('sentra:back');sessionStorage.removeItem('sentra:back');if(b&&/^data:image\/webp/.test(b)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){window.SENTRA_BACK=1;const F=document.createElement('div'),w=document.documentElement.clientWidth,s=w<=720,h=s?328.2:437.65,q=h*320/372;F.id='fly';F.setAttribute('aria-hidden','true');
 F.innerHTML='<i class="pt"><b></b></i><i class="sh" style="opacity:1"></i><div class="fx" style="left:'+(w/2-q/2)+'px;top:'+((s?180:212)-h/2)+'px;width:'+q+'px;height:'+h+'px"><div class="fy"><img alt="" decoding="sync"><canvas></canvas></div></div>';F.querySelector('img').src=b;document.body.append(F)}}catch(e){}</script>
@@ -1759,7 +1760,7 @@ const GEMGL=(()=>{
 const cv=document.getElementById('gl');
 const SOFTOK=/[?&]soft=1/.test(location.search);// a computer with no usable graphics chip draws WebGL in software (SwiftShader, llvmpipe, Microsoft Basic Render): far too slow for live ray traced gems, so the still picture stands in
 const gl=(c=>{if(!c||SOFTOK)return c;try{const e=c.getExtension('WEBGL_debug_renderer_info'),r=String(e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):c.getParameter(c.RENDERER));if(/swiftshader|llvmpipe|softpipe|software|basic render/i.test(r)){c.getExtension('WEBGL_lose_context')?.loseContext();return null}}catch(e){}return c})(cv.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!/[?&]soft=1/.test(location.search)}));
-if(!gl)return{gl};
+if(!gl){cv.style.visibility='hidden';return{gl}} // a canvas that lost its graphics shows as a white box: out of sight until the big script has the still picture ready
 const VS=`#version 300 es
 in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
 // Dec 31 2026: a visitor's Windows PC froze for over a minute here. Windows (Direct3D) copies a function's whole body into every place that calls it, copies inside copies, and its
@@ -4943,10 +4944,13 @@ addEventListener('resize',()=>{if(cur)draw(cur)})})()</script>
 /* Dec 31: the big script (#app, type text/plain so the browser does not run it by itself) starts once the page has been drawn once. The name, the text and the frame lines need none of it,
    and on a slow computer they used to wait for all of it. It starts right away in a background tab, which is never drawn,
    and on a reload or a step back, where the browser needs the page at its full height to return to the place it was scrolled to. */
-(()=>{const cv=document.getElementById('gl');if(!GEMGL.gl)cv.style.visibility='hidden';
+(()=>{const cv=document.getElementById('gl');
   let on=false;const go=()=>{if(on)return;on=true;cv.style.visibility='';const a=document.getElementById('app'),s=document.createElement('script');s.textContent=a.textContent;a.replaceWith(s)};
   let back=false;try{back=performance.getEntriesByType('navigation')[0].type!=='navigate'}catch(e){}
-  if(back||document.hidden)go();else{requestAnimationFrame(()=>setTimeout(go,0));document.addEventListener('visibilitychange',go,{once:true});setTimeout(go,3000)}})();
+  const show=()=>document.body.classList.remove('fw'),nap=ms=>new Promise(r=>setTimeout(r,ms)),ink=document.fonts?document.fonts.load('44px "Hedvig Letters Serif"').catch(()=>{}):0,lines=document.getElementById('gfl');
+  if(back||document.hidden){show();go()}else{
+    Promise.race([ink,nap(400)]).then(show).then(()=>Promise.race([lines&&lines.decode().catch(()=>{}),nap(400)])).then(()=>requestAnimationFrame(()=>setTimeout(go,0)));
+    document.addEventListener('visibilitychange',go,{once:true});setTimeout(go,3000)}})();
 </script>
 </body>
 </html>
