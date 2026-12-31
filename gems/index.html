@@ -23,6 +23,10 @@ try{if(parent!==self&&parent.CASE&&parent.CASE.f){parent.CASE.home();window.stop
 <link rel="icon" type="image/png" sizes="192x192" href="icon/icon-192.png">
 <link rel="apple-touch-icon" href="icon/apple-touch-icon.png">
 <meta name="claude:search" content="A risograph comic page of slanted red ink frames with a thick cut gemstone lying crooked on every panel: ruby red, sapphire blue, emerald green, amethyst purple and topaz orange. Each stone is a ray traced solid whose colour deepens with the length of the light path through it, with bright facet edges and refraction of the page beneath. Hover a stone and it lifts and tilts. Name and logo stamp printed in red in the top left panel. Also known as rupee style gems, jewel shards or a WebGL gemstone shader.">
+<script>/* gem loader: plays once per tab, decided before anything is painted (see LD further down). If the gems are not ready in 2.6 s the page opens without it */
+window.LDOUT=()=>{const c=document.documentElement.classList;if(c.contains('ld')){c.remove('ld');c.add('ldo');setTimeout(()=>c.remove('ldo'),2000)}};(()=>{const q=new URLSearchParams(location.search).get('load')||new URLSearchParams(window.name||'').get('load');let go=q!=='0'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash&&parent===self;
+try{if(sessionStorage.getItem('sentra:back'))go=false;if(q===null&&sessionStorage.getItem('gems:loaded'))go=false;sessionStorage.setItem('gems:loaded','1')}catch(e){}
+if(go){document.documentElement.classList.add('ld');setTimeout(()=>{if(!window.LDRUN)LDOUT()},2600)}})()</script>
 <link rel="preload" href="fonts/hedvig-letters-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* the name's serif, served from this site and fetched before anything else: the name is never drawn in a stand-in font first and then swapped (it flickered). Google Fonts no longer serves this family to the page */
@@ -1743,7 +1747,24 @@ body.colp .col .wk li,body.colp .col ul.ach li{align-items:baseline}
 </style>
 <style>/* the Sentra stone between the two pages: its own cover for the spot it left (.pt), the plain sheet in the page's own grey (.sh), the stone (.fx sideways, .fy up and size) */
 #fly{position:fixed;inset:0;z-index:2147483000;pointer-events:none}#fly>i{position:absolute;inset:0;opacity:0}#fly .pt{filter:blur(5px)}#fly .pt b{position:absolute;inset:0;background:#f0f0ef}#fly .sh{background:#f0f0ef;will-change:opacity}
-#fly .fx{position:absolute;will-change:transform}#fly .fy{width:100%;height:100%;will-change:transform}#fly :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;max-width:none}#fly canvas{opacity:0}#fly .lv{inset:-17.5%;width:135%;height:135%}#fly .fy:has(canvas[style*="opacity: 1"]) img{opacity:0}</style>
+#fly .fx{position:absolute;will-change:transform}#fly .fy{width:100%;height:100%;will-change:transform}#fly :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;max-width:none}#fly canvas{opacity:0}#fly .lv{inset:-17.5%;width:135%;height:135%}#fly .fy:has(canvas[style*="opacity: 1"]) img{opacity:0}/* ---------- the gem loader (Dec 28 2026; see LD in the big script) ---------- */
+#ldr{display:none}
+html.ld #ldr,html.ldo #ldr{display:block;position:absolute;left:0;top:0;width:100%;height:0;z-index:5;pointer-events:none}
+#ldg,#ldm{position:absolute;animation:ldin .4s cubic-bezier(.2,0,0,1) both}
+#ldm{width:0;height:0}
+#ldm b{position:absolute;left:0;top:0;width:100px;height:1px;background:#bcbab6;transform-origin:0 0;transform:scale(0);will-change:transform}#ldm b.v{width:1px;height:100px}
+#ldm s{position:absolute;left:-4px;top:-4px;width:9px;height:9px;background:linear-gradient(#bcbab6,#bcbab6) 50%/1px 100% no-repeat,linear-gradient(#bcbab6,#bcbab6) 50%/100% 1px no-repeat;will-change:transform}
+@keyframes ldin{from{opacity:0}}
+html.ldo #ldg{display:none}
+html.ld .stage,html.ldo .stage{overflow:visible!important;z-index:6}
+html.ld #gl,html.ldo #gl{pointer-events:none}
+html.ld .stage>:is(#pp,#gfl,picture){opacity:0}html.ld #col>*,html.ld #pblur>*{opacity:0}
+html.ld #col>*{transform:translateY(14px)}
+html.ldo .stage>#gfl{transition:opacity .45s ease-in-out 1.27s}
+html.ldo #pblur>*{transition:opacity .6s ease-out .4s}
+html.ldo #col>*{transition:opacity .75s cubic-bezier(.3,0,.2,1) .4s,transform 1s cubic-bezier(.2,0,0,1) .4s}
+html.ldo #col>#c-stamp{transition-delay:.32s}
+</style>
 </head>
 <body>
 <script>/* Back from the Sentra case study on a fresh load: its stone is at the top, on the same grey, from the very first frame, and flies home once the page is ready (SF, further down) */
@@ -1794,7 +1815,7 @@ uniform vec3 uAbs[MAXG],uGem[MAXG];     // per piece: absorption per unit of pat
 uniform vec4 uBnd[MAXG];               // centre xy, radius, chamfer
 uniform vec4 uVS[6];                   // how present each piece is (uVS[0..2]) and its shadow (uVS[3..5]), four pieces to a vec4: 0 not there yet, 1 fully there (only the intro uses the values between)
 float visOf(int g){return uVS[g>>2][g&3];}float shdOf(int g){return uVS[3+(g>>2)][g&3];}
-uniform float uIor,uDisp,uFrost,uTpu,uPxU,uLod0;
+uniform float uIor,uDisp,uFrost,uTpu,uPxU,uLod0;uniform int uXR; // extra rays for an edge pixel: 16 at rest, none in the loader
 out vec4 outC;
 int G=0,uNP=0;vec3 uPivot;mat3 uR;     // the piece being shaded
 float gEL=0.,gS=0.;                     // the mark's mip level, set once a pixel, and which ray of the pixel this is
@@ -1979,9 +2000,7 @@ float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
       if(matte){rad=fq*(len/uIor+t);lod=max(uLod0,log2(max(rad*uTpu*.5,1.)));}
     }
     vec3 lt=lightAt(h,matte&&!bare?0.:1.);
-#ifndef QUICK
     if(bare&&!hit&&uCut>.5){accL+=lt;cutL=lt;continue;}
-#endif
     vec3 ac=vec3(0.);float wt=0.,a0=(ign(px)+gS*.61803)*6.2832;
     int J=matte&&!bare?10:1;for(int j=0;j<J;j++){float fk=float(j)+.5,rr=sqrt(fk/10.),a=a0+fk*2.39996,wj=matte&&!bare?exp(-1.6*rr*rr):1.;
       ac+=tex(h+rad*rr*vec2(cos(a),sin(a)),lod)*wj;wt+=wj;}
@@ -2045,7 +2064,7 @@ void main(){
 #ifdef QUICK
   smp(vec2(0.),0.,acc,accL,nh);n=1.;
 #else
-  int S=uSS<4?uSS:20;for(int s=0;s<S;s++){
+  int S=uSS<4?uSS:4+uXR;for(int s=0;s<S;s++){
     vec2 off;
     if(s<4){
       off=uSS==1?vec2(0.):s==0?vec2(.125,.375):s==1?vec2(-.375,.125):s==2?vec2(.375,-.125):vec2(-.125,-.375);
@@ -2057,6 +2076,7 @@ void main(){
     float y=smp(off,float(s),acc,accL,nh);n+=1.;
     if(s<4){lo=min(lo,y);hi=max(hi,y);}
   }
+#endif
   if(uCut>.5){
     // project view: this canvas holds only the piece and its shadow, see-through elsewhere, so the piece can travel over the layers beneath
     vec2 Pc=uView.xy+vec2(gl_FragCoord.x/uRes.x,1.-gl_FragCoord.y/uRes.y)*uView.zw;
@@ -2066,7 +2086,6 @@ void main(){
     vec3 bgc=d0*max(f-(1.-a),0.);
     outC=vec4(gcol*cov+(1.-cov)*bgc,cov+(1.-cov)*a);return;
   }
-#endif
   outC=vec4(pow(acc/n,vec3(1./2.2))+(ign(gl_FragCoord.xy+7.)-.5)/255.,1.);
 }`;
 const FX=`#version 300 es
@@ -2103,6 +2122,15 @@ return{gl,par,built,all,quick,gem:quick?null:all(),fx:build(VS,FX,'a')};
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="inkf" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="9" result="g"/><feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.62" result="h"/><feComposite in="d" in2="h" operator="in"/></filter><filter id="inkb" x="-2%" y="-10%" width="104%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".7" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="3" result="g"/><feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.42" result="h"/><feComposite in="d" in2="h" operator="in"/></filter></svg>
     <div id="status" role="status"></div>
+    <div id="ldr" aria-hidden="true"><img id="ldg" alt="" src="data:image/webp;base64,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5u/zpLqZC7E7tCYCtfLrW1++0DkOwACFEivrG7hPI/w8T5E4EPB5Et2svcfUPyFe9xJpDkO8Kt1YfnSudIodzc+aJ73u8jGM4V+tbiLDvzLdcIYItx59v8b+DKpt17XOBbpfWX9eme5XzvSX6X6NdZ61/ZX355TuV+GfA7pfj3+eRzeYO4R/jd7gul+7f47vN/jL/0/+y3/5L//lv/yX//Jf/st/+S//5b/8l//yX8zLfwAAVlA4IKAuAADQKwGdASroAugCPkkkkEYipiWkorToqMAJCWdu6qnYcmJc3iWW08WCvVuuGX/0NuSYo0K+9bs/9T+Wv5X/PByr4ge8fJH7sfVHg3dd/3fM659/5H+E/c7/P/NH/f+uL+2f3//ae4x/V/6R/p/18/039r+MP9r/fz/Wf+J/yP2q+DH83/sX+v/yX7xfMP/sv+v/tPdj/if8z/o/7d/gPkA/un+A9b3/lf/T3Xv6X/2PYG/jX9w9Zz/rfsz8Nv9i/3f7G+6J/hP+z+e3yAegB02/a//d/1nHvsAbN3/D8Xfkuq3c86CPzr+8efbOz+rKCTQl+sehP/X/WU/2fNK939A4QfDL5BU5snG1trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21trbW2ttba21tqhjIAkNrIGr1zr9wGQSLAWAsBYCwFgLAWAsA6TK8NqROOB4Wrzvs6y3/j8X72NMkMNwE173kZa4AQYmQXL2XbY99EUxlZfbq/ki5t35MjiZI2Xi8PYaO1TldQq/BjESG0Yccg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"><div id="ldm"></div></div>
+    <script>/* where the loader stands: the middle of the window, in the stage's own pixels. Runs before the first paint */
+document.body.classList.add('colp');// the page adds this itself later; the stage has its real size only with it
+if(!GEMGL.gl)LDOUT();else if(document.documentElement.classList.contains('ld')){const r=document.getElementById('stage').getBoundingClientRect(),px=Math.max(84,Math.min(124,Math.min(innerWidth,innerHeight)*.15)),cy=innerHeight/2-14-r.top,q=px*3,side=Math.round(px*2.35),d=document.getElementById('ldm');
+document.getElementById('ldg').style.cssText=`width:${q}px;height:${q}px;left:${r.width/2-q/2}px;top:${cy-q/2}px`;d.style.cssText=`left:${r.width/2}px;top:${cy}px`;
+window.LDP={W:r.width,px,cy,side,t:performance.now(),
+line:(k,x,a,b,p)=>{const g=9;return k===0?`translate(${g-x}px,${-a}px) scaleX(${2*(x-g)*p/100})`:k===1?`translate(${x}px,${g-a}px) scaleY(${(a+b-2*g)*p/100})`:k===2?`translate(${x-g}px,${b}px) scaleX(${-2*(x-g)*p/100})`:`translate(${-x}px,${b-g}px) scaleY(${-(a+b-2*g)*p/100})`}}; // side k of the frame, x to each side, a up, b down, p drawn
+d.innerHTML='<b></b><b class="v"></b><b></b><b class="v"></b>'+[0,1,2,3].map(k=>`<s style="transform:translate(${(k%2?1:-1)*side/2}px,${(k>1?1:-1)*side/2}px)"></s>`).join('')}
+</script>
   </div>
   <div class="col" id="col">
     <div id="c-proj"></div>
@@ -2597,7 +2625,7 @@ function rebuildGlass(){
   for(const l of lay){const G=buildGlass(l.P,l.oh);if(G){G.panel=l.i;G.pg=l.P;G.oh=l.oh;list.push(G)}}
   glassSet=list.map(G=>G.panel);
   const old=new Map(glasses.map(G=>[G.panel,G.pose]));
-  list.forEach(G=>{const a=G.panel*2.4+.6;G.rest=G.panel===home?[.03,-.022]:[Math.cos(a)*.024,Math.sin(a)*.024];
+  list.forEach(G=>{const a=G.panel*2.4+.6;G.rest=G.panel===home?[.03,-.022]:G===list[1]&&COL?[-.045,-.02]:[Math.cos(a)*.024,Math.sin(a)*.024]; // Dec 31 2026, Shaurya: the green one leans left, out of the reflection that washed over Duolingo's owl
     G.pose=old.get(G.panel)||{tx:G.rest[0],ty:G.rest[1],lift:0,vx:0,vy:0,vl:0}});
   glasses=list;focus=Math.max(0,glasses.findIndex(G=>G.panel===panel));glass=glasses[focus]||null;if(glass)panel=glass.panel;
   uploadGlass();needFull=true;if(typeof projList==='function'&&PROJECT_ON)projList();
@@ -2631,7 +2659,7 @@ const{gl,par,built,quick:quickPr,fx:fxPr}=GEMGL;let gemPr=GEMGL.gem; // the draw
    no WebGL 2, the graphics chip drops the drawing context, or nothing has been drawn 5 s after load. It hides again once the canvas draws. */
 let glLost=false,painted=false,stood=false;const gfb=$('gfb'),STILL=seed===START.seed&&!LAYB&&g.look==='gem'&&OPT('theme')!=='dark';
 const gfl=$('gfl'),still=on=>{if(gfl)gfl.style.display='none';if(gfb){if(on&&STILL&&!/still\.webp/.test(gfb.currentSrc))gfb.src='still.webp';gfb.style.display=on&&STILL?'block':'none'}};if(!STILL){if(gfl)gfl.style.display='none';if(gfb)gfb.style.display='none'}
-if(!gl){still(true);cv.style.opacity=0}else{cv.addEventListener('webglcontextlost',e=>{e.preventDefault();glLost=true;still(true)});setTimeout(()=>{if(!painted){stood=true;still(true)}},5000)}
+if(!gl){still(true);cv.style.opacity=0}else{cv.addEventListener('webglcontextlost',e=>{e.preventDefault();glLost=true;if(LD.on)LD.stop();still(true)});setTimeout(()=>{if(!painted&&!LD.on&&!LD.fresh){stood=true;still(true)}},5000)}
 let pressI=-1,paperTex=null,proj=-1,view=null,viewAnim=null,dOnly=null,dSkip=-1;
 let U={},sceneTex=null,planeTex=null,gridTex=null,inkTex=null,tpu=2;
 const gridData=new Uint8Array(64*64),VAL=[36,128,182,224,255];
@@ -2668,7 +2696,7 @@ function initGL(){
 }
 function progInit(p){ // the program is ready: everything it has to be told once
   const pr=curPr=built(p);U={};gl.useProgram(pr);
-  for(const n of['uScene','uPl','uInk','uGrid','uGridG','uRes','uPage','uView','uCam','uLight','uNG','uNPs','uPiv','uRs','uBnd','uIor','uDisp','uFrost','uTpu','uPxU','uLod0','uAbs','uGem','uEtch','uEtOn','uEp','uEq','uEr','uPaper','uOnly','uPlain','uPaperV','uSS','uNW','uSkip','uCut','uMov','uVS'])U[n]=gl.getUniformLocation(pr,n);
+  for(const n of['uScene','uPl','uInk','uGrid','uGridG','uRes','uPage','uView','uCam','uLight','uNG','uNPs','uPiv','uRs','uBnd','uIor','uDisp','uFrost','uTpu','uPxU','uLod0','uAbs','uGem','uEtch','uEtOn','uEp','uEq','uEr','uPaper','uOnly','uPlain','uPaperV','uSS','uXR','uNW','uSkip','uCut','uMov','uVS'])U[n]=gl.getUniformLocation(pr,n);
   gl.uniform1i(U.uScene,0);gl.uniform1i(U.uPl,1);gl.uniform1i(U.uInk,3);gl.uniform1i(U.uEtch,4);gl.uniform1i(U.uPaper,5);
   gl.uniform3f(U.uCam,CAMX,0,CAMZ);gl.uniform3fv(U.uLight,LIGHT);glassUniforms();
 }
@@ -2746,9 +2774,10 @@ function draw(fp,vw,w,h,sc,fast){
     const l=Math.hypot(p.tx,p.ty,1),nx=p.tx/l,ny=p.ty/l,nz=1/l,vx=-ny,vy=nx,s=vx*vx+vy*vy,k=1/(1+nz);
     let R=[1+(vx*vx-s)*k,vx*vy*k,vy, vx*vy*k,1+(vy*vy-s)*k,-vx, -vy,vx,1-s*k]; // row major
     if(p.sp){const c=Math.cos(p.sp),n=Math.sin(p.sp);R=[R[0]*c+R[1]*n,R[1]*c-R[0]*n,R[2], R[3]*c+R[4]*n,R[4]*c-R[3]*n,R[5], R[6]*c+R[7]*n,R[7]*c-R[6]*n,R[8]]} // turned in its own plane (the intro only)
-    viss[i]=dOnly!==null||G.vis===undefined?1:G.vis;shds[i]=dOnly!==null||G.shd===undefined?1:G.shd;
+    if(p.M)R=p.M; // the loader turns a stone further than a lean can say
+    viss[i]=dOnly!==null||G.vis===undefined?1:G.vis;shds[i]=dOnly!==null?G.ldsh??1:G.shd===undefined?1:G.shd;
     let zmin=1e9;for(const f of G.foot)zmin=Math.min(zmin,R[6]*f[0]+R[7]*f[1]-R[8]*G.h/2);
-    pivs.set([G.C[0],G.C[1],-zmin+.25+Math.max(0,p.lift)],i*3);
+    pivs.set([G.C[0],G.C[1],Math.max(p.Z||0,-zmin+.25+Math.max(0,p.lift))],i*3);
     rots.set([R[0],R[3],R[6],R[1],R[4],R[7],R[2],R[5],R[8]],i*9);
   });
   gl.viewport(0,0,w,h);
@@ -2761,8 +2790,8 @@ function draw(fp,vw,w,h,sc,fast){
   gl.uniform1f(U.uIor,g.ior);gl.uniform1f(U.uDisp,g.disp/100*.045*Math.min(1,(g.ior-1)*4));
   gl.uniform1f(U.uFrost,g.frost/100*1.05);gl.uniform1f(U.uTpu,tpu);
   gl.uniform4f(U.uGridG,grid?grid.ox:0,grid?grid.oy:0,grid?grid.pitch:10,g.graph&&grid?1:0);
-  gl.uniform1i(U.uSS,fast?fastSS:4);gl.uniform1i(U.uMov,fast&&proj<0&&dOnly===null?dMov:0);gl.uniform1f(U.uEtOn,noEtch?0:1);gl.uniform4f(U.uEp,EV.o,EV.g,EV.nk,EV.m);gl.uniform4f(U.uEq,EV.sh,EV.wd,EV.wl,EV.fd);gl.uniform4f(U.uEr,EV.fr,EV.ve,EV.sg,0);gl.uniform1i(U.uNW,fast?3:5);
-  const only=dOnly!==null?dOnly:proj;gl.uniform1i(U.uOnly,only);gl.uniform1f(U.uPlain,only!==-1?1:0);gl.uniform1i(U.uSkip,dSkip);gl.uniform1f(U.uCut,proj>=0&&dOnly===null?1:0);gl.uniform1f(U.uPaperV,PH/(2*BOTH));
+  gl.uniform1i(U.uSS,fast?fastSS:4);gl.uniform1i(U.uMov,fast&&proj<0&&dOnly===null?dMov:0);gl.uniform1f(U.uEtOn,noEtch?0:1);gl.uniform4f(U.uEp,EV.o,EV.g,EV.nk,EV.m);gl.uniform4f(U.uEq,EV.sh,EV.wd,EV.wl,EV.fd);gl.uniform4f(U.uEr,EV.fr,EV.ve,EV.sg,0);gl.uniform1i(U.uNW,fast?3:5);gl.uniform1i(U.uXR,LD.pass?LD.xr:16);
+  const only=dOnly!==null?dOnly:proj;gl.uniform1i(U.uOnly,only);gl.uniform1f(U.uPlain,only!==-1&&!LD.pass?1:0);gl.uniform1i(U.uSkip,dSkip);gl.uniform1f(U.uCut,LD.pass||proj>=0&&dOnly===null?1:0);gl.uniform1f(U.uPaperV,PH/(2*BOTH));
   gl.uniform1f(U.uPxU,pxu);gl.uniform1f(U.uLod0,Math.max(0,Math.log2(pxu*tpu)));
   gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST);
 }
@@ -3477,7 +3506,7 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
   {const mk=()=>{au.removeEventListener('play',mk);miniPlayer({au,root,get tracks(){return tracks},get idx(){return idx},toggle,next,prev,play,render})};au.addEventListener('play',mk)}
   // its remote's layers are still fetched ahead, at low priority once the page has been up and quiet a while, so the first song (often a tap on shuffle,
   // with the player straight on screen) finds them in the cache. Nothing here is on the first paint's path
-  {const warm=()=>setTimeout(()=>{const go=()=>{warm.keep=['shadow','cable','cableshadow','frame','frameshadow','gloss'].map(n=>{const i=new Image();i.fetchPriority='low';i.decoding='async';i.src='mini/'+n+'.webp';return i})};
+  {const warm=()=>setTimeout(()=>{const go=()=>{if(LD.on){setTimeout(go,600);return}warm.keep=['shadow','cable','cableshadow','frame','frameshadow','gloss'].map(n=>{const i=new Image();i.fetchPriority='low';i.decoding='async';i.src='mini/'+n+'.webp';return i})};
       window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):go()},3000);
     document.readyState==='complete'?warm():addEventListener('load',warm,{once:true})}
   // the shuffle key beside the name: every press starts another song picked at random, with shuffle on, and the iPod's screen shows it
@@ -3783,22 +3812,29 @@ function fxInit(){
   gl.activeTexture(gl.TEXTURE0);
   fx={p,tex,fb:gl.createFramebuffer(),w:0,h:0,uT:gl.getUniformLocation(p,'uT'),uTs:gl.getUniformLocation(p,'uTs'),uCs:gl.getUniformLocation(p,'uCs')};
 }
-function drawChanged(r,mask){ // the moving pieces in mask, inside page rectangle r
-  const vw=VIEW(),W=cv.width,H=cv.height,[s,ss]=LAD[lvl];fastSS=ss;
-  const w=Math.max(2,Math.round(W*s)),h=Math.max(2,Math.round(H*s));
+function fxTo(w,h){ // draw into the buffer, w by h
   if(!fx)fxInit();
   gl.bindFramebuffer(gl.FRAMEBUFFER,fx.fb);
   if(w!==fx.w||h!==fx.h){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,fx.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.activeTexture(gl.TEXTURE0);
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,fx.tex,0);fx.w=w;fx.h=h}
-  const pd=3*vw[2]/w,rp=[r[0]-pd,r[1]-pd,r[2]+pd,r[3]+pd],c=pxRect(rp,vw,w,h),q=pxRect(r,vw,W,H);
-  if(c[2]>c[0]&&c[3]>c[1]){gl.enable(gl.SCISSOR_TEST);gl.scissor(c[0],h-c[3],c[2]-c[0],c[3]-c[1]);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}
-  dMov=mask;try{draw(null,vw,w,h,rp,true)}finally{dMov=0}
+}
+function fxLay(w,h,q){ // the buffer, smoothed, over the canvas inside pixel rectangle q
+  const W=cv.width,H=cv.height;
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   if(q[2]>q[0]&&q[3]>q[1]){
     gl.useProgram(fx.p);gl.viewport(0,0,W,H);gl.uniform1i(fx.uT,7);gl.uniform2f(fx.uTs,w,h);gl.uniform2f(fx.uCs,W,H);
     gl.enable(gl.SCISSOR_TEST);gl.scissor(q[0],H-q[3],q[2]-q[0],q[3]-q[1]);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     gl.drawArrays(gl.TRIANGLES,0,3);
     gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.useProgram(curPr)}
+}
+function drawChanged(r,mask){ // the moving pieces in mask, inside page rectangle r
+  const vw=VIEW(),W=cv.width,H=cv.height,[s,ss]=LAD[lvl];fastSS=ss;
+  const w=Math.max(2,Math.round(W*s)),h=Math.max(2,Math.round(H*s));
+  fxTo(w,h);
+  const pd=3*vw[2]/w,rp=[r[0]-pd,r[1]-pd,r[2]+pd,r[3]+pd],c=pxRect(rp,vw,w,h),q=pxRect(r,vw,W,H);
+  if(c[2]>c[0]&&c[3]>c[1]){gl.enable(gl.SCISSOR_TEST);gl.scissor(c[0],h-c[3],c[2]-c[0],c[3]-c[1]);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}
+  dMov=mask;try{draw(null,vw,w,h,rp,true)}finally{dMov=0}
+  fxLay(w,h,q);
 }
 function drawMoving(sc){
   const vw=VIEW(),W=cv.width,H=cv.height,r=sc||[vw[0],vw[1],vw[0]+vw[2],vw[1]+vw[3]],[s,ss]=LAD[lvl];fastSS=ss;
@@ -3834,6 +3870,109 @@ function bez(x1,y1,x2,y2){ // a CSS style cubic bezier as a function of time
   return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<6;i++){const f=((ax*t+bx)*t+cx)*t-x,d=(3*ax*t+2*bx)*t+cx;if(Math.abs(f)<1e-5||!d)break;t-=f/d}return((ay*t+by)*t+cy)*t}}
 const FLY=bez(.5,0,.1,1);
 let flyView=null,flyEnd=null;
+/* ---------- the loader (Dec 28 2026, Shaurya: "create this as the loading animation ... a second or two, and then have these gems kind of float into their locations ... the loading one
+   has to have the etching in it ... somewhat small on the screen in the center ... make the transition super smooth"; Dec 31: "frame relay, and just perfect the motion") ----------
+   In the middle of the window the stones take turns, small, each change hidden while the stone is edge on, inside a small copy of the page's own frame that draws itself in one stroke. Then the
+   last stone, the others from behind it, and the frame all float out to their places on the page.
+   There is no swap anywhere: the small stone is the page's own stone, traced live by the same shader, mark and all. Each stone gets its own pass with its own window onto the page
+   (draw's vw), so making it small and moving it is only a choice of window: its cut, light and carving stay exact at any size.
+   The canvas itself is slid to the middle of the window and glides back on the same curve, so on a phone, where the middle lies below the gem square, nothing is cut off.
+   Nothing runs on a timed curve: every stone's place, size and turn is a damped spring with no bounce, and each lean comes from the stone's own speed.
+   It never holds the page up: time spent getting ready is taken off the show (pace), it is left out when the stones are not ready 2.6 s in (see the script in the head) or the chip is too slow (tick),
+   and it uses the quick program on Windows like the entrance does. ?load=1 always plays it, ?load=0 never. */
+const LD=(()=>{
+  const rot=(a,b)=>[0,1,2].flatMap(i=>[0,1,2].map(j=>a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j])),mix=(a,b,e)=>a+(b-a)*e;
+  const RY=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,s,0,1,0,-s,0,c]},RX=a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,c,-s,0,s,c]},RZ=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,-s,0,s,c,0,0,0,1]};
+  const lean=(tx,ty)=>{const l=Math.hypot(tx,ty,1),x=tx/l,y=ty/l,z=1/l,k=1/(1+z);return[1-x*x*k,-x*y*k,x,-x*y*k,1-y*y*k,y,-x,-y,z]};
+  // [stiffness, damping (1 = never overshoots), softness of the start]; gap between stones, how far a stone leans into its own speed, how far it lifts off the page, seconds a face is held
+  const F={place:[7.4,1,15],size:[6.6,1,15],turn:[12,1,15],gap:.04,lean:.09,lift:40,every:.56,first:.12,out:.5};
+  // a spring following goal(t), worked out once in fine steps and then read at any time, so a late frame lands where it should. The goal is softened first: a spring that is let go all at once starts with a jerk
+  const spring=([w,z,c],goal)=>{const N=1920,T=4,d=T/N,A=new Float32Array(N+2);let g=0,gv=0,x=0,v=0;
+    for(let i=0;i<=N+1;i++){A[i]=x;gv+=(c*c*(goal(i*d)-g)-2*c*gv)*d;g+=gv*d;v+=(w*w*(g-x)-2*z*w*v)*d;x+=v*d}
+    const f=t=>{const q=Math.min(N,Math.max(0,t/d)),i=Math.floor(q);return A[i]+(A[i+1]-A[i])*(q-i)};f.v=t=>t<=0?0:(f(t+.004)-f(t-.004))/.008;return f};
+  const bb=[],BB=i=>bb[i]||(bb[i]=bbox(glasses[i].pg)),PLACE=spring(F.place,()=>1),SIZE=spring(F.size,()=>1);
+  const o={xr:0,on:false,pass:false,fresh:false,L:0,t0:0,go:0,step:0,base:17,gs:[],bad:0,n:6,ORD:[0,2,3,4,5,1]};
+  // the turn: a goal that steps half a turn at a time, each face held a moment, with a spring running after it. The flight starts while the last stone is still turning to face you, so nothing ever stands still
+  o.goal=t=>Math.PI*Math.min(o.cap??99,o.n-1,t>=F.first?Math.floor((t-F.first)/F.every)+1:0);
+  o.faces=()=>{o.turn=spring(F.turn,o.goal);if(o.cap===undefined)o.L=F.first+F.every*(o.n-2)+F.out};
+  o.lead=go=>{if(o.lg!==go){o.lg=go;o.front=o.ORD[Math.round(o.turn(go)/Math.PI)];const far=i=>Math.hypot(glasses[i].C[0]-PW/2,glasses[i].C[1]-PH/2);o.rest=o.ORD.filter(i=>i!==o.front).sort((a,b)=>far(b)-far(a))}return o.front};
+  o.arm=()=>{if(!document.documentElement.classList.contains('ld')||!window.LDP)return false;
+    if(reduce||glasses.length!==6||proj>=0||glLost){LDOUT();return false}
+    window.LDRUN=1;o.on=true;const u=o.u=LDP.W/PW;o.dy=LDP.cy-PH/2*u; // u: css pixels to a page unit
+    o.sz=glasses.map((G,i)=>Math.min(LDP.px/u/Math.sqrt(BB(i).w*BB(i).h),LDP.px*1.55/u/Math.max(BB(i).w,BB(i).h)));
+    const q=Math.min(BB(1).w,BB(1).h)*o.sz[1]*.62;o.s0=glasses.map((G,i)=>q/Math.hypot(BB(i).w,BB(i).h)); // small enough to start out of sight behind the stone in front
+    cv.style.transform=`translateY(${o.dy}px)`;
+    const skip=()=>{if(!o.go&&o.t0)o.skip=true};['pointerdown','wheel','touchmove','keydown'].forEach(n=>addEventListener(n,skip,{once:true,passive:true}));
+    return true};
+  // all six when the page got ready quickly; each half second of getting ready takes one stone off, down to three, at the same pace, so the whole wait stays about the same
+  o.pace=()=>{const late=(performance.now()-LDP.t)/1000;o.n=Math.max(3,Math.min(6,6-Math.ceil((late-.75)/F.every)));const out=[2,4,3].slice(0,6-o.n);o.ORD=o.ORD.filter(i=>!out.includes(i)).concat(out);o.faces()};
+  // where stone i is at time t (go: when the flight began, or 0): place on the page, size, turn, height
+  o.at=(i,t,go)=>{ // x and y are on the page as the window sees it; paint takes off the canvas's own slide
+    const G=glasses[i],s={x:PW/2,y:PH/2+o.dy/o.u,k:o.sz[i],yaw:0,pit:.03,rol:0,z:100,show:false,top:0,e:0,sh:1};
+    const a=o.turn(t),h=Math.round(a/Math.PI);s.show=i===o.ORD[h];s.yaw=a-h*Math.PI;s.top=s.show?1:0;
+    const m=h+(s.yaw>0?1:-1),n=o.ORD[m];
+    if(s.show&&n!==undefined&&m<o.n){ // the two stones of a change are different heights: each grows or shrinks toward the other as it turns edge on, so they meet at one height, and its shadow, which would jump from one shape to the other, thins out for that moment
+      const b=BB(i),c=BB(n),e=(s.yaw/(Math.PI/2))**2;s.sh=1-SS((Math.abs(s.yaw)-.75)/.7);s.k*=Math.pow(c.h*o.sz[n]/(b.h*s.k),e/2);s.y-=e*(b.y+b.h/2-G.C[1])*s.k}
+    if(go){const lead=o.lead(go)===i,f=t-go-(lead?0:F.gap*(o.rest.indexOf(i)+1)),e=PLACE(f),v=PLACE.v(f),q=SIZE(f),dx=G.C[0]-s.x,dy=G.C[1]-s.y,l=Math.hypot(dx,dy)||1,far=Math.min(1,l/200),arc=Math.sin(Math.PI*e)*l*.14;
+      if(!lead){s.k=o.s0[i];s.yaw=s.pit=0;s.z=60;s.show=f>0;s.top=0}
+      s.x=mix(s.x,G.C[0],e)-dy/l*arc;s.y=mix(s.y,G.C[1],e)+dx/l*arc;s.k=mix(s.k,1,q);
+      s.yaw+=dx/l*v*F.lean*far;s.pit=s.pit*(1-e)-dy/l*v*F.lean*far;s.rol=(i%2?1:-1)*v*F.lean*.3*far;
+      s.z=s.z*(1-e)+F.lift*Math.sin(Math.PI*e);s.e=e;s.done=f>.4&&Math.abs(1-e)<.0004&&Math.abs(1-q)<.0004&&v*v<2e-5;
+      if(s.done){s.x=G.C[0];s.y=G.C[1];s.k=1;s.yaw=s.pit=s.rol=s.z=0}}
+    s.M=rot(rot(RY(s.yaw),RX(s.pit)),rot(RZ(s.rol),lean(...G.rest)));return s};
+  // the part of the page a stone and its shadow can touch: its corners, turned and lifted, as the eye sees them and as the lamp throws them. Only this is traced
+  o.box=(G,M,Z)=>{const h=G.h/2;let zm=1e9,b=[1e9,1e9,-1e9,-1e9];const Q=[];for(const f of G.foot)for(const z of[-h,h]){const q=[0,1,2].map(r=>M[r*3]*f[0]+M[r*3+1]*f[1]+M[r*3+2]*z);zm=Math.min(zm,q[2]);Q.push(q)}
+    const pz=Math.max(Z,-zm+.25),put=(x,y,m)=>{b=[Math.min(b[0],x-m),Math.min(b[1],y-m),Math.max(b[2],x+m),Math.max(b[3],y+m)]};
+    for(const q of Q){const x=G.C[0]+q[0],y=G.C[1]+q[1],z=pz+q[2];put(CAMX+(x-CAMX)*CAMZ/(CAMZ-z),y,4);put(x+z*.415,y+z*.561,12+.47*z)}return b};
+  o.paint=(t,go)=>{ // one frame: every visible stone in its own pass, over a clear canvas
+    const W=cv.width,H=cv.height,S=glasses.map((G,i)=>({i,...o.at(i,t,go)})).filter(s=>s.show).sort((a,b)=>a.top-b.top);
+    { // where the canvas stands: anywhere that holds every stone. The stones are placed against it exactly, so its slide is never seen; whole device pixels keep it sharp
+      let lo=-1e9,hi=1e9,m=0;for(const s of S){const r=(BB(s.i).h*.6+20)*s.k*(1+s.z/1700);lo=Math.max(lo,s.y+r-PH+64/o.u);hi=Math.min(hi,s.y-r);m+=s.e/S.length}
+      const top=o.dy/o.u,at=Math.max(Math.min(0,top),Math.min(Math.max(0,top),lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,top*(1-m))))),px=Math.round(at*o.u*devicePixelRatio)/devicePixelRatio;
+      o.off=go&&S.every(s=>s.done)?0:px;for(const s of S)s.y-=o.off/o.u;cv.style.transform=o.off?`translateY(${o.off}px)`:''}
+    // [resolution, rays a pixel]: four rays while small, then down a ladder when frames run late (o.step, see tick). The quick program (Windows, see GEMGL) knows one ray only, so its extra rays are extra pixels.
+    // Everything goes through one buffer in one blend state: on Apple chips each new combination costs a compile of its own at first use, a third of a second in the middle of the motion
+    const big=Math.min(2,4096/Math.max(W,H),Math.sqrt(1.2e7/(W*H))),R=full?[[1,4],[1,2],[1,1],[.72,1],[.5,1]]:[[Math.max(1,big),1],[Math.max(1,Math.min(1.4,big)),1],[1,1],[.72,1],[.5,1]];
+    const[q,ss]=R[Math.min(4,go?Math.max(1,o.step+1):o.step)],w=Math.max(2,Math.round(W*q)),h=Math.max(2,Math.round(H*q));fastSS=ss;
+    fxTo(w,h);gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.pass=true;const kp=focus;focus=-1;let all=[1e9,1e9,-1e9,-1e9];
+    try{for(const s of S){const G=glasses[s.i],keep=G.pose,sc=o.box(G,s.M,s.z),vw=[G.C[0]-s.x/s.k,G.C[1]-s.y/s.k,PW/s.k,PH/s.k];
+      all=[Math.min(all[0],(sc[0]-vw[0])/vw[2]*W),Math.min(all[1],(sc[1]-vw[1])/vw[3]*H),Math.max(all[2],(sc[2]-vw[0])/vw[2]*W),Math.max(all[3],(sc[3]-vw[1])/vw[3]*H)];
+      G.pose={...keep,tx:0,ty:0,lift:0,M:s.M,Z:s.z};dOnly=s.i;G.ldsh=s.sh;
+      draw(null,vw,w,h,sc,ss<4);G.pose=keep;G.ldsh=1}}
+    finally{dOnly=null;focus=kp;o.pass=false;gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
+    all=[Math.max(0,Math.floor(all[0])-2),Math.max(0,Math.floor(all[1])-2),Math.min(W,Math.ceil(all[2])+2),Math.min(H,Math.ceil(all[3])+2)];gl.clear(gl.COLOR_BUFFER_BIT);
+    fxLay(w,h,all);
+    return go&&S.every(s=>s.done)};
+  o.tick=now=>{
+    if(!o.t0){ // the first frame, under the still picture of the same stone: everything the motion will need is compiled here, then the clock starts
+      sizeCanvas();o.pace();const one=new Uint8Array(4),fin=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,one);o.step=1;o.paint(0,0);fin();
+      // how long this graphics chip takes over the heaviest frame of the flight, so the flight can start at the finest quality that keeps up with this screen (60, 120 or whatever it runs at)
+      o.c1=1e3;for(let i=0;i<2;i++){const a=performance.now();o.paint(o.L+1.4,o.L);fin();o.c1=Math.min(o.c1,performance.now()-a);if(o.c1>250)break}
+      if(o.c1>130&&!/[?&]soft=1/.test(location.search)){o.stop();introUsed=false;introArm();return} // even a quarter of the pixels would stutter here: the page opens at once, with its usual entrance
+      o.step=0;o.paint(0,0);fin();
+      o.t0=-1;requestAnimationFrame(t=>{if(!o.on)return;o.t0=o.last=t;$('ldg').style.visibility='hidden';o.bar();kick()});return}
+    if(o.t0<0)return;
+    const gap=now-o.last;if(gap<3){kick();return}o.last=now;if(gap>90&&gap<1000)o.bad++;
+    // late frames step the quality down; if two steps do not make frames come sooner, the screen itself is that slow, and full quality comes back
+    if(gap<100){o.gs.push(gap);if(o.gs.length>=5){const m=o.gs.sort((a,b)=>a-b)[2];o.gs=[];o.base=Math.min(o.base,m);
+      if(m>o.base*1.45){if(!o.step)o.m0=m;if(++o.step>=3&&m>o.m0*.85){o.base=m;o.step=0}o.step=Math.min(4,o.step)}}}
+    const t=(now-o.t0)/1000;
+    if(!o.go&&(o.skip||o.bad>4)&&o.cap===undefined){o.cap=o.goal(t)/Math.PI;o.faces()} // asked to hurry: finish this face, then go
+    if(!o.go&&(t>=o.L||o.cap!==undefined&&Math.abs(o.turn(t)-o.cap*Math.PI)<.5)){o.go=t;const b=o.base;o.step=Math.max(o.step,o.c1*2<b*.85?0:o.c1<b*.9?1:o.c1*.52<b*.9?2:3);o.leave()}
+    if(o.paint(t,o.go)||o.bad>14)o.end();
+    kick()};
+  // the frame draws itself in one unbroken stroke, then grows into the frame printed on the page, on the same spring as the gems. Worked out once, as keyframes, and played by the browser off the main thread
+  const sides=()=>[...document.querySelectorAll('#ldm b')],LINE=bez(.3,.12,.7,.9),at1=x=>Math.min(1,Math.max(0,x));
+  o.bar=()=>{const n=Math.ceil(o.L*40),A=LDP.side/2;o.prog=sides().map((e,k)=>e.animate(Array.from({length:n+1},(_,i)=>({transform:LDP.line(k,A,A,A,at1(LINE(i/n)*4-k))})),{duration:o.L*1000,fill:'both'}))};
+  o.leave=()=>{const u=o.u,cy=LDP.cy,A=LDP.side/2,n=90,T=1.9,X=228.8*u,Y0=cy-65*u,Y1=522.4*u-cy,go=(e,f)=>e.animate(Array.from({length:n+1},(_,i)=>{const v=PLACE(T*i/n);return{...f(mix(A,X,v),mix(A,Y0,v),mix(A,Y1,v)),opacity:1-SS((i/n*T-1.45)/.4)}}),{duration:T*1000,fill:'both'});
+    sides().forEach((e,k)=>go(e,(x,a,b)=>({transform:LDP.line(k,x,a,b,1)})));document.querySelectorAll('#ldm s').forEach((e,i)=>go(e,(x,a,b)=>({transform:`translate(${i%2?x:-x}px,${i>1?b:-a}px)`})));
+    LDOUT()};
+  o.stop=()=>{o.on=false;cv.style.transform='';LDOUT()};
+  o.end=()=>{ // every stone is home: the finished picture is traced over this one band by band, and it is the same picture
+    o.on=false;o.fresh=true;cv.style.transform='';glasses.forEach(G=>{const p=G.pose;p.tx=G.rest[0];p.ty=G.rest[1];p.lift=p.vx=p.vy=p.vl=0;G.vis=G.shd=1});
+    needFull=firstPaint=introFull=false;lvl=Math.max(lvl,Math.min(LAD.length-1,o.step));pend.length=0;later(VIEW());last=0;while(introQ.length)introQ.shift()()};
+  return o})();
 /* ---------- the entrance (Dec 20 2026, Shaurya: "a really beautiful intro animation for when someone lands on the website and the gems appear") ----------
    On a visitor's first view the page shows bare, then the stones arrive in place, tipped, and turn flat, so the lamp's light runs
    across every facet as they settle (the "light roll" Shaurya picked from five, 10:55 AM). No glint in the intro: glints are for hover.
@@ -3844,9 +3983,9 @@ const ROLL_V=[1,3,4,5].includes(+OPT('roll'))?+OPT('roll'):[1,3,4,5][Math.floor(
 const EO=bez(.16,1,.3,1),EIO=bez(.45,0,.2,1),SS=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
 const ROLL=[null,{gap:.06,D:1.25,k:.34,lift:12,e:EIO},{gap:0,D:1.5,k:.4,lift:10,e:EO},{gap:.05,D:1.3,k:.34,lift:12,e:EIO},{gap:.05,D:1.6,k:.36,lift:12,e:EO,swirl:4.7},{gap:.12,D:1.6,k:.5,lift:20,e:EO}][ROLL_V];
 let intro=null,introUsed=false;const introQ=[];
-function introAfter(f){if(intro)introQ.push(f);else f()}
+function introAfter(f){if(intro||LD.on)introQ.push(f);else f()}
 function introArm(){
-  if(introUsed)return;introUsed=true;if(window.SENTRA_BACK)return; // back from the Sentra page: its stone flies home instead, over stones already at rest
+  if(introUsed)return;introUsed=true;if(LD.arm())return;if(window.SENTRA_BACK)return; // back from the Sentra page: its stone flies home instead, over stones already at rest
   const r=cv.getBoundingClientRect();
   if(reduce||!glasses.length||proj>=0||r.bottom<40||r.top>innerHeight-40)return; // no motion wanted, or the stones are not on screen: they are simply there
   const idx=glasses.map((G,i)=>i),cx=PW/2,cy=PH/2;
@@ -3879,6 +4018,7 @@ function introStep(dt){ // the stones whose look changed this frame
 }
 function tick(now){
   if(glLost||!gl||!sceneReady){raf=0;return} // nothing is drawn until the page texture is ready: an early frame showed the stones finished, on flat grey paper, just before the entrance hid them // the context is gone: the still picture shows and nothing more is drawn
+  if(LD.on){raf=0;LD.tick(now);return}
   raf=0;if(last&&now-last<3){kick();return} // drawn at the display's own rate: 120 a second on a 120Hz screen
   const gap=last?now-last:0;last=now;
   // the display's frame time. After a pause the first step is one display frame, so nothing jumps.
@@ -3955,7 +4095,7 @@ function tick(now){
     if(!pend.length&&xfAfter){xfAfter=false;const xf=$('xf');xf.style.transition='none';xf.style.opacity=0}
     if(fixPx&&full){const v=VIEW(),W=cv.width,H=cv.height;draw(null,v,W,H,[v[0],v[1]+(H-fixPx[1]-2)/H*v[3],v[0]+(fixPx[0]+2)/W*v[2],v[1]+v[3]],false);fixPx=null}
   }
-  if(!painted&&lastWork&&sceneReady){painted=true;still(false)}
+  if(!painted&&lastWork&&sceneReady&&!(LD.fresh&&pend.length)){painted=true;LD.fresh=false;still(false)} // after the loader the printed lines under the canvas stay until every band is in
   if(pend.length||xfAfter)busy=true;
   const gh=$('ghost');
   if(mode==='frames'&&cur){gh.style.display='block';gh.style.left=cur.cx/PW*100+'%';gh.style.top=cur.cy/PH*100+'%'}else gh.style.display='none';
@@ -4704,15 +4844,11 @@ const SF={base:document.baseURI,W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',img
 /* Dec 27 2026, Shaurya: "if someone enters a password and goes back and then clicks on Centra again, they should not have to re-enter the password". The lock itself stays on the server:
    the right word sets a cookie for 30 days that this script cannot read. This only remembers that it happened (sentra:open), asks the server once whether it still holds, and if so skips the row.
    If it is wrong, the page behind it still asks for the password. */
-// Dec 31 2026: the AnswersAI gem opens the same way in a browser where that case study is already unlocked (answers:open). It has no flight of its own: it goes straight there
-const ANS={url:'/answersai/',open:false,ask(){let v=null;try{v=localStorage.getItem('answers:open')}catch(e){}ANS.open=!!v;if(v)fetch(ANS.url,{method:'HEAD',cache:'no-store'}).then(r=>{if(r.status!==401)return;ANS.open=false;const T=$('tip');if(T)T.dataset.h='';try{localStorage.removeItem('answers:open')}catch(e){}}).catch(()=>{})},
-  go(){pwClose();CASE.music()?CASE.open(ANS.url,true):location.href=ANS.url}};
-ANS.ask();addEventListener('pageshow',e=>{if(e.persisted)ANS.ask()});
-SF.free=h=>projName(h)==='Sentra'?!!SF.open:projName(h)==='AnswersAi'&&ANS.open;
+SF.free=h=>!!SF.open&&projName(h)==='Sentra';
 SF.know=v=>{SF.open=v;const T=$('tip');if(T)T.dataset.h='';try{v?localStorage.setItem('sentra:open','1'):localStorage.removeItem('sentra:open')}catch(e){}};
 SF.ask=()=>{let v=null;try{v=localStorage.getItem('sentra:open')}catch(e){}if(!v){SF.open=false;return}SF.open=true;fetch(SF.url,{method:'HEAD',cache:'no-store'}).then(r=>{if(r.status===401)SF.know(false)}).catch(()=>{})};
 SF.ask();if(SF.open&&!reduce)setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>SF.arm(),{timeout:3000}),3500);addEventListener('pageshow',e=>{if(e.persisted)SF.ask()});
-function gemPress(h){SF.free(h)?projName(h)==='Sentra'?sentraGo(h):ANS.go():pwOpen(h)}
+function gemPress(h){SF.free(h)?sentraGo(h):pwOpen(h)}
 function sentraGo(h){
   if(SF.on)return;SF.on=1;SF.load();const over=CASE.music();try{sessionStorage.setItem('sentra:from',Date.now())}catch(e){}
   // the case study is fetched (Chrome builds it whole) while the stone is in the air
