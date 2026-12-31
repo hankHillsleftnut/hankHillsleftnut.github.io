@@ -1,20 +1,44 @@
-name: Windows gem timing
+name: Windows film
 on:
   push:
     branches: [windows-check]
 permissions:
   contents: read
 jobs:
-  time:
+  film:
     runs-on: windows-latest
-    timeout-minutes: 25
-    strategy: { fail-fast: false, matrix: { part: [page-new2, page-new2b] } }
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { kind: [medium, low] } }
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: "gems\nwin-test\n", sparse-checkout-cone-mode: true }
-      - run: npm i --no-save --prefix win-test playwright-core@1.56.1
+        with: { sparse-checkout: "win-test\n", sparse-checkout-cone-mode: true }
+      - run: npm i --no-save --prefix win-test playwright-core@1.56.1 ffmpeg-static@5
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1" }
-      - run: node win-test/run.cjs ${{ matrix.part }}
+      - shell: pwsh
+        run: |
+          try { Set-DisplayResolution -Width 1366 -Height 768 -Force } catch { Write-Host $_ }
+          $env:FF = "$pwd/win-test/node_modules/ffmpeg-static/ffmpeg.exe"
+          node win-test/film.cjs ${{ matrix.kind }}
+        env: { PAGE: "https://hankhillsleftnut.github.io/gems/" }
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "out-${{ matrix.part }}", path: win-test/out, if-no-files-found: ignore }
+        with: { name: "film-${{ matrix.kind }}", path: win-test/out, if-no-files-found: ignore }
+  send:
+    needs: film
+    if: always()
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { kind: [medium, low], n: [0, 1, 2, 3, 4] } }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: "film-${{ matrix.kind }}" }
+      - run: &s |
+          base64 -w0 ${{ matrix.kind }}.mp4 > b; for i in $(seq 0 9); do k=$(( ${{ matrix.n }}*50 + STEP*10 + i )); d=$(tail -c +$((k*3000+1)) b | head -c 3000); [ -n "$d" ] && echo "::notice title=v-${{ matrix.kind }}-$k::$d"; done; true
+        env: { STEP: 0 }
+      - run: *s
+        env: { STEP: 1 }
+      - run: *s
+        env: { STEP: 2 }
+      - run: *s
+        env: { STEP: 3 }
+      - run: *s
+        env: { STEP: 4 }
