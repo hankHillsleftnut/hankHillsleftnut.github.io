@@ -23,6 +23,7 @@ uniform float uIor,uDisp,uFrost,uTpu,uPxU,uLod0;
 out vec4 outC;
 int G=0,uNP=0;vec3 uPivot;mat3 uR;
 float gEL=0.,gS=0.;
+vec3 gFl;
 vec4 pl(int i){return texelFetch(uPl,ivec2(i,G),0);}
 void setGlass(int g){G=g;uNP=uNPs[g];uPivot=uPiv[g];uR=uRs[g];}
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -68,7 +69,7 @@ vec3 env(vec3 d,float r){
   c+=vec3(.96,.9,1.)*6.*rectL(d,normalize(vec3(-.25,.95,.22)),vec2(.6,.1),s);
   c+=vec3(4.4,4.6,5.4)*rectL(d,normalize(vec3(.22,-.16,.96)),vec2(.2,.2),s*1.5);
   c+=vec3(1.,.98,.94)*70.*rectL(d,normalize(vec3(-.3,-.38,.87)),vec2(.035,.035),s*.5);
-  if(d.z<0.)c=mix(c,tex(uPivot.xy,7.)*.7,smoothstep(0.,-.3,d.z));
+  if(d.z<0.)c=mix(c,gFl,smoothstep(0.,-.3,d.z));
   return c;
 }
 bool hitGlass(vec3 o,vec3 d,out float tN,out int idN){
@@ -194,7 +195,7 @@ float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
     if(hitGlass((cam-uPivot)*uR,dw*uR,tN,id)&&tN<best){best=tN;bg=g;bid=id;hit=true;}
   }
   vec3 c=vec3(0.);float vv=0.;
-  if(hit){setGlass(bg);gS=s;c=tmL(shadeGlass((cam-uPivot)*uR,dw*uR,best,bid,gl_FragCoord.xy));vv=visOf(bg);}
+  if(hit){setGlass(bg);gS=s;gFl=tex(uPivot.xy,7.)*.7;c=tmL(shadeGlass((cam-uPivot)*uR,dw*uR,best,bid,gl_FragCoord.xy));vv=visOf(bg);}
   if(vv<1.){
     vec3 L=lightAt(P,1.);
     if(!hit&&uCut>.5){accL+=L;return dot(L,vec3(.3,.55,.15));}
@@ -205,18 +206,19 @@ float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
 void main(){
   gEL=max(0.,log2(uPxU*float(textureSize(uEtch,0).x)/uE.z)-1.);
   vec3 acc=vec3(0.),accL=vec3(0.);float nh=0.,n=0.,lo=9.,hi=-9.;
-  for(int s=0;s<4;s++){
-    if(s>=uSS)break;
-    vec2 off=uSS==1?vec2(0.):s==0?vec2(.125,.375):s==1?vec2(-.375,.125):s==2?vec2(.375,-.125):vec2(-.125,-.375);
-    float y=smp(off,float(s),acc,accL,nh);n+=1.;lo=min(lo,y);hi=max(hi,y);
-  }
-  if(uSS>=4&&(hi-lo>.035||(nh>0.&&nh<n))){
-    vec2 jr=vec2(hash(gl_FragCoord.xy*.71),hash(gl_FragCoord.yx*1.37+3.1));
-    for(int k=0;k<16;k++){
-      vec2 cell=vec2(float(k-4*(k/4)),float(k/4));
-      vec2 off=(cell+fract(jr+vec2(hash(cell+jr),hash(cell.yx+jr*1.9))))/4.-.5;
-      smp(off,float(4+k),acc,accL,nh);n+=1.;
+  vec2 jr=vec2(hash(gl_FragCoord.xy*.71),hash(gl_FragCoord.yx*1.37+3.1));
+  for(int s=0;s<20;s++){
+    vec2 off;
+    if(s<4){
+      if(s>=uSS)break;
+      off=uSS==1?vec2(0.):s==0?vec2(.125,.375):s==1?vec2(-.375,.125):s==2?vec2(.375,-.125):vec2(-.125,-.375);
+    }else{
+      if(s==4&&!(uSS>=4&&(hi-lo>.035||(nh>0.&&nh<n))))break;
+      int k=s-4;vec2 cell=vec2(float(k-4*(k/4)),float(k/4));
+      off=(cell+fract(jr+vec2(hash(cell+jr),hash(cell.yx+jr*1.9))))/4.-.5;
     }
+    float y=smp(off,float(s),acc,accL,nh);n+=1.;
+    if(s<4){lo=min(lo,y);hi=max(hi,y);}
   }
   if(uCut>.5){
     vec2 Pc=uView.xy+vec2(gl_FragCoord.x/uRes.x,1.-gl_FragCoord.y/uRes.y)*uView.zw;

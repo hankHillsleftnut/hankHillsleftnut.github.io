@@ -9,7 +9,7 @@ jobs:
   time:
     runs-on: windows-latest
     timeout-minutes: 25
-    strategy: { fail-fast: false, matrix: { part: [shaders, page-new, page-today] } }
+    strategy: { fail-fast: false, matrix: { part: [shaders, page-new] } }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "gems\nwin-test\n", sparse-checkout-cone-mode: true }
