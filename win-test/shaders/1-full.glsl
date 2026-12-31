@@ -1,5 +1,7 @@
 #version 300 es
 precision highp float;precision highp int;
+// QUICK is the same shader without what only a finished picture or the project view needs: one ray a pixel, as every frame of the entrance already uses. It is ready about twice as fast on Windows,
+// so the stones can arrive while the whole shader is still being translated
 const int MAXP=44,MAXS=14;
 uniform sampler2D uScene;
 uniform vec2 uRes,uPage;uniform vec4 uView;
@@ -9,9 +11,11 @@ uniform highp sampler2D uPl;           // one row of planes per glass piece, n.x
 uniform sampler2D uPaper;uniform int uOnly;uniform float uPlain,uPaperV;uniform int uSS,uNW,uSkip;uniform float uCut,uEtOn;uniform int uMov; // samples per pixel and wavelengths per sample: fewer while a piece moves // project view: bare paper, and only one piece drawn
 uniform vec4 uEp,uEq,uEr; // how the mark is cut: uEp = ramp start, ramp gain, wall slope, profile; uEq = inner shadow, dark wall, lit wall, floor shade; uEr = floor frost, floor veil, sign (1 cut in, -1 raised), unused
 float edp(float b){int m=int(uEp.w+.5);
+#ifndef QUICK
   if(m==1)return smoothstep(.08,.92,b);                           // cove: a rounded scoop
   if(m==2)return clamp(1.-abs(b-.5)*uEp.y,0.,1.);                  // line: a groove along the outline only
   if(m==3)return .5*clamp((b-.14)*6.,0.,1.)+.5*clamp((b-.56)*6.,0.,1.); // stepped: two terraces
+#endif
   return clamp((b-uEp.x)*uEp.y,0.,1.);}                            // chamfer or V: a straight slope
 uniform sampler2D uEtch;               // logo etched into each piece's top face, in the piece's resting page position
 uniform sampler2D uInk;                // the name and headline, a mask printed in red ink
@@ -39,7 +43,9 @@ float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))
 // w is the width of the blur footprint in page units, so the grid filters cleanly under frost.
 
 vec3 tex(vec2 p,float lod){
+#ifndef QUICK
   if(uPlain>.5)return textureLod(uPaper,p/uPage*vec2(1.,uPaperV),lod).rgb;
+#endif
   vec2 uv=clamp(p/uPage,0.,1.);
   vec3 c=textureLod(uScene,uv,lod).rgb;
   float w=exp2(lod)/uTpu,sharp=1.-clamp(w*.6,0.,1.);
@@ -61,7 +67,9 @@ vec3 tex(vec2 p,float lod){
 }
 // the same at the blurriest level, where the ragged edges and speckle are all off
 vec3 tex7(vec2 p){
+#ifndef QUICK
   if(uPlain>.5)return textureLod(uPaper,p/uPage*vec2(1.,uPaperV),7.).rgb;
+#endif
   vec3 c=textureLod(uScene,clamp(p/uPage,0.,1.),7.).rgb;vec2 m=textureLod(uInk,p/uPage,7.).rg;
   if(m.r>.003)c*=mix(vec3(1.),vec3(.035,.031,.029),clamp(m.r,0.,1.)*.93);
   if(m.g>.003)c*=mix(vec3(1.),vec3(.72,.045,.13),clamp(m.g,0.,1.)*.95);
@@ -73,10 +81,9 @@ vec3 lightAt(vec2 p,float detail){
   vec3 m=vec3(1.);
   for(int g=0;g<uNG;g++){if((uOnly!=-1&&g!=uOnly)||g==uSkip||visOf(g)<=0.)continue;
     vec4 b=uBnd[g];vec3 piv=uPiv[g];
-    if(distance(p,b.xy)>b.z+piv.z*1.2+12.)continue;
     mat3 R=uRs[g];
     vec3 o3=(vec3(p,0.)-piv)*R,d3=uLight*R;
-    float t=-o3.z/d3.z;if(t<0.)continue;
+    float t=-o3.z/d3.z;if(t<0.||distance(p,b.xy)>b.z+piv.z*1.2+12.)continue;
     vec2 q=o3.xy+t*d3.xy;
     float sd=-1e9;int ns=(uNPs[g]-2)/3;
     for(int i=0;i<ns;i++){vec4 P=texelFetch(uPl,ivec2(2+3*i,g),0);sd=max(sd,dot(P.xy,q)-P.w);}
@@ -104,38 +111,37 @@ vec3 env(vec3 d,float r){
   float s=.04+r;
   vec3 c=mix(vec3(.34,.33,.35),vec3(.05,.055,.07),smoothstep(-.1,.8,d.z));
   for(int i=0;i<5;i++){
-    vec3 k=vec3(.92,.94,1.)*10.,L=vec3(-.5,-.62,.6);vec3 z=vec3(.5,.3,1.);
-    if(i==1){k=vec3(.9,.93,1.)*14.;L=vec3(.95,.12,.3);z=vec3(.09,.55,1.);}
-    if(i==2){k=vec3(.96,.9,1.)*6.;L=vec3(-.25,.95,.22);z=vec3(.6,.1,1.);}
-    if(i==3){k=vec3(4.4,4.6,5.4);L=vec3(.22,-.16,.96);z=vec3(.2,.2,1.5);}
-    if(i==4){k=vec3(1.,.98,.94)*70.;L=vec3(-.3,-.38,.87);z=vec3(.035,.035,.5);} // one small hard lamp, for the sharp glint
-    c+=k*rectL(d,normalize(L),z.xy,s*z.z);
+    vec3 k=vec3(.92,.94,1.)*10.,L=normalize(vec3(-.5,-.62,.6));vec3 z=vec3(.5,.3,1.);
+    if(i==1){k=vec3(.9,.93,1.)*14.;L=normalize(vec3(.95,.12,.3));z=vec3(.09,.55,1.);}
+    if(i==2){k=vec3(.96,.9,1.)*6.;L=normalize(vec3(-.25,.95,.22));z=vec3(.6,.1,1.);}
+    if(i==3){k=vec3(4.4,4.6,5.4);L=normalize(vec3(.22,-.16,.96));z=vec3(.2,.2,1.5);}
+    if(i==4){k=vec3(1.,.98,.94)*70.;L=normalize(vec3(-.3,-.38,.87));z=vec3(.035,.035,.5);} // one small hard lamp, for the sharp glint
+    c+=k*rectL(d,L,z.xy,s*z.z);
   }
   if(d.z<0.)c=mix(c,gFl,smoothstep(0.,-.3,d.z));
   return c;
 }
 
 bool hitGlass(vec3 o,vec3 d,out float tN,out int idN){
-  tN=-1e9;float tF=1e9;idN=0;
+  tN=-1e9;float tF=1e9;idN=0;bool miss=false;
   for(int i=0;i<uNP;i++){
-    float dn=dot(pl(i).xyz,d),ds=pl(i).w-dot(pl(i).xyz,o);
+    vec4 f=pl(i);float dn=dot(f.xyz,d),ds=f.w-dot(f.xyz,o);
     if(dn<-1e-6){float t=ds/dn;if(t>tN){tN=t;idN=i;}}
     else if(dn>1e-6){tF=min(tF,ds/dn);}
-    else if(ds<0.)return false;
+    else if(ds<0.)miss=true;
   }
-  return tN<tF&&tN>0.;
+  return !miss&&tN<tF&&tN>0.;
 }
 // follow a ray inside the glass until it leaves, bouncing on total internal reflection
 vec3 exitTrace(vec3 p,vec3 d,float ior,out float len,out vec3 pe){
-  len=0.;
-  for(int b=0;b<5;b++){
-    float tF=1e9;int id=0;
-    for(int i=0;i<uNP;i++){float dn=dot(pl(i).xyz,d);
-      if(dn>1e-5){float t=(pl(i).w-dot(pl(i).xyz,p))/dn;if(t<tF){tF=t;id=i;}}}
+  len=0.;bool out1=false;
+  for(int b=0;b<5&&!out1;b++){
+    float tF=1e9;
+    vec3 n=vec3(0.);for(int i=0;i<uNP;i++){vec4 f=pl(i);float dn=dot(f.xyz,d);
+      if(dn>1e-5){float t=(f.w-dot(f.xyz,p))/dn;if(t<tF){tF=t;n=f.xyz;}}}
     tF=max(tF,0.);p+=d*tF;len+=tF;
-    vec3 n=pl(id).xyz,r=refract(d,-n,ior);
-    if(dot(r,r)>.5){pe=p;return r;}
-    d=reflect(d,n);p-=n*2e-3;
+    vec3 r=refract(d,-n,ior);
+    out1=dot(r,r)>.5;if(out1)d=r;else{d=reflect(d,n);p-=n*2e-3;}
   }
   pe=p;return d;
 }
@@ -157,7 +163,7 @@ float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
     setGlass(g);float tN;int id;
     if(hitGlass((cam-uPivot)*uR,dw*uR,tN,id)&&tN<best){best=tN;bg=g;bid=id;hit=true;}
   }
-  vec3 c=vec3(0.),L=vec3(1.),pc=vec3(0.);float vv=0.;vec2 px=gl_FragCoord.xy;
+  vec3 c=vec3(0.),pc=vec3(0.),cutL=vec3(-1.);float vv=0.;vec2 px=gl_FragCoord.xy;
   // what the ray meets on a stone, worked out once
   vec3 o,d,p,n,n2,nn,spec=vec3(0.),ws=vec3(1e-4);vec2 eg=vec2(0.);float e=1e9,et=0.,esh=0.,fq=0.,fr=0.,g=0.,F0=0.,gemK=0.,u0=0.;bool frosted=false,matte=false,mono=false;
   if(hit){
@@ -168,8 +174,8 @@ float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
   // distance to the nearest facet edge, for the bright line where two facets meet
   n2=n;nn=n;
   for(int i=0;i<uNP;i++){if(i==bid)continue;
-    float s=pl(i).w-dot(pl(i).xyz,p),c=dot(n,pl(i).xyz);
-    float de=s/sqrt(max(1.-c*c,1e-4));if(de<e){e=de;n2=pl(i).xyz;}}
+    vec4 f=pl(i);float s=f.w-dot(f.xyz,p),c=dot(n,f.xyz);
+    float de=s/sqrt(max(1.-c*c,1e-4));if(de<e){e=de;n2=f.xyz;}}
   F0=pow((uIor-1.)/(uIor+1.),2.);gemK=step(.01,uGem[G].r+uGem[G].g+uGem[G].b); // a denser stone mirrors more of the room
   if(frosted){
     // etching: the mark is cut a little into the face. Its floor takes the opposite finish to the face around it
@@ -206,7 +212,9 @@ float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
       if(matte){rad=fq*(len/uIor+t);lod=max(uLod0,log2(max(rad*uTpu*.5,1.)));}
     }
     vec3 lt=lightAt(h,matte&&!bare?0.:1.);
-    if(bare&&!hit&&uCut>.5){accL+=lt;return dot(lt,vec3(.3,.55,.15));}
+#ifndef QUICK
+    if(bare&&!hit&&uCut>.5){accL+=lt;cutL=lt;continue;}
+#endif
     vec3 ac=vec3(0.);float wt=0.,a0=(ign(px)+gS*.61803)*6.2832;
     int J=matte&&!bare?10:1;for(int j=0;j<J;j++){float fk=float(j)+.5,rr=sqrt(fk/10.),a=a0+fk*2.39996,wj=matte&&!bare?exp(-1.6*rr*rr):1.;
       ac+=tex(h+rad*rr*vec2(cos(a),sin(a)),lod)*wj;wt+=wj;}
@@ -240,6 +248,7 @@ float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
   col+=gl*(mi2*.2+.09)*(1.+1.6*gemK);
     c=tmL(col);if(vv<1.)c=mix(pc,c,vv);
   }else c=pc;
+  if(cutL.x>=0.)return dot(cutL,vec3(.3,.55,.15));
   acc+=c;if(hit)nh+=1.;
   return dot(c,vec3(.3,.55,.15));
 }
@@ -266,6 +275,9 @@ void main(){
   gEL=max(0.,log2(uPxU*float(textureSize(uEtch,0).x)/uPage.x)-1.);
   vec3 acc=vec3(0.),accL=vec3(0.);float nh=0.,n=0.,lo=9.,hi=-9.;
   vec2 jr=vec2(hash(gl_FragCoord.xy*.71),hash(gl_FragCoord.yx*1.37+3.1));
+#ifdef QUICK
+  smp(vec2(0.),0.,acc,accL,nh);n=1.;
+#else
   int S=uSS<4?uSS:20;for(int s=0;s<S;s++){
     vec2 off;
     if(s<4){
@@ -287,5 +299,6 @@ void main(){
     vec3 bgc=d0*max(f-(1.-a),0.);
     outC=vec4(gcol*cov+(1.-cov)*bgc,cov+(1.-cov)*a);return;
   }
+#endif
   outC=vec4(pow(acc/n,vec3(1./2.2))+(ign(gl_FragCoord.xy+7.)-.5)/255.,1.);
 }

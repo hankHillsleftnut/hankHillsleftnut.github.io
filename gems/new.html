@@ -1767,6 +1767,8 @@ in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
 // instead. The picture is the same to the pixel; the translation went from minutes to seconds. Check the Windows time again after any change here
 const FS=`#version 300 es
 precision highp float;precision highp int;
+// QUICK is the same shader without what only a finished picture or the project view needs: one ray a pixel, as every frame of the entrance already uses. It is ready about twice as fast on Windows,
+// so the stones can arrive while the whole shader is still being translated
 const int MAXP=44,MAXS=14;
 uniform sampler2D uScene;
 uniform vec2 uRes,uPage;uniform vec4 uView;
@@ -1776,9 +1778,11 @@ uniform highp sampler2D uPl;           // one row of planes per glass piece, n.x
 uniform sampler2D uPaper;uniform int uOnly;uniform float uPlain,uPaperV;uniform int uSS,uNW,uSkip;uniform float uCut,uEtOn;uniform int uMov; // samples per pixel and wavelengths per sample: fewer while a piece moves // project view: bare paper, and only one piece drawn
 uniform vec4 uEp,uEq,uEr; // how the mark is cut: uEp = ramp start, ramp gain, wall slope, profile; uEq = inner shadow, dark wall, lit wall, floor shade; uEr = floor frost, floor veil, sign (1 cut in, -1 raised), unused
 float edp(float b){int m=int(uEp.w+.5);
+#ifndef QUICK
   if(m==1)return smoothstep(.08,.92,b);                           // cove: a rounded scoop
   if(m==2)return clamp(1.-abs(b-.5)*uEp.y,0.,1.);                  // line: a groove along the outline only
   if(m==3)return .5*clamp((b-.14)*6.,0.,1.)+.5*clamp((b-.56)*6.,0.,1.); // stepped: two terraces
+#endif
   return clamp((b-uEp.x)*uEp.y,0.,1.);}                            // chamfer or V: a straight slope
 uniform sampler2D uEtch;               // logo etched into each piece's top face, in the piece's resting page position
 uniform sampler2D uInk;                // the name and headline, a mask printed in red ink
@@ -1806,7 +1810,9 @@ float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))
 // w is the width of the blur footprint in page units, so the grid filters cleanly under frost.
 
 vec3 tex(vec2 p,float lod){
+#ifndef QUICK
   if(uPlain>.5)return textureLod(uPaper,p/uPage*vec2(1.,uPaperV),lod).rgb;
+#endif
   vec2 uv=clamp(p/uPage,0.,1.);
   vec3 c=textureLod(uScene,uv,lod).rgb;
   float w=exp2(lod)/uTpu,sharp=1.-clamp(w*.6,0.,1.);
@@ -1828,7 +1834,9 @@ vec3 tex(vec2 p,float lod){
 }
 // the same at the blurriest level, where the ragged edges and speckle are all off
 vec3 tex7(vec2 p){
+#ifndef QUICK
   if(uPlain>.5)return textureLod(uPaper,p/uPage*vec2(1.,uPaperV),7.).rgb;
+#endif
   vec3 c=textureLod(uScene,clamp(p/uPage,0.,1.),7.).rgb;vec2 m=textureLod(uInk,p/uPage,7.).rg;
   if(m.r>.003)c*=mix(vec3(1.),vec3(.035,.031,.029),clamp(m.r,0.,1.)*.93);
   if(m.g>.003)c*=mix(vec3(1.),vec3(.72,.045,.13),clamp(m.g,0.,1.)*.95);
@@ -1870,12 +1878,12 @@ vec3 env(vec3 d,float r){
   float s=.04+r;
   vec3 c=mix(vec3(.34,.33,.35),vec3(.05,.055,.07),smoothstep(-.1,.8,d.z));
   for(int i=0;i<5;i++){
-    vec3 k=vec3(.92,.94,1.)*10.,L=vec3(-.5,-.62,.6);vec3 z=vec3(.5,.3,1.);
-    if(i==1){k=vec3(.9,.93,1.)*14.;L=vec3(.95,.12,.3);z=vec3(.09,.55,1.);}
-    if(i==2){k=vec3(.96,.9,1.)*6.;L=vec3(-.25,.95,.22);z=vec3(.6,.1,1.);}
-    if(i==3){k=vec3(4.4,4.6,5.4);L=vec3(.22,-.16,.96);z=vec3(.2,.2,1.5);}
-    if(i==4){k=vec3(1.,.98,.94)*70.;L=vec3(-.3,-.38,.87);z=vec3(.035,.035,.5);} // one small hard lamp, for the sharp glint
-    c+=k*rectL(d,normalize(L),z.xy,s*z.z);
+    vec3 k=vec3(.92,.94,1.)*10.,L=normalize(vec3(-.5,-.62,.6));vec3 z=vec3(.5,.3,1.);
+    if(i==1){k=vec3(.9,.93,1.)*14.;L=normalize(vec3(.95,.12,.3));z=vec3(.09,.55,1.);}
+    if(i==2){k=vec3(.96,.9,1.)*6.;L=normalize(vec3(-.25,.95,.22));z=vec3(.6,.1,1.);}
+    if(i==3){k=vec3(4.4,4.6,5.4);L=normalize(vec3(.22,-.16,.96));z=vec3(.2,.2,1.5);}
+    if(i==4){k=vec3(1.,.98,.94)*70.;L=normalize(vec3(-.3,-.38,.87));z=vec3(.035,.035,.5);} // one small hard lamp, for the sharp glint
+    c+=k*rectL(d,L,z.xy,s*z.z);
   }
   if(d.z<0.)c=mix(c,gFl,smoothstep(0.,-.3,d.z));
   return c;
@@ -1971,7 +1979,9 @@ float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
       if(matte){rad=fq*(len/uIor+t);lod=max(uLod0,log2(max(rad*uTpu*.5,1.)));}
     }
     vec3 lt=lightAt(h,matte&&!bare?0.:1.);
+#ifndef QUICK
     if(bare&&!hit&&uCut>.5){accL+=lt;cutL=lt;continue;}
+#endif
     vec3 ac=vec3(0.);float wt=0.,a0=(ign(px)+gS*.61803)*6.2832;
     int J=matte&&!bare?10:1;for(int j=0;j<J;j++){float fk=float(j)+.5,rr=sqrt(fk/10.),a=a0+fk*2.39996,wj=matte&&!bare?exp(-1.6*rr*rr):1.;
       ac+=tex(h+rad*rr*vec2(cos(a),sin(a)),lod)*wj;wt+=wj;}
@@ -2032,6 +2042,9 @@ void main(){
   gEL=max(0.,log2(uPxU*float(textureSize(uEtch,0).x)/uPage.x)-1.);
   vec3 acc=vec3(0.),accL=vec3(0.);float nh=0.,n=0.,lo=9.,hi=-9.;
   vec2 jr=vec2(hash(gl_FragCoord.xy*.71),hash(gl_FragCoord.yx*1.37+3.1));
+#ifdef QUICK
+  smp(vec2(0.),0.,acc,accL,nh);n=1.;
+#else
   int S=uSS<4?uSS:20;for(int s=0;s<S;s++){
     vec2 off;
     if(s<4){
@@ -2053,6 +2066,7 @@ void main(){
     vec3 bgc=d0*max(f-(1.-a),0.);
     outC=vec4(gcol*cov+(1.-cov)*bgc,cov+(1.-cov)*a);return;
   }
+#endif
   outC=vec4(pow(acc/n,vec3(1./2.2))+(ign(gl_FragCoord.xy+7.)-.5)/255.,1.);
 }`;
 const FX=`#version 300 es
@@ -2075,7 +2089,8 @@ const par=gl&&gl.getExtension('KHR_parallel_shader_compile');
 function build(vs,fs,at0){const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},p=gl.createProgram();p.v=sh(gl.VERTEX_SHADER,vs);p.f=sh(gl.FRAGMENT_SHADER,fs);
   gl.attachShader(p,p.v);gl.attachShader(p,p.f);gl.bindAttribLocation(p,0,at0);gl.linkProgram(p);return p}
 function built(p){if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getShaderInfoLog(p.f)||gl.getShaderInfoLog(p.v)||gl.getProgramInfoLog(p)||'link');return p}
-return{gl,par,built,gem:build(VS,FS,'a'),fx:build(VS,FX,'a')};
+const all=()=>build(VS,FS,'a'),quick=par&&/Windows/.test(navigator.userAgent)?build(VS,FS.replace('es\n','es\n#define QUICK\n'),'a'):null; // only Windows translates slowly enough to need the quick one first
+return{gl,par,built,all,quick,gem:quick?null:all(),fx:build(VS,FX,'a')};
 })();
 </script>
     <svg id="ghost" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 2l14 8-6 1.6L8 18z" fill="#fff" stroke="#0d0d0d" stroke-width="1.5" stroke-linejoin="round"/></svg>
@@ -2611,7 +2626,7 @@ function poseAt(s){
 
 /* ---------- WebGL ---------- */
 const cv=$('gl');
-const{gl,par,built,gem:gemPr,fx:fxPr}=GEMGL; // the drawing context and the two programs, asked for right after the canvas
+const{gl,par,built,quick:quickPr,fx:fxPr}=GEMGL;let gemPr=GEMGL.gem; // the drawing context and the programs, asked for right after the canvas
 /* A still picture of the stones at rest (gems/still.webp, the default arrangement) lies under the canvas. It shows when the gems cannot be drawn:
    no WebGL 2, the graphics chip drops the drawing context, or nothing has been drawn 5 s after load. It hides again once the canvas draws. */
 let glLost=false,painted=false,stood=false;const gfb=$('gfb'),STILL=seed===START.seed&&!LAYB&&g.look==='gem'&&OPT('theme')!=='dark';
@@ -2621,12 +2636,17 @@ let pressI=-1,paperTex=null,proj=-1,view=null,viewAnim=null,dOnly=null,dSkip=-1;
 let U={},sceneTex=null,planeTex=null,gridTex=null,inkTex=null,tpu=2;
 const gridData=new Uint8Array(64*64),VAL=[36,128,182,224,255];
 let progReady=false,onProg=null; // onProg: what waits for the gem program: the first picture
+// On Windows the quick program (one ray a pixel, all the entrance needs) comes first and the whole one is asked for right after it. `full` = the whole one is in use; what needs it waits in fullQ
+let curPr=null,full=false;const fullQ=[],whenFull=f=>{full?f():fullQ.push(f)},done=p=>!par||gl.getProgramParameter(p,par.COMPLETION_STATUS_KHR);
 function progWait(){
   if(glLost||gl.isContextLost())return;
-  if(par&&!gl.getProgramParameter(gemPr,par.COMPLETION_STATUS_KHR)){setTimeout(progWait,8);return}
-  try{progInit()}catch(e){status('The glass shader failed to start: '+e.message);still(true);return}
-  progReady=true;if(onProg){const f=onProg;onProg=null;f()}
+  if(quickPr&&!gemPr&&done(quickPr)){gemPr=GEMGL.all();try{progInit(quickPr);progUse()}catch(e){}} // if the quick one fails, the whole one is simply waited for
+  if(!gemPr||!done(gemPr)){setTimeout(progWait,8);return}
+  introAfter(()=>{ // never in the middle of the entrance, whose frames are the same with either
+    try{progInit(gemPr)}catch(e){status('The glass shader failed to start: '+e.message);still(true);return}
+    full=true;progUse();while(fullQ.length)fullQ.shift()();if(sceneReady)kick()});
 }
+function progUse(){progReady=true;if(onProg){const f=onProg;onProg=null;f()}}
 function initGL(){
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
@@ -2646,8 +2666,8 @@ function initGL(){
   sceneTex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sceneTex);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([232,232,228,255]));
 }
-function progInit(){ // the program is ready: everything it has to be told once
-  const pr=built(gemPr);gl.useProgram(pr);
+function progInit(p){ // the program is ready: everything it has to be told once
+  const pr=curPr=built(p);U={};gl.useProgram(pr);
   for(const n of['uScene','uPl','uInk','uGrid','uGridG','uRes','uPage','uView','uCam','uLight','uNG','uNPs','uPiv','uRs','uBnd','uIor','uDisp','uFrost','uTpu','uPxU','uLod0','uAbs','uGem','uEtch','uEtOn','uEp','uEq','uEr','uPaper','uOnly','uPlain','uPaperV','uSS','uNW','uSkip','uCut','uMov','uVS'])U[n]=gl.getUniformLocation(pr,n);
   gl.uniform1i(U.uScene,0);gl.uniform1i(U.uPl,1);gl.uniform1i(U.uInk,3);gl.uniform1i(U.uEtch,4);gl.uniform1i(U.uPaper,5);
   gl.uniform3f(U.uCam,CAMX,0,CAMZ);gl.uniform3fv(U.uLight,LIGHT);glassUniforms();
@@ -2818,7 +2838,7 @@ function printPage(){
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-    tpu=w/PW;const show=()=>{if(job!==printJob)return;sceneReady=true;needFull=true;status('');thumbsSoon();if(stood)introUsed=true;introArm();kick();if(COL)introAfter(()=>{setTimeout(ghGem,intro?300:900);setTimeout(warmCuts,intro?900:1600)})};
+    tpu=w/PW;const show=()=>{if(job!==printJob)return;sceneReady=true;needFull=true;status('');thumbsSoon();if(stood)introUsed=true;introArm();kick();if(COL)whenFull(()=>introAfter(()=>{setTimeout(ghGem,intro?300:900);setTimeout(warmCuts,intro?900:1600)}))};
     if(progReady)show();else onProg=show; // the page is printed while the gems' program is still being built
   };
   parts.forEach((svg,k)=>{
@@ -3754,11 +3774,11 @@ function pxRect(sc,vw,w,h){return[Math.max(0,Math.floor((sc[0]-vw[0])/vw[2]*w)),
    filter (FXAA), so the one or two rays a pixel that a moving frame can afford do not show as stair steps. */
 let fx=null;
 function fxInit(){
-  const main=gemPr,p=built(fxPr);
+  const p=built(fxPr);
   const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,tex);
   for(const k of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.activeTexture(gl.TEXTURE0);
-  fx={main,p,tex,fb:gl.createFramebuffer(),w:0,h:0,uT:gl.getUniformLocation(p,'uT'),uTs:gl.getUniformLocation(p,'uTs'),uCs:gl.getUniformLocation(p,'uCs')};
+  fx={p,tex,fb:gl.createFramebuffer(),w:0,h:0,uT:gl.getUniformLocation(p,'uT'),uTs:gl.getUniformLocation(p,'uTs'),uCs:gl.getUniformLocation(p,'uCs')};
 }
 function drawChanged(r,mask){ // the moving pieces in mask, inside page rectangle r
   const vw=VIEW(),W=cv.width,H=cv.height,[s,ss]=LAD[lvl];fastSS=ss;
@@ -3775,7 +3795,7 @@ function drawChanged(r,mask){ // the moving pieces in mask, inside page rectangl
     gl.useProgram(fx.p);gl.viewport(0,0,W,H);gl.uniform1i(fx.uT,7);gl.uniform2f(fx.uTs,w,h);gl.uniform2f(fx.uCs,W,H);
     gl.enable(gl.SCISSOR_TEST);gl.scissor(q[0],H-q[3],q[2]-q[0],q[3]-q[1]);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     gl.drawArrays(gl.TRIANGLES,0,3);
-    gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.useProgram(fx.main)}
+    gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.useProgram(curPr)}
 }
 function drawMoving(sc){
   const vw=VIEW(),W=cv.width,H=cv.height,r=sc||[vw[0],vw[1],vw[0]+vw[2],vw[1]+vw[3]],[s,ss]=LAD[lvl];fastSS=ss;
@@ -3871,7 +3891,7 @@ function tick(now){
   if(gap>3&&gap<100){const lt=gap>hz*1.5,ok=gap<=hz*1.2;
     if(lastWork===1){if(lt){okRun=0;if(++late>=3&&lvl<LAD.length-1){lvl++;late=0}}else{late=Math.max(0,late-.34);if(ok&&++okRun>=90&&lvl>0){lvl--;okRun=0}}}
     else if(lastWork===2&&band){band=lt?Math.max(cv.width*8,band*.6):ok?Math.min(cv.width*cv.height,band*1.15):band}}
-  lastWork=0;
+  if(!full)lvl=Math.max(lvl,2);lastWork=0; // the quick program knows one ray a pixel, no more
   let busy=false,cur;const dirty=[];
   if(playing){scrub=Math.min(5,scrub+dt/.95);$('scrub').value=scrub;if(scrub>=5){playing=false;$('play').textContent='Play'}else busy=true}
   if(mode==='frames'&&glass)cur=poseAt(scrub);
@@ -3919,7 +3939,7 @@ function tick(now){
     // long job for the graphics chip; a slow or busy one can run past the system's time limit, the browser then drops the drawing context and
     // nothing more is drawn. The first picture is now a quick quarter size one, finished at full quality band by band over the next frames;
     // later full redraws go in strips, each sent to the chip on its own
-    if(firstPaint||introFull){const sv=lvl;if(firstPaint)lvl=LAD.length-1;firstPaint=introFull=false;drawMoving();lvl=sv;const v=VIEW();later([v[0],v[1],v[0]+v[2],v[1]+v[3]])}
+    if(firstPaint||introFull||!full){const sv=lvl;if(firstPaint)lvl=LAD.length-1;firstPaint=introFull=false;drawMoving();lvl=sv;const v=VIEW();later([v[0],v[1],v[0]+v[2],v[1]+v[3]])}
     else drawStrips();
     lastWork=1;needFull=false;glasses.forEach(G=>G.rough=false);if(xfAfter){xfAfter=false;const xf=$('xf');xf.style.transition='none';xf.style.opacity=0}}
   else{
@@ -3928,9 +3948,9 @@ function tick(now){
     let mask=0;for(const G of dirty)mask|=1<<glasses.indexOf(G);
     for(const b of bs){if(proj<0&&dOnly===null&&mask)drawChanged(b,mask);else drawMoving(b)}if(bs.length)lastWork=1;
     for(const G of glasses)if(G.rough&&!dirty.includes(G)){later(box(G));G.rough=false}
-    if(!bs.length&&pend.length){refineStep();lastWork=2}
+    if(!bs.length&&pend.length&&full){refineStep();lastWork=2}
     if(!pend.length&&xfAfter){xfAfter=false;const xf=$('xf');xf.style.transition='none';xf.style.opacity=0}
-    if(fixPx){const v=VIEW(),W=cv.width,H=cv.height;draw(null,v,W,H,[v[0],v[1]+(H-fixPx[1]-2)/H*v[3],v[0]+(fixPx[0]+2)/W*v[2],v[1]+v[3]],false);fixPx=null}
+    if(fixPx&&full){const v=VIEW(),W=cv.width,H=cv.height;draw(null,v,W,H,[v[0],v[1]+(H-fixPx[1]-2)/H*v[3],v[0]+(fixPx[0]+2)/W*v[2],v[1]+v[3]],false);fixPx=null}
   }
   if(!painted&&lastWork&&sceneReady){painted=true;still(false)}
   if(pend.length||xfAfter)busy=true;
@@ -4304,6 +4324,7 @@ function warmCuts(i){i=i||0;
 }
 // one piece ray traced alone and cut out along its own outline: the real gem, small, on nothing
 function gemCut(i,S,sq){ // sq: how far the outline is pulled toward a square (0 true shape, 1 square)
+  if(!full)throw Error('not yet'); // its callers try again
   const G=glasses[i],px=Math.min(Math.round(S*6),cv.width,cv.height),c=document.createElement('canvas');c.width=c.height=px;if(!G)return c;
   const keep=[proj,view,viewAnim,noEtch],kp=G.pose,kf=focus;proj=-1;viewAnim=null;noEtch=true;focus=-1;G.pose={tx:0,ty:0,lift:0,vx:0,vy:0,vl:0}; // lying flat and still, so the outline cut matches the stone
   const FP=(G.foot&&G.C)?G.foot.map(f=>[G.C[0]+f[0]*.985,G.C[1]+f[1]*.985]):G.pg; // the stone's own outline, a hair inside so no paper shows at the rim
@@ -4730,7 +4751,7 @@ function mgDraw(T,h,e,r){
   c.style.transform=reduce?'none':`rotateX(${(-v*20).toFixed(1)}deg) rotateY(${(u*20).toFixed(1)}deg)`;
 }
 function openProject(h){
-  const G=glasses[h];if(!G||proj>=0||!sceneReady)return;
+  const G=glasses[h];if(!G||proj>=0||!sceneReady||!full)return;
   // three layers: bare paper at the bottom, the page without this piece above it (it fades away), and this canvas on top holding only the piece
   sizeCanvas();const w=cv.width,hh=cv.height;
   // the page without this piece is the canvas as it stands, with only this piece's box traced again without it (not two whole pages, which stalled the click)
