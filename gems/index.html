@@ -1745,7 +1745,7 @@ body.colp .col .wk li,body.colp .col ul.ach li{align-items:baseline}
 #fly{position:fixed;inset:0;z-index:2147483000;pointer-events:none}#fly>i{position:absolute;inset:0;opacity:0}#fly .pt{filter:blur(5px)}#fly .pt b{position:absolute;inset:0;background:#f0f0ef}#fly .sh{background:#f0f0ef;will-change:opacity}
 #fly .fx{position:absolute;will-change:transform}#fly .fy{width:100%;height:100%;will-change:transform}#fly :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;max-width:none}#fly canvas{opacity:0}#fly .lv{inset:-17.5%;width:135%;height:135%}#fly .fy:has(canvas[style*="opacity: 1"]) img{opacity:0}</style>
 </head>
-<body>
+<body class="colp">
 <script>/* Back from the Sentra case study on a fresh load: its stone is at the top, on the same grey, from the very first frame, and flies home once the page is ready (SF, further down) */
 try{const b=sessionStorage.getItem('sentra:back');sessionStorage.removeItem('sentra:back');if(b&&/^data:image\/webp/.test(b)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){window.SENTRA_BACK=1;const F=document.createElement('div'),w=document.documentElement.clientWidth,s=w<=720,h=s?328.2:437.65,q=h*320/372;F.id='fly';F.setAttribute('aria-hidden','true');
 F.innerHTML='<i class="pt"><b></b></i><i class="sh" style="opacity:1"></i><div class="fx" style="left:'+(w/2-q/2)+'px;top:'+((s?180:212)-h/2)+'px;width:'+q+'px;height:'+h+'px"><div class="fy"><img alt="" decoding="sync"><canvas></canvas></div></div>';F.querySelector('img').src=b;document.body.append(F)}}catch(e){}</script>
@@ -2161,7 +2161,7 @@ return{gl,par,built,all,quick,gem:quick?null:all(),fx:build(VS,FX,'a')};
     </fieldset>
   </div>
 </section>
-<script>
+<script type="text/plain" id="app">
 {
 /*GEN-START*/
 const DEF={style:'mix',ratio:'0.625',dens:50,tiers:0,chaos:60,shards:55,gutter:0,margin:60,bleed:8,insets:0,
@@ -3442,7 +3442,7 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
  else{c=vec3(.955)*(.72+.3*dl)-vec3(.13,.12,.1)*pow(rim,2.);c+=vec3(.05)*pow(rim,3.);}
  gl_FragColor=vec4(clamp(c,0.,1.)*uA,uA);}`;
   let pwP=null;const pwAsk=()=>{const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,PVS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,PFS));gl.linkProgram(pr);pwP={gl,pr}};
-  addEventListener('load',()=>setTimeout(()=>idle(()=>{if(gl&&BP&&!pwP)pwAsk()}),5000)); // asked for in a quiet moment, so the first full screen does not wait for it
+  {const f=()=>setTimeout(()=>idle(()=>{if(gl&&BP&&!pwP)pwAsk()}),5000);document.readyState==='complete'?f():addEventListener('load',f)} // asked for in a quiet moment, so the first full screen does not wait for it
   const pwInit=()=>{if(!pwP||pwP.gl!==gl)pwAsk();const pr=pwP.pr;
     if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.warn('plug program',gl.getProgramInfoLog(pr));return null}
     const o={gl,pr,aP:gl.getAttribLocation(pr,'aP'),aN:gl.getAttribLocation(pr,'aN'),aM:gl.getAttribLocation(pr,'aM'),uHalf:gl.getUniformLocation(pr,'uHalf'),uA:gl.getUniformLocation(pr,'uA'),b:gl.createBuffer(),i:gl.createBuffer()};return o};
@@ -4938,6 +4938,15 @@ addEventListener('resize',()=>{if(cur)draw(cur)})})()</script>
 (()=>{const c=document.querySelector('.col');if(!c||!window.ResizeObserver)return;
   const f=()=>{const w=c.clientWidth;if(!w)return;c.classList.toggle('slim',w<440);c.classList.toggle('tight',w<=330);c.classList.toggle('two',w<382)};
   f();new ResizeObserver(f).observe(c)})();
+</script>
+<script>
+/* Dec 31: the big script (#app, type text/plain so the browser does not run it by itself) starts once the page has been drawn once. The name, the text and the frame lines need none of it,
+   and on a slow computer they used to wait for all of it. It starts right away in a background tab, which is never drawn,
+   and on a reload or a step back, where the browser needs the page at its full height to return to the place it was scrolled to. */
+(()=>{const cv=document.getElementById('gl');if(!GEMGL.gl)cv.style.visibility='hidden';
+  let on=false;const go=()=>{if(on)return;on=true;cv.style.visibility='';const a=document.getElementById('app'),s=document.createElement('script');s.textContent=a.textContent;a.replaceWith(s)};
+  let back=false;try{back=performance.getEntriesByType('navigation')[0].type!=='navigate'}catch(e){}
+  if(back||document.hidden)go();else{requestAnimationFrame(()=>setTimeout(go,0));document.addEventListener('visibilitychange',go,{once:true});setTimeout(go,3000)}})();
 </script>
 </body>
 </html>
