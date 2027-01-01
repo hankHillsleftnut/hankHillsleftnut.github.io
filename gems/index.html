@@ -2817,7 +2817,7 @@ function draw(fp,vw,w,h,sc,fast){
     let R=[1+(vx*vx-s)*k,vx*vy*k,vy, vx*vy*k,1+(vy*vy-s)*k,-vx, -vy,vx,1-s*k]; // row major
     if(p.sp){const c=Math.cos(p.sp),n=Math.sin(p.sp);R=[R[0]*c+R[1]*n,R[1]*c-R[0]*n,R[2], R[3]*c+R[4]*n,R[4]*c-R[3]*n,R[5], R[6]*c+R[7]*n,R[7]*c-R[6]*n,R[8]]} // turned in its own plane (the intro only)
     if(p.M)R=p.M; // the loader turns a stone further than a lean can say
-    viss[i]=dOnly!==null||G.vis===undefined?1:G.vis;shds[i]=dOnly!==null?G.ldsh??1:G.shd===undefined?1:G.shd;
+    viss[i]=dOnly!==null?G.ldv??1:G.vis===undefined?1:G.vis;shds[i]=dOnly!==null?G.ldsh??1:G.shd===undefined?1:G.shd;
     let zmin=1e9;for(const f of G.foot)zmin=Math.min(zmin,R[6]*f[0]+R[7]*f[1]-R[8]*G.h/2);
     pivs.set([G.C[0],G.C[1],Math.max(p.Z||0,-zmin+.25+Math.max(0,p.lift))],i*3);
     rots.set([R[0],R[3],R[6],R[1],R[4],R[7],R[2],R[5],R[8]],i*9);
@@ -3975,17 +3975,18 @@ const LD=(()=>{
     o.sz=glasses.map((G,i)=>Math.min(LDP.px/u/Math.sqrt(BB(i).w*BB(i).h),LDP.px*1.55/u/Math.max(BB(i).w,BB(i).h)));
     const q=Math.min(BB(1).w,BB(1).h)*o.sz[1]*.62;o.s0=glasses.map((G,i)=>q/Math.hypot(BB(i).w,BB(i).h)); // small enough to start out of sight behind the stone in front
     return true};
-  // ?gems=6, a version to look at (Shaurya, Jan 1: "I wanted all 6 to appear at once like the previous animation option", silk all six): the whole set in miniature inside the frame, one soft
-  // wave of light from the top left to the bottom right, then every stone floats out to its place
-  const SIX=/[?&]gems=6/.test(location.search),SIXT=1.6,sixAt=(G,s,i,t,go)=>{const f0=(G.C[0]+G.C[1])/(PW+PH),x=Math.min(1,Math.max(0,(t-.1-1.1*(f0-.25))/1.1)),w=Math.sin(Math.PI*SS(x))**2,m=LDP.side*1.25/o.u/PW,
-      f=go?t-go-.22*Math.max(0,f0-.25):0,e=PLACE(f),v=PLACE.v(f),q=SIZE(f),x0=PW/2+(G.C[0]-PW/2)*m,y0=s.y+(G.C[1]-PH/2)*m,dx=G.C[0]-x0,dy=G.C[1]-y0,l=Math.hypot(dx,dy)||1,far=Math.min(1,l/200),arc=Math.sin(Math.PI*e)*l*.06;
-    s.show=true;s.top=G.C[1]/PH;s.x=mix(x0,G.C[0],e)-dy/l*arc;s.y=mix(y0,G.C[1],e)+dx/l*arc;s.k=mix(m,1,q);s.yaw=.06*w+dx/l*v*F.lean*far;s.pit=.06*w-dy/l*v*F.lean*far;s.rol=(i%2?1:-1)*v*F.lean*.3*far;
-    s.z=(28+14*w)*(1-e)+F.lift*Math.sin(Math.PI*e);s.e=e;s.done=!!go&&f>.4&&Math.abs(1-e)<.0004&&Math.abs(1-q)<.0004&&v*v<2e-5;
-    if(s.done){s.x=G.C[0];s.y=G.C[1];s.k=1;s.yaw=s.pit=s.rol=s.z=0}
+  // ?gems=6, all six at once (Shaurya, Jan 1: "all 6 to appear at once", then "a cascade reveal where each gem ... pushes in like relatively fast but smoothly ... Bumble, then Duolingo ... and then it zooms into its actual size"):
+  // one after another the stones push in from the side they belong to, down onto their place in a small copy of the page's set; once the last one is in, the set grows out to its real size
+  const SIX=/[?&]gems=6/.test(location.search),SB=/b=2/.test(location.search),CAS=[0,1,4,2,3,5],CG=.14,CD=[[-1,-.25],[.25,1],[.62,-.78],[.5,-1],[1,0],[-1,.1]],SIXT=.1+CG*5+.42,PUSH=spring([10.5,1,26],()=>1),sixAt=(G,s,i,t,go)=>{const n=CAS.indexOf(i),f0=t-.1-CG*n,a=PUSH(f0),av=PUSH.v(f0),m=LDP.side*1.25/o.u/PW,
+      f=go?t-go:0,e=PLACE(f),v=PLACE.v(f),cx=G.C[0]-PW/2,cy=G.C[1]-PH/2,[ux,uy]=CD[i],D=(SB?0:LDP.side*.3/o.u)*(1-a),x0=PW/2+cx*m+ux*D,y0=s.y+cy*m+uy*D,dx=G.C[0]-x0,dy=G.C[1]-y0,l=Math.hypot(dx,dy)||1,far=Math.min(1,l/200);
+    s.show=f0>0;s.vis=SS(f0/.2);s.sh=s.vis*a;s.top=G.C[1]/PH;s.x=mix(x0,G.C[0],e);s.y=mix(y0,G.C[1],e);s.k=mix(m*(SB?mix(.35,1,a):mix(.72,1,a)),1,e);
+    s.yaw=-ux*av*.022+dx/l*v*F.lean*far;s.pit=uy*av*.022-dy/l*v*F.lean*far;s.rol=(i%2?1:-1)*v*F.lean*.3*far;
+    s.z=(28+120*(1-a))*(1-e)+F.lift*Math.sin(Math.PI*e);s.e=e;s.done=!!go&&f>.4&&Math.abs(1-e)<.0004&&v*v<2e-5;
+    if(s.done){s.x=G.C[0];s.y=G.C[1];s.k=1;s.yaw=s.pit=s.rol=s.z=0;s.vis=s.sh=1}
     s.M=rot(rot(RY(s.yaw),RX(s.pit)),rot(RZ(s.rol),lean(...G.rest)));return s};
   // where stone i is at time t (go: when the flight began, or 0): place on the page, size, turn, height
   o.at=(i,t,go)=>{ // x and y are on the page as the window sees it; paint takes off the canvas's own slide
-    const G=glasses[i],s={x:PW/2,y:PH/2+o.dy/o.u,k:o.sz[i],yaw:0,pit:.03,rol:0,z:100,show:false,top:0,e:0,sh:1};if(SIX)return sixAt(G,s,i,t,go);
+    const G=glasses[i],s={x:PW/2,y:PH/2+o.dy/o.u,k:o.sz[i],yaw:0,pit:.03,rol:0,z:100,show:false,top:0,e:0,sh:1,vis:1};if(SIX)return sixAt(G,s,i,t,go);
     const a=o.turn(t),h=Math.round(a/Math.PI);s.show=i===o.ORD[h%6];s.yaw=a-h*Math.PI;s.top=s.show?1:0;
     const m=h+(s.yaw>0?1:-1),n=o.ORD[(m+6)%6];
     if(s.show&&!(m>o.cap)){ // the two stones of a change are different heights: each grows or shrinks toward the other as it turns edge on, so they meet at one height, and its shadow, which would jump from one shape to the other, thins out for that moment
@@ -4017,14 +4018,14 @@ const LD=(()=>{
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.pass=true;const kp=focus;focus=-1;let all=[1e9,1e9,-1e9,-1e9];
     try{for(const s of S){const G=glasses[s.i],keep=G.pose,sc=o.box(G,s.M,s.z),vw=[G.C[0]-s.x/s.k,G.C[1]-s.y/s.k,PW/s.k,PH/s.k];
       all=[Math.min(all[0],(sc[0]-vw[0])/vw[2]*W),Math.min(all[1],(sc[1]-vw[1])/vw[3]*H),Math.max(all[2],(sc[2]-vw[0])/vw[2]*W),Math.max(all[3],(sc[3]-vw[1])/vw[3]*H)];
-      G.pose={...keep,tx:0,ty:0,lift:0,M:s.M,Z:s.z};dOnly=s.i;G.ldsh=s.sh;
-      draw(null,vw,w,h,sc,true);G.pose=keep;G.ldsh=1}}
+      G.pose={...keep,tx:0,ty:0,lift:0,M:s.M,Z:s.z};dOnly=s.i;G.ldsh=s.sh;G.ldv=s.vis;
+      draw(null,vw,w,h,sc,true);G.pose=keep;G.ldsh=G.ldv=1}}
     finally{dOnly=null;focus=kp;o.pass=false;gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
     all=[Math.max(0,Math.floor(all[0])-2),Math.max(0,Math.floor(all[1])-2),Math.min(W,Math.ceil(all[2])+2),Math.min(H,Math.ceil(all[3])+2)];gl.clear(gl.COLOR_BUFFER_BIT);
     fxLay(w,h,all);
     return go&&S.every(s=>s.done)};
   // the last stone: the third, or the second when they came late, so the flight never starts later for it. Its flight must still be reached with time to close the frame
-  o.pick=t=>{let J=1;while(o.off1(J)<t+.3||!o.skip&&J<2&&o.sh+o.off1(J)<1)J++;o.tl=o.off1(J);if(SIX){o.tl=o.skip?t+.3:SIXT;cv.animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'}).startTime=LDP.T0+(o.sh+t)*1e3}LDP.close(o.sh+t,o.sh+o.tl);return J};
+  o.pick=t=>{let J=1;while(o.off1(J)<t+.3||!o.skip&&J<2&&o.sh+o.off1(J)<1)J++;o.tl=o.off1(J);if(SIX)o.tl=o.skip?t+.3:SIXT;LDP.close(o.sh+t,o.sh+o.tl);return J};
   o.mark=k=>{if(window.LDP)(LDP.log||(LDP.log={}))[k]=Math.round(performance.now())}; // when what happened, for the speed tests
   o.tick=now=>{
     if(o.ink)return; // the drawn gem is on: see o.ink below
