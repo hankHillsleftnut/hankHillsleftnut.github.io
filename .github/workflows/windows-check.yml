@@ -4,14 +4,14 @@ on:
     branches: [windows-check]
 permissions:
   contents: read
+concurrency: { group: fps, cancel-in-progress: true }
 jobs:
   fps:
-    name: ${{ matrix.v }}
+    name: fps
     runs-on: macos-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     env: { HOLD: "1" }
-    strategy: { fail-fast: false, matrix: { v: [now, a1, a2, a3, a4] } }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "win-test\ngems\n", sparse-checkout-cone-mode: true }
-      - run: node win-test/fps.cjs 4 ${{ matrix.v }}
+      - run: for v in now a1 a2 a3 a4 a5 now a1; do node win-test/fps.cjs 2 $v | cut -c1-6000 | sed 's/"EV":"[^"]*",//'; done
