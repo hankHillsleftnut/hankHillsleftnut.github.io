@@ -8,7 +8,7 @@ const int MAXP=44,MAXS=14;
 uniform vec2 uRes;uniform vec4 uView;
 uniform vec3 uCam,uLight;
 const int MAXG=1;
-uniform highp sampler2D uPl;
+uniform vec4 uPl[MAXP];
 uniform int uOnly;uniform int uSS,uNW,uSkip;uniform float uCut,uEtOn;
 uniform vec4 uEp,uEq,uEr;
 float edp(float b){int m=int(uEp.w+.5);
@@ -26,9 +26,9 @@ float visOf(int g){return 1.;}float shdOf(int g){return 1.;}
 uniform float uIor,uDisp,uFrost,uTpu,uPxU,uLod0;
 out vec4 outC;
 int G=0,uNP=0;vec3 uPivot;mat3 uR;
-float gEL=0.,gS=0.;
+float gEL=0.,gS=0.;bool gClr=false;
 vec3 gFl;
-vec4 pl(int i){return texelFetch(uPl,ivec2(i,G),0);}
+vec4 pl(int i){return uPl[i];}
 void setGlass(int g){G=g;uNP=uNPs[g];uPivot=uPiv[g];uR=uRs[g];}
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -44,7 +44,7 @@ vec3 lightAt(vec2 p,float detail){
     float t=-o3.z/d3.z;if(t<0.||distance(p,b.xy)>b.z+piv.z*1.8+60.)continue;
     vec2 q=o3.xy+t*d3.xy;
     float sd=-1e9;int ns=(uNPs[g]-2)/3;
-    for(int i=0;i<ns;i++){vec4 P=texelFetch(uPl,ivec2(2+3*i,g),0);sd=max(sd,dot(P.xy,q)-P.w);}
+    for(int i=0;i<ns;i++){vec4 P=uPl[2+3*i];sd=max(sd,dot(P.xy,q)-P.w);}
     float soft=.8+.2*t,ch=b.w;
     float sh=1.-smoothstep(-soft,soft,sd);
     float ra=(sd+ch*.4)/(ch*.45+soft*.7),ha=(sd+ch*1.9)/(ch*.4+soft*.5);
@@ -152,7 +152,7 @@ float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
       if(dxw.z>-1e-3){spec+=(env(dxw,matte?.4:.06)*ab*(matte?vec3(1.):vec3(.6,1.2,2.6))+glow*(matte?1.:2.2))*w;ws+=w;continue;}
       h=pw.xy-pw.z/dxw.z*dxw.xy;
     }
-    vec3 lt=lightAt(h,matte&&!bare?0.:1.);
+    vec3 lt=vec3(1.);if(!(bare&&gClr))lt=lightAt(h,matte&&!bare?0.:1.);
     if(bare)cutL=lt;else{spec+=(uPap*lt*ab+glow)*w;ws+=w;}
   }
   if(hit){
@@ -160,7 +160,7 @@ float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
     vec3 col;
   float F=F0+(1.-F0)*pow(1.-max(-dot(d,nn),0.),5.);
   vec3 tr=spec,nw=uR*nn,mir=vec3(0.),mi2=vec3(0.);
-  for(int k=0;k<2;k++){vec3 m=env(reflect(dw,k==0?nw:normalize(uR*(n+n2))),k==1?.14:frosted?mix(.012,.12,min(uFrost*8.,1.))+.3*fr:0.);if(k==0)mir=m*F;else mi2=m;}
+  for(int k=0;k<2;k++){if(k==1&&e>=max(.42,uPxU*1.15))break;vec3 m=env(reflect(dw,k==0?nw:normalize(uR*(n+n2))),k==1?.14:frosted?mix(.012,.12,min(uFrost*8.,1.))+.3*fr:0.);if(k==0)mir=m*F;else mi2=m;}
   if(frosted){
     float lit=pow(max(dot(nw,uLight),0.),3.);
     vec3 veil=vec3(.9,.925,.95)*(.6+.85*lit);
@@ -188,6 +188,7 @@ void main(){
   int S=uSS<4?uSS:20;for(int s=0;s<S;s++){
     vec2 off;
     if(s<4){
+      gClr=uSS<4&&s>0&&nh<.5&&lo>.9999;
       off=uSS==1?vec2(0.):s==0?vec2(.125,.375):s==1?vec2(-.375,.125):s==2?vec2(.375,-.125):vec2(-.125,-.375);
     }else{
       if(s==4&&!(uSS>=4&&(hi-lo>.035||(nh>0.&&nh<n))))break;
@@ -214,22 +215,35 @@ export function flyer(soft){
   const par=gl.getExtension('KHR_parallel_shader_compile'),sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o},pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
   const S={cv,ok:false},u={},img=new Image();img.src=D.etch;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();S.ok=false});
   const built=new Promise((ok,no)=>{const t=()=>{if(gl.isContextLost())return no();if(par&&!gl.getProgramParameter(pr,par.COMPLETION_STATUS_KHR))return setTimeout(t,30);gl.getProgramParameter(pr,gl.LINK_STATUS)?ok():no(Error('link'))};setTimeout(t,par?30:0)});
-  const tex=(n,min)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,min],[gl.TEXTURE_MAG_FILTER,n?gl.LINEAR:gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v)};
+  const tex=(n,min)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,min],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v)};
   S.ready=Promise.all([built,img.decode()]).then(()=>{const U=n=>gl.getUniformLocation(pr,n);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const a=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-    tex(0,gl.NEAREST);const P=new Float32Array(44*4);D.P.forEach((p,i)=>P.set(p,i*4));gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,44,1,0,gl.RGBA,gl.FLOAT,P);
+    const P=new Float32Array(44*4);D.P.forEach((p,i)=>P.set(p,i*4));gl.uniform4fv(U('uPl'),P);
     tex(1,gl.LINEAR_MIPMAP_LINEAR);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
     const E=D.EV,lin=v=>((v/255+.055)/1.055)**2.4;
-    gl.uniform1i(U('uPl'),0);gl.uniform1i(U('uEtch'),1);gl.uniform3f(U('uPap'),lin(243),lin(243),lin(242));gl.uniform3fv(U('uLight'),D.L);gl.uniform3f(U('uCam'),500,0,1700);gl.uniform1i(U('uNG'),1);gl.uniform1iv(U('uNPs'),[D.P.length]);gl.uniform4f(U('uBnd'),...D.C,D.r,D.c);gl.uniform3fv(U('uAbs'),D.abs);gl.uniform3fv(U('uGem'),D.gem);gl.uniform4fv(U('uE'),D.E);
+    gl.uniform1i(U('uEtch'),1);gl.uniform3f(U('uPap'),lin(243),lin(243),lin(242));gl.uniform3fv(U('uLight'),D.L);gl.uniform3f(U('uCam'),500,0,1700);gl.uniform1i(U('uNG'),1);gl.uniform1iv(U('uNPs'),[D.P.length]);gl.uniform4f(U('uBnd'),...D.C,D.r,D.c);gl.uniform3fv(U('uAbs'),D.abs);gl.uniform3fv(U('uGem'),D.gem);gl.uniform4fv(U('uE'),D.E);
     gl.uniform1f(U('uIor'),2.05);gl.uniform1f(U('uFrost'),0);gl.uniform1f(U('uTpu'),4);gl.uniform1f(U('uLod0'),0);gl.uniform1i(U('uOnly'),-1);gl.uniform1i(U('uSkip'),-1);gl.uniform1f(U('uCut'),1);gl.uniform1f(U('uEtOn'),1);gl.uniform4f(U('uEp'),E.o,E.g,E.nk,E.m);gl.uniform4f(U('uEq'),E.sh,E.wd,E.wl,E.fd);gl.uniform4f(U('uEr'),E.fr,E.ve,E.sg,0);
     for(const n of['uRes','uView','uPiv','uRs','uSS','uNW','uPxU','uDisp'])u[n]=U(n);S.ok=true;
     // one small frame now, so the first real one has nothing left to set up
-    cv.width=64;cv.height=74;S.draw({tx:D.rest[0],ty:D.rest[1],sp:0,l:0},.09,0);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))});
-  S.rest=D.rest;
-  S.size=(h,k)=>{const w=Math.round(h*W/H*k),t=Math.round(h*k);if(cv.width!==w||cv.height!==t){cv.width=w;cv.height=t}};
+    cv.width=64;cv.height=74;paint({tx:D.rest[0],ty:D.rest[1],sp:0,l:0},.09,0,64,74);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4));const R=room(64,74);slice(R.f,0,74,64,()=>paint({tx:D.rest[0],ty:D.rest[1],sp:0,l:0},.09,0,64,74));R.free();time().catch(()=>{})});
+  S.rest=D.rest;let w0=0,h0=0,k0=1,cost=0,job=0,flown=false;
+  /* A picture of its own, off the screen: for the finished stone and for the timing */
+  const room=(w,h)=>{const f=gl.createFramebuffer(),r=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA8,w,h);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,r);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return{f,free(){gl.deleteFramebuffer(f);gl.deleteRenderbuffer(r)}}};
+  const slice=(f,y,h,w,go)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,y,w,h);go();gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
+  /* The finished stone takes about eight times the work of a moving one. It is made in 20 slices of about the same work, one a frame, and shown when it is whole. The stone itself fills the middle */
+  const cut=i=>i<1?0:i>19?1:.29+.42*(i-1)/18;
+  const finish=(p,disp)=>{const id=++job,w=w0,h=h0,R=room(w,h);let i=0;const t=()=>{if(id!==job||!S.ok){if(S.ok)R.free();return}const a=Math.floor(h*cut(i)),b=Math.floor(h*cut(i+1));slice(R.f,a,b-a,w,()=>paint(p,disp,2,w,h));if(++i<20){requestAnimationFrame(t);return}
+    if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.bindFramebuffer(gl.READ_FRAMEBUFFER,R.f);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);R.free()};requestAnimationFrame(t)};
+  /* How fast is this chip? A slice of a moving stone is timed in the background before anyone flies it, so a slower one starts with the right number of pixels and doesn't find out on the way. cost: ms for a million pixels. A chip at rest answers about three times slower than in flight: 20 ms here is 6 to 7 ms in the air */
+  const time=async()=>{if(soft)return;const w=900,h=Math.round(900*H/W),R=room(w,h),b=Math.round(h/4),y=Math.round(h*.4),tick=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>r();c.port2.postMessage(0)});
+    const run=async n=>{const t=performance.now();slice(R.f,y,n,w,()=>paint({tx:.14,ty:-.11,sp:.05,l:60},.07,1,w,h));const f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();while(S.ok&&performance.now()-t<250){const s=gl.clientWaitSync(f,0,0);if(s===gl.ALREADY_SIGNALED||s===gl.CONDITION_SATISFIED)break;await tick()}gl.deleteSync(f);return performance.now()-t};
+    let a=1e9,z=1e9;for(let i=0;i<4&&S.ok&&!flown;i++){z=Math.min(z,await run(1));a=Math.min(a,await run(b));await new Promise(r=>setTimeout(r,40))}
+    if(S.ok)R.free();if(!flown&&a<1e9)cost=Math.max(0,a-z)*1.3/(w*h/1e6)};
+  S.size=(h,k)=>{w0=Math.round(h*W/H*k);h0=Math.round(h*k)};
   // q: 0 fewest rays, 1 while it moves, 2 at rest
-  S.draw=(p,disp,q)=>{if(!S.ok)return false;const w=cv.width,h=cv.height,l=Math.hypot(p.tx,p.ty,1),nx=p.tx/l,ny=p.ty/l,nz=1/l,a=-ny,b=nx,s=a*a+b*b,k=1/(1+nz);let R=[1+(a*a-s)*k,a*b*k,b,a*b*k,1+(b*b-s)*k,-a,-b,a,1-s*k];
+  S.draw=(p,disp,q)=>{if(!S.ok)return false;job++;flown=true;const ms=cost*w0*h0/1e6,sc=ms>20?Math.max(.65,Math.sqrt(20/ms)):1,w=Math.round(w0*sc),h=Math.round(h0*sc);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}paint(p,disp,q&&ms*sc*sc<=30?1:0,w,h);if(q>1)finish(p,disp);return true};
+  function paint(p,disp,q,w,h){const l=Math.hypot(p.tx,p.ty,1),nx=p.tx/l,ny=p.ty/l,nz=1/l,a=-ny,b=nx,s=a*a+b*b,k=1/(1+nz);let R=[1+(a*a-s)*k,a*b*k,b,a*b*k,1+(b*b-s)*k,-a,-b,a,1-s*k];
     const c=Math.cos(p.sp),n=Math.sin(p.sp);R=[R[0]*c+R[1]*n,R[1]*c-R[0]*n,R[2],R[3]*c+R[4]*n,R[4]*c-R[3]*n,R[5],R[6]*c+R[7]*n,R[7]*c-R[6]*n,R[8]];
     let z=1e9;for(const f of D.foot)z=Math.min(z,R[6]*f[0]+R[7]*f[1]-R[8]*D.h/2); // whatever its lean, its lowest corner rests on the paper when l is 0
     gl.viewport(0,0,w,h);gl.uniform2f(u.uRes,w,h);gl.uniform4f(u.uView,CX-W/2,CY-H/2,W,H);gl.uniform3f(u.uPiv,D.C[0],D.C[1],-z+.25+Math.max(0,p.l));gl.uniformMatrix3fv(u.uRs,false,[R[0],R[3],R[6],R[1],R[4],R[7],R[2],R[5],R[8]]);gl.uniform1f(u.uPxU,W/w);gl.uniform1f(u.uDisp,disp);
-    gl.uniform1i(u.uSS,q>1?4:q?3:2);gl.uniform1i(u.uNW,q>1?(disp<.05?5:9):q?4:3);gl.drawArrays(gl.TRIANGLES,0,3);return true};
+    gl.uniform1i(u.uSS,q>1?4:q?3:2);gl.uniform1i(u.uNW,q>1?(disp<.05?5:9):q?4:3);gl.drawArrays(gl.TRIANGLES,0,3)}
   return S}
