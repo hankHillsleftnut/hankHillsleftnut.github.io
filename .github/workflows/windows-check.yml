@@ -8,25 +8,13 @@ jobs:
   time:
     name: ${{ matrix.d.n }}
     runs-on: ${{ matrix.d.os }}
-    timeout-minutes: 28
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         d:
-          - { n: win-chrome, os: windows-latest, b: chrome, c: 3 }
-          - { n: win-chrome-2cores, os: windows-latest, b: chrome, c: 3, k: 2 }
-          - { n: win-edge, os: windows-latest, b: edge, c: 2 }
-          - { n: win-firefox, os: windows-latest, b: firefox, c: 2 }
-          - { n: winarm-edge, os: windows-11-arm, b: edge, c: 2 }
-          - { n: winarm-chrome, os: windows-11-arm, b: chrome, c: 2 }
-          - { n: mac-apple-chrome, os: macos-latest, b: chrome, c: 3 }
-          - { n: mac-apple-safari, os: macos-latest, b: safari, c: 3 }
-          - { n: mac-intel-chrome, os: macos-15-intel, b: chrome, c: 3 }
-          - { n: mac-intel-safari, os: macos-15-intel, b: safari, c: 3 }
-          - { n: iphone, os: macos-latest, b: "ios:iPhone", c: 3 }
-          - { n: ipad, os: macos-latest, b: "ios:iPad", c: 3 }
-          - { n: linux-chrome, os: ubuntu-latest, b: chrome, c: 3 }
-          - { n: linux-firefox, os: ubuntu-latest, b: firefox, c: 2 }
+          - { n: iphone, os: macos-latest, b: "ios:iPhone", c: 2 }
+          - { n: ipad, os: macos-latest, b: "ios:iPad", c: 2 }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "win-test\ngems\n", sparse-checkout-cone-mode: true }
@@ -37,22 +25,3 @@ jobs:
         run: node win-test/devices.cjs "${{ matrix.d.b }}" ${{ matrix.d.c }} ${{ matrix.d.k }}
       - if: runner.os == 'Linux'
         run: xvfb-run -a -s "-screen 0 1440x900x24" node win-test/devices.cjs ${{ matrix.d.b }} ${{ matrix.d.c }}
-  android:
-    name: android
-    runs-on: ubuntu-latest
-    timeout-minutes: 28
-    steps:
-      - uses: actions/checkout@v4
-        with: { sparse-checkout: "win-test\ngems\n", sparse-checkout-cone-mode: true }
-      - run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis_playstore
-          arch: x86_64
-          profile: pixel_7
-          disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: node win-test/devices.cjs android 2

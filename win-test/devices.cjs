@@ -20,13 +20,13 @@ async function open(url){
   if(B==='firefox'){const exe=find(bins[B]);if(!exe)throw new Error('no firefox here');const d=fs.mkdtempSync(path.join(os.tmpdir(),'ff-'));fs.writeFileSync(d+'/user.js','user_pref("browser.shell.checkDefaultBrowser",false);user_pref("datareporting.policy.dataSubmissionEnabled",false);user_pref("browser.aboutwelcome.enabled",false);user_pref("webgl.force-enabled",true);user_pref("trailhead.firstrun.didSeeAboutWelcome",true);user_pref("browser.startup.homepage_override.mstone","ignore");user_pref("termsofuse.bypassNotification",true);');
     const p=spawn(exe,['-profile',d,'-no-remote',url],{stdio:'ignore'});return async()=>{if(plat==='win32')sh(`taskkill /F /T /PID ${p.pid}`,1);else p.kill('SIGKILL');await wait(1500)}}
   if(B==='safari'){sh(`open -a Safari "http://localhost:${PORT}/blank"`);await wait(4000);sh(`open -a Safari "${url}"`);return async()=>{sh('pkill -x Safari',1);await wait(2500);sh('rm -rf ~/Library/Saved\\ Application\\ State/com.apple.Safari.savedState',1)}}
-  if(B.startsWith('ios:')){sh(`xcrun simctl openurl booted "${url}"`);return async()=>{sh('xcrun simctl terminate booted com.apple.mobilesafari',1);await wait(2000)}}
+  if(B.startsWith('ios:')){for(let k=0;k<4;k++){try{sh(`xcrun simctl openurl booted "${url}"`);break}catch(e){await wait(5000);if(!got)break}}return async()=>{sh('xcrun simctl terminate booted com.apple.mobilesafari',1);await wait(2000)}}
   if(B==='android'){sh(`adb shell am start -a android.intent.action.VIEW -d "${url}" com.android.chrome`);return async()=>{sh('adb shell am force-stop com.android.chrome',1);await wait(2000)}}
 }
 async function main(){
   let extra='';
   if(B.startsWith('ios:')){const name=B.slice(4),list=JSON.parse(sh('xcrun simctl list devices available -j')).devices;let id;for(const r of Object.keys(list).filter(k=>/iOS/.test(k)).sort((a,b)=>b.localeCompare(a,'en',{numeric:true}))){const d=list[r].find(d=>d.name.includes(name));if(d){id=d.udid;extra=d.name+' '+r.split('.').pop();break}}
-    if(!id)throw new Error('no such simulator: '+Object.values(list).flat().map(d=>d.name).slice(0,30).join(', '));sh(`xcrun simctl boot ${id}`,1);sh(`xcrun simctl bootstatus ${id}`,1);await wait(8000);sh(`xcrun simctl openurl booted http://localhost:${PORT}/blank`,1);await wait(8000)}
+    if(!id)throw new Error('no such simulator: '+Object.values(list).flat().map(d=>d.name).slice(0,30).join(', '));sh(`xcrun simctl boot ${id}`,1);sh(`xcrun simctl bootstatus ${id}`,1);await wait(45000);sh(`xcrun simctl openurl booted http://localhost:${PORT}/blank`,1);await wait(20000)}
   if(B==='android'){sh('adb reverse tcp:'+PORT+' tcp:'+PORT);sh(`adb shell "echo 'chrome --no-first-run --disable-fre --no-default-browser-check --ignore-gpu-blocklist' > /data/local/tmp/chrome-command-line"`,1);extra=sh('adb shell getprop ro.product.model',1).trim()}
   if(CORES&&plat==='win32')sh(`powershell -NoProfile -Command "(Get-Process -Id ${process.pid}).ProcessorAffinity=${(1<<+CORES)-1}"`);
   const res={};let head='';
