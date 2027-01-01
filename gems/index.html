@@ -3968,7 +3968,7 @@ const LD=(()=>{
   o.lead=go=>{if(o.lg!==go){o.lg=go;o.front=o.ORD[Math.round(o.turn(go)/Math.PI)%6];const far=i=>Math.hypot(glasses[i].C[0]-PW/2,glasses[i].C[1]-PH/2);o.rest=o.ORD.filter(i=>i!==o.front).sort((a,b)=>far(b)-far(a))}return o.front};
   o.arm=()=>{if(!document.documentElement.classList.contains('ld')||!window.LDP)return false;
     if(reduce||glasses.length!==6||proj>=0||!STILL){LDOUT();return false}
-    window.LDRUN=1;o.on=true;LDP.start(performance.now());const u=o.u=LDP.W/PW;o.dy=LDP.cy-PH/2*u; // u: css pixels to a page unit
+    window.LDRUN=1;o.on=true;o.mark('ready');LDP.start(performance.now());const u=o.u=LDP.W/PW;o.dy=LDP.cy-PH/2*u; // u: css pixels to a page unit
     o.sz=glasses.map((G,i)=>Math.min(LDP.px/u/Math.sqrt(BB(i).w*BB(i).h),LDP.px*1.55/u/Math.max(BB(i).w,BB(i).h)));
     const q=Math.min(BB(1).w,BB(1).h)*o.sz[1]*.62;o.s0=glasses.map((G,i)=>q/Math.hypot(BB(i).w,BB(i).h)); // small enough to start out of sight behind the stone in front
     const skip=()=>{if(!o.go)o.skip=true};['pointerdown','wheel','touchmove','keydown'].forEach(n=>addEventListener(n,skip,{once:true,passive:true}));
@@ -4015,6 +4015,7 @@ const LD=(()=>{
     return go&&S.every(s=>s.done)};
   // the last stone: the first one, from number min on, whose flight can still be reached with time to close the frame
   o.pick=t=>{let J=o.skip?1:o.min-1;while(o.off1(J)<t+.3)J++;o.tl=o.off1(J);LDP.close(t,o.tl);return J};
+  o.mark=k=>{if(window.LDP)(LDP.log||(LDP.log={}))[k]=Math.round(performance.now())}; // when what happened, for the speed tests
   o.cards=()=>{$('ldc').style.display='none'};
   o.tick=now=>{
     if(o.pic)return;
@@ -4030,16 +4031,16 @@ const LD=(()=>{
     const t=LDP.time(now);
     if(o.cap===undefined||!o.live&&t>o.tl+.1)o.cap=o.pick(t); // too late for that one: the pictures have moved on, so the next stone is the last
     if(!o.live){if(t<o.tl&&!(o.c1<9&&Math.abs(o.turn(t)-Math.round(o.turn(t)/Math.PI)*Math.PI)<.1)){kick();return} // a quick chip traces the relay too, a slower one only the flight
-      o.live=true;o.last=now-17;o.cards()}
+      o.live=true;o.mark('live');o.last=now-17;o.cards()}
     const gap=now-o.last;if(gap<3){kick();return}o.last=now;if(gap>90&&gap<1000)o.bad++;
     // late frames step the quality down; if two steps do not make frames come sooner, the screen itself is that slow, and full quality comes back
     if(gap<100){o.gs.push(gap);if(o.gs.length>=5){const m=o.gs.sort((a,b)=>a-b)[2];o.gs=[];o.base=Math.min(o.base,m);
       if(m>o.base*1.45){if(!o.step)o.m0=m;if(++o.step>=3&&m>o.m0*.85){o.base=m;o.step=0}o.step=Math.min(4,o.step)}}}
-    if(!o.go&&t>=o.tl){o.go=t;const b=o.base;o.step=Math.max(o.step,o.c1*2<b*.85?0:o.c1<b*.9?1:o.c1*.52<b*.9?2:3);o.leave();LDOUT()}
+    if(!o.go&&t>=o.tl){o.go=t;o.mark('fly');const b=o.base;o.step=Math.max(o.step,o.c1*2<b*.85?0:o.c1<b*.9?1:o.c1*.52<b*.9?2:3);o.leave();LDOUT()}
     if(o.paint(t,o.go)||o.bad>14)o.end();
     kick()};
   // the same flight with pieces cut from the still picture (gems/still.webp), all of it worked out ahead and handed to the browser with its starting time, so a busy page cannot disturb it
-  o.pics=()=>{o.pic=true;const im=new Image();im.src='still.webp';const run=()=>{
+  o.pics=()=>{o.pic=true;o.mark('pics');const im=new Image();im.src='still.webp';const run=()=>{
     const u=o.u,box=$('ldp'),T=1.9,n=114;o.cap=o.pick(LDP.time(performance.now())+.05);const tl=o.tl,at0=LDP.T0+tl*1e3;o.lead(tl);
     const play=(e,f)=>{e.style.willChange='transform,opacity';const a=e.animate(f,{duration:T*1e3,fill:'both'});a.startTime=at0;return a},z=v=>v.toFixed(3);
     for(const i of[...o.rest].reverse().concat(o.front)){const G=glasses[i],C=G.C,h=G.h/2,M=rot([1,0,0,0,1,0,0,0,1],lean(...G.rest));let zm=1e9;const p=[];
@@ -4057,7 +4058,7 @@ const LD=(()=>{
     const bg=$('gfb');still(true);play(bg,[{opacity:0},{opacity:0,offset:1.2/T},{opacity:1,offset:1.65/T},{opacity:1}]);
     const c=$('ldc').animate([{opacity:0},{opacity:0}],{duration:1,fill:'forwards'});c.startTime=at0;o.leave(at0);
     const wait=(ms,f)=>setTimeout(f,Math.max(0,at0+ms-performance.now()));
-    wait(0,()=>{o.go=tl;LDOUT()});wait(T*1e3,()=>{box.textContent='';o.on=false;if(!gl)glasses=[];o.home();if(gl&&!glLost)kick()})};
+    wait(0,()=>{o.go=tl;o.mark('fly');LDOUT()});wait(T*1e3,()=>{box.textContent='';o.on=false;if(!gl)glasses=[];o.home();if(gl&&!glLost)kick()})};
     (im.decode?im.decode():Promise.resolve()).then(run,()=>{o.stop()})};
   const sides=()=>[...document.querySelectorAll('#ldm b')];
   // the frame grows into the one printed on the page, on the same spring as the gems
@@ -4065,7 +4066,7 @@ const LD=(()=>{
     sides().forEach((e,k)=>go(e,(x,a,b)=>({transform:LDP.line(k,x,a,b,1)})));document.querySelectorAll('#ldm s').forEach((e,i)=>go(e,(x,a,b)=>({transform:`translate(${i%2?x:-x}px,${i>1?b:-a}px)`})))};
   o.stop=()=>{o.on=false;cv.style.transform='';LDOUT()};
   o.end=()=>{o.on=false;o.fresh=true;cv.style.transform='';o.home()};
-  o.home=()=>{ // every stone is home: the finished picture is traced over this one band by band, and it is the same picture
+  o.home=()=>{o.mark('home'); // every stone is home: the finished picture is traced over this one band by band, and it is the same picture
     glasses.forEach(G=>{const p=G.pose;p.tx=G.rest[0];p.ty=G.rest[1];p.lift=p.vx=p.vy=p.vl=0;G.vis=G.shd=1});
     needFull=firstPaint=introFull=false;lvl=Math.max(lvl,Math.min(LAD.length-1,o.step));if(gl&&!glLost){pend.length=0;later(VIEW())}last=0;while(introQ.length)introQ.shift()()};
   o.fall=()=>{if(o.pic)return;if(o.go||!document.documentElement.classList.contains('ld')){if(o.on)o.stop();return}if(glasses.length===6&&(o.on||o.arm()))o.pics();else LDOUT()}; // no WebGL, or it went away: the show goes on with pictures
