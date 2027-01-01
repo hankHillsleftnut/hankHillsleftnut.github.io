@@ -20,7 +20,7 @@ async function open(url){
   if(B==='firefox'){const exe=find(bins[B]);if(!exe)throw new Error('no firefox here');const d=fs.mkdtempSync(path.join(os.tmpdir(),'ff-'));fs.writeFileSync(d+'/user.js','user_pref("browser.shell.checkDefaultBrowser",false);user_pref("datareporting.policy.dataSubmissionEnabled",false);user_pref("browser.aboutwelcome.enabled",false);user_pref("webgl.force-enabled",true);user_pref("trailhead.firstrun.didSeeAboutWelcome",true);user_pref("browser.startup.homepage_override.mstone","ignore");user_pref("termsofuse.bypassNotification",true);');
     const p=spawn(exe,['-profile',d,'-no-remote',url],{stdio:'ignore'});return async()=>{if(plat==='win32')sh(`taskkill /F /T /PID ${p.pid}`,1);else p.kill('SIGKILL');await wait(1500)}}
   if(B==='safari'){sh(`open -a Safari "http://localhost:${PORT}/blank"`);await wait(4000);sh(`open -a Safari "${url}"`);return async()=>{sh('pkill -x Safari',1);await wait(2500);sh('rm -rf ~/Library/Saved\\ Application\\ State/com.apple.Safari.savedState',1)}}
-  if(B.startsWith('ios:')){sh(`xcrun simctl openurl booted "${url}"`);return async()=>{sh('xcrun simctl terminate booted com.apple.mobilesafari',1);await wait(2000)}}
+  if(B.startsWith('ios:')){for(let k=0;;k++){try{sh(`xcrun simctl openurl booted "${url}"`);break}catch(e){say('openurl timed out','try '+k+' '+url.slice(21));if(k>2)throw e;await wait(8000)}}return async()=>{sh('xcrun simctl terminate booted com.apple.mobilesafari',1);await wait(2000)}}
   if(B==='android'){sh(`adb shell am start -a android.intent.action.VIEW -d "${url}" com.android.chrome`);return async()=>{sh('adb shell am force-stop com.android.chrome',1);await wait(2000)}}
 }
 async function main(){

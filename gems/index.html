@@ -2685,7 +2685,7 @@ const{gl,par,built,quick:quickPr,fx:fxPr}=GEMGL;let gemPr=GEMGL.gem; // the draw
    no WebGL 2, the graphics chip drops the drawing context, or nothing has been drawn 5 s after load. It hides again once the canvas draws. */
 let glLost=false,painted=false,stood=false;const gfb=$('gfb'),STILL=seed===START.seed&&!LAYB&&g.look==='gem'&&OPT('theme')!=='dark';
 const gfl=$('gfl'),still=on=>{if(gfl)gfl.style.display='none';if(gfb){if(on&&STILL&&!/still\.webp/.test(gfb.currentSrc))gfb.src='still.webp';gfb.style.display=on&&STILL?'block':'none'}};if(!STILL){if(gfl)gfl.style.display='none';if(gfb)gfb.style.display='none'}
-if(!gl){still(true);cv.style.opacity=0}else{cv.addEventListener('webglcontextlost',e=>{e.preventDefault();glLost=true;cv.style.visibility='hidden';LD.fall();still(true)});setTimeout(()=>{if(!painted&&!LD.on&&!LD.fresh&&!document.documentElement.classList.contains('ld')){stood=true;still(true)}},5000)}
+if(!gl){still(true);cv.style.opacity=0}else{const fall=()=>{try{LD}catch(e){setTimeout(fall,30);return}LD.fall();still(true)},lost=()=>{glLost=true;cv.style.opacity=0;still(true);fall()};cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost()});if(gl.isContextLost())lost(); /* the context can be gone before this line runs */ setTimeout(()=>{if(!painted&&!LD.on&&!LD.fresh&&!document.documentElement.classList.contains('ld')){stood=true;still(true)}},5000)}
 let pressI=-1,paperTex=null,proj=-1,view=null,viewAnim=null,dOnly=null,dSkip=-1;
 let U={},sceneTex=null,planeTex=null,gridTex=null,inkTex=null,tpu=2;
 const gridData=new Uint8Array(64*64),VAL=[36,128,182,224,255];
@@ -4061,7 +4061,7 @@ const LD=(()=>{
     const bg=$('gfb');still(true);play(bg,[{opacity:0},{opacity:0,offset:1.2/T},{opacity:1,offset:1.65/T},{opacity:1}]);
     $('ldc').animate([{opacity:getComputedStyle($('ldc')).opacity},{opacity:1,offset:Math.min(.9*pre,350)/all},{opacity:1,offset:pre/all},{opacity:0,offset:pre/all},{opacity:0}],{duration:all,fill:'both'}).startTime=t00;o.leave(at0);
     const wait=(ms,f)=>setTimeout(f,Math.max(0,at0+ms-performance.now()));
-    wait(0,()=>{o.go=tl;o.mark('fly');LDOUT()});wait(T*1e3,()=>{box.textContent='';o.on=false;if(!gl)glasses=[];o.home();if(gl&&!glLost)kick()})};
+    wait(0,()=>{o.go=tl;o.mark('fly');LDOUT()});wait(T*1e3,()=>{box.textContent='';o.on=false;o.home();if(gl&&!glLost)kick()})};
     (im.decode?im.decode():Promise.resolve()).then(run,()=>{o.stop()})};
   const sides=()=>[...document.querySelectorAll('#ldm b')];
   // the frame grows into the one printed on the page, on the same spring as the gems
@@ -5092,7 +5092,7 @@ function measureName(){try{const x=document.createElement('canvas').getContext('
 // the gems' printed and carved text uses these faces. Setup waits for them (at most 1.5 s), so the ink and the etch are drawn once; before, they were drawn, then drawn again when the fonts arrived
 const fontsP=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('100px "Hedvig Letters Serif"'),document.fonts.load('30px "Hedvig Letters Sans"'),document.fonts.load('500 12px "JetBrains Mono"')]):Promise.resolve();
 fontsP.then(()=>{measureName();if(L&&gl){drawEtch();needFull=true;kick()}},()=>{});
-if(!gl){if(COL)(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{try{colStamp()}catch(e){}});if(!STILL)status('This browser has no WebGL 2, so the glass cannot be drawn')}
+if(!gl){if(!glasses.length)try{setLayout(false)}catch(e){} /* nothing is drawn, but the still picture answers taps and clicks like the live gems */if(COL)(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{try{colStamp()}catch(e){}});if(!STILL)status('This browser has no WebGL 2, so the glass cannot be drawn')}
 else{progWait();
 Promise.race([fontsP.catch(()=>{}),new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(()=>setTimeout(()=>{try{initGL();syncUI();setLayout(false);kick()}catch(e){status('The glass shader failed to start: '+e.message)}},0)))}
 window.__glass={etch:o=>{Object.assign(EV,o);drawEtch();needFull=true;kick()},gemCut,clean:(s,n)=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1});return T.polys.length===(n||6)&&cleanLines(T)?T.polys.length:0},ghGem,setPose:s=>{mode='frames';scrub=s;kick()},state:()=>({panel,home,seed,seedB,sceneReady,set:glassSet,gridPanel,grid,namePanel}),

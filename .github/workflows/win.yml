@@ -4,7 +4,7 @@ on:
     branches: [windows-check-loader]
 permissions:
   contents: read
-env: { VERSIONS: "now,loader" }
+env: { VERSIONS: "loader,now" }
 jobs:
   time:
     name: ${{ matrix.d.n }}
@@ -14,7 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         d:
-          - { n: ipad, os: macos-latest, b: "ios:iPad", c: 4 }
+          - { n: iphone, os: macos-latest, b: "ios:iPhone", c: 3 }
+          - { n: ipad-loader-first, os: macos-latest, b: "ios:iPad", c: 2 }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "win-test\ngems\n", sparse-checkout-cone-mode: true }
