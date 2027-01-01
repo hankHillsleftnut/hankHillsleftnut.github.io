@@ -1,30 +1,14 @@
-name: Loader timing
+name: Frame rate
 on:
   push:
     branches: [windows-check]
 permissions:
   contents: read
 jobs:
-  time:
-    name: ${{ matrix.d.n }}
-    runs-on: ${{ matrix.d.os }}
-    timeout-minutes: 12
-    strategy:
-      fail-fast: false
-      matrix:
-        d:
-          - { n: ff-pair-1, os: windows-latest, b: firefox, c: 4, v: "now,next" }
-          - { n: ff-pair-2, os: windows-latest, b: firefox, c: 4, v: "next,now" }
-          - { n: ff-pair-3, os: windows-latest, b: firefox, c: 4, v: "now,next" }
-          - { n: ff-pair-4, os: windows-latest, b: firefox, c: 4, v: "next,now" }
-    env: { Q: "${{ matrix.d.q }}", VERSIONS: "${{ matrix.d.v }}" }
+  fps:
+    runs-on: macos-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "win-test\ngems\n", sparse-checkout-cone-mode: true }
-      - if: runner.os == 'Windows'
-        shell: pwsh
-        run: try { Set-DisplayResolution -Width 1440 -Height 900 -Force } catch { Write-Host $_ }
-      - if: runner.os != 'Linux'
-        run: node win-test/ldev.cjs "${{ matrix.d.b }}" ${{ matrix.d.c }} ${{ matrix.d.k }}
-      - if: runner.os == 'Linux'
-        run: xvfb-run -a -s "-screen 0 1440x900x24" node win-test/ldev.cjs ${{ matrix.d.b }} ${{ matrix.d.c }}
+      - run: node win-test/fps.cjs 4 now
