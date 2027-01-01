@@ -1769,14 +1769,15 @@ html.ld #ldr,html.ldo #ldr{display:block;visibility:visible;position:absolute;le
 html.ldx #ldk,html.ldo #ldk{opacity:0}
 html.ld .stage,html.ldo .stage{overflow:visible!important;z-index:6}
 html.ld #gl,html.ldo:not(.ldk) #gl{pointer-events:none}
-html.ld .stage>:is(#pp,#gfl,picture){opacity:0}html.ld #col>*,html.ld #pblur>*{opacity:.002}html:is(.ld,.ldo) #col>*{will-change:transform,opacity}html:is(.ld,.ldo) #pblur>*{will-change:opacity}
+html.ld .stage>:is(#pp,#gfl,picture){opacity:0}/* Jan 1 2027, for the frame rate: the text and the strip of blur at the bottom are made ready while the loader is up (.002 cannot be seen, 0 would put the work off), each on a layer that is then only faded in. Before, the browser drew them for the first time in the middle of the gems' flight, which stood still for it */
+html.ld #col>*,html.ld #pblur>*{opacity:.002}html:is(.ld,.ldo) #col>*{will-change:transform,opacity}html:is(.ld,.ldo) #pblur>*{will-change:opacity}
 html.ld #col>*{transform:translateY(14px)}
 html.ldo .stage>#gfl{transition:opacity .45s ease-in-out 1.27s}
 html.ldo #pblur>*{transition:opacity .6s ease-out .4s}
 html.ldo #col>*{transition:opacity .75s cubic-bezier(.3,0,.2,1) .4s,transform 1s cubic-bezier(.2,0,0,1) .4s}
 html.ldo #col>#c-stamp{transition-delay:.32s}
 html.ldk.ldo .stage>#gfl,html.ldk.ldo #pblur>*,html.ldk.ldo #col>*{transition-delay:0s}html.ldk.ldo .stage>picture{transition:opacity .45s ease-in-out .12s}
-</style><noscript><style>body.fw .col{visibility:visible}</style></noscript>
+html.ld #pblur>*{opacity:.0005}</style><noscript><style>body.fw .col{visibility:visible}</style></noscript>
 </head>
 <body class="colp fw">
 <script>/* Back from the Sentra case study on a fresh load: its stone is at the top, on the same grey, from the very first frame, and flies home once the page is ready (SF, further down) */
@@ -3968,7 +3969,7 @@ const LD=(()=>{
   const C=document.documentElement.classList;
   o.arm=()=>{if(o.over||!C.contains('ld')||!window.LDP)return false;
     if(reduce||glasses.length!==6||proj>=0||!STILL){o.over=true;o.open();return false}
-    window.LDRUN=1;o.on=true;o.mark('ready');document.querySelectorAll('#col>*').forEach(e=>{if(e.getBoundingClientRect().top>innerHeight)e.classList.add('bf')});LDP.start(performance.now());const u=o.u=LDP.W/PW;o.dy=LDP.cy-PH/2*u; // u: css pixels to a page unit
+    window.LDRUN=1;o.on=true;o.mark('ready');LDP.start(performance.now());const u=o.u=LDP.W/PW;o.dy=LDP.cy-PH/2*u; // u: css pixels to a page unit
     o.sz=glasses.map((G,i)=>Math.min(LDP.px/u/Math.sqrt(BB(i).w*BB(i).h),LDP.px*1.55/u/Math.max(BB(i).w,BB(i).h)));
     const q=Math.min(BB(1).w,BB(1).h)*o.sz[1]*.62;o.s0=glasses.map((G,i)=>q/Math.hypot(BB(i).w,BB(i).h)); // small enough to start out of sight behind the stone in front
     return true};
