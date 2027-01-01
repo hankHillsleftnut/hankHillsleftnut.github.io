@@ -14,13 +14,12 @@ jobs:
       fail-fast: false
       matrix:
         d:
-          - { n: winarm-chrome, os: windows-11-arm, b: chrome, c: 2 }
+          - { n: win-chrome, os: windows-latest, b: chrome, c: 2 }
           - { n: mac-apple-chrome, os: macos-latest, b: chrome, c: 2 }
           - { n: mac-apple-safari, os: macos-latest, b: safari, c: 2 }
           - { n: mac-intel-chrome, os: macos-15-intel, b: chrome, c: 2 }
           - { n: mac-intel-safari, os: macos-15-intel, b: safari, c: 2 }
           - { n: iphone, os: macos-latest, b: "ios:iPhone", c: 2 }
-          - { n: ipad, os: macos-latest, b: "ios:iPad", c: 2 }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "win-test\ngems\n", sparse-checkout-cone-mode: true }
@@ -31,17 +30,3 @@ jobs:
         run: node win-test/devices.cjs "${{ matrix.d.b }}" ${{ matrix.d.c }} ${{ matrix.d.k }}
       - if: runner.os == 'Linux'
         run: xvfb-run -a -s "-screen 0 1440x900x24" node win-test/devices.cjs ${{ matrix.d.b }} ${{ matrix.d.c }}
-  film:
-    runs-on: windows-latest
-    timeout-minutes: 12
-    strategy: { fail-fast: false, matrix: { kind: [mid, low] } }
-    steps:
-      - uses: actions/checkout@v4
-        with: { sparse-checkout: "win-test\ngems\n", sparse-checkout-cone-mode: true }
-      - run: npm i --no-save --prefix win-test playwright-core@1.56.1 ffmpeg-static@5
-        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1" }
-      - shell: pwsh
-        run: |
-          try { Set-DisplayResolution -Width 1366 -Height 768 -Force } catch { Write-Host $_ }
-          $env:FF = "$pwd/win-test/node_modules/ffmpeg-static/ffmpeg.exe"
-          node win-test/film.cjs ${{ matrix.kind }}

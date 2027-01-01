@@ -2892,7 +2892,7 @@ function bands(unit,w,h,paint,ready){
 // Dec 20 2026, Shaurya saw "Printing the page" flash on every reload. A working note only shows if the job runs long (over 1.5 s); errors show at once
 let stT=0;function status(t,slow){clearTimeout(stT);const put=()=>{$('status').textContent=t;$('status').classList.toggle('on',!!t)};if(slow&&t)stT=setTimeout(put,1500);else put()}
 function printPage(){if(!gl)return;
-  const job=++printJob;if(paperJob)paperJob.drop();paperJob=null;status('Printing the page',true);
+  const job=++printJob;if(paperJob)paperJob.drop();paperJob=null;if(painted)status('Printing the page',true); // not on the first visit: nothing is being changed for the visitor, the gems simply have not arrived yet
   const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),innerWidth<700?3072:4096),h=Math.round(w*PH/PW),ht=Math.round(w*TOPH/PW);
   const parts=[svgString(seed,skySeed,pageOpts(),'export').svg,svgString(seedB,1,botOpts(),'export').svg],imgs=[];let left=2;
   const done=()=>{
@@ -4767,7 +4767,7 @@ function nope(h,e){
   // on a phone there is no hover, so the tag stays a moment and then goes
   clearTimeout(nopeT);if(touch)nopeT=setTimeout(()=>tipOff(T),Math.max(1600,(id||0)+200));
 }
-// Dec 20, 1:50 AM: clicking a gem asks for a password in a card where the tag was. Sentra opens with its password; every other gem answers "Wrong password"
+// Dec 20, 1:50 AM: clicking a gem asks for a password in a card where the tag was. Sentra and AnswersAI open with their passwords; every other gem answers "Wrong password"
 var pwI=-1;
 function pwCard(){let P=$('pwd');if(P)return P;P=document.createElement('form');P.id='pwd';P.autocomplete='off';P.noValidate=true;
   P.innerHTML='<span class="g"></span><b></b><span class="nm"></span>'
@@ -4784,11 +4784,13 @@ function pwCard(){let P=$('pwd');if(P)return P;P=document.createElement('form');
     I.focus()};
   P.addEventListener('submit',async e=>{e.preventDefault();if(!I.value){I.focus();return}
     // Dec 25, 3:21 PM: the Sentra gem opens for real. The site itself checks the word (src/worker.js in the domain's repo), so nothing here knows it. The other gems still say no
-    if(projName(pwI)!=='Sentra'){bad('Wrong password');return}
+    // Dec 31 2026: the AnswersAI gem asks its own page the same way
+    const N=projName(pwI),U=N==='Sentra'?SF.url:N==='AnswersAi'?ANS.url:'';if(!U){bad('Wrong password');return}
     if(!/(^|\.)(shauryanarang\.com|workers\.dev|localhost)$/.test(location.hostname)){ // this copy of the page has no lock of its own: ask the real one
-      const f=document.createElement('form'),n=document.createElement('input');f.method='post';f.action='https://shauryanarang.com/sentra/';n.type='hidden';n.name='password';n.value=I.value;f.append(n);document.body.append(f);f.submit();return}
+      const f=document.createElement('form'),n=document.createElement('input');f.method='post';f.action='https://shauryanarang.com'+U;n.type='hidden';n.name='password';n.value=I.value;f.append(n);document.body.append(f);f.submit();return}
     if(P.dataset.busy)return;P.dataset.busy=1;const h=pwI;
-    try{const r=await fetch('/sentra/',{method:'POST',headers:{accept:'application/json'},body:new URLSearchParams({password:I.value})}),d=await r.json();
+    try{const r=await fetch(U,{method:'POST',headers:{accept:'application/json'},body:new URLSearchParams({password:I.value})}),d=await r.json();
+      if(d.ok&&U===ANS.url){M.textContent='Opening AnswersAI';ANS.know();ANS.go();return}
       if(d.ok){M.textContent='Opening Sentra';SF.know(true);sentraGo(h);return}
       if(pwI===h)bad(d.text||'Wrong password')}
     catch(x){if(pwI===h)bad('That did not work. Try again')}
@@ -4951,6 +4953,7 @@ const SF={base:document.baseURI,W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',img
    If it is wrong, the page behind it still asks for the password. */
 // Dec 31 2026: the AnswersAI gem opens the same way in a browser where that case study is already unlocked (answers:open). It has no flight of its own: it goes straight there
 const ANS={url:'/answersai/',open:false,ask(){let v=null;try{v=localStorage.getItem('answers:open')}catch(e){}ANS.open=!!v;if(v)fetch(ANS.url,{method:'HEAD',cache:'no-store'}).then(r=>{if(r.status!==401)return;ANS.open=false;const T=$('tip');if(T)T.dataset.h='';try{localStorage.removeItem('answers:open')}catch(e){}}).catch(()=>{})},
+  know(){ANS.open=true;const T=$('tip');if(T)T.dataset.h='';try{localStorage.setItem('answers:open','1')}catch(e){}},
   go(){pwClose();CASE.music()?CASE.open(ANS.url,true):location.href=ANS.url}};
 ANS.ask();addEventListener('pageshow',e=>{if(e.persisted)ANS.ask()});
 SF.free=h=>projName(h)==='Sentra'?!!SF.open:projName(h)==='AnswersAi'&&ANS.open;
