@@ -13,14 +13,12 @@ jobs:
       fail-fast: false
       matrix:
         d:
-          - { n: win-chrome, os: windows-latest, b: chrome, c: 3 }
-          - { n: win-chrome-soft, os: windows-latest, b: chrome, c: 2, q: "&soft=1" }
-          - { n: win-firefox, os: windows-latest, b: firefox, c: 2 }
+          - { n: ff-now, os: windows-latest, b: firefox, c: 4, v: now }
+          - { n: ff-next, os: windows-latest, b: firefox, c: 4, v: next }
+          - { n: ff-loader, os: windows-latest, b: firefox, c: 4, v: loader }
           - { n: mac-apple-chrome, os: macos-latest, b: chrome, c: 3 }
           - { n: mac-apple-safari, os: macos-latest, b: safari, c: 3 }
-          - { n: mac-intel-safari, os: macos-15-intel, b: safari, c: 3 }
-          - { n: iphone, os: macos-latest, b: "ios:iPhone", c: 3 }
-    env: { Q: "${{ matrix.d.q }}" }
+    env: { Q: "${{ matrix.d.q }}", VERSIONS: "${{ matrix.d.v }}" }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "win-test\ngems\n", sparse-checkout-cone-mode: true }

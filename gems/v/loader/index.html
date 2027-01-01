@@ -22,9 +22,14 @@ try{if(parent!==self&&parent.CASE&&parent.CASE.f){parent.CASE.home();window.stop
 <link rel="icon" type="image/png" sizes="16x16" href="icon/favicon-16.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon/icon-192.png">
 <link rel="apple-touch-icon" href="icon/apple-touch-icon.png">
+<script>/* full addresses for the tab icons: with music on, a case study opens over this page and the address changes to /sentra/, where icon/... is not found */document.querySelectorAll('link[rel*=icon]').forEach(l=>{l.href=l.href})</script>
 <meta name="claude:search" content="A risograph comic page of slanted red ink frames with a thick cut gemstone lying crooked on every panel: ruby red, sapphire blue, emerald green, amethyst purple and topaz orange. Each stone is a ray traced solid whose colour deepens with the length of the light path through it, with bright facet edges and refraction of the page beneath. Hover a stone and it lifts and tilts. Name and logo stamp printed in red in the top left panel. Also known as rupee style gems, jewel shards or a WebGL gemstone shader.">
 <link rel="preload" href="sheet-4096.webp" as="image" media="(min-width:700px)">
 <link rel="preload" href="sheet-3072.webp" as="image" media="(max-width:699.98px)">
+<script>/* gem loader: plays once per tab, decided before anything is painted (see LD further down). The text comes in with the gems (Shaurya's pick, Dec 31). Should the page's code never get going, the page opens without it after 15 s */
+window.LDOUT=()=>{const c=document.documentElement.classList;if(c.contains('ld')){c.remove('ld');c.add('ldo');setTimeout(()=>c.remove('ldo'),2000)}};(()=>{const q=new URLSearchParams(location.search).get('load')||new URLSearchParams(window.name||'').get('load');let go=q!=='0'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash;
+try{if(sessionStorage.getItem('sentra:back'))go=false;if(q===null&&sessionStorage.getItem('gems:loaded'))go=false;sessionStorage.setItem('gems:loaded','1')}catch(e){}
+if(go){document.documentElement.classList.add('ld');setTimeout(()=>{if(!window.LDRUN)LDOUT()},15e3)}})()</script>
 <link rel="preload" href="fonts/hedvig-letters-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* the name's serif, served from this site and fetched before anything else: the name is never drawn in a stand-in font first and then swapped (it flickered). Google Fonts no longer serves this family to the page */
@@ -1746,6 +1751,33 @@ body.colp .col .wk li,body.colp .col ul.ach li{align-items:baseline}
 <style>/* the Sentra stone between the two pages: its own cover for the spot it left (.pt), the plain sheet in the page's own grey (.sh), the stone (.fx sideways, .fy up and size) */
 #fly{position:fixed;inset:0;z-index:2147483000;pointer-events:none}#fly>i{position:absolute;inset:0;opacity:0}#fly .pt{filter:blur(5px)}#fly .pt b{position:absolute;inset:0;background:#f0f0ef}#fly .sh{background:#f0f0ef;will-change:opacity}
 #fly .fx{position:absolute;will-change:transform}#fly .fy{width:100%;height:100%;will-change:transform}#fly :is(img,canvas){position:absolute;inset:0;width:100%;height:100%;max-width:none}#fly canvas{opacity:0}#fly .lv{inset:-17.5%;width:135%;height:135%}#fly .fy:has(canvas[style*="opacity: 1"]) img{opacity:0}/* Dec 31: the text waits for the letters of the name (at most .4 s), so it never shows with the name missing. Lifted by the last script on the page */ body.fw .col{visibility:hidden}
+/* ---------- the gem loader (Dec 28 2026; see LD in the big script) ---------- */
+#ldr{display:none}
+html.ld #ldr,html.ldo #ldr{display:block;visibility:visible;position:absolute;left:0;top:0;width:100%;height:0;z-index:5;pointer-events:none}
+#ldr{--d:1.3s}html.ldn #ldr{--d:.1s}
+#ldm{position:absolute;width:0;height:0;animation:ldin 1.65s both}html.ldl #ldm{animation:none}html.ldn #ldm,html.ldl #ldk{display:none}
+/* the drawn gem (Dec 31 2026, Shaurya's pick: number 3, flat, thin and inky, slow lines). Only transform and opacity move, so the browser keeps it going by itself while the page is busy; it goes round for as long as it takes.
+   Made by simple-gem-loader/source/ink.py */
+#ldk{position:absolute;width:150px;height:196px;margin:-105px 0 0 -75px;transform-origin:75px 105px;transition:opacity .35s ease-in-out,transform 1s cubic-bezier(.2,0,0,1);}#ldk .ar{position:relative;width:150px;height:150px}
+#ldk .bar{position:absolute;left:27px;bottom:14px;width:96px;height:1px;background:#dddcda;overflow:hidden;animation:lkin .4s ease-out var(--d) both}#ldk .bar b{display:block;height:1px;background:#8a8884;transform-origin:0 50%;;animation:lkba 30s var(--d) both}
+@keyframes lkin{from{opacity:0}}
+@keyframes lkba{0%{transform:scaleX(0);animation-timing-function:cubic-bezier(.5,0,.2,1)}6%{transform:scaleX(.36);animation-timing-function:cubic-bezier(.5,0,.2,1)}13%{transform:scaleX(.6);animation-timing-function:cubic-bezier(.5,0,.2,1)}20%{transform:scaleX(.78);animation-timing-function:cubic-bezier(.2,0,.2,1)}100%{transform:scaleX(.97)}}
+@keyframes lkw0{0%,1.68%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}28.00%,72.42%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}94.53%,100%{transform:translateX(101%)}}@keyframes lki0{0%,1.68%{transform:translateX(101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}28.00%,72.42%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}94.53%,100%{transform:translateX(-101%)}}@keyframes lks0{0%,20.63%{transform:scaleX(1.5333);animation-timing-function:cubic-bezier(.5,0,.1,1)}41.68%,100%{transform:none}}@keyframes lkw1{0%,5.89%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}32.21%,74.11%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}96.21%,100%{transform:translateX(101%)}}@keyframes lki1{0%,5.89%{transform:translateX(101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}32.21%,74.11%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}96.21%,100%{transform:translateX(-101%)}}@keyframes lks1{0%,24.84%{transform:scaleX(1.4059);animation-timing-function:cubic-bezier(.5,0,.1,1)}45.89%,100%{transform:none}}@keyframes lkw2{0%,10.11%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}36.42%,75.79%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}97.89%,100%{transform:translateX(101%)}}@keyframes lki2{0%,10.11%{transform:translateX(101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}36.42%,75.79%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}97.89%,100%{transform:translateX(-101%)}}@keyframes lks2{0%,29.05%{transform:scaleX(1.4962);animation-timing-function:cubic-bezier(.5,0,.1,1)}50.11%,100%{transform:none}}@keyframes lkw3{0%,14.32%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}40.63%,77.47%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}99.58%,100%{transform:translateX(101%)}}@keyframes lki3{0%,14.32%{transform:translateX(101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}40.63%,77.47%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}99.58%,100%{transform:translateX(-101%)}}@keyframes lks3{0%,33.26%{transform:scaleX(1.6407);animation-timing-function:cubic-bezier(.5,0,.1,1)}54.32%,100%{transform:none}}@keyframes lkw4{0%,25.26%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}40.00%,71.16%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}88.00%,100%{transform:translateX(101%)}}@keyframes lki4{0%,25.26%{transform:translateX(101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}40.00%,71.16%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}88.00%,100%{transform:translateX(-101%)}}@keyframes lkw5{0%,27.79%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}42.53%,72.42%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}89.26%,100%{transform:translateX(101%)}}@keyframes lki5{0%,27.79%{transform:translateX(101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}42.53%,72.42%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}89.26%,100%{transform:translateX(-101%)}}@keyframes lkw6{0%,30.32%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}45.05%,73.68%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}90.53%,100%{transform:translateX(101%)}}@keyframes lki6{0%,30.32%{transform:translateX(101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}45.05%,73.68%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}90.53%,100%{transform:translateX(-101%)}}@keyframes lkw7{0%,32.84%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}47.58%,74.95%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}91.79%,100%{transform:translateX(101%)}}@keyframes lki7{0%,32.84%{transform:translateX(101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}47.58%,74.95%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}91.79%,100%{transform:translateX(-101%)}}@keyframes lkw8{0%,29.47%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}53.68%,70.32%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}91.37%,100%{transform:translateX(101%)}}@keyframes lki8{0%,29.47%{transform:translateX(101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}53.68%,70.32%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}91.37%,100%{transform:translateX(-101%)}}@keyframes lkw9{0%,33.05%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}57.26%,71.79%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}92.84%,100%{transform:translateX(101%)}}@keyframes lki9{0%,33.05%{transform:translateX(101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}57.26%,71.79%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}92.84%,100%{transform:translateX(-101%)}}@keyframes lkw10{0%,36.63%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}60.84%,73.26%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}94.32%,100%{transform:translateX(101%)}}@keyframes lki10{0%,36.63%{transform:translateX(101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}60.84%,73.26%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}94.32%,100%{transform:translateX(-101%)}}@keyframes lkw11{0%,40.21%{transform:translateX(-101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}64.42%,74.74%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}95.79%,100%{transform:translateX(101%)}}@keyframes lki11{0%,40.21%{transform:translateX(101%);animation-timing-function:cubic-bezier(.45,.05,.2,1)}64.42%,74.74%{transform:none;animation-timing-function:cubic-bezier(.6,0,.3,1)}95.79%,100%{transform:translateX(-101%)}}@keyframes lkf1{0%,35.79%{transform:translateX(-172px) skewX(-14deg);animation-timing-function:cubic-bezier(.5,0,.2,1)}61.05%,69.47%{transform:translateX(0) skewX(-14deg);animation-timing-function:cubic-bezier(.6,0,.3,1)}90.53%,100%{transform:translateX(172px) skewX(-14deg)}}@keyframes lkf2{0%,41.05%{transform:translateX(-172px) skewX(-14deg);animation-timing-function:cubic-bezier(.5,0,.2,1)}66.32%,67.37%{transform:translateX(0) skewX(-14deg);animation-timing-function:cubic-bezier(.6,0,.3,1)}88.42%,100%{transform:translateX(172px) skewX(-14deg)}}#ldk .e{position:absolute;height:8px;transform-origin:.6px 50%}#ldk .e *{display:block;text-decoration:none}#ldk .e u{;animation:x 4.75s linear var(--d) infinite both}#ldk .e b{overflow:hidden;height:8px}#ldk .e b,#ldk .e s{;animation:x 4.75s linear var(--d) infinite both}#ldk .c{position:absolute;inset:0}#ldk .f{position:absolute;left:-12px;top:0;width:174px;height:150px;;animation:lkf1 4.75s linear var(--d) infinite both}#ldk .f1{background:#e5e4e2}#ldk .f2{background:#d6d5d2;animation-name:lkf2}
+#ldm b{position:absolute;left:0;top:0;width:100px;height:1px;background:#bcbab6;transform-origin:0 0;transform:scale(0);}#ldm b.v{width:1px;height:100px}
+#ldm s{position:absolute;left:-4px;top:-4px;width:9px;height:9px;background:linear-gradient(#bcbab6,#bcbab6) 50%/1px 100% no-repeat,linear-gradient(#bcbab6,#bcbab6) 50%/100% 1px no-repeat;}
+/* the frame: in, and out again when the drawn gem starts (--d) */@keyframes ldin{0%{opacity:.02;animation-timing-function:cubic-bezier(.2,0,0,1)}24%,79%{opacity:1;animation-timing-function:ease-in-out}100%{opacity:0}}
+html.ldo:not(.ldw) #ldk{opacity:0}html.ldu #ldk{transform:var(--up)}
+/* .ldw: the page is open and its gems are still on their way, so the drawn gem waits in their place */
+html.ldw #ldr{display:block;visibility:visible;position:absolute;left:0;top:0;width:100%;height:0;z-index:5;pointer-events:none}html.ldw .stage>picture{opacity:0}html.ldw #gl{pointer-events:none}html.ldw #ldk{transform:var(--up)}
+html.ld .stage,html.ldo .stage{overflow:visible!important;z-index:6}
+html.ld #gl,html.ldo:not(.ldk) #gl{pointer-events:none}
+html.ld .stage>:is(#pp,#gfl,picture){opacity:0}html.ld #col>*,html.ld #pblur>*{opacity:0}
+html.ld #col>*{transform:translateY(14px)}
+html.ldo .stage>#gfl{transition:opacity .45s ease-in-out 1.27s}
+html.ldo #pblur>*{transition:opacity .6s ease-out .4s}
+html.ldo #col>*{transition:opacity .75s cubic-bezier(.3,0,.2,1) .4s,transform 1s cubic-bezier(.2,0,0,1) .4s}
+html.ldo #col>#c-stamp{transition-delay:.32s}
+html.ldk.ldo .stage>#gfl,html.ldk.ldo #pblur>*,html.ldk.ldo #col>*{transition-delay:0s}html.ldk.ldo .stage>picture{transition:opacity .45s ease-in-out .12s}
 </style><noscript><style>body.fw .col{visibility:visible}</style></noscript>
 </head>
 <body class="colp fw">
@@ -1757,7 +1789,7 @@ F.innerHTML='<i class="pt"><b></b></i><i class="sh" style="opacity:1"></i><div c
     <canvas id="pp" aria-hidden="true"></canvas><canvas id="xf" aria-hidden="true"></canvas>
     <img id="gfl" src="still-lines.webp" alt="" aria-hidden="true" fetchpriority="high"><picture><source media="(prefers-reduced-motion: reduce)" srcset="still.webp"><img id="gfb" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" aria-hidden="true" decoding="async"></picture>
     <canvas id="gl" aria-label="Gems, one for each project. Select a gem to open its case study."></canvas>
-<script type="text/plain" id="gemgl">/* The gems' program is asked for here, before the rest of the page's code has even arrived, because it is the longest wait on the page. Everything else about the gems is in the big script below. */
+<script>/* The gems' program is asked for here, before the rest of the page's code has even arrived, because it is the longest wait on the page. Everything else about the gems is in the big script below. */
 const GEMGL=(()=>{
 const cv=document.getElementById('gl');
 const SOFTOK=/[?&]soft=1/.test(location.search);// a computer with no usable graphics chip draws WebGL in software (SwiftShader, llvmpipe, Microsoft Basic Render): far too slow for live ray traced gems, so the still picture stands in
@@ -1797,7 +1829,7 @@ uniform vec3 uAbs[MAXG],uGem[MAXG];     // per piece: absorption per unit of pat
 uniform vec4 uBnd[MAXG];               // centre xy, radius, chamfer
 uniform vec4 uVS[6];                   // how present each piece is (uVS[0..2]) and its shadow (uVS[3..5]), four pieces to a vec4: 0 not there yet, 1 fully there (only the intro uses the values between)
 float visOf(int g){return uVS[g>>2][g&3];}float shdOf(int g){return uVS[3+(g>>2)][g&3];}
-uniform float uIor,uDisp,uFrost,uTpu,uPxU,uLod0;
+uniform float uIor,uDisp,uFrost,uTpu,uPxU,uLod0;uniform int uXR; // extra rays for an edge pixel: 16 at rest, none in the loader
 out vec4 outC;
 int G=0,uNP=0;vec3 uPivot;mat3 uR;     // the piece being shaded
 float gEL=0.,gS=0.;                     // the mark's mip level, set once a pixel, and which ray of the pixel this is
@@ -1982,9 +2014,7 @@ float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
       if(matte){rad=fq*(len/uIor+t);lod=max(uLod0,log2(max(rad*uTpu*.5,1.)));}
     }
     vec3 lt=lightAt(h,matte&&!bare?0.:1.);
-#ifndef QUICK
     if(bare&&!hit&&uCut>.5){accL+=lt;cutL=lt;continue;}
-#endif
     vec3 ac=vec3(0.);float wt=0.,a0=(ign(px)+gS*.61803)*6.2832;
     int J=matte&&!bare?10:1;for(int j=0;j<J;j++){float fk=float(j)+.5,rr=sqrt(fk/10.),a=a0+fk*2.39996,wj=matte&&!bare?exp(-1.6*rr*rr):1.;
       ac+=tex(h+rad*rr*vec2(cos(a),sin(a)),lod)*wj;wt+=wj;}
@@ -2048,7 +2078,7 @@ void main(){
 #ifdef QUICK
   smp(vec2(0.),0.,acc,accL,nh);n=1.;
 #else
-  int S=uSS<4?uSS:20;for(int s=0;s<S;s++){
+  int S=uSS<4?uSS:4+uXR;for(int s=0;s<S;s++){
     vec2 off;
     if(s<4){
       off=uSS==1?vec2(0.):s==0?vec2(.125,.375):s==1?vec2(-.375,.125):s==2?vec2(.375,-.125):vec2(-.125,-.375);
@@ -2060,6 +2090,7 @@ void main(){
     float y=smp(off,float(s),acc,accL,nh);n+=1.;
     if(s<4){lo=min(lo,y);hi=max(hi,y);}
   }
+#endif
   if(uCut>.5){
     // project view: this canvas holds only the piece and its shadow, see-through elsewhere, so the piece can travel over the layers beneath
     vec2 Pc=uView.xy+vec2(gl_FragCoord.x/uRes.x,1.-gl_FragCoord.y/uRes.y)*uView.zw;
@@ -2069,7 +2100,6 @@ void main(){
     vec3 bgc=d0*max(f-(1.-a),0.);
     outC=vec4(gcol*cov+(1.-cov)*bgc,cov+(1.-cov)*a);return;
   }
-#endif
   outC=vec4(pow(acc/n,vec3(1./2.2))+(ign(gl_FragCoord.xy+7.)-.5)/255.,1.);
 }`;
 const FX=`#version 300 es
@@ -2096,10 +2126,6 @@ const all=()=>build(VS,FS,'a'),quick=par&&/Windows/.test(navigator.userAgent)?bu
 return{gl,par,built,all,quick,gem:quick?null:all(),fx:build(VS,FX,'a')};
 })();
 </script>
-<script>
-/* Firefox opens the drawing context on the page's own thread: on a slow Windows computer nothing else could be read or drawn for over a second. There it waits until the text is on screen */
-const run=id=>{const a=document.getElementById(id);if(!a)return;const s=document.createElement('script');s.textContent=a.textContent;a.replaceWith(s)},GLLATE=/Firefox\//.test(navigator.userAgent);if(!GLLATE)run('gemgl');
-</script>
     <svg id="ghost" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 2l14 8-6 1.6L8 18z" fill="#fff" stroke="#0d0d0d" stroke-width="1.5" stroke-linejoin="round"/></svg>
     <h1 class="vh" id="nm">Shaurya Narang</h1>
     <div id="proj" aria-hidden="true">
@@ -2110,6 +2136,29 @@ const run=id=>{const a=document.getElementById(id);if(!a)return;const s=document
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="inkf" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="9" result="g"/><feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.62" result="h"/><feComposite in="d" in2="h" operator="in"/></filter><filter id="inkb" x="-2%" y="-10%" width="104%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".7" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="3" result="g"/><feColorMatrix in="g" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.42" result="h"/><feComposite in="d" in2="h" operator="in"/></filter></svg>
     <div id="status" role="status"></div>
+    <div id="ldr" aria-hidden="true"><div id="ldk"><div class="ar"><div class="c" style="clip-path:polygon(127.92px 102.68px,22.08px 126.09px,36.33px 38.58px,103.42px 23.91px)"><div class="f f1"></div></div><div class="c" style="clip-path:polygon(111.31px 93.04px,37.99px 109.26px,47.74px 49.39px,94.54px 39.15px)"><div class="f f2"></div></div><i class="e" style="left:103.24px;top:19.33px;width:83.7px;transform:rotate(1.2692rad)"><u style="animation-name:lks0"><b style="animation-name:lkw0"><s style="animation-name:lki0"><svg width="83.7" height="8" viewBox="0 0 83.7 8"><defs><linearGradient id="lkg1" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="83.7" y2="0" stop-color="#62605c"><stop offset="0" stop-color="#62605c" stop-opacity="1.00"/><stop offset="0.12" stop-color="#62605c" stop-opacity="0.95"/><stop offset="0.3" stop-color="#62605c" stop-opacity="0.99"/><stop offset="0.48" stop-color="#62605c" stop-opacity="0.88"/><stop offset="0.66" stop-color="#62605c" stop-opacity="0.97"/><stop offset="0.82" stop-color="#62605c" stop-opacity="0.93"/><stop offset="1" stop-color="#62605c" stop-opacity="0.85"/></linearGradient></defs><path fill="url(#lkg1)" d="M0.0 3.75Q2.5 3.47 3.8 3.50Q5.1 3.53 6.3 3.54Q7.6 3.54 8.9 3.55Q10.1 3.55 11.4 3.50Q12.7 3.45 13.9 3.41Q15.2 3.37 16.5 3.36Q17.8 3.36 19.0 3.34Q20.3 3.32 21.6 3.31Q22.8 3.30 24.1 3.30Q25.4 3.31 26.6 3.34Q27.9 3.37 29.2 3.38Q30.4 3.39 31.7 3.37Q33.0 3.36 34.2 3.34Q35.5 3.33 36.8 3.30Q38.0 3.27 39.3 3.24Q40.6 3.21 41.8 3.20Q43.1 3.19 44.4 3.20Q45.7 3.22 46.9 3.23Q48.2 3.24 49.5 3.25Q50.7 3.26 52.0 3.25Q53.3 3.24 54.5 3.24Q55.8 3.24 57.1 3.25Q58.3 3.26 59.6 3.25Q60.9 3.24 62.1 3.28Q63.4 3.31 64.7 3.35Q65.9 3.38 67.2 3.43Q68.5 3.47 69.7 3.46Q71.0 3.46 72.3 3.47Q73.6 3.49 74.8 3.51Q76.1 3.53 77.4 3.52Q78.6 3.52 79.9 3.58Q81.2 3.64 82.4 3.79L83.7 3.94L83.7 4.05Q81.2 4.29 79.9 4.34Q78.6 4.39 77.4 4.38Q76.1 4.36 74.8 4.36Q73.6 4.36 72.3 4.36Q71.0 4.35 69.7 4.33Q68.5 4.31 67.2 4.34Q65.9 4.37 64.7 4.38Q63.4 4.39 62.1 4.40Q60.9 4.41 59.6 4.37Q58.3 4.32 57.1 4.31Q55.8 4.29 54.5 4.28Q53.3 4.26 52.0 4.25Q50.7 4.24 49.5 4.26Q48.2 4.27 46.9 4.30Q45.7 4.33 44.4 4.37Q43.1 4.41 41.8 4.44Q40.6 4.46 39.3 4.46Q38.0 4.46 36.8 4.45Q35.5 4.43 34.2 4.43Q33.0 4.43 31.7 4.41Q30.4 4.39 29.2 4.40Q27.9 4.41 26.6 4.43Q25.4 4.46 24.1 4.45Q22.8 4.45 21.6 4.43Q20.3 4.42 19.0 4.41Q17.8 4.40 16.5 4.41Q15.2 4.42 13.9 4.42Q12.7 4.41 11.4 4.40Q10.1 4.39 8.9 4.43Q7.6 4.46 6.3 4.50Q5.1 4.53 3.8 4.59Q2.5 4.64 1.3 4.47L0.0 4.31Z"/></svg></s></b></u></i><i class="e" style="left:128.51px;top:98.55px;width:109.6px;transform:rotate(2.9239rad)"><u style="animation-name:lks1"><b style="animation-name:lkw1"><s style="animation-name:lki1"><svg width="109.6" height="8" viewBox="0 0 109.6 8"><defs><linearGradient id="lkg2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="109.6" y2="0" stop-color="#62605c"><stop offset="0" stop-color="#62605c" stop-opacity="1.00"/><stop offset="0.12" stop-color="#62605c" stop-opacity="0.95"/><stop offset="0.3" stop-color="#62605c" stop-opacity="0.98"/><stop offset="0.48" stop-color="#62605c" stop-opacity="0.89"/><stop offset="0.66" stop-color="#62605c" stop-opacity="0.91"/><stop offset="0.82" stop-color="#62605c" stop-opacity="0.98"/><stop offset="1" stop-color="#62605c" stop-opacity="0.85"/></linearGradient></defs><path fill="url(#lkg2)" d="M0.0 3.70Q2.5 3.24 3.8 3.25Q5.1 3.26 6.4 3.25Q7.6 3.25 8.9 3.25Q10.2 3.25 11.5 3.26Q12.7 3.28 14.0 3.30Q15.3 3.32 16.6 3.34Q17.8 3.36 19.1 3.38Q20.4 3.40 21.7 3.41Q22.9 3.43 24.2 3.42Q25.5 3.42 26.8 3.43Q28.0 3.45 29.3 3.45Q30.6 3.46 31.9 3.46Q33.1 3.45 34.4 3.48Q35.7 3.50 37.0 3.52Q38.2 3.54 39.5 3.57Q40.8 3.60 42.1 3.62Q43.3 3.65 44.6 3.66Q45.9 3.67 47.2 3.70Q48.4 3.72 49.7 3.72Q51.0 3.72 52.3 3.71Q53.5 3.70 54.8 3.71Q56.1 3.71 57.4 3.72Q58.6 3.72 59.9 3.68Q61.2 3.65 62.4 3.63Q63.7 3.61 65.0 3.60Q66.3 3.58 67.5 3.56Q68.8 3.55 70.1 3.55Q71.4 3.55 72.6 3.55Q73.9 3.55 75.2 3.58Q76.5 3.60 77.7 3.60Q79.0 3.60 80.3 3.61Q81.6 3.63 82.8 3.67Q84.1 3.70 85.4 3.69Q86.7 3.69 87.9 3.69Q89.2 3.70 90.5 3.70Q91.8 3.70 93.0 3.69Q94.3 3.68 95.6 3.66Q96.9 3.65 98.1 3.61Q99.4 3.57 100.7 3.55Q102.0 3.54 103.2 3.52Q104.5 3.50 105.8 3.57Q107.1 3.64 108.3 3.79L109.6 3.93L109.6 4.07Q107.1 4.29 105.8 4.34Q104.5 4.39 103.2 4.38Q102.0 4.36 100.7 4.37Q99.4 4.39 98.1 4.39Q96.9 4.39 95.6 4.41Q94.3 4.43 93.0 4.46Q91.8 4.49 90.5 4.53Q89.2 4.58 87.9 4.62Q86.7 4.65 85.4 4.67Q84.1 4.68 82.8 4.73Q81.6 4.78 80.3 4.79Q79.0 4.80 77.7 4.79Q76.5 4.77 75.2 4.77Q73.9 4.78 72.6 4.77Q71.4 4.75 70.1 4.75Q68.8 4.74 67.5 4.72Q66.3 4.71 65.0 4.70Q63.7 4.70 62.4 4.70Q61.2 4.69 59.9 4.67Q58.6 4.65 57.4 4.66Q56.1 4.68 54.8 4.68Q53.5 4.69 52.3 4.67Q51.0 4.65 49.7 4.63Q48.4 4.61 47.2 4.60Q45.9 4.59 44.6 4.56Q43.3 4.53 42.1 4.52Q40.8 4.50 39.5 4.49Q38.2 4.48 37.0 4.45Q35.7 4.43 34.4 4.43Q33.1 4.42 31.9 4.40Q30.6 4.37 29.3 4.37Q28.0 4.37 26.8 4.38Q25.5 4.38 24.2 4.38Q22.9 4.38 21.7 4.39Q20.4 4.41 19.1 4.43Q17.8 4.45 16.6 4.46Q15.3 4.47 14.0 4.48Q12.7 4.48 11.5 4.50Q10.2 4.51 8.9 4.52Q7.6 4.53 6.4 4.53Q5.1 4.54 3.8 4.56Q2.5 4.59 1.3 4.42L0.0 4.25Z"/></svg></s></b></u></i><i class="e" style="left:21.98px;top:122.69px;width:89.9px;transform:rotate(-1.4094rad)"><u style="animation-name:lks2"><b style="animation-name:lkw2"><s style="animation-name:lki2"><svg width="89.9" height="8" viewBox="0 0 89.9 8"><defs><linearGradient id="lkg3" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="89.9" y2="0" stop-color="#62605c"><stop offset="0" stop-color="#62605c" stop-opacity="1.00"/><stop offset="0.12" stop-color="#62605c" stop-opacity="0.95"/><stop offset="0.3" stop-color="#62605c" stop-opacity="0.92"/><stop offset="0.48" stop-color="#62605c" stop-opacity="0.98"/><stop offset="0.66" stop-color="#62605c" stop-opacity="0.94"/><stop offset="0.82" stop-color="#62605c" stop-opacity="0.99"/><stop offset="1" stop-color="#62605c" stop-opacity="0.85"/></linearGradient></defs><path fill="url(#lkg3)" d="M0.0 3.75Q2.6 3.50 3.9 3.56Q5.1 3.61 6.4 3.65Q7.7 3.69 9.0 3.69Q10.3 3.68 11.6 3.68Q12.8 3.67 14.1 3.68Q15.4 3.68 16.7 3.67Q18.0 3.66 19.3 3.67Q20.5 3.68 21.8 3.71Q23.1 3.75 24.4 3.74Q25.7 3.73 27.0 3.74Q28.2 3.76 29.5 3.77Q30.8 3.78 32.1 3.78Q33.4 3.77 34.7 3.73Q35.9 3.69 37.2 3.68Q38.5 3.67 39.8 3.64Q41.1 3.62 42.4 3.60Q43.7 3.58 44.9 3.58Q46.2 3.58 47.5 3.58Q48.8 3.57 50.1 3.59Q51.4 3.61 52.6 3.60Q53.9 3.59 55.2 3.60Q56.5 3.60 57.8 3.58Q59.1 3.55 60.3 3.53Q61.6 3.51 62.9 3.51Q64.2 3.50 65.5 3.47Q66.8 3.44 68.0 3.41Q69.3 3.39 70.6 3.35Q71.9 3.31 73.2 3.32Q74.5 3.33 75.7 3.32Q77.0 3.32 78.3 3.35Q79.6 3.37 80.9 3.39Q82.2 3.41 83.5 3.44Q84.7 3.48 86.0 3.57Q87.3 3.65 88.6 3.80L89.9 3.94L89.9 4.05Q87.3 4.23 86.0 4.27Q84.7 4.32 83.5 4.33Q82.2 4.35 80.9 4.36Q79.6 4.37 78.3 4.40Q77.0 4.44 75.7 4.47Q74.5 4.50 73.2 4.54Q71.9 4.59 70.6 4.58Q69.3 4.58 68.0 4.59Q66.8 4.60 65.5 4.60Q64.2 4.60 62.9 4.63Q61.6 4.65 60.3 4.66Q59.1 4.66 57.8 4.66Q56.5 4.65 55.2 4.67Q53.9 4.70 52.6 4.70Q51.4 4.71 50.1 4.74Q48.8 4.77 47.5 4.77Q46.2 4.77 44.9 4.77Q43.7 4.77 42.4 4.75Q41.1 4.72 39.8 4.70Q38.5 4.67 37.2 4.66Q35.9 4.64 34.7 4.60Q33.4 4.56 32.1 4.56Q30.8 4.55 29.5 4.56Q28.2 4.57 27.0 4.58Q25.7 4.59 24.4 4.58Q23.1 4.57 21.8 4.59Q20.5 4.62 19.3 4.63Q18.0 4.63 16.7 4.63Q15.4 4.62 14.1 4.62Q12.8 4.62 11.6 4.60Q10.3 4.57 9.0 4.54Q7.7 4.50 6.4 4.52Q5.1 4.54 3.9 4.58Q2.6 4.61 1.3 4.45L0.0 4.29Z"/></svg></s></b></u></i><i class="e" style="left:35.74px;top:34.70px;width:69.9px;transform:rotate(-0.2153rad)"><u style="animation-name:lks3"><b style="animation-name:lkw3"><s style="animation-name:lki3"><svg width="69.9" height="8" viewBox="0 0 69.9 8"><defs><linearGradient id="lkg4" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="69.9" y2="0" stop-color="#62605c"><stop offset="0" stop-color="#62605c" stop-opacity="1.00"/><stop offset="0.12" stop-color="#62605c" stop-opacity="0.95"/><stop offset="0.3" stop-color="#62605c" stop-opacity="0.90"/><stop offset="0.48" stop-color="#62605c" stop-opacity="0.88"/><stop offset="0.66" stop-color="#62605c" stop-opacity="0.92"/><stop offset="0.82" stop-color="#62605c" stop-opacity="0.89"/><stop offset="1" stop-color="#62605c" stop-opacity="0.85"/></linearGradient></defs><path fill="url(#lkg4)" d="M0.0 3.73Q2.6 3.35 3.9 3.38Q5.2 3.41 6.5 3.40Q7.8 3.39 9.1 3.41Q10.4 3.42 11.6 3.43Q12.9 3.44 14.2 3.44Q15.5 3.45 16.8 3.47Q18.1 3.49 19.4 3.48Q20.7 3.48 22.0 3.47Q23.3 3.45 24.6 3.45Q25.9 3.44 27.2 3.44Q28.5 3.43 29.8 3.43Q31.1 3.43 32.3 3.45Q33.6 3.47 34.9 3.46Q36.2 3.44 37.5 3.45Q38.8 3.45 40.1 3.45Q41.4 3.46 42.7 3.47Q44.0 3.48 45.3 3.46Q46.6 3.44 47.9 3.45Q49.2 3.45 50.5 3.42Q51.8 3.39 53.1 3.40Q54.3 3.40 55.6 3.41Q56.9 3.43 58.2 3.45Q59.5 3.47 60.8 3.47Q62.1 3.48 63.4 3.51Q64.7 3.55 66.0 3.61Q67.3 3.67 68.6 3.81L69.9 3.95L69.9 4.05Q67.3 4.23 66.0 4.28Q64.7 4.32 63.4 4.35Q62.1 4.37 60.8 4.36Q59.5 4.34 58.2 4.35Q56.9 4.36 55.6 4.37Q54.3 4.38 53.1 4.37Q51.8 4.36 50.5 4.32Q49.2 4.28 47.9 4.28Q46.6 4.27 45.3 4.26Q44.0 4.25 42.7 4.27Q41.4 4.29 40.1 4.32Q38.8 4.35 37.5 4.39Q36.2 4.43 34.9 4.45Q33.6 4.48 32.3 4.54Q31.1 4.60 29.8 4.62Q28.5 4.65 27.2 4.64Q25.9 4.64 24.6 4.63Q23.3 4.61 22.0 4.58Q20.7 4.55 19.4 4.53Q18.1 4.52 16.8 4.53Q15.5 4.54 14.2 4.55Q12.9 4.56 11.6 4.58Q10.4 4.60 9.1 4.63Q7.8 4.66 6.5 4.68Q5.2 4.69 3.9 4.74Q2.6 4.79 1.3 4.56L0.0 4.33Z"/></svg></s></b></u></i><i class="e" style="left:103.72px;top:19.39px;width:18.8px;transform:rotate(2.0977rad)"><u style=""><b style="animation-name:lkw4"><s style="animation-name:lki4"><svg width="18.8" height="8" viewBox="0 0 18.8 8"><defs><linearGradient id="lkg5" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="18.8" y2="0" stop-color="#62605c"><stop offset="0" stop-color="#62605c" stop-opacity="1.00"/><stop offset="0.12" stop-color="#62605c" stop-opacity="0.95"/><stop offset="0.3" stop-color="#62605c" stop-opacity="0.83"/><stop offset="0.48" stop-color="#62605c" stop-opacity="0.96"/><stop offset="0.66" stop-color="#62605c" stop-opacity="0.83"/><stop offset="0.82" stop-color="#62605c" stop-opacity="0.92"/><stop offset="1" stop-color="#62605c" stop-opacity="0.85"/></linearGradient></defs><path fill="url(#lkg5)" d="M0.0 3.80Q2.4 3.53 3.5 3.54Q4.7 3.56 5.9 3.58Q7.1 3.59 8.2 3.62Q9.4 3.65 10.6 3.67Q11.8 3.68 13.0 3.71Q14.1 3.73 15.3 3.76Q16.5 3.79 17.7 3.87L18.8 3.96L18.8 4.05Q16.5 4.28 15.3 4.31Q14.1 4.35 13.0 4.37Q11.8 4.39 10.6 4.38Q9.4 4.38 8.2 4.39Q7.1 4.41 5.9 4.41Q4.7 4.42 3.5 4.43Q2.4 4.45 1.2 4.32L0.0 4.19Z"/></svg></s></b></u></i><i class="e" style="left:128.44px;top:98.98px;width:20.4px;transform:rotate(-2.6158rad)"><u style=""><b style="animation-name:lkw5"><s style="animation-name:lki5"><svg width="20.4" height="8" viewBox="0 0 20.4 8"><defs><linearGradient id="lkg6" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="20.4" y2="0" stop-color="#62605c"><stop offset="0" stop-color="#62605c" stop-opacity="1.00"/><stop offset="0.12" stop-color="#62605c" stop-opacity="0.95"/><stop offset="0.3" stop-color="#62605c" stop-opacity="0.94"/><stop offset="0.48" stop-color="#62605c" stop-opacity="0.97"/><stop offset="0.66" stop-color="#62605c" stop-opacity="0.87"/><stop offset="0.82" stop-color="#62605c" stop-opacity="0.82"/><stop offset="1" stop-color="#62605c" stop-opacity="0.85"/></linearGradient></defs><path fill="url(#lkg6)" d="M0.0 3.80Q2.6 3.52 3.8 3.52Q5.1 3.53 6.4 3.52Q7.7 3.50 8.9 3.49Q10.2 3.48 11.5 3.48Q12.8 3.48 14.0 3.48Q15.3 3.49 16.6 3.56Q17.9 3.64 19.1 3.79L20.4 3.93L20.4 4.05Q17.9 4.22 16.6 4.25Q15.3 4.28 14.0 4.26Q12.8 4.24 11.5 4.22Q10.2 4.19 8.9 4.24Q7.7 4.28 6.4 4.32Q5.1 4.37 3.8 4.43Q2.6 4.50 1.3 4.37L0.0 4.24Z"/></svg></s></b></u></i><i class="e" style="left:21.67px;top:122.53px;width:24.4px;transform:rotate(-0.8135rad)"><u style=""><b style="animation-name:lkw6"><s style="animation-name:lki6"><svg width="24.4" height="8" viewBox="0 0 24.4 8"><defs><linearGradient id="lkg7" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24.4" y2="0" stop-color="#62605c"><stop offset="0" stop-color="#62605c" stop-opacity="1.00"/><stop offset="0.12" stop-color="#62605c" stop-opacity="0.95"/><stop offset="0.3" stop-color="#62605c" stop-opacity="0.97"/><stop offset="0.48" stop-color="#62605c" stop-opacity="0.86"/><stop offset="0.66" stop-color="#62605c" stop-opacity="0.83"/><stop offset="0.82" stop-color="#62605c" stop-opacity="0.82"/><stop offset="1" stop-color="#62605c" stop-opacity="0.85"/></linearGradient></defs><path fill="url(#lkg7)" d="M0.0 3.76Q2.7 3.43 4.1 3.50Q5.4 3.57 6.8 3.60Q8.1 3.63 9.5 3.64Q10.8 3.66 12.2 3.66Q13.5 3.66 14.9 3.65Q16.2 3.65 17.6 3.64Q19.0 3.63 20.3 3.67Q21.7 3.70 23.0 3.83L24.4 3.95L24.4 4.05Q21.7 4.34 20.3 4.40Q19.0 4.46 17.6 4.47Q16.2 4.49 14.9 4.52Q13.5 4.54 12.2 4.56Q10.8 4.57 9.5 4.58Q8.1 4.58 6.8 4.59Q5.4 4.60 4.1 4.64Q2.7 4.67 1.4 4.46L0.0 4.24Z"/></svg></s></b></u></i><i class="e" style="left:35.89px;top:34.16px;width:16.9px;transform:rotate(0.7585rad)"><u style=""><b style="animation-name:lkw7"><s style="animation-name:lki7"><svg width="16.9" height="8" viewBox="0 0 16.9 8"><defs><linearGradient id="lkg8" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="16.9" y2="0" stop-color="#62605c"><stop offset="0" stop-color="#62605c" stop-opacity="1.00"/><stop offset="0.12" stop-color="#62605c" stop-opacity="0.95"/><stop offset="0.3" stop-color="#62605c" stop-opacity="0.82"/><stop offset="0.48" stop-color="#62605c" stop-opacity="0.85"/><stop offset="0.66" stop-color="#62605c" stop-opacity="1.00"/><stop offset="0.82" stop-color="#62605c" stop-opacity="0.81"/><stop offset="1" stop-color="#62605c" stop-opacity="0.85"/></linearGradient></defs><path fill="url(#lkg8)" d="M0.0 3.78Q2.1 3.48 3.2 3.56Q4.2 3.63 5.3 3.66Q6.3 3.69 7.4 3.71Q8.5 3.74 9.5 3.72Q10.6 3.69 11.6 3.70Q12.7 3.71 13.7 3.73Q14.8 3.76 15.9 3.85L16.9 3.95L16.9 4.06Q14.8 4.37 13.7 4.43Q12.7 4.49 11.6 4.52Q10.6 4.55 9.5 4.55Q8.5 4.54 7.4 4.51Q6.3 4.49 5.3 4.47Q4.2 4.45 3.2 4.47Q2.1 4.49 1.1 4.34L0.0 4.18Z"/></svg></s></b></u></i><i class="e" style="left:94.37px;top:34.58px;width:57.6px;transform:rotate(1.2692rad)"><u style=""><b style="animation-name:lkw8"><s style="animation-name:lki8"><svg width="57.6" height="8" viewBox="0 0 57.6 8"><defs><linearGradient id="lkg9" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="57.6" y2="0" stop-color="#62605c"><stop offset="0" stop-color="#62605c" stop-opacity="1.00"/><stop offset="0.12" stop-color="#62605c" stop-opacity="0.95"/><stop offset="0.3" stop-color="#62605c" stop-opacity="0.98"/><stop offset="0.48" stop-color="#62605c" stop-opacity="0.81"/><stop offset="0.66" stop-color="#62605c" stop-opacity="0.88"/><stop offset="0.82" stop-color="#62605c" stop-opacity="0.90"/><stop offset="1" stop-color="#62605c" stop-opacity="0.85"/></linearGradient></defs><path fill="url(#lkg9)" d="M0.0 3.76Q2.5 3.42 3.8 3.44Q5.0 3.46 6.3 3.48Q7.5 3.51 8.8 3.51Q10.0 3.51 11.3 3.52Q12.5 3.53 13.8 3.53Q15.0 3.54 16.3 3.54Q17.5 3.55 18.8 3.56Q20.0 3.58 21.3 3.58Q22.6 3.58 23.8 3.59Q25.1 3.60 26.3 3.58Q27.6 3.57 28.8 3.57Q30.1 3.57 31.3 3.55Q32.6 3.53 33.8 3.51Q35.1 3.48 36.3 3.46Q37.6 3.44 38.8 3.44Q40.1 3.43 41.3 3.43Q42.6 3.43 43.9 3.42Q45.1 3.42 46.4 3.43Q47.6 3.45 48.9 3.47Q50.1 3.48 51.4 3.50Q52.6 3.52 53.9 3.61Q55.1 3.69 56.4 3.82L57.6 3.95L57.6 4.05Q55.1 4.26 53.9 4.33Q52.6 4.40 51.4 4.38Q50.1 4.37 48.9 4.34Q47.6 4.32 46.4 4.29Q45.1 4.27 43.9 4.24Q42.6 4.22 41.3 4.21Q40.1 4.20 38.8 4.19Q37.6 4.18 36.3 4.16Q35.1 4.15 33.8 4.14Q32.6 4.13 31.3 4.13Q30.1 4.13 28.8 4.16Q27.6 4.19 26.3 4.20Q25.1 4.21 23.8 4.24Q22.6 4.27 21.3 4.29Q20.0 4.30 18.8 4.33Q17.5 4.35 16.3 4.35Q15.0 4.35 13.8 4.35Q12.5 4.34 11.3 4.35Q10.0 4.36 8.8 4.36Q7.5 4.37 6.3 4.40Q5.0 4.42 3.8 4.45Q2.5 4.48 1.3 4.35L0.0 4.22Z"/></svg></s></b></u></i><i class="e" style="left:111.89px;top:88.91px;width:76.3px;transform:rotate(2.9239rad)"><u style=""><b style="animation-name:lkw9"><s style="animation-name:lki9"><svg width="76.3" height="8" viewBox="0 0 76.3 8"><defs><linearGradient id="lkg10" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="76.3" y2="0" stop-color="#62605c"><stop offset="0" stop-color="#62605c" stop-opacity="1.00"/><stop offset="0.12" stop-color="#62605c" stop-opacity="0.95"/><stop offset="0.3" stop-color="#62605c" stop-opacity="0.81"/><stop offset="0.48" stop-color="#62605c" stop-opacity="0.90"/><stop offset="0.66" stop-color="#62605c" stop-opacity="0.96"/><stop offset="0.82" stop-color="#62605c" stop-opacity="0.93"/><stop offset="1" stop-color="#62605c" stop-opacity="0.85"/></linearGradient></defs><path fill="url(#lkg10)" d="M0.0 3.73Q2.5 3.37 3.8 3.39Q5.1 3.41 6.4 3.45Q7.6 3.49 8.9 3.52Q10.2 3.55 11.4 3.57Q12.7 3.60 14.0 3.61Q15.3 3.61 16.5 3.63Q17.8 3.64 19.1 3.64Q20.3 3.64 21.6 3.64Q22.9 3.65 24.2 3.66Q25.4 3.68 26.7 3.68Q28.0 3.67 29.2 3.68Q30.5 3.69 31.8 3.69Q33.1 3.70 34.3 3.72Q35.6 3.73 36.9 3.74Q38.1 3.74 39.4 3.73Q40.7 3.72 42.0 3.71Q43.2 3.70 44.5 3.68Q45.8 3.66 47.0 3.69Q48.3 3.71 49.6 3.73Q50.9 3.75 52.1 3.76Q53.4 3.76 54.7 3.79Q55.9 3.82 57.2 3.82Q58.5 3.81 59.8 3.81Q61.0 3.80 62.3 3.79Q63.6 3.78 64.8 3.74Q66.1 3.69 67.4 3.65Q68.7 3.61 69.9 3.62Q71.2 3.63 72.5 3.68Q73.7 3.74 75.0 3.85L76.3 3.95L76.3 4.04Q73.7 4.27 72.5 4.35Q71.2 4.43 69.9 4.49Q68.7 4.55 67.4 4.58Q66.1 4.60 64.8 4.61Q63.6 4.62 62.3 4.63Q61.0 4.64 59.8 4.65Q58.5 4.66 57.2 4.66Q55.9 4.67 54.7 4.69Q53.4 4.72 52.1 4.70Q50.9 4.69 49.6 4.68Q48.3 4.67 47.0 4.67Q45.8 4.66 44.5 4.61Q43.2 4.56 42.0 4.53Q40.7 4.49 39.4 4.47Q38.1 4.44 36.9 4.43Q35.6 4.43 34.3 4.43Q33.1 4.43 31.8 4.43Q30.5 4.43 29.2 4.43Q28.0 4.43 26.7 4.42Q25.4 4.40 24.2 4.41Q22.9 4.41 21.6 4.39Q20.3 4.37 19.1 4.34Q17.8 4.31 16.5 4.29Q15.3 4.27 14.0 4.24Q12.7 4.21 11.4 4.22Q10.2 4.23 8.9 4.25Q7.6 4.28 6.4 4.32Q5.1 4.37 3.8 4.41Q2.5 4.45 1.3 4.34L0.0 4.23Z"/></svg></s></b></u></i><i class="e" style="left:37.89px;top:105.85px;width:61.9px;transform:rotate(-1.4094rad)"><u style=""><b style="animation-name:lkw10"><s style="animation-name:lki10"><svg width="61.9" height="8" viewBox="0 0 61.9 8"><defs><linearGradient id="lkg11" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="61.9" y2="0" stop-color="#62605c"><stop offset="0" stop-color="#62605c" stop-opacity="1.00"/><stop offset="0.12" stop-color="#62605c" stop-opacity="0.95"/><stop offset="0.3" stop-color="#62605c" stop-opacity="1.00"/><stop offset="0.48" stop-color="#62605c" stop-opacity="0.97"/><stop offset="0.66" stop-color="#62605c" stop-opacity="0.94"/><stop offset="0.82" stop-color="#62605c" stop-opacity="0.86"/><stop offset="1" stop-color="#62605c" stop-opacity="0.85"/></linearGradient></defs><path fill="url(#lkg11)" d="M0.0 3.79Q2.6 3.53 3.9 3.56Q5.2 3.60 6.4 3.61Q7.7 3.62 9.0 3.57Q10.3 3.52 11.6 3.50Q12.9 3.47 14.2 3.47Q15.5 3.47 16.8 3.47Q18.0 3.48 19.3 3.49Q20.6 3.51 21.9 3.51Q23.2 3.52 24.5 3.49Q25.8 3.46 27.1 3.44Q28.4 3.43 29.6 3.40Q30.9 3.37 32.2 3.35Q33.5 3.34 34.8 3.35Q36.1 3.35 37.4 3.36Q38.7 3.36 40.0 3.38Q41.2 3.39 42.5 3.38Q43.8 3.37 45.1 3.37Q46.4 3.38 47.7 3.37Q49.0 3.36 50.3 3.38Q51.5 3.40 52.8 3.43Q54.1 3.46 55.4 3.52Q56.7 3.57 58.0 3.66Q59.3 3.74 60.6 3.85L61.9 3.95L61.9 4.06Q59.3 4.28 58.0 4.35Q56.7 4.42 55.4 4.43Q54.1 4.45 52.8 4.43Q51.5 4.41 50.3 4.38Q49.0 4.35 47.7 4.32Q46.4 4.29 45.1 4.27Q43.8 4.24 42.5 4.22Q41.2 4.20 40.0 4.20Q38.7 4.20 37.4 4.19Q36.1 4.19 34.8 4.20Q33.5 4.20 32.2 4.19Q30.9 4.18 29.6 4.16Q28.4 4.14 27.1 4.14Q25.8 4.13 24.5 4.12Q23.2 4.10 21.9 4.12Q20.6 4.13 19.3 4.16Q18.0 4.20 16.8 4.22Q15.5 4.24 14.2 4.25Q12.9 4.26 11.6 4.27Q10.3 4.27 9.0 4.26Q7.7 4.24 6.4 4.29Q5.2 4.33 3.9 4.39Q2.6 4.46 1.3 4.34L0.0 4.21Z"/></svg></s></b></u></i><i class="e" style="left:47.15px;top:45.52px;width:49.1px;transform:rotate(-0.2153rad)"><u style=""><b style="animation-name:lkw11"><s style="animation-name:lki11"><svg width="49.1" height="8" viewBox="0 0 49.1 8"><defs><linearGradient id="lkg12" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="49.1" y2="0" stop-color="#62605c"><stop offset="0" stop-color="#62605c" stop-opacity="1.00"/><stop offset="0.12" stop-color="#62605c" stop-opacity="0.95"/><stop offset="0.3" stop-color="#62605c" stop-opacity="0.83"/><stop offset="0.48" stop-color="#62605c" stop-opacity="0.86"/><stop offset="0.66" stop-color="#62605c" stop-opacity="0.92"/><stop offset="0.82" stop-color="#62605c" stop-opacity="0.83"/><stop offset="1" stop-color="#62605c" stop-opacity="0.85"/></linearGradient></defs><path fill="url(#lkg12)" d="M0.0 3.81Q2.6 3.58 3.9 3.63Q5.2 3.68 6.5 3.70Q7.8 3.71 9.0 3.75Q10.3 3.79 11.6 3.77Q12.9 3.75 14.2 3.75Q15.5 3.75 16.8 3.71Q18.1 3.67 19.4 3.64Q20.7 3.62 22.0 3.60Q23.3 3.58 24.6 3.56Q25.8 3.54 27.1 3.57Q28.4 3.59 29.7 3.60Q31.0 3.61 32.3 3.59Q33.6 3.57 34.9 3.58Q36.2 3.58 37.5 3.58Q38.8 3.58 40.1 3.55Q41.4 3.52 42.7 3.52Q43.9 3.53 45.2 3.61Q46.5 3.69 47.8 3.82L49.1 3.95L49.1 4.06Q46.5 4.34 45.2 4.43Q43.9 4.52 42.7 4.52Q41.4 4.52 40.1 4.47Q38.8 4.43 37.5 4.42Q36.2 4.42 34.9 4.42Q33.6 4.43 32.3 4.41Q31.0 4.39 29.7 4.40Q28.4 4.41 27.1 4.43Q25.8 4.45 24.6 4.44Q23.3 4.43 22.0 4.42Q20.7 4.41 19.4 4.41Q18.1 4.40 16.8 4.38Q15.5 4.36 14.2 4.38Q12.9 4.40 11.6 4.39Q10.3 4.38 9.0 4.41Q7.8 4.45 6.5 4.46Q5.2 4.46 3.9 4.51Q2.6 4.55 1.3 4.39L0.0 4.23Z"/></svg></s></b></u></i></div><div class="bar"><b></b></div></div><div id="ldm"></div></div>
+    <script>/* The loader's first half (its second half is LD in the big script). Runs before the first paint and needs nothing else on the page. Dec 31 2026, Shaurya: "a loading animation should be there regardless ...
+   gives us the time that we might need for any computer that needs a second to handle it", and "It should either be the full 3D gems or the drawn loader, depending on resources. Never the flat images as gems."
+   So: where there is a graphics chip, the frame starts drawing itself and the live stones step in as soon as they are ready (LD). If they are not there after d seconds, or at once where there is no chip to draw them,
+   the drawn gem (#ldk) takes the frame's place. Its start is set here, ahead of time, so it comes even while the page's code keeps the browser busy. */
+(()=>{const H=document.documentElement;if(!H.classList.contains('ld'))return;
+const r=document.getElementById('stage').getBoundingClientRect(),px=Math.max(84,Math.min(124,Math.min(innerWidth,innerHeight)*.15)),cy=innerHeight/2-14-r.top,side=Math.round(px*2.35),$=i=>document.getElementById(i),d=$('ldm'),c=$('ldk'),none=!GEMGL.gl||GEMGL.gl.isContextLost();
+if(none)H.classList.add('ldn');d.style.cssText=c.style.cssText=`left:${Math.round(r.width/2)}px;top:${Math.round(cy)}px`;c.style.setProperty('--up',`translate(${Math.round(-.0224*r.width)}px,${Math.round(.3147*r.width-cy)}px) scale(${Math.max(.6,Math.min(1,r.width/930)).toFixed(3)})`); // while it waits in the open page: in the purple stone's own place, whose outline it is
+// the turn: every .56 s a goal steps half a turn, and a spring with no bounce runs after it. R is what one step does; the steps simply add up, so the turn is known at any time, for ever
+const first=.12,every=.56,out=.5,N=1152,h=1/480,R=new Float32Array(N+2);{let g=0,gv=0,x=0,v=0;for(let i=0;i<=N+1;i++){R[i]=x;gv+=(225*(1-g)-30*gv)*h;g+=gv*h;v+=(144*(g-x)-24*v)*h;x+=v*h}}
+const step=t=>{if(t<=0)return 0;const q=t/h;if(q>=N)return 1;const i=q|0;return R[i]+(R[i+1]-R[i])*(q-i)};
+const turn=(t,cap=1e9)=>{const n=Math.floor((t-first)/every);let a=Math.min(cap,n-4);for(let j=n-4;j<=n&&j<cap;j++)a+=step(t-first-every*j);return a*Math.PI}; // half turns so far; cap: stop at that face
+const SS=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
+const line=(k,x,a,b,p)=>{const g=9;return k===0?`translate(${g-x}px,${-a}px) scaleX(${2*(x-g)*p/100})`:k===1?`translate(${x}px,${g-a}px) scaleY(${(a+b-2*g)*p/100})`:k===2?`translate(${x-g}px,${b}px) scaleX(${-2*(x-g)*p/100})`:`translate(${-x}px,${b-g}px) scaleY(${-(a+b-2*g)*p/100})`}; // side k of the frame, x to each side, a up, b down, p drawn
+d.innerHTML='<b></b><b class="v"></b><b></b><b class="v"></b>'+[0,1,2,3].map(k=>`<s style="transform:translate(${(k%2?1:-1)*side/2}px,${(k>1?1:-1)*side/2}px)"></s>`).join('');
+const drawn=t=>t/(t+1.5),bars=[...d.querySelectorAll('b')],A=side/2,bar=(k,p)=>({transform:line(k,A,A,A,Math.min(1,Math.max(0,p*4-k)))}); // the frame's one stroke: quick at first, then slower and slower, never quite done until the stones are ready
+const P=window.LDP={W:r.width,px,cy,side,none,d:none?.1:1.3,t:performance.now(),T0:0,first,every,out,turn,line,time:now=>(now-P.T0)/1000,
+  start(now){if(P.T0)return;P.T0=now;
+    P.run=bars.map((e,k)=>{const f=[];for(let j=0;j<=80;j++){const t=30*(j/80)**2.2;f.push({...bar(k,drawn(t)),offset:t/30})}const a=e.animate(f,{duration:3e4,fill:'both'});a.startTime=now;return a})},
+  close(t0,t1){if(P.shut!==undefined)return;P.shut=t0;const p=drawn(t0),v=1.5/(t0+1.5)**2,T=t1-t0; // ready at t0, off at t1: the stroke speeds up from where it is and closes
+    bars.forEach((e,k)=>{const f=[];for(let j=0;j<=40;j++){const x=j/40;f.push(bar(k,Math.min(1,p+v*T*x*(1-x)+(1-p)*SS(x))))}const a=e.animate(f,{duration:T*1e3,fill:'both'});a.startTime=P.T0+t0*1e3})}};
+requestAnimationFrame(t=>P.start(t))})();
+</script>
   </div>
   <div class="col" id="col">
     <div id="c-proj"></div>
@@ -2567,7 +2616,7 @@ function buildGlass(poly,oh){
   return{C,h,c,sides,P,foot,maxR,a0:Math.atan2(foot[far][1],foot[far][0]),box:[C[0]+x0,C[1]+y0,C[0]+x1,C[1]+y1]};
 }
 const inFoot=(G,x,y,pad)=>G.sides.every(([nx,ny,d])=>nx*(x-G.C[0])+ny*(y-G.C[1])<=d+pad);
-const glassAt=p=>{const h=glasses.findIndex((G,i)=>(proj<0||i===proj)&&inFoot(G,p[0],p[1],4));return h};
+const glassAt=p=>{const h=glasses.findIndex((G,i)=>(proj<0||i===proj)&&!G.air&&inFoot(G,p[0],p[1],4));return h};
 function inside(poly,p){let s=0;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],c=(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);if(c>0)s|=1;else if(c<0)s|=2}return s!==3}
 function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l));return Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dy*t)}
 // signed gap between two convex polygons along their best separating axis: negative when they overlap
@@ -2604,7 +2653,7 @@ function rebuildGlass(){
   for(const l of lay){const G=buildGlass(l.P,l.oh);if(G){G.panel=l.i;G.pg=l.P;G.oh=l.oh;list.push(G)}}
   glassSet=list.map(G=>G.panel);
   const old=new Map(glasses.map(G=>[G.panel,G.pose]));
-  list.forEach(G=>{const a=G.panel*2.4+.6;G.rest=G.panel===home?[.03,-.022]:[Math.cos(a)*.024,Math.sin(a)*.024];
+  list.forEach(G=>{const a=G.panel*2.4+.6;G.rest=G.panel===home?[.03,-.022]:G===list[1]&&COL?[-.045,-.02]:[Math.cos(a)*.024,Math.sin(a)*.024]; // Dec 31 2026, Shaurya: the green one leans left, out of the reflection that washed over Duolingo's owl
     G.pose=old.get(G.panel)||{tx:G.rest[0],ty:G.rest[1],lift:0,vx:0,vy:0,vl:0}});
   glasses=list;focus=Math.max(0,glasses.findIndex(G=>G.panel===panel));glass=glasses[focus]||null;if(glass)panel=glass.panel;
   uploadGlass();needFull=true;if(typeof projList==='function'&&PROJECT_ON)projList();
@@ -2637,8 +2686,8 @@ const{gl,par,built,quick:quickPr,fx:fxPr}=GEMGL;let gemPr=GEMGL.gem; // the draw
 /* A still picture of the stones at rest (gems/still.webp, the default arrangement) lies under the canvas. It shows when the gems cannot be drawn:
    no WebGL 2, the graphics chip drops the drawing context, or nothing has been drawn 5 s after load. It hides again once the canvas draws. */
 let glLost=false,painted=false,stood=false;const gfb=$('gfb'),STILL=seed===START.seed&&!LAYB&&g.look==='gem'&&OPT('theme')!=='dark';
-const gfl=$('gfl'),still=on=>{if(gfl)gfl.style.display='none';if(gfb){if(on&&STILL&&!/still\.webp/.test(gfb.currentSrc))gfb.src='still.webp';gfb.style.display=on&&STILL?'block':'none'}};if(!STILL){if(gfl)gfl.style.display='none';if(gfb)gfb.style.display='none'}
-if(!gl){still(true);cv.style.opacity=0}else{cv.addEventListener('webglcontextlost',e=>{e.preventDefault();glLost=true;still(true)});setTimeout(()=>{if(!painted){stood=true;still(true)}},5000)}
+const gfl=$('gfl'),still=on=>{if(gfl&&!(window.LDP&&LDP.keep))gfl.style.display='none';if(gfb){if(on&&STILL&&!/still\.webp/.test(gfb.currentSrc))gfb.src='still.webp';gfb.style.display=on&&STILL?'block':'none'}};if(!STILL){if(gfl)gfl.style.display='none';if(gfb)gfb.style.display='none'}
+if(!gl){still(true);cv.style.opacity=0}else{const fall=()=>{try{LD}catch(e){setTimeout(fall,30);return}LD.fall();still(true)},lost=()=>{glLost=true;cv.style.opacity=0;still(true);fall()};cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost()});if(gl.isContextLost())lost(); /* the context can be gone before this line runs */ setTimeout(()=>{if(!painted&&!LD.on&&!LD.fresh&&!LD.w&&!document.documentElement.classList.contains('ld')){stood=true;still(true)}},5000)}
 let pressI=-1,paperTex=null,proj=-1,view=null,viewAnim=null,dOnly=null,dSkip=-1;
 let U={},sceneTex=null,planeTex=null,gridTex=null,inkTex=null,tpu=2;
 const gridData=new Uint8Array(64*64),VAL=[36,128,182,224,255];
@@ -2650,7 +2699,7 @@ function progWait(){
   if(quickPr&&!gemPr&&done(quickPr)){gemPr=GEMGL.all();try{progInit(quickPr);progUse()}catch(e){}} // if the quick one fails, the whole one is simply waited for
   if(!gemPr||!done(gemPr)){setTimeout(progWait,8);return}
   introAfter(()=>{ // never in the middle of the entrance, whose frames are the same with either
-    try{progInit(gemPr)}catch(e){status('The glass shader failed to start: '+e.message);still(true);return}
+    try{progInit(gemPr)}catch(e){status('The glass shader failed to start: '+e.message);still(true);LD.fall();return}
     full=true;progUse();while(fullQ.length)fullQ.shift()();if(sceneReady)kick()});
 }
 function progUse(){progReady=true;if(onProg){const f=onProg;onProg=null;f()}}
@@ -2675,7 +2724,7 @@ function initGL(){
 }
 function progInit(p){ // the program is ready: everything it has to be told once
   const pr=curPr=built(p);U={};gl.useProgram(pr);
-  for(const n of['uScene','uPl','uInk','uGrid','uGridG','uRes','uPage','uView','uCam','uLight','uNG','uNPs','uPiv','uRs','uBnd','uIor','uDisp','uFrost','uTpu','uPxU','uLod0','uAbs','uGem','uEtch','uEtOn','uEp','uEq','uEr','uPaper','uOnly','uPlain','uPaperV','uSS','uNW','uSkip','uCut','uMov','uVS'])U[n]=gl.getUniformLocation(pr,n);
+  for(const n of['uScene','uPl','uInk','uGrid','uGridG','uRes','uPage','uView','uCam','uLight','uNG','uNPs','uPiv','uRs','uBnd','uIor','uDisp','uFrost','uTpu','uPxU','uLod0','uAbs','uGem','uEtch','uEtOn','uEp','uEq','uEr','uPaper','uOnly','uPlain','uPaperV','uSS','uXR','uNW','uSkip','uCut','uMov','uVS'])U[n]=gl.getUniformLocation(pr,n);
   gl.uniform1i(U.uScene,0);gl.uniform1i(U.uPl,1);gl.uniform1i(U.uInk,3);gl.uniform1i(U.uEtch,4);gl.uniform1i(U.uPaper,5);
   gl.uniform3f(U.uCam,CAMX,0,CAMZ);gl.uniform3fv(U.uLight,LIGHT);glassUniforms();
 }
@@ -2743,7 +2792,7 @@ function patches(items,w,h,put){
 const ETCH_W=4096;
 // the cut of the engraved marks: s wall width, o/g ramp, nk wall slope, m profile (0 chamfer, 1 cove, 2 line, 3 stepped), sh inner shadow, wd dark wall, wl lit wall, fd floor shade, fr floor frost, ve floor veil, sg 1 cut in or -1 raised
 var EV={s:.5,o:.2,g:2.4,nk:1.4,m:0,sh:0,wd:.3,wl:.5,fd:-.1,fr:.34,ve:.3,sg:-1}; // Shaurya's pick, Dec 17: frosted like an acid etch and slightly raised with a crisp lit edge
-function uploadGlass(){
+function uploadGlass(){if(!gl)return;
   if(!noEtch)drawEtch();
   const P=new Float32Array(44*MAXG*4);
   glasses.forEach((G,k)=>G.P.forEach((p,i)=>P.set(p,(k*44+i)*4)));
@@ -2766,9 +2815,10 @@ function draw(fp,vw,w,h,sc,fast){
     const l=Math.hypot(p.tx,p.ty,1),nx=p.tx/l,ny=p.ty/l,nz=1/l,vx=-ny,vy=nx,s=vx*vx+vy*vy,k=1/(1+nz);
     let R=[1+(vx*vx-s)*k,vx*vy*k,vy, vx*vy*k,1+(vy*vy-s)*k,-vx, -vy,vx,1-s*k]; // row major
     if(p.sp){const c=Math.cos(p.sp),n=Math.sin(p.sp);R=[R[0]*c+R[1]*n,R[1]*c-R[0]*n,R[2], R[3]*c+R[4]*n,R[4]*c-R[3]*n,R[5], R[6]*c+R[7]*n,R[7]*c-R[6]*n,R[8]]} // turned in its own plane (the intro only)
-    viss[i]=dOnly!==null||G.vis===undefined?1:G.vis;shds[i]=dOnly!==null||G.shd===undefined?1:G.shd;
+    if(p.M)R=p.M; // the loader turns a stone further than a lean can say
+    viss[i]=dOnly!==null||G.vis===undefined?1:G.vis;shds[i]=dOnly!==null?G.ldsh??1:G.shd===undefined?1:G.shd;
     let zmin=1e9;for(const f of G.foot)zmin=Math.min(zmin,R[6]*f[0]+R[7]*f[1]-R[8]*G.h/2);
-    pivs.set([G.C[0],G.C[1],-zmin+.25+Math.max(0,p.lift)],i*3);
+    pivs.set([G.C[0],G.C[1],Math.max(p.Z||0,-zmin+.25+Math.max(0,p.lift))],i*3);
     rots.set([R[0],R[3],R[6],R[1],R[4],R[7],R[2],R[5],R[8]],i*9);
   });
   gl.viewport(0,0,w,h);
@@ -2777,13 +2827,13 @@ function draw(fp,vw,w,h,sc,fast){
   else gl.disable(gl.SCISSOR_TEST);
   gl.uniform2f(U.uRes,w,h);gl.uniform4fv(U.uView,vw);gl.uniform2f(U.uPage,PW,PH);
   gl.uniform3fv(U.uPiv,pivs);gl.uniformMatrix3fv(U.uRs,false,rots);vss.set(viss.subarray(0,12),0);vss.set(shds.subarray(0,12),12);gl.uniform4fv(U.uVS,vss);
-  const pxu=vw[2]/w;
+  const pxu=vw[2]/w*(LD.pass?LD.q:1);
   gl.uniform1f(U.uIor,g.ior);gl.uniform1f(U.uDisp,g.disp/100*.045*Math.min(1,(g.ior-1)*4));
   gl.uniform1f(U.uFrost,g.frost/100*1.05);gl.uniform1f(U.uTpu,tpu);
   gl.uniform4f(U.uGridG,grid?grid.ox:0,grid?grid.oy:0,grid?grid.pitch:10,g.graph&&grid?1:0);
-  gl.uniform1i(U.uSS,fast?fastSS:4);gl.uniform1i(U.uMov,fast&&proj<0&&dOnly===null?dMov:0);gl.uniform1f(U.uEtOn,noEtch?0:1);gl.uniform4f(U.uEp,EV.o,EV.g,EV.nk,EV.m);gl.uniform4f(U.uEq,EV.sh,EV.wd,EV.wl,EV.fd);gl.uniform4f(U.uEr,EV.fr,EV.ve,EV.sg,0);gl.uniform1i(U.uNW,fast?3:5);
+  gl.uniform1i(U.uSS,fast?fastSS:4);gl.uniform1i(U.uMov,fast&&proj<0&&dOnly===null?dMov:0);gl.uniform1f(U.uEtOn,noEtch?0:1);gl.uniform4f(U.uEp,EV.o,EV.g,EV.nk,EV.m);gl.uniform4f(U.uEq,EV.sh,EV.wd,EV.wl,EV.fd);gl.uniform4f(U.uEr,EV.fr,EV.ve,EV.sg,0);gl.uniform1i(U.uNW,LD.pass?LD.nw:fast?3:5);gl.uniform1i(U.uXR,LD.pass?LD.xr:16);
   const only=dOnly!==null?dOnly:proj;if(only!==-1&&paperJob)paperJob.all(); // only a gem shown by itself lies on the bare paper
-  gl.uniform1i(U.uOnly,only);gl.uniform1f(U.uPlain,only!==-1?1:0);gl.uniform1i(U.uSkip,dSkip);gl.uniform1f(U.uCut,proj>=0&&dOnly===null?1:0);gl.uniform1f(U.uPaperV,PH/(2*BOTH));
+  gl.uniform1i(U.uOnly,only);gl.uniform1f(U.uPlain,only!==-1&&!LD.pass?1:0);gl.uniform1i(U.uSkip,dSkip);gl.uniform1f(U.uCut,LD.pass||proj>=0&&dOnly===null?1:0);gl.uniform1f(U.uPaperV,PH/(2*BOTH));
   gl.uniform1f(U.uPxU,pxu);gl.uniform1f(U.uLod0,Math.max(0,Math.log2(pxu*tpu)));
   gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST);
 }
@@ -2843,12 +2893,12 @@ function bands(unit,w,h,paint,ready){
 }
 // Dec 20 2026, Shaurya saw "Printing the page" flash on every reload. A working note only shows if the job runs long (over 1.5 s); errors show at once
 let stT=0;function status(t,slow){clearTimeout(stT);const put=()=>{$('status').textContent=t;$('status').classList.toggle('on',!!t)};if(slow&&t)stT=setTimeout(put,1500);else put()}
-function printPage(){
-  const job=++printJob;if(paperJob)paperJob.drop();paperJob=null;status('Printing the page',true);
+function printPage(){if(!gl)return;
+  const job=++printJob;if(paperJob)paperJob.drop();paperJob=null;if(painted)status('Printing the page',true); // not on the first visit: nothing is being changed for the visitor, the gems simply have not arrived yet
   const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),innerWidth<700?3072:4096),h=Math.round(w*PH/PW),ht=Math.round(w*TOPH/PW);
   const parts=[svgString(seed,skySeed,pageOpts(),'export').svg,svgString(seedB,1,botOpts(),'export').svg],imgs=[];let left=2;
   const done=()=>{
-    if(job!==printJob)return;
+    if(job!==printJob)return;if(glLost||gl.isContextLost()){status('');return} // a lost context has no texture size, and drawing the page at size 0 throws
     if(SQ&&SHEET.ok&&SHEET.img.naturalWidth===Math.round(w*1000*SQ.k/PW)&&hash(parts[0])===SHEET.hash)imgs[0]=SHEET.img;
     const sh=Math.round(w*BOTH/PW);let page;
     if(SQ){ // bare paper over the whole sheet (the blank print, mirrored down it), then the square print with feathered edges so its paper melts into the sheet's
@@ -3522,7 +3572,7 @@ void main(){vec3 n=normalize(vN);vec3 L=normalize(vec3(-.35,-.6,.72));float dl=m
   {const mk=()=>{au.removeEventListener('play',mk);miniPlayer({au,root,get tracks(){return tracks},get idx(){return idx},toggle,next,prev,play,render})};au.addEventListener('play',mk)}
   // its remote's layers are still fetched ahead, at low priority once the page has been up and quiet a while, so the first song (often a tap on shuffle,
   // with the player straight on screen) finds them in the cache. Nothing here is on the first paint's path
-  {const warm=()=>setTimeout(()=>{const go=()=>{warm.keep=['shadow','cable','cableshadow','frame','frameshadow','gloss'].map(n=>{const i=new Image();i.fetchPriority='low';i.decoding='async';i.src='mini/'+n+'.webp';return i})};
+  {const warm=()=>setTimeout(()=>{const go=()=>{if(LD.on){setTimeout(go,600);return}warm.keep=['shadow','cable','cableshadow','frame','frameshadow','gloss'].map(n=>{const i=new Image();i.fetchPriority='low';i.decoding='async';i.src='mini/'+n+'.webp';return i})};
       window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):go()},3000);
     document.readyState==='complete'?warm():addEventListener('load',warm,{once:true})}
   // the shuffle key beside the name: every press starts another song picked at random, with shuffle on, and the iPod's screen shows it
@@ -3832,22 +3882,29 @@ function fxInit(){
   gl.activeTexture(gl.TEXTURE0);
   fx={p,tex,fb:gl.createFramebuffer(),w:0,h:0,uT:gl.getUniformLocation(p,'uT'),uTs:gl.getUniformLocation(p,'uTs'),uCs:gl.getUniformLocation(p,'uCs')};
 }
-function drawChanged(r,mask){ // the moving pieces in mask, inside page rectangle r
-  const vw=VIEW(),W=cv.width,H=cv.height,[s,ss]=LAD[lvl];fastSS=ss;
-  const w=Math.max(2,Math.round(W*s)),h=Math.max(2,Math.round(H*s));
+function fxTo(w,h){ // draw into the buffer, w by h
   if(!fx)fxInit();
   gl.bindFramebuffer(gl.FRAMEBUFFER,fx.fb);
   if(w!==fx.w||h!==fx.h){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,fx.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.activeTexture(gl.TEXTURE0);
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,fx.tex,0);fx.w=w;fx.h=h}
-  const pd=3*vw[2]/w,rp=[r[0]-pd,r[1]-pd,r[2]+pd,r[3]+pd],c=pxRect(rp,vw,w,h),q=pxRect(r,vw,W,H);
-  if(c[2]>c[0]&&c[3]>c[1]){gl.enable(gl.SCISSOR_TEST);gl.scissor(c[0],h-c[3],c[2]-c[0],c[3]-c[1]);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}
-  dMov=mask;try{draw(null,vw,w,h,rp,true)}finally{dMov=0}
+}
+function fxLay(w,h,q){ // the buffer, smoothed, over the canvas inside pixel rectangle q
+  const W=cv.width,H=cv.height;
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   if(q[2]>q[0]&&q[3]>q[1]){
     gl.useProgram(fx.p);gl.viewport(0,0,W,H);gl.uniform1i(fx.uT,7);gl.uniform2f(fx.uTs,w,h);gl.uniform2f(fx.uCs,W,H);
     gl.enable(gl.SCISSOR_TEST);gl.scissor(q[0],H-q[3],q[2]-q[0],q[3]-q[1]);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     gl.drawArrays(gl.TRIANGLES,0,3);
     gl.disable(gl.BLEND);gl.disable(gl.SCISSOR_TEST);gl.useProgram(curPr)}
+}
+function drawChanged(r,mask){ // the moving pieces in mask, inside page rectangle r
+  const vw=VIEW(),W=cv.width,H=cv.height,[s,ss]=LAD[lvl];fastSS=ss;
+  const w=Math.max(2,Math.round(W*s)),h=Math.max(2,Math.round(H*s));
+  fxTo(w,h);
+  const pd=3*vw[2]/w,rp=[r[0]-pd,r[1]-pd,r[2]+pd,r[3]+pd],c=pxRect(rp,vw,w,h),q=pxRect(r,vw,W,H);
+  if(c[2]>c[0]&&c[3]>c[1]){gl.enable(gl.SCISSOR_TEST);gl.scissor(c[0],h-c[3],c[2]-c[0],c[3]-c[1]);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}
+  dMov=mask;try{draw(null,vw,w,h,rp,true)}finally{dMov=0}
+  fxLay(w,h,q);
 }
 function drawMoving(sc){
   const vw=VIEW(),W=cv.width,H=cv.height,r=sc||[vw[0],vw[1],vw[0]+vw[2],vw[1]+vw[3]],[s,ss]=LAD[lvl];fastSS=ss;
@@ -3883,6 +3940,142 @@ function bez(x1,y1,x2,y2){ // a CSS style cubic bezier as a function of time
   return x=>{if(x<=0)return 0;if(x>=1)return 1;let t=x;for(let i=0;i<6;i++){const f=((ax*t+bx)*t+cx)*t-x,d=(3*ax*t+2*bx)*t+cx;if(Math.abs(f)<1e-5||!d)break;t-=f/d}return((ay*t+by)*t+cy)*t}}
 const FLY=bez(.5,0,.1,1);
 let flyView=null,flyEnd=null;
+/* ---------- the loader (Dec 28 2026, Shaurya: "create this as the loading animation ... a second or two, and then have these gems kind of float into their locations ... the loading one
+   has to have the etching in it ... somewhat small on the screen in the center ... make the transition super smooth"; Dec 31: "frame relay, and just perfect the motion", and
+   "a loading animation should be there regardless") ----------
+   In the middle of the window the stones take turns, small, each change hidden while the stone is edge on, inside a small copy of the page's own frame that draws itself in one stroke. Then the
+   last stone, the others from behind it, and the frame all float out to their places on the page.
+   Every stone here is traced live by the same shader as the page's own, mark and all. The frame starts at the first drawn frame (LDP, right after the canvas) and the stones step in as soon as they are ready.
+   Each stone gets its own pass with its own window onto the page (draw's vw), so making it small and moving it is only a choice of window: its cut, light and carving stay exact at any size.
+   The canvas itself is slid to the middle of the window and glides back on the same curve, so on a phone, where the middle lies below the gem square, nothing is cut off.
+   Nothing runs on a timed curve: every stone's place, size and turn is a damped spring with no bounce, and each lean comes from the stone's own speed.
+   Where that is not possible (no chip, a slow one, or not ready in time) the drawn gem plays instead (see o.ink), never pictures of the stones. Shaurya, Dec 31: "either be the full 3D gems or the drawn loader".
+   It leaves as soon as it can: three stones, or two when they came late. A scroll, tap or key asks it to hurry. ?load=1 always plays it, ?load=0 never. */
+const PICS=30; // ms a flight frame may take at the page's own size; beyond that even half size could not keep up with the screen
+const LD=(()=>{
+  const rot=(a,b)=>[0,1,2].flatMap(i=>[0,1,2].map(j=>a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j])),mix=(a,b,e)=>a+(b-a)*e;
+  const RY=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,0,s,0,1,0,-s,0,c]},RX=a=>{const c=Math.cos(a),s=Math.sin(a);return[1,0,0,0,c,-s,0,s,c]},RZ=a=>{const c=Math.cos(a),s=Math.sin(a);return[c,-s,0,s,c,0,0,0,1]};
+  const lean=(tx,ty)=>{const l=Math.hypot(tx,ty,1),x=tx/l,y=ty/l,z=1/l,k=1/(1+z);return[1-x*x*k,-x*y*k,x,-x*y*k,1-y*y*k,y,-x,-y,z]};
+  // [stiffness, damping (1 = never overshoots), softness of the start]; gap between stones, how far a stone leans into its own speed, how far it lifts off the page
+  const F={place:[7.4,1,15],size:[6.6,1,15],gap:.04,lean:.09,lift:40};
+  // a spring following goal(t), worked out once in fine steps and then read at any time, so a late frame lands where it should. The goal is softened first: a spring that is let go all at once starts with a jerk
+  const spring=([w,z,c],goal)=>{const N=1920,T=4,d=T/N,A=new Float32Array(N+2);let g=0,gv=0,x=0,v=0;
+    for(let i=0;i<=N+1;i++){A[i]=x;gv+=(c*c*(goal(i*d)-g)-2*c*gv)*d;g+=gv*d;v+=(w*w*(g-x)-2*z*w*v)*d;x+=v*d}
+    const f=t=>{const q=Math.min(N,Math.max(0,t/d)),i=Math.floor(q);return A[i]+(A[i+1]-A[i])*(q-i)};f.v=t=>t<=0?0:(f(t+.004)-f(t-.004))/.008;return f};
+  const bb=[],BB=i=>bb[i]||(bb[i]=bbox(glasses[i].pg)),PLACE=spring(F.place,()=>1),SIZE=spring(F.size,()=>1);
+  const o={xr:0,nw:3,q:1,on:false,pass:false,fresh:false,go:0,sh:0,w:false,ink:false,step:0,base:17,gs:[],bad:0,ORD:[0,2,3,4,5,1]};
+  o.turn=t=>LDP.turn(t,o.cap);
+  o.off1=J=>LDP.first+LDP.every*(J-1)+LDP.out; // when the flight can start if stone number J is the last: while it is still turning to face you, so nothing ever stands still
+  o.lead=go=>{if(o.lg!==go){o.lg=go;o.front=o.ORD[Math.round(o.turn(go)/Math.PI)%6];const far=i=>Math.hypot(glasses[i].C[0]-PW/2,glasses[i].C[1]-PH/2);o.rest=o.ORD.filter(i=>i!==o.front).sort((a,b)=>far(b)-far(a))}return o.front};
+  const C=document.documentElement.classList;
+  o.arm=()=>{if(o.over||!C.contains('ld')&&!o.w||!window.LDP)return false;
+    if(reduce||glasses.length!==6||proj>=0||!STILL){o.over=true;o.open();return false}
+    window.LDRUN=1;o.on=true;o.mark('ready');LDP.start(performance.now());const u=o.u=LDP.W/PW;o.dy=LDP.cy-PH/2*u; // u: css pixels to a page unit
+    o.sz=glasses.map((G,i)=>Math.min(LDP.px/u/Math.sqrt(BB(i).w*BB(i).h),LDP.px*1.55/u/Math.max(BB(i).w,BB(i).h)));
+    const q=Math.min(BB(1).w,BB(1).h)*o.sz[1]*.62;o.s0=glasses.map((G,i)=>q/Math.hypot(BB(i).w,BB(i).h)); // small enough to start out of sight behind the stone in front
+    return true};
+  // where stone i is at time t (go: when the flight began, or 0): place on the page, size, turn, height
+  o.at=(i,t,go)=>{ // x and y are on the page as the window sees it; paint takes off the canvas's own slide
+    const G=glasses[i],s={x:PW/2,y:PH/2+o.dy/o.u,k:o.sz[i],yaw:0,pit:.03,rol:0,z:100,show:false,top:0,e:0,sh:1};
+    const a=o.turn(t),h=Math.round(a/Math.PI);s.show=i===o.ORD[h%6];s.yaw=a-h*Math.PI;s.top=s.show?1:0;
+    const m=h+(s.yaw>0?1:-1),n=o.ORD[(m+6)%6];
+    if(s.show&&!(m>o.cap)){ // the two stones of a change are different heights: each grows or shrinks toward the other as it turns edge on, so they meet at one height, and its shadow, which would jump from one shape to the other, thins out for that moment
+      const b=BB(i),c=BB(n),e=(s.yaw/(Math.PI/2))**2;s.sh=1-SS((Math.abs(s.yaw)-.75)/.7);s.k*=Math.pow(c.h*o.sz[n]/(b.h*s.k),e/2);s.y-=e*(b.y+b.h/2-G.C[1])*s.k}
+    if(go){const lead=o.lead(go)===i,f=t-go-(lead?0:F.gap*(o.rest.indexOf(i)+1)),e=PLACE(f),v=PLACE.v(f),q=SIZE(f),dx=G.C[0]-s.x,dy=G.C[1]-s.y,l=Math.hypot(dx,dy)||1,far=Math.min(1,l/200),arc=Math.sin(Math.PI*e)*l*.14;
+      if(!lead){s.k=o.s0[i];s.yaw=s.pit=0;s.z=60;s.show=f>0;s.top=0}
+      s.x=mix(s.x,G.C[0],e)-dy/l*arc;s.y=mix(s.y,G.C[1],e)+dx/l*arc;s.k=mix(s.k,1,q);
+      s.yaw+=dx/l*v*F.lean*far;s.pit=s.pit*(1-e)-dy/l*v*F.lean*far;s.rol=(i%2?1:-1)*v*F.lean*.3*far;
+      s.z=s.z*(1-e)+F.lift*Math.sin(Math.PI*e);s.e=e;s.done=f>.4&&Math.abs(1-e)<.0004&&Math.abs(1-q)<.0004&&v*v<2e-5;
+      if(s.done){s.x=G.C[0];s.y=G.C[1];s.k=1;s.yaw=s.pit=s.rol=s.z=0}}
+    s.M=rot(rot(RY(s.yaw),RX(s.pit)),rot(RZ(s.rol),lean(...G.rest)));return s};
+  // the part of the page a stone and its shadow can touch: its corners, turned and lifted, as the eye sees them and as the lamp throws them. Only this is traced
+  o.box=(G,M,Z)=>{const h=G.h/2;let zm=1e9,b=[1e9,1e9,-1e9,-1e9];const Q=[];for(const f of G.foot)for(const z of[-h,h]){const q=[0,1,2].map(r=>M[r*3]*f[0]+M[r*3+1]*f[1]+M[r*3+2]*z);zm=Math.min(zm,q[2]);Q.push(q)}
+    const pz=Math.max(Z,-zm+.25),put=(x,y,m)=>{b=[Math.min(b[0],x-m),Math.min(b[1],y-m),Math.max(b[2],x+m),Math.max(b[3],y+m)]};
+    for(const q of Q){const x=G.C[0]+q[0],y=G.C[1]+q[1],z=pz+q[2];put(CAMX+(x-CAMX)*CAMZ/(CAMZ-z),y,4);put(x+z*.415,y+z*.561,12+.47*z)}return b};
+  o.paint=(t,go)=>{ // one frame: every visible stone in its own pass, over a clear canvas
+    const W=cv.width,H=cv.height,S=glasses.map((G,i)=>({i,...o.at(i,t,go)})).filter(s=>s.show).sort((a,b)=>a.top-b.top);
+    { // where the canvas stands: anywhere that holds every stone. The stones are placed against it exactly, so its slide is never seen; whole device pixels keep it sharp
+      let lo=-1e9,hi=1e9,m=0;for(const s of S){const r=(BB(s.i).h*.6+20)*s.k*(1+s.z/1700);lo=Math.max(lo,s.y+r-PH+64/o.u);hi=Math.min(hi,s.y-r);m+=s.e/S.length}
+      const top=o.dy/o.u,at=Math.max(Math.min(0,top),Math.min(Math.max(0,top),lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,top*(1-m))))),px=Math.round(at*o.u*devicePixelRatio)/devicePixelRatio;
+      o.off=go&&S.every(s=>s.done)?0:px;for(const s of S)s.y-=o.off/o.u;cv.style.transform=o.off?`translateY(${o.off}px)`:''}
+    // [resolution, rays a pixel], then down a ladder when frames run late (o.step, see tick). While small: twice the pixels each way and one ray each, smoothed down. That is the same four looks a pixel as the finished
+    // picture, for about two thirds of the time (2.4 against 3.7 ms on a Mac, Dec 31). The quick program (Windows, see GEMGL) knows one ray only, so in the flight too its extra rays are extra pixels
+    // Everything goes through one buffer in one blend state: on Apple chips each new combination costs a compile of its own at first use, a third of a second in the middle of the motion
+    const big=Math.min(2,4096/Math.max(W,H),Math.sqrt(1.6e7/(W*H))),R=full?[[Math.max(1,big),1],[1,2],[1,1],[.72,1],[.5,1]]:[[Math.max(1,big),1],[Math.max(1,Math.min(1.4,big)),1],[1,1],[.72,1],[.5,1]];
+    const[q,ss]=R[Math.min(4,go?Math.max(1,o.step+1):o.step)],w=Math.max(2,Math.round(W*q)),h=Math.max(2,Math.round(H*q));fastSS=ss;o.nw=go?3:5;o.q=Math.max(1,q); // lines and marks keep the width they have at the canvas's own size
+    
+    fxTo(w,h);gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);o.pass=true;const kp=focus;focus=-1;let all=[1e9,1e9,-1e9,-1e9];
+    try{for(const s of S){const G=glasses[s.i],keep=G.pose,sc=o.box(G,s.M,s.z),vw=[G.C[0]-s.x/s.k,G.C[1]-s.y/s.k,PW/s.k,PH/s.k];
+      all=[Math.min(all[0],(sc[0]-vw[0])/vw[2]*W),Math.min(all[1],(sc[1]-vw[1])/vw[3]*H),Math.max(all[2],(sc[2]-vw[0])/vw[2]*W),Math.max(all[3],(sc[3]-vw[1])/vw[3]*H)];
+      G.pose={...keep,tx:0,ty:0,lift:0,M:s.M,Z:s.z};dOnly=s.i;G.ldsh=s.sh;
+      draw(null,vw,w,h,sc,true);G.pose=keep;G.ldsh=1}}
+    finally{dOnly=null;focus=kp;o.pass=false;gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
+    all=[Math.max(0,Math.floor(all[0])-2),Math.max(0,Math.floor(all[1])-2),Math.min(W,Math.ceil(all[2])+2),Math.min(H,Math.ceil(all[3])+2)];gl.clear(gl.COLOR_BUFFER_BIT);
+    fxLay(w,h,all);
+    return go&&S.every(s=>s.done)};
+  // the last stone: the third, or the second when they came late, so the flight never starts later for it. Its flight must still be reached with time to close the frame
+  o.pick=t=>{let J=1;while(o.off1(J)<t+.3||!o.skip&&J<2&&o.sh+o.off1(J)<1)J++;o.tl=o.off1(J);LDP.close(o.sh+t,o.sh+o.tl);return J};
+  o.mark=k=>{if(window.LDP)(LDP.log||(LDP.log={}))[k]=Math.round(performance.now())}; // when what happened, for the speed tests
+  o.tick=now=>{
+    if(o.ink)return; // the drawn gem is on: see o.ink below
+    if(o.c1===undefined){ // the stones are ready: everything the motion will need is compiled here, before anything is shown, and the chip is timed on the heaviest frame of the flight
+      sizeCanvas();const one=new Uint8Array(4),fin=()=>gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,one);o.step=1;o.cap=0;o.c1=1e3;
+      const time=()=>{const a=performance.now();o.paint(1.4,1e-6);fin();return performance.now()-a};
+      const e=gl.getExtension('WEBGL_debug_renderer_info'),soft=/swiftshader|llvmpipe|basic render|software/i.test(gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER)),only=/[?&]live=1/.test(location.search); // drawn by the processor, not a graphics chip: no need to ask
+      o.step=3;if(soft&&!only)o.c1=1e3;else{time();o.c1=4*time()} // the first draw includes the compile; the second, at half size, says whether the rest is worth trying: a long draw would hold up the page
+      if(o.c1<PICS*3){o.step=1;o.c1=Math.min(time(),time())}
+      o.mark('timed');LDP.log.c1=Math.round(o.c1*10)/10;
+      const fast=o.c1<PICS||only;if(fast){o.step=0;o.paint(0,0);fin()}
+      gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);cv.style.transform='';o.step=0;o.cap=undefined;o.lg=undefined;
+      // the live stones step in, unless the drawn gem has already started: then it stays until the page opens
+      const a=LDP.time(performance.now());o.slow=!fast;if(!fast||/[?&]ink=1/.test(location.search)||o.w||a>LDP.d+.1){o.draw();return}
+      C.add('ldl');o.sh=Math.max(0,a-.1);o.step=o.c1<9?0:o.c1<17?1:2;o.cap=o.pick(a-o.sh);o.last=performance.now()-17;o.mark('live');kick();return}
+    const t=LDP.time(now)-o.sh; // the stones' own clock starts when they are ready
+    const gap=now-o.last;if(gap<3){kick();return}o.last=now;if(gap>90&&gap<1000)o.bad++;
+    // late frames step the quality down; if two steps do not make frames come sooner, the screen itself is that slow, and full quality comes back
+    if(gap<100){o.gs.push(gap);if(o.gs.length>=5){const m=o.gs.sort((a,b)=>a-b)[2];o.gs=[];o.base=Math.min(o.base,m);
+      if(m>o.base*1.45){if(!o.step)o.m0=m;if(++o.step>=3&&m>o.m0*.85){o.base=m;o.step=0}o.step=Math.min(4,o.step)}}}
+    if(!o.go&&t>=o.tl){o.go=t;o.mark('fly');const b=o.base;o.step=Math.max(o.step,o.c1*2<b*.85?0:o.c1<b*.9?1:o.c1*.52<b*.9?2:3);o.leave();LDOUT()}
+    if(o.paint(t,o.go)||o.bad>14)o.end();
+    kick()};
+  // the page opens around whatever the loader shows
+  o.open=()=>{window.LDRUN=1;if(C.contains('ld')){LDOUT();return}if(C.contains('ldw')){C.add('ldo');C.remove('ldw');setTimeout(()=>C.remove('ldo'),2000)}};
+  /* the drawn gem's ending. It is drawn whole once (1.8 s, with the bar closing in the last .2) unless someone is in a hurry, and goes on for as long as the stones need; from 2.2 s on the page is open and it waits in the stones' place.
+     Then a good chip brings the live stones in with the page's own entrance (the light roll); a slow one, which could not draw that evenly, traces them out of sight first and they fade in; with no chip the page opens as it always has without WebGL. */
+  const HOLD=1.6,LATE=2.2;
+  o.shut=()=>{const e=document.querySelector('#ldk .bar b');if(!e||o.over)return;o.over=true;o.mark('ink done');const a=e.animate([{transform:getComputedStyle(e).transform},{transform:'none'}],{duration:260,easing:'cubic-bezier(.3,0,.2,1)',fill:'both'});};
+  o.draw=()=>{if(o.ink)return;o.ink=true;o.on=true;o.mark('ink');C.add('ldk');cv.style.transform='';
+    if(o.slow&&gl&&!glLost){cv.style.opacity=0;LDP.keep=true;o.on=false;o.fresh=true;o.home()}}; // traced out of sight
+  o.bye=f=>{o.shut();setTimeout(()=>{o.w=false;o.open();f()},200)};
+  o.see=()=>{ // every 50 ms until the loader is over
+    if(o.over)return;const t=LDP.time(performance.now()),min=o.skip?0:LDP.d+HOLD;
+    if(!gl||glLost){if(!o.ink){if(!gl)try{setLayout(false)}catch(e){}o.draw()}if(t>=min&&glasses.length)o.bye(()=>{o.on=false;o.mark('home')});return}
+    if(o.ink&&t>=min){
+      if(!o.slow){o.bye(()=>setTimeout(()=>{o.on=false;introUsed=false;o.mark('home');introArm();if(!intro)while(introQ.length)introQ.shift()();kick()},120));return}
+      if(painted&&!pend.length){o.bye(()=>{cv.style.transition='opacity .5s ease-in-out';cv.style.opacity=1;setTimeout(()=>{cv.style.transition='';LDP.keep=false;if(gfl)gfl.style.display='none'},600)});return}}
+    if(o.on&&!o.ink)return; // the live stones have it
+    if(!(o.ink&&!o.slow)&&t>(o.skip?0:LATE)&&C.contains('ld')&&glasses.length){o.w=true;C.add('ldk','ldw','ldu');o.mark('text');LDOUT();window.LDRUN=1} // the page does not wait any longer
+    if(t>15&&!sceneReady){introUsed=stood=true;still(true);o.bye(()=>{})}};
+  {const skip=()=>{if(!o.go)o.skip=true};if(C.contains('ld'))['pointerdown','wheel','touchmove','keydown'].forEach(n=>addEventListener(n,skip,{once:true,passive:true}))}
+  const sides=()=>[...document.querySelectorAll('#ldm b')];
+  // the frame grows into the one printed on the page, on the same spring as the gems
+  o.leave=()=>{const u=o.u,cy=LDP.cy,A=LDP.side/2,n=90,T=1.9,X=228.8*u,Y0=cy-65*u,Y1=522.4*u-cy,go=(e,f)=>{const K=Array.from({length:n+1},(_,i)=>{const v=PLACE(T*i/n);return{...f(mix(A,X,v),mix(A,Y0,v),mix(A,Y1,v)),opacity:1-SS((i/n*T-1.45)/.4)}});
+      e.animate(K,{duration:T*1e3,fill:'both'})};
+    sides().forEach((e,k)=>go(e,(x,a,b)=>({transform:LDP.line(k,x,a,b,1)})));document.querySelectorAll('#ldm s').forEach((e,i)=>go(e,(x,a,b)=>({transform:`translate(${i%2?x:-x}px,${i>1?b:-a}px)`})))};
+  o.stop=()=>{o.on=false;o.over=true;cv.style.transform='';o.open()};
+  o.end=()=>{o.on=false;o.over=true;o.fresh=true;cv.style.transform='';o.home()};
+  o.home=()=>{o.mark('home'); // every stone is home: the finished picture is traced over this one band by band, and it is the same picture
+    glasses.forEach(G=>{const p=G.pose;p.tx=G.rest[0];p.ty=G.rest[1];p.lift=p.vx=p.vy=p.vl=0;G.vis=G.shd=1});
+    needFull=firstPaint=introFull=false;lvl=Math.max(lvl,Math.min(LAD.length-1,o.step));if(gl&&!glLost){pend.length=0;later(VIEW())}last=0;while(introQ.length)introQ.shift()();o.in=true;if(o.tap){const e=o.tap;o.tap=null;setTimeout(()=>o.press(e),0)}};
+  // a tap on a gem while it is still flying is not lost: it opens that gem once it is home
+  o.press=e=>{const h=gemAt(toPage(e),isT(e));if(h>=0&&PROJECT_ON&&SHUT&&pwI<0)gemPress(h)};
+  {let d=null;const ldo=()=>document.documentElement.classList.contains('ldo');addEventListener('pointerdown',e=>{d=ldo()&&o.go&&!(e.target.closest&&e.target.closest('a,button,input'))?e:null},true);addEventListener('pointercancel',()=>{d=null},true);
+    addEventListener('pointerup',e=>{if(!d||Math.hypot(e.clientX-d.clientX,e.clientY-d.clientY)>8)return;d=null;const r=cv.getBoundingClientRect(),t={clientX:e.clientX,clientY:e.clientY,pointerType:e.pointerType};if(t.clientX<r.left||t.clientX>r.right)return;if(o.in)setTimeout(()=>o.press(t),0);else o.tap=t},true)}
+  o.fall=()=>{if(o.over||!C.contains('ld')&&!o.w){if(o.on)o.stop();return}if(o.go){o.stop();return} // no WebGL, or it went away
+    if(C.contains('ldl')){C.remove('ldl');document.querySelectorAll('#ldk,#ldk *').forEach(e=>e.getAnimations().forEach(a=>a.startTime=performance.now()));LDP.d=LDP.time(performance.now());$('ldm').style.opacity=0}o.draw()};
+  if(C.contains('ld')&&window.LDP){const w=setInterval(()=>{if(!LDP.T0)return;if(o.over){clearInterval(w);return}o.see()},50)}
+  return o})();
 /* ---------- the entrance (Dec 20 2026, Shaurya: "a really beautiful intro animation for when someone lands on the website and the gems appear") ----------
    On a visitor's first view the page shows bare, then the stones arrive in place, tipped, and turn flat, so the lamp's light runs
    across every facet as they settle (the "light roll" Shaurya picked from five, 10:55 AM). No glint in the intro: glints are for hover.
@@ -3893,9 +4086,9 @@ const ROLL_V=[1,3,4,5].includes(+OPT('roll'))?+OPT('roll'):[1,3,4,5][Math.floor(
 const EO=bez(.16,1,.3,1),EIO=bez(.45,0,.2,1),SS=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
 const ROLL=[null,{gap:.06,D:1.25,k:.34,lift:12,e:EIO},{gap:0,D:1.5,k:.4,lift:10,e:EO},{gap:.05,D:1.3,k:.34,lift:12,e:EIO},{gap:.05,D:1.6,k:.36,lift:12,e:EO,swirl:4.7},{gap:.12,D:1.6,k:.5,lift:20,e:EO}][ROLL_V];
 let intro=null,introUsed=false;const introQ=[];
-function introAfter(f){if(intro)introQ.push(f);else f()}
+function introAfter(f){if(intro||LD.on)introQ.push(f);else f()}
 function introArm(){
-  if(introUsed)return;introUsed=true;if(window.SENTRA_BACK)return; // back from the Sentra page: its stone flies home instead, over stones already at rest
+  if(introUsed)return;introUsed=true;if(LD.arm())return;if(window.SENTRA_BACK){const G=glasses[PROJECTS.indexOf('Sentra')];if(G){G.vis=G.shd=0;G.air=true}return} // back from the Sentra page: its stone flies home instead, over stones already at rest, and its own place is empty until it lands
   const r=cv.getBoundingClientRect();
   if(reduce||!glasses.length||proj>=0||r.bottom<40||r.top>innerHeight-40)return; // no motion wanted, or the stones are not on screen: they are simply there
   const idx=glasses.map((G,i)=>i),cx=PW/2,cy=PH/2;
@@ -3928,6 +4121,7 @@ function introStep(dt){ // the stones whose look changed this frame
 }
 function tick(now){
   if(glLost||!gl||!sceneReady){raf=0;return} // nothing is drawn until the page texture is ready: an early frame showed the stones finished, on flat grey paper, just before the entrance hid them // the context is gone: the still picture shows and nothing more is drawn
+  if(LD.on){raf=0;LD.tick(now);return}
   raf=0;if(last&&now-last<3){kick();return} // drawn at the display's own rate: 120 a second on a 120Hz screen
   const gap=last?now-last:0;last=now;
   // the display's frame time. After a pause the first step is one display frame, so nothing jumps.
@@ -4004,7 +4198,7 @@ function tick(now){
     if(!pend.length&&xfAfter){xfAfter=false;const xf=$('xf');xf.style.transition='none';xf.style.opacity=0}
     if(fixPx&&full){const v=VIEW(),W=cv.width,H=cv.height;draw(null,v,W,H,[v[0],v[1]+(H-fixPx[1]-2)/H*v[3],v[0]+(fixPx[0]+2)/W*v[2],v[1]+v[3]],false);fixPx=null}
   }
-  if(!painted&&lastWork&&sceneReady){painted=true;still(false)}
+  if(!painted&&lastWork&&sceneReady&&!(LD.fresh&&pend.length)){painted=true;LD.fresh=false;still(false)} // after the loader the printed lines under the canvas stay until every band is in
   if(pend.length||xfAfter)busy=true;
   const gh=$('ghost');
   if(mode==='frames'&&cur){gh.style.display='block';gh.style.left=cur.cx/PW*100+'%';gh.style.top=cur.cy/PH*100+'%'}else gh.style.display='none';
@@ -4054,7 +4248,7 @@ function toPage(e){const r=cv.getBoundingClientRect(),v=VIEW();return[v[0]+(e.cl
 // Dec 21 2026, Shaurya: "tap for password is a weird interaction ... It's like double tap". While the case studies are shut, the first tap on a gem opens its password row (no "Tap for password" step)
 let heldI=-1,tch=null,tchUp=0;
 const isT=e=>!!e.pointerType&&e.pointerType!=='mouse';
-const gemAt=(p,touch)=>{if(!touch)return glassAt(p);const pad=Math.max(4,14*VIEW()[2]/(cv.getBoundingClientRect().width||1));return glasses.findIndex((G,i)=>(proj<0||i===proj)&&inFoot(G,p[0],p[1],pad))};
+const gemAt=(p,touch)=>{if(!touch)return glassAt(p);const pad=Math.max(4,14*VIEW()[2]/(cv.getBoundingClientRect().width||1));return glasses.findIndex((G,i)=>(proj<0||i===proj)&&!G.air&&inFoot(G,p[0],p[1],pad))};
 const drop=()=>{heldI=-1;hoverI=-1;pressI=-1;const T=$('tip');if(T)tipOff(T);sparkAt(-1);kick()};
 cv.addEventListener('touchstart',e=>{if(heldI<0||proj>=0||e.touches.length>1)return;if(gemAt(toPage(e.touches[0]),true)===heldI)e.preventDefault()},{passive:false});
 addEventListener('pointerdown',e=>{if(heldI>=0&&isT(e)&&e.target!==cv)drop()},true);
@@ -4571,7 +4765,7 @@ function nope(h,e){
   // on a phone there is no hover, so the tag stays a moment and then goes
   clearTimeout(nopeT);if(touch)nopeT=setTimeout(()=>tipOff(T),Math.max(1600,(id||0)+200));
 }
-// Dec 20, 1:50 AM: clicking a gem asks for a password in a card where the tag was. Sentra opens with its password; every other gem answers "Wrong password"
+// Dec 20, 1:50 AM: clicking a gem asks for a password in a card where the tag was. Sentra and AnswersAI open with their passwords; every other gem answers "Wrong password"
 var pwI=-1;
 function pwCard(){let P=$('pwd');if(P)return P;P=document.createElement('form');P.id='pwd';P.autocomplete='off';P.noValidate=true;
   P.innerHTML='<span class="g"></span><b></b><span class="nm"></span>'
@@ -4588,11 +4782,13 @@ function pwCard(){let P=$('pwd');if(P)return P;P=document.createElement('form');
     I.focus()};
   P.addEventListener('submit',async e=>{e.preventDefault();if(!I.value){I.focus();return}
     // Dec 25, 3:21 PM: the Sentra gem opens for real. The site itself checks the word (src/worker.js in the domain's repo), so nothing here knows it. The other gems still say no
-    if(projName(pwI)!=='Sentra'){bad('Wrong password');return}
+    // Dec 31 2026: the AnswersAI gem asks its own page the same way
+    const N=projName(pwI),U=N==='Sentra'?SF.url:N==='AnswersAi'?ANS.url:'';if(!U){bad('Wrong password');return}
     if(!/(^|\.)(shauryanarang\.com|workers\.dev|localhost)$/.test(location.hostname)){ // this copy of the page has no lock of its own: ask the real one
-      const f=document.createElement('form'),n=document.createElement('input');f.method='post';f.action='https://shauryanarang.com/sentra/';n.type='hidden';n.name='password';n.value=I.value;f.append(n);document.body.append(f);f.submit();return}
+      const f=document.createElement('form'),n=document.createElement('input');f.method='post';f.action='https://shauryanarang.com'+U;n.type='hidden';n.name='password';n.value=I.value;f.append(n);document.body.append(f);f.submit();return}
     if(P.dataset.busy)return;P.dataset.busy=1;const h=pwI;
-    try{const r=await fetch('/sentra/',{method:'POST',headers:{accept:'application/json'},body:new URLSearchParams({password:I.value})}),d=await r.json();
+    try{const r=await fetch(U,{method:'POST',headers:{accept:'application/json'},body:new URLSearchParams({password:I.value})}),d=await r.json();
+      if(d.ok&&U===ANS.url){M.textContent='Opening AnswersAI';ANS.know();ANS.go();return}
       if(d.ok){M.textContent='Opening Sentra';SF.know(true);sentraGo(h);return}
       if(pwI===h)bad(d.text||'Wrong password')}
     catch(x){if(pwI===h)bad('That did not work. Try again')}
@@ -4698,7 +4894,7 @@ function pwOpen(h){
    wind speed". The stone is now drawn live all the way (gem-fly.js) and moves on springs worked out ahead (SF.path): it is picked up first, its trailing corner rides high,
    and it comes down onto the paper last. The first try swung past its place; Shaurya: "This is too bouncy, need the gems to move much more smoothly". So nothing in it overshoots.
    Then, from ten versions: "I like high lift, curved path. It like speeding up and slowing down." The way up floats high and comes down into its place last. Where it cannot be drawn live, the 24 pictures follow the same springs. */
-const SF={base:document.baseURI,W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',imgs:null,
+const SF={base:document.baseURI,soft:/[?&]soft=1/.test(location.search),W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',imgs:null,
   spot:()=>{const w=document.documentElement.clientWidth,s=w<=720;return{x:w/2,y:s?180:212,h:s?328.2:437.65}}, // where the case study shows it (sharp.css .stone): change both together
   load(out=true){const g=u=>{const i=new Image();i.src=u;return i};if(!SF.imgs)SF.imgs=[g('sentra-stone.webp'),{}];const n=out?'out':'back';
     // only where the stone cannot be drawn live: the leaning steps for this way, decoded before they are used
@@ -4716,9 +4912,9 @@ const SF={base:document.baseURI,W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',img
   keep(F,front){const {G,r,k}=SF.home();if(!G||!gl||!sceneReady)return null;const q=cv.width/r.width,b=boxOf(G),x0=Math.max(0,Math.floor(b[0]*k*q)),y0=Math.max(0,Math.floor(b[1]*k*q)),w=Math.min(cv.width,Math.ceil(b[2]*k*q))-x0,h=Math.min(cv.height,Math.ceil(b[3]*k*q))-y0;if(w<2||h<2)return null;
     const R=cv.getBoundingClientRect(),c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,x0,y0,w,h,x0,y0,w,h); // as large as the page's own canvas and in the same place, so every pixel falls on its twin
     c.style.cssText=`inset:auto;left:${R.left}px;top:${R.top}px;width:${R.width}px;height:${R.height}px;opacity:1`;F.insertBefore(c,front?null:F.querySelector('.fx'));return c},
-  there(G,v){if(G.vis===v)return;G.vis=G.shd=v;hoverI=pressI=-1;const b=boxOf(G);drawMoving(b);if(v)later(b);kick()},
+  there(G,v){G.air=!v;if(G.vis===v)return;G.vis=G.shd=v;hoverI=pressI=-1;const b=boxOf(G);drawMoving(b);if(v)later(b);kick()},
   // the live stone. It is fetched and set up once, when a flight becomes likely; without a usable graphics chip it stays away and the pictures are used
-  arm(){return SF.armed||(SF.armed=import(new URL('gem-fly.js?v=5ba48e5f9d',SF.base).href).then(m=>{const S=m.flyer(SOFTOK);return S?S.ready.then(()=>{SF.live=S}):0}).catch(()=>{}))},
+  arm(){return SF.armed||(SF.armed=import(new URL('gem-fly.js?v=4f139e19ca',SF.base).href).then(m=>{const S=m.flyer(SF.soft);return S?S.ready.then(()=>{SF.live=S}):0}).catch(e=>{console.warn('The gem flies as pictures: '+e)}))},
   // the stone's whole way, worked out ahead on springs, 120 steps a second. x, y: how far along; tx, ty: its lean; r: its turn; l: how high it is
   path(out,dx,dy,p0){const c=out?.78:1,R=SF.live?SF.live.rest:[-.017,-.017],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,H=1/480,D=out?1.8*c:1.66,ramp=out?0.5:.42,L0=p0?p0.l:0,wx=out?10.6:8,wy=out?10.8:12.4,lean=out?0.17:.225,wt=11,wr=10,wl=10,up=out?78:54;
     // sideways and upward run at different speeds, which bends the path. Every part is damped just enough to never swing: it only ever eases towards its place
@@ -4739,15 +4935,17 @@ const SF={base:document.baseURI,W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',img
     fx.animate(f.map(p=>({transform:`translateX(${(X*far(p.x)).toFixed(3)}px)`})),opt);
     // drawn live, the turn and the height are in the picture itself; the pictures are turned and enlarged a little instead
     const a=fy.animate(f.map(p=>{const v=far(p.y);return{transform:`translateY(${(Y*v).toFixed(3)}px) scale(${((1+(k-1)*v)*(live?1:1+p.l*.0007)).toFixed(5)})${live?'':` rotate(${p.r.toFixed(5)}rad)`}`}}),opt);
-    sh.animate([...Array(61)].map((_,i)=>{const t=i/60*D,q=Math.max(0,Math.min(1,out?(t-40)/470:(t-150)/560)),v=q*q*(3-2*q);return{opacity:(out?v:1-v).toFixed(4)}}),opt);
+    if(out)sh.animate([...Array(61)].map((_,i)=>{const t=i/60*D,q=Math.max(0,Math.min(1,(t-40)/470)),v=q*q*(3-2*q);return{opacity:v.toFixed(4)}}),opt); // on the way back it has lifted already, see SF.lift
     const im=SF.imgs&&SF.imgs[1],c=fy.querySelector('canvas:not(.lv)'),img=fy.querySelector('img');let was=-1,last=0,late=0;SF.res=SF.res||1;
     const at=t=>{const u=Math.min(n,t/D*n),i=Math.min(n-1,u|0),w=u-i,p=f[i],q=f[i+1],m={};for(const e in p)m[e]=p[e]+(q[e]-p[e])*w;return m};
     const turn=now=>{if(!F.isConnected)return;const t=Math.min(D,a.currentTime||0),end=t>=D,p=at(t),disp=.045+.045*(1-Math.max(0,Math.min(1,far(p.y))));
-      if(live){const gap=last?now-last:0;last=now;if(gap>24&&gap<400&&!SOFTOK){if(++late>4&&SF.res>.5){SF.res-=.25;late=0}}else late=Math.max(0,late-.25); // too slow here: fewer rays and pixels, never fewer frames
+      if(live){const gap=last?now-last:0;last=now;if(gap>24&&gap<400&&!SF.soft){if(++late>4&&SF.res>.5){SF.res-=.25;late=0}}else late=Math.max(0,late-.25); // too slow here: fewer rays and pixels, never fewer frames
         if(end&&SF.live.ok||SF.pose(F,p,disp)){if(!end)requestAnimationFrame(turn);return}img.style.opacity=1}
       const m=im&&im[out?'out':'back']&&im[out?'out':'back'].b,R=[-.017,-.017],v=Math.max(0,((p.tx-R[0])*(out?-1:1)+(p.ty-R[1])*(out?-1:1))/.62),j=end?0:Math.min(23,Math.round(v*23));
       if(m&&j!==was){was=j;SF.step(c,m,j)}if(end){c.style.opacity=0;img.style.opacity=1}else requestAnimationFrame(turn)};requestAnimationFrame(turn);
     return a.finished.then(()=>{if(live)SF.pose(F,f[n],out?.09:.045,2)})},
+  // going home, the paper lifts off the page at once, before the stone sets off: waiting for the stone made the way back feel slow (Shaurya, Dec 31: "a whole second and a half")
+  lift(F){if(F.lifted)return;F.lifted=1;F.querySelector('.sh').animate([{opacity:1},{opacity:0}],{duration:280,easing:'cubic-bezier(.3,0,.5,1)',fill:'both'})},
   // one step of the lean, 0 to 23, copied whole: nothing is mixed, so no edge is ever drawn twice
   step(c,m,n){const w=m.width/6,h=m.height/4;if(c.width!==w){c.width=w;c.height=h}const x=c.getContext('2d');x.globalCompositeOperation='copy';x.drawImage(m,n%6*w,(n/6|0)*h,w,h,0,0,w,h);c.style.opacity=n?1:0;c.previousSibling.style.opacity=n?0:1}};
 /* Dec 27 2026, Shaurya: "if someone enters a password and goes back and then clicks on Centra again, they should not have to re-enter the password". The lock itself stays on the server:
@@ -4755,6 +4953,7 @@ const SF={base:document.baseURI,W:320,H:372,CX:663.9,CY:282.6,url:'/sentra/',img
    If it is wrong, the page behind it still asks for the password. */
 // Dec 31 2026: the AnswersAI gem opens the same way in a browser where that case study is already unlocked (answers:open). It has no flight of its own: it goes straight there
 const ANS={url:'/answersai/',open:false,ask(){let v=null;try{v=localStorage.getItem('answers:open')}catch(e){}ANS.open=!!v;if(v)fetch(ANS.url,{method:'HEAD',cache:'no-store'}).then(r=>{if(r.status!==401)return;ANS.open=false;const T=$('tip');if(T)T.dataset.h='';try{localStorage.removeItem('answers:open')}catch(e){}}).catch(()=>{})},
+  know(){ANS.open=true;const T=$('tip');if(T)T.dataset.h='';try{localStorage.setItem('answers:open','1')}catch(e){}},
   go(){pwClose();CASE.music()?CASE.open(ANS.url,true):location.href=ANS.url}};
 ANS.ask();addEventListener('pageshow',e=>{if(e.persisted)ANS.ask()});
 SF.free=h=>projName(h)==='Sentra'?!!SF.open:projName(h)==='AnswersAi'&&ANS.open;
@@ -4773,13 +4972,20 @@ function sentraGo(h){
     if(K)K.animate([{opacity:1},{opacity:0}],{duration:90,fill:'both'}).finished.then(()=>K.remove(),()=>{});else F.querySelector('.fx').animate([{opacity:0},{opacity:1}],{duration:70,fill:'both'}); // it is picked up exactly as it lies, leaning towards the pointer or not
     return SF.fly(F,true,p0)}).then(go,go)}
 function sentraBack(F){ // the stone is at the top, as the case study left it: fly it home
-  const end=()=>{CASE.lift(false);F.remove();cv.style.pointerEvents='';SF.on=0;window.SENTRA_BACK=0;try{sessionStorage.removeItem('sentra:back');sessionStorage.removeItem('sentra:from')}catch(e){}document.querySelectorAll('script[type=speculationrules]').forEach(s=>s.remove())};
+  const roll=()=>F.querySelectorAll('[data-y]').forEach(e=>{e.style.translate=`0 ${e.dataset.y-scrollY}px`}); // the page can be scrolled meanwhile, and the stone goes with it
+  const end=()=>{removeEventListener('scroll',roll);F.remove();window.SENTRA_BACK=0;if(!CASE.f){CASE.lift(false);cv.style.pointerEvents='';SF.on=0} // unless the next case study was opened meanwhile
+    try{sessionStorage.removeItem('sentra:back');sessionStorage.removeItem('sentra:from')}catch(e){}document.querySelectorAll('script[type=speculationrules]').forEach(s=>s.remove())};
   if(reduce){end();return}
-  const c=F.querySelector('canvas');c.style.opacity=0;F.getAnimations({subtree:true}).forEach(a=>a.cancel());F.querySelector('.sh').style.opacity=1;SF.patch(F);SF.load(false);
+  const c=F.querySelector('canvas');c.style.opacity=0;if(!F.lifted){F.getAnimations({subtree:true}).forEach(a=>a.cancel());F.querySelector('.sh').style.opacity=1}
+  SF.lift(F);SF.patch(F);SF.load(false);addEventListener('scroll',roll,{passive:true});cv.style.pointerEvents=''; // the other gems can be pressed while this one is still in the air
   const down=()=>{const G=SF.home().G;if(!G||!gl||!sceneReady){end();return} // landed: the page's own stone is drawn under it at full quality, then the flying one goes
-    SF.keep(F);SF.there(G,1);const t0=performance.now(),w=()=>{if(pend.length&&performance.now()-t0<600)requestAnimationFrame(w);else F.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-in-out',fill:'both'}).finished.then(end,end)};requestAnimationFrame(w)};
-  Promise.race([SF.arm(),new Promise(r=>setTimeout(r,500))]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>SF.fly(F,false).then(down,down))))}
-addEventListener('pageshow',e=>{if(e.persisted&&SF.on){const F=$('fly');F?sentraBack(F):(SF.on=0,cv.style.pointerEvents='')}});
+    const K=SF.keep(F);if(K){K.className='kp';K.dataset.y=scrollY}SF.there(G,1);const t0=performance.now(),w=()=>{if(pend.length&&performance.now()-t0<600)requestAnimationFrame(w);else F.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-in-out',fill:'both'}).finished.then(end,end)};requestAnimationFrame(w)};
+  Promise.race([SF.arm(),new Promise(r=>setTimeout(r,500))]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{F.querySelector('.fx').dataset.y=scrollY;SF.fly(F,false).then(down,down)})))}
+// Back here. From a page that is not Sentra the stone has nothing to fly from: it simply lies in its place (home.js says so with home:plain)
+SF.rest=F=>{if(F)F.remove();const G=SF.home().G;if(G&&gl&&sceneReady)SF.there(G,1);SF.on=0;cv.style.pointerEvents='';try{sessionStorage.removeItem('home:plain');sessionStorage.removeItem('sentra:back')}catch(e){}};
+SF.plain=()=>{try{return sessionStorage.getItem('home:plain')==='1'}catch(e){return false}};
+addEventListener('pageshow',e=>{if(!e.persisted)return;const F=$('fly');if(SF.plain()||SF.on&&!F)SF.rest(F);else if(SF.on){F.lifted=0;sentraBack(F)}});
+addEventListener('pagehide',()=>{try{sessionStorage.setItem('home:fly',SF.on&&$('fly')&&!window.SENTRA_BACK?'1':'0');sessionStorage.removeItem('home:plain')}catch(e){}});
 if(window.SENTRA_BACK){SF.on=1;let n=0;const w=setInterval(()=>{const F=$('fly');if(!F){clearInterval(w);return}SF.load(false);if((sceneReady&&painted&&!pend.length)||(!gl&&n>4&&glasses.length)||++n>50){clearInterval(w);glasses.length?sentraBack(F):(F.remove(),SF.on=0)}},50)}
 /* Dec 30 2026: music keeps playing into a case study. A song stops the moment its page is left, and Safari will not start one again on the next page without a press. So when the player is
    out, the case study opens in a window laid over this page instead: the same player, the same song, no gap. The address, the title, Back and Forward work as if it were its own page.
@@ -4795,7 +5001,8 @@ Object.assign(CASE,{
   close(){const f=CASE.f;if(!f)return;let b=null;try{b=sessionStorage.getItem('sentra:back');sessionStorage.removeItem('sentra:back')}catch(e){}
     if(document.documentElement.classList.contains('podlock'))CASE.pod._fs(false);
     CASE.f=null;document.title=CASE.t;document.documentElement.classList.remove('casein');const old=$('fly');
-    if(!reduce&&(old||b)){const F=SF.layer(/^data:image\/webp/.test(b||'')?b:SF.load(false)[0].src);F.querySelector('.sh').style.opacity=1;f.remove();sentraBack(F)}
+    if(SF.plain()){f.remove();SF.rest(old);CASE.lift(false)}
+    else if(!reduce&&(old||b)){const F=SF.layer(/^data:image\/webp/.test(b||'')?b:SF.load(false)[0].src);F.querySelector('.sh').style.opacity=1;f.remove();sentraBack(F)}
     else{f.remove();if(old)old.remove();SF.on=0;cv.style.pointerEvents='';CASE.lift(false)}},
   home(){history.replaceState(null,'','/');CASE.close()}});
 addEventListener('popstate',e=>{const u=e.state&&e.state.case;if(CASE.f){if(!u)CASE.close()}else if(u)CASE.open(u,false)});
@@ -4893,9 +5100,9 @@ function measureName(){try{const x=document.createElement('canvas').getContext('
 // the gems' printed and carved text uses these faces. Setup waits for them (at most 1.5 s), so the ink and the etch are drawn once; before, they were drawn, then drawn again when the fonts arrived
 const fontsP=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('100px "Hedvig Letters Serif"'),document.fonts.load('30px "Hedvig Letters Sans"'),document.fonts.load('500 12px "JetBrains Mono"')]):Promise.resolve();
 fontsP.then(()=>{measureName();if(L&&gl){drawEtch();needFull=true;kick()}},()=>{});
-if(!gl){if(COL)(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{try{colStamp()}catch(e){}});if(!STILL)status('This browser has no WebGL 2, so the glass cannot be drawn')}
+if(!gl){if(!glasses.length)try{setLayout(false)}catch(e){} /* nothing is drawn, but the still picture answers taps and clicks like the live gems */if(COL)(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{try{colStamp()}catch(e){}});if(!STILL)status('This browser has no WebGL 2, so the glass cannot be drawn')}
 else{progWait();
-Promise.race([fontsP.catch(()=>{}),new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(()=>setTimeout(()=>{try{initGL();syncUI();setLayout(false);kick()}catch(e){status('The glass shader failed to start: '+e.message)}},0)))}
+Promise.race([fontsP.catch(()=>{}),new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(()=>setTimeout(()=>{try{if(!glLost&&!gl.isContextLost())initGL(); /* a context lost this early has nothing to set up, but the gems still take taps */syncUI();setLayout(false);kick()}catch(e){status('The glass shader failed to start: '+e.message)}},0)))}
 window.__glass={etch:o=>{Object.assign(EV,o);drawEtch();needFull=true;kick()},gemCut,clean:(s,n)=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1});return T.polys.length===(n||6)&&cleanLines(T)?T.polys.length:0},ghGem,setPose:s=>{mode='frames';scrub=s;kick()},state:()=>({panel,home,seed,seedB,sceneReady,set:glassSet,gridPanel,grid,namePanel}),
   spot:()=>{const f=fitName(L.polys[namePanel]);return{f,NAME_W,poly:L.polys[namePanel],a:stampSpot(f,Math.min(f.s,64)),b:stampSpot(f,40)}},
   go:(s,k)=>{seed=s;if(k)skySeed=k;home=-1;sceneReady=false;setLayout(true)},probe:s=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1}),i=goodTriangle(T),n=cornerPanel(T);if(i<0||n<0||i===n)return null;const b=chooseGrid(T,[i,n]);const bb=bbox(T.polys[n]);return b&&!b.rot?[s,i,n,+fitName(T.polys[n]).s.toFixed(1),+b.s.toFixed(1),T.polys.length,cleanPoly(T.polys[i]).length,Math.round(bb.w),Math.round(bb.h),Math.round(bbox(T.polys[b.i]).w)]:null},
@@ -4993,11 +5200,10 @@ addEventListener('resize',()=>{if(cur)draw(cur)})})()</script>
    and on a slow computer they used to wait for all of it. It starts right away in a background tab, which is never drawn,
    and on a reload or a step back, where the browser needs the page at its full height to return to the place it was scrolled to. */
 (()=>{const cv=document.getElementById('gl');
-  let on=false;const go=()=>{if(on)return;on=true;cv.style.visibility='';if(!GLLATE)return run('app');
-    run('gemgl');const g=GEMGL,pr=g.gl&&g.par&&(g.quick||g.gem),t0=performance.now(); // asking the context for anything before its first program is ready would hold the whole page
-    (function w(){if(!pr||g.gl.getProgramParameter(pr,g.par.COMPLETION_STATUS_KHR)||performance.now()-t0>12000)run('app');else setTimeout(w,16)})()};
+  let on=false;const go=()=>{if(on)return;on=true;cv.style.visibility='';const a=document.getElementById('app'),s=document.createElement('script');s.textContent=a.textContent;a.replaceWith(s)};
   let back=false;try{back=performance.getEntriesByType('navigation')[0].type!=='navigate'}catch(e){}
-  const show=()=>document.body.classList.remove('fw'),nap=ms=>new Promise(r=>setTimeout(r,ms)),ink=document.fonts?document.fonts.load('44px "Hedvig Letters Serif"').catch(()=>{}):0,lines=document.getElementById('gfl');
+  const show=()=>{document.body.classList.remove('fw');const F=document.getElementById('fly');if(F&&!F.lifted){F.lifted=1;F.querySelector('.sh').animate([{opacity:1},{opacity:0}],{duration:280,easing:'cubic-bezier(.3,0,.5,1)',fill:'both'})}}, // back from Sentra: the paper lifts now (as SF.lift), the stone waits in the air until the others are drawn
+    nap=ms=>new Promise(r=>setTimeout(r,ms)),ink=document.fonts?document.fonts.load('44px "Hedvig Letters Serif"').catch(()=>{}):0,lines=document.getElementById('gfl');
   if(back||document.hidden){show();go()}else{
     Promise.race([ink,nap(400)]).then(show).then(()=>Promise.race([lines&&lines.decode().catch(()=>{}),nap(400)])).then(()=>requestAnimationFrame(()=>setTimeout(go,0)));
     document.addEventListener('visibilitychange',go,{once:true});setTimeout(go,3000)}})();
