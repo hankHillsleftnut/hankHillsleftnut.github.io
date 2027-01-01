@@ -6,9 +6,12 @@ permissions:
   contents: read
 jobs:
   fps:
+    name: ${{ matrix.v }}
     runs-on: macos-latest
     timeout-minutes: 10
+    env: { HOLD: "1" }
+    strategy: { fail-fast: false, matrix: { v: [now, a1, a2, a3, a4] } }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "win-test\ngems\n", sparse-checkout-cone-mode: true }
-      - run: node win-test/fps.cjs 3 now
+      - run: node win-test/fps.cjs 4 ${{ matrix.v }}

@@ -1758,7 +1758,7 @@ html.ld #ldr,html.ldo #ldr{display:block;visibility:visible;position:absolute;le
 #ldm{position:absolute;width:0;height:0;animation:ldin 1.65s both}html.ldl #ldm{animation:none}html.ldn #ldm,html.ldl #ldk{display:none}
 /* the drawn gem (Dec 31 2026, Shaurya's pick: number 3, flat, thin and inky, slow lines). Only transform and opacity move, so the browser keeps it going by itself while the page is busy; it goes round for as long as it takes.
    Made by simple-gem-loader/source/ink.py */
-#ldk{position:absolute;width:150px;height:196px;margin:-105px 0 0 -75px;transform-origin:75px 105px;transition:opacity .35s ease-in-out,transform 1s cubic-bezier(.2,0,0,1);will-change:transform,opacity}#ldk .ar{position:relative;width:150px;height:150px}
+#ldk{position:absolute;width:150px;height:196px;margin:-105px 0 0 -75px;transition:opacity .25s ease-in-out;will-change:opacity}#ldk .ar{position:relative;width:150px;height:150px}
 #ldk .bar{position:absolute;left:27px;bottom:14px;width:96px;height:1px;background:#dddcda;overflow:hidden;animation:lkin .4s ease-out var(--d) both}#ldk .bar b{display:block;height:1px;background:#8a8884;transform-origin:0 50%;will-change:transform;animation:lkba 30s var(--d) both}
 @keyframes lkin{from{opacity:0}}
 @keyframes lkba{0%{transform:scaleX(0);animation-timing-function:cubic-bezier(.5,0,.2,1)}6%{transform:scaleX(.36);animation-timing-function:cubic-bezier(.5,0,.2,1)}13%{transform:scaleX(.6);animation-timing-function:cubic-bezier(.5,0,.2,1)}20%{transform:scaleX(.78);animation-timing-function:cubic-bezier(.2,0,.2,1)}100%{transform:scaleX(.97)}}
@@ -1766,9 +1766,7 @@ html.ld #ldr,html.ldo #ldr{display:block;visibility:visible;position:absolute;le
 #ldm b{position:absolute;left:0;top:0;width:100px;height:1px;background:#bcbab6;transform-origin:0 0;transform:scale(0);will-change:transform}#ldm b.v{width:1px;height:100px}
 #ldm s{position:absolute;left:-4px;top:-4px;width:9px;height:9px;background:linear-gradient(#bcbab6,#bcbab6) 50%/1px 100% no-repeat,linear-gradient(#bcbab6,#bcbab6) 50%/100% 1px no-repeat;will-change:transform}
 /* the frame: in, and out again when the drawn gem starts (--d) */@keyframes ldin{0%{opacity:.02;animation-timing-function:cubic-bezier(.2,0,0,1)}24%,79%{opacity:1;animation-timing-function:ease-in-out}100%{opacity:0}}
-html.ldo:not(.ldw) #ldk{opacity:0}html.ldu #ldk{transform:var(--up)}
-/* .ldw: the page is open and its gems are still on their way, so the drawn gem waits in their place */
-html.ldw #ldr{display:block;visibility:visible;position:absolute;left:0;top:0;width:100%;height:0;z-index:5;pointer-events:none}html.ldw .stage>picture{opacity:0}html.ldw #gl{pointer-events:none}html.ldw #ldk{transform:var(--up)}
+html.ldx #ldk,html.ldo #ldk{opacity:0}
 html.ld .stage,html.ldo .stage{overflow:visible!important;z-index:6}
 html.ld #gl,html.ldo:not(.ldk) #gl{pointer-events:none}
 html.ld .stage>:is(#pp,#gfl,picture){opacity:0}html.ld #col>*,html.ld #pblur>*{opacity:0}
@@ -1778,7 +1776,7 @@ html.ldo #pblur>*{transition:opacity .6s ease-out .4s}
 html.ldo #col>*{transition:opacity .75s cubic-bezier(.3,0,.2,1) .4s,transform 1s cubic-bezier(.2,0,0,1) .4s}
 html.ldo #col>#c-stamp{transition-delay:.32s}
 html.ldk.ldo .stage>#gfl,html.ldk.ldo #pblur>*,html.ldk.ldo #col>*{transition-delay:0s}html.ldk.ldo .stage>picture{transition:opacity .45s ease-in-out .12s}
-#ldk .c{display:none}</style><noscript><style>body.fw .col{visibility:visible}</style></noscript>
+#c-name,#c-stamp,#col *{filter:none!important}</style><noscript><style>body.fw .col{visibility:visible}</style></noscript>
 </head>
 <body class="colp fw">
 <script>/* Back from the Sentra case study on a fresh load: its stone is at the top, on the same grey, from the very first frame, and flies home once the page is ready (SF, further down) */
@@ -2143,7 +2141,7 @@ return{gl,par,built,all,quick,gem:quick?null:all(),fx:build(VS,FX,'a')};
    the drawn gem (#ldk) takes the frame's place. Its start is set here, ahead of time, so it comes even while the page's code keeps the browser busy. */
 (()=>{const H=document.documentElement;if(!H.classList.contains('ld'))return;
 const r=document.getElementById('stage').getBoundingClientRect(),px=Math.max(84,Math.min(124,Math.min(innerWidth,innerHeight)*.15)),cy=innerHeight/2-14-r.top,side=Math.round(px*2.35),$=i=>document.getElementById(i),d=$('ldm'),c=$('ldk'),none=!GEMGL.gl||GEMGL.gl.isContextLost();
-if(none)H.classList.add('ldn');d.style.cssText=c.style.cssText=`left:${Math.round(r.width/2)}px;top:${Math.round(cy)}px`;c.style.setProperty('--up',`translate(${Math.round(-.0224*r.width)}px,${Math.round(.3147*r.width-cy)}px) scale(${Math.max(.6,Math.min(1,r.width/930)).toFixed(3)})`); // while it waits in the open page: in the purple stone's own place, whose outline it is
+if(none)H.classList.add('ldn');d.style.cssText=c.style.cssText=`left:${Math.round(r.width/2)}px;top:${Math.round(cy)}px`;
 // the turn: every .56 s a goal steps half a turn, and a spring with no bounce runs after it. R is what one step does; the steps simply add up, so the turn is known at any time, for ever
 const first=.12,every=.56,out=.5,N=1152,h=1/480,R=new Float32Array(N+2);{let g=0,gv=0,x=0,v=0;for(let i=0;i<=N+1;i++){R[i]=x;gv+=(225*(1-g)-30*gv)*h;g+=gv*h;v+=(144*(g-x)-24*v)*h;x+=v*h}}
 const step=t=>{if(t<=0)return 0;const q=t/h;if(q>=N)return 1;const i=q|0;return R[i]+(R[i+1]-R[i])*(q-i)};
@@ -2687,7 +2685,7 @@ const{gl,par,built,quick:quickPr,fx:fxPr}=GEMGL;let gemPr=GEMGL.gem; // the draw
    no WebGL 2, the graphics chip drops the drawing context, or nothing has been drawn 5 s after load. It hides again once the canvas draws. */
 let glLost=false,painted=false,stood=false;const gfb=$('gfb'),STILL=seed===START.seed&&!LAYB&&g.look==='gem'&&OPT('theme')!=='dark';
 const gfl=$('gfl'),still=on=>{if(gfl&&!(window.LDP&&LDP.keep))gfl.style.display='none';if(gfb){if(on&&STILL&&!/still\.webp/.test(gfb.currentSrc))gfb.src='still.webp';gfb.style.display=on&&STILL?'block':'none'}};if(!STILL){if(gfl)gfl.style.display='none';if(gfb)gfb.style.display='none'}
-if(!gl){still(true);cv.style.opacity=0}else{const fall=()=>{try{LD}catch(e){setTimeout(fall,30);return}LD.fall();still(true)},lost=()=>{glLost=true;cv.style.opacity=0;still(true);fall()};cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost()});if(gl.isContextLost())lost(); /* the context can be gone before this line runs */ setTimeout(()=>{if(!painted&&!LD.on&&!LD.fresh&&!LD.w&&!document.documentElement.classList.contains('ld')){stood=true;still(true)}},5000)}
+if(!gl){still(true);cv.style.opacity=0}else{const fall=()=>{try{LD}catch(e){setTimeout(fall,30);return}LD.fall();still(true)},lost=()=>{glLost=true;cv.style.opacity=0;still(true);fall()};cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost()});if(gl.isContextLost())lost(); /* the context can be gone before this line runs */ setTimeout(()=>{if(!painted&&!LD.on&&!LD.fresh&&!document.documentElement.classList.contains('ld')){stood=true;still(true)}},5000)}
 let pressI=-1,paperTex=null,proj=-1,view=null,viewAnim=null,dOnly=null,dSkip=-1;
 let U={},sceneTex=null,planeTex=null,gridTex=null,inkTex=null,tpu=2;
 const gridData=new Uint8Array(64*64),VAL=[36,128,182,224,255];
@@ -3963,12 +3961,12 @@ const LD=(()=>{
     for(let i=0;i<=N+1;i++){A[i]=x;gv+=(c*c*(goal(i*d)-g)-2*c*gv)*d;g+=gv*d;v+=(w*w*(g-x)-2*z*w*v)*d;x+=v*d}
     const f=t=>{const q=Math.min(N,Math.max(0,t/d)),i=Math.floor(q);return A[i]+(A[i+1]-A[i])*(q-i)};f.v=t=>t<=0?0:(f(t+.004)-f(t-.004))/.008;return f};
   const bb=[],BB=i=>bb[i]||(bb[i]=bbox(glasses[i].pg)),PLACE=spring(F.place,()=>1),SIZE=spring(F.size,()=>1);
-  const o={xr:0,nw:3,q:1,on:false,pass:false,fresh:false,go:0,sh:0,w:false,ink:false,step:0,base:17,gs:[],bad:0,ORD:[0,2,3,4,5,1]};
+  const o={xr:0,nw:3,q:1,on:false,pass:false,fresh:false,go:0,sh:0,ink:false,step:0,base:17,gs:[],bad:0,ORD:[0,2,3,4,5,1]};
   o.turn=t=>LDP.turn(t,o.cap);
   o.off1=J=>LDP.first+LDP.every*(J-1)+LDP.out; // when the flight can start if stone number J is the last: while it is still turning to face you, so nothing ever stands still
   o.lead=go=>{if(o.lg!==go){o.lg=go;o.front=o.ORD[Math.round(o.turn(go)/Math.PI)%6];const far=i=>Math.hypot(glasses[i].C[0]-PW/2,glasses[i].C[1]-PH/2);o.rest=o.ORD.filter(i=>i!==o.front).sort((a,b)=>far(b)-far(a))}return o.front};
   const C=document.documentElement.classList;
-  o.arm=()=>{if(o.over||!C.contains('ld')&&!o.w||!window.LDP)return false;
+  o.arm=()=>{if(o.over||!C.contains('ld')||!window.LDP)return false;
     if(reduce||glasses.length!==6||proj>=0||!STILL){o.over=true;o.open();return false}
     window.LDRUN=1;o.on=true;o.mark('ready');LDP.start(performance.now());const u=o.u=LDP.W/PW;o.dy=LDP.cy-PH/2*u; // u: css pixels to a page unit
     o.sz=glasses.map((G,i)=>Math.min(LDP.px/u/Math.sqrt(BB(i).w*BB(i).h),LDP.px*1.55/u/Math.max(BB(i).w,BB(i).h)));
@@ -4029,7 +4027,7 @@ const LD=(()=>{
       const fast=o.c1<PICS||only;if(fast){o.step=0;o.paint(0,0);fin()}
       gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);cv.style.transform='';o.step=0;o.cap=undefined;o.lg=undefined;
       // the live stones step in, unless the drawn gem has already started: then it stays until the page opens
-      const a=LDP.time(performance.now());o.slow=!fast;if(!fast||/[?&]ink=1/.test(location.search)||o.w||a>LDP.d+.1){o.draw();return}
+      const a=LDP.time(performance.now());o.slow=!fast;if(!fast||/[?&]ink=1/.test(location.search)||a>LDP.d+.1){o.draw();return}
       C.add('ldl');o.sh=Math.max(0,a-.1);o.step=o.c1<9?0:o.c1<17?1:2;o.cap=o.pick(a-o.sh);o.last=performance.now()-17;o.mark('live');kick();return}
     const t=LDP.time(now)-o.sh; // the stones' own clock starts when they are ready
     const gap=now-o.last;if(gap<3){kick();return}o.last=now;if(gap>90&&gap<1000)o.bad++;
@@ -4040,22 +4038,22 @@ const LD=(()=>{
     if(o.paint(t,o.go)||o.bad>14)o.end();
     kick()};
   // the page opens around whatever the loader shows
-  o.open=()=>{window.LDRUN=1;if(C.contains('ld')){LDOUT();return}if(C.contains('ldw')){C.add('ldo');C.remove('ldw');setTimeout(()=>C.remove('ldo'),2000)}};
-  /* the drawn gem's ending. It is drawn whole once (1.8 s, with the bar closing in the last .2) unless someone is in a hurry, and goes on for as long as the stones need; from 2.2 s on the page is open and it waits in the stones' place.
+  o.open=()=>{window.LDRUN=1;LDOUT()};
+  /* the drawn gem's ending. It is drawn whole once (1.8 s, with the bar closing in the last .2) and goes on, alone on the screen, for as long as the stones need. Shaurya, Dec 31: "Nothing should appear until the website's ready". It is gone before anything else shows.
      Then a good chip brings the live stones in with the page's own entrance (the light roll); a slow one, which could not draw that evenly, traces them out of sight first and they fade in; with no chip the page opens as it always has without WebGL. */
-  const HOLD=1.6,LATE=2.2;
+  const HOLD=1.6;
   o.shut=()=>{const e=document.querySelector('#ldk .bar b');if(!e||o.over)return;o.over=true;o.mark('ink done');const a=e.animate([{transform:getComputedStyle(e).transform},{transform:'none'}],{duration:260,easing:'cubic-bezier(.3,0,.2,1)',fill:'both'});};
   o.draw=()=>{if(o.ink)return;o.ink=true;o.on=true;o.mark('ink');C.add('ldk');cv.style.transform='';
     if(o.slow&&gl&&!glLost){cv.style.opacity=0;LDP.keep=true;o.on=false;o.fresh=true;o.home()}}; // traced out of sight
-  o.bye=f=>{o.shut();setTimeout(()=>{o.w=false;o.open();f()},200)};
+  o.bye=f=>{o.shut();setTimeout(()=>C.add('ldx'),200);setTimeout(()=>{o.open();f()},430)};
   o.see=()=>{ // every 50 ms until the loader is over
     if(o.over)return;const t=LDP.time(performance.now()),min=o.skip?0:LDP.d+HOLD;
     if(!gl||glLost){if(!o.ink){if(!gl)try{setLayout(false)}catch(e){}o.draw()}if(t>=min&&glasses.length)o.bye(()=>{o.on=false;o.mark('home')});return}
     if(o.ink&&t>=min){
       if(!o.slow){o.bye(()=>setTimeout(()=>{o.on=false;introUsed=false;o.mark('home');introArm();if(!intro)while(introQ.length)introQ.shift()();kick()},120));return}
-      if(painted&&!pend.length){o.bye(()=>{cv.style.transition='opacity .5s ease-in-out';cv.style.opacity=1;setTimeout(()=>{cv.style.transition='';LDP.keep=false;if(gfl)gfl.style.display='none'},600)});return}}
+      if(painted&&!pend.length){o.mark('traced');o.bye(()=>{cv.style.transition='opacity .5s ease-in-out';cv.style.opacity=1;setTimeout(()=>{cv.style.transition='';LDP.keep=false;if(gfl)gfl.style.display='none'},600)});return}}
     if(o.on&&!o.ink)return; // the live stones have it
-    if(!(o.ink&&!o.slow)&&t>(o.skip?0:LATE)&&C.contains('ld')&&glasses.length){o.w=true;C.add('ldk','ldw','ldu');o.mark('text');LDOUT();window.LDRUN=1} // the page does not wait any longer
+    if(t>15&&o.slow){o.bye(()=>{cv.style.opacity=1;LDP.keep=false});return} // never longer than this
     if(t>15&&!sceneReady){introUsed=stood=true;still(true);o.bye(()=>{})}};
   {const skip=()=>{if(!o.go)o.skip=true};if(C.contains('ld'))['pointerdown','wheel','touchmove','keydown'].forEach(n=>addEventListener(n,skip,{once:true,passive:true}))}
   const sides=()=>[...document.querySelectorAll('#ldm b')];
@@ -4072,7 +4070,7 @@ const LD=(()=>{
   o.press=e=>{const h=gemAt(toPage(e),isT(e));if(h>=0&&PROJECT_ON&&SHUT&&pwI<0)gemPress(h)};
   {let d=null;const ldo=()=>document.documentElement.classList.contains('ldo');addEventListener('pointerdown',e=>{d=ldo()&&o.go&&!(e.target.closest&&e.target.closest('a,button,input'))?e:null},true);addEventListener('pointercancel',()=>{d=null},true);
     addEventListener('pointerup',e=>{if(!d||Math.hypot(e.clientX-d.clientX,e.clientY-d.clientY)>8)return;d=null;const r=cv.getBoundingClientRect(),t={clientX:e.clientX,clientY:e.clientY,pointerType:e.pointerType};if(t.clientX<r.left||t.clientX>r.right)return;if(o.in)setTimeout(()=>o.press(t),0);else o.tap=t},true)}
-  o.fall=()=>{if(o.over||!C.contains('ld')&&!o.w){if(o.on)o.stop();return}if(o.go){o.stop();return} // no WebGL, or it went away
+  o.fall=()=>{if(o.over||!C.contains('ld')){if(o.on)o.stop();return}if(o.go){o.stop();return} // no WebGL, or it went away
     if(C.contains('ldl')){C.remove('ldl');document.querySelectorAll('#ldk,#ldk *').forEach(e=>e.getAnimations().forEach(a=>a.startTime=performance.now()));LDP.d=LDP.time(performance.now());$('ldm').style.opacity=0}o.draw()};
   if(C.contains('ld')&&window.LDP){const w=setInterval(()=>{if(!LDP.T0)return;if(o.over){clearInterval(w);return}o.see()},50)}
   return o})();
