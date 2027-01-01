@@ -13,12 +13,10 @@ jobs:
       fail-fast: false
       matrix:
         d:
-          - { n: ff-now, os: windows-latest, b: firefox, c: 4, v: now }
-          - { n: ff-next, os: windows-latest, b: firefox, c: 4, v: next }
-          - { n: ff-a1, os: windows-latest, b: firefox, c: 4, v: a1 }
-          - { n: ff-a2, os: windows-latest, b: firefox, c: 4, v: a2 }
-          - { n: ff-a3, os: windows-latest, b: firefox, c: 4, v: a3 }
-          - { n: ff-a4, os: windows-latest, b: firefox, c: 4, v: a4 }
+          - { n: ff-pair-1, os: windows-latest, b: firefox, c: 4, v: "now,next" }
+          - { n: ff-pair-2, os: windows-latest, b: firefox, c: 4, v: "next,now" }
+          - { n: ff-pair-3, os: windows-latest, b: firefox, c: 4, v: "now,next" }
+          - { n: ff-pair-4, os: windows-latest, b: firefox, c: 4, v: "next,now" }
     env: { Q: "${{ matrix.d.q }}", VERSIONS: "${{ matrix.d.v }}" }
     steps:
       - uses: actions/checkout@v4

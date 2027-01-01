@@ -2681,7 +2681,7 @@ function poseAt(s){
 
 /* ---------- WebGL ---------- */
 const cv=$('gl');
-const{gl,par,built,quick:quickPr,fx:fxPr}=GEMGL;let gemPr=GEMGL.gem; // the drawing context and the programs, asked for right after the canvas
+__m('big');const{gl,par,built,quick:quickPr,fx:fxPr}=GEMGL;let gemPr=GEMGL.gem; // the drawing context and the programs, asked for right after the canvas
 /* A still picture of the stones at rest (gems/still.webp, the default arrangement) lies under the canvas. It shows when the gems cannot be drawn:
    no WebGL 2, the graphics chip drops the drawing context, or nothing has been drawn 5 s after load. It hides again once the canvas draws. */
 let glLost=false,painted=false,stood=false;const gfb=$('gfb'),STILL=seed===START.seed&&!LAYB&&g.look==='gem'&&OPT('theme')!=='dark';
@@ -3330,7 +3330,7 @@ void main(){vec3 c;
   let fe=[.68,.71,.75],grain=0;
   const look=()=>{const cs=getComputedStyle(root),m=/^#([0-9a-f]{6})$/i.exec(cs.getPropertyValue('--fe').trim());if(m)fe=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)/255);grain=root.dataset.tex? .5:0};
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null});cv.addEventListener('webglcontextrestored',()=>{glw=glh=0;drawn='';glInit();put()});
-  glInit();new MutationObserver(()=>{look();put()}).observe(root,{attributes:true,attributeFilter:['data-fin','data-tex']});
+  __m('pod');glInit();__m('podend');new MutationObserver(()=>{look();put()}).observe(root,{attributes:true,attributeFilter:['data-fin','data-tex']});
   // ----- player
   const au=new Audio();au.preload='metadata';let tracks=[],idx=0,shuffle=false,stack=[{id:'main',sel:0}];
   const MAIN=['Music','Now Playing','Shuffle Songs','Add Music','Settings'],esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -4081,7 +4081,7 @@ const LD=(()=>{
     addEventListener('pointerup',e=>{if(!d||Math.hypot(e.clientX-d.clientX,e.clientY-d.clientY)>8)return;d=null;const r=cv.getBoundingClientRect(),t={clientX:e.clientX,clientY:e.clientY,pointerType:e.pointerType};if(t.clientX<r.left||t.clientX>r.right)return;if(o.in)setTimeout(()=>o.press(t),0);else o.tap=t},true)}
   o.fall=()=>{if(o.pic)return;if(o.go||!document.documentElement.classList.contains('ld')){if(o.on)o.stop();return}if(glasses.length===6&&(o.on||o.arm()))o.pics();else LDOUT()}; // no WebGL, or it went away: the show goes on with pictures
   // not ready 2.2 s in: no reason to keep anyone waiting for the live stones. The pictures fly home, the page is there, and the live ones take their places when they can
-  if(document.documentElement.classList.contains('ld')&&window.LDP){const w=setInterval(()=>{if(!gl){clearInterval(w);try{setLayout(false)}catch(e){}o.fall();return}if(o.on||glLost){clearInterval(w);return}if(!sceneReady&&LDP.T0&&LDP.time(performance.now())>2.2&&glasses.length){clearInterval(w);introUsed=true;o.fall()}},50)}
+  if(document.documentElement.classList.contains('ld')&&window.LDP){const w=setInterval(()=>{if(!gl){clearInterval(w);{__m('lay');try{setLayout(false)}catch(e){};__m('layend');}o.fall();return}if(o.on||glLost){clearInterval(w);return}if(!sceneReady&&LDP.T0&&LDP.time(performance.now())>2.2&&glasses.length){clearInterval(w);introUsed=true;o.fall()}},50)}
   return o})();
 /* ---------- the entrance (Dec 20 2026, Shaurya: "a really beautiful intro animation for when someone lands on the website and the gems appear") ----------
    On a visitor's first view the page shows bare, then the stones arrive in place, tipped, and turn flat, so the lamp's light runs
@@ -5110,7 +5110,7 @@ fontsP.then(()=>{measureName();if(L&&gl){drawEtch();needFull=true;kick()}},()=>{
 if(!gl){if(!glasses.length)try{setLayout(false)}catch(e){} /* nothing is drawn, but the still picture answers taps and clicks like the live gems */if(COL)(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{try{colStamp()}catch(e){}});if(!STILL)status('This browser has no WebGL 2, so the glass cannot be drawn')}
 else{progWait();
 Promise.race([fontsP.catch(()=>{}),new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(()=>setTimeout(()=>{try{if(!glLost&&!gl.isContextLost())initGL(); /* a context lost this early has nothing to set up, but the gems still take taps */syncUI();setLayout(false);kick()}catch(e){status('The glass shader failed to start: '+e.message)}},0)))}
-window.__glass={etch:o=>{Object.assign(EV,o);drawEtch();needFull=true;kick()},gemCut,clean:(s,n)=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1});return T.polys.length===(n||6)&&cleanLines(T)?T.polys.length:0},ghGem,setPose:s=>{mode='frames';scrub=s;kick()},state:()=>({panel,home,seed,seedB,sceneReady,set:glassSet,gridPanel,grid,namePanel}),
+__m('bigend');window.__glass={etch:o=>{Object.assign(EV,o);drawEtch();needFull=true;kick()},gemCut,clean:(s,n)=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1});return T.polys.length===(n||6)&&cleanLines(T)?T.polys.length:0},ghGem,setPose:s=>{mode='frames';scrub=s;kick()},state:()=>({panel,home,seed,seedB,sceneReady,set:glassSet,gridPanel,grid,namePanel}),
   spot:()=>{const f=fitName(L.polys[namePanel]);return{f,NAME_W,poly:L.polys[namePanel],a:stampSpot(f,Math.min(f.s,64)),b:stampSpot(f,40)}},
   go:(s,k)=>{seed=s;if(k)skySeed=k;home=-1;sceneReady=false;setLayout(true)},probe:s=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1}),i=goodTriangle(T),n=cornerPanel(T);if(i<0||n<0||i===n)return null;const b=chooseGrid(T,[i,n]);const bb=bbox(T.polys[n]);return b&&!b.rot?[s,i,n,+fitName(T.polys[n]).s.toFixed(1),+b.s.toFixed(1),T.polys.length,cleanPoly(T.polys[i]).length,Math.round(bb.w),Math.round(bb.h),Math.round(bbox(T.polys[b.i]).w)]:null},
   open:h=>openProject(h),close:()=>closeProject(true),snap:()=>{sizeCanvas();draw(null,VIEW(),cv.width,cv.height);needFull=false;return cv.toDataURL('image/jpeg',.9)}};
