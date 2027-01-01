@@ -2153,8 +2153,8 @@ const P=window.LDP={W:r.width,px,cy,side,t:performance.now(),T0:0,first,every,ou
     for(let k=0;k<6;k++){const s=[[],[]],n=56;for(let j=0;j<=n;j++){const l=j/50,y=turn(first+every*(k+5)+l)-(k+6)*Math.PI,q=look(k,y);q.forEach((f,m)=>s[m].push({...f,offset:l/(6*every)}))}
       s.forEach((f,m)=>{f.push({...f[n],offset:1});const a=pic[ORD[k]][m].animate(f,{duration:6e3*every,iterations:Infinity,fill:'both'});a.startTime=now+1e3*(first+every*(k-1))})}
     P.run=bars.map((e,k)=>{const f=[];for(let j=0;j<=80;j++){const t=30*(j/80)**2.2;f.push({...bar(k,drawn(t)),offset:t/30})}const a=e.animate(f,{duration:3e4,fill:'both'});a.startTime=now;return a})},
-  close(t0,t1){if(P.shut)return;P.shut=1;const p=drawn(t0),v=1.5/(t0+1.5)**2,T=t1-t0; // ready at t0, off at t1: the stroke speeds up from where it is and closes
-    bars.forEach((e,k)=>{const f=[];for(let j=0;j<=40;j++){const x=j/40;f.push(bar(k,Math.min(1,p+v*T*x*(1-x)+(1-p)*SS(x))))}const a=e.animate(f,{duration:T*1e3,fill:'both'});a.startTime=P.T0+t0*1e3})}};
+  close(t0,t1){if(P.shut!==undefined)return;P.shut=t0;P.stroke=[];const p=drawn(t0),v=1.5/(t0+1.5)**2,T=t1-t0; // ready at t0, off at t1: the stroke speeds up from where it is and closes
+    bars.forEach((e,k)=>{const f=[];for(let j=0;j<=40;j++){const x=j/40;f.push(bar(k,Math.min(1,p+v*T*x*(1-x)+(1-p)*SS(x))))}P.stroke.push(f);const a=e.animate(f,{duration:T*1e3,fill:'both'});a.startTime=P.T0+t0*1e3})}};
 requestAnimationFrame(t=>P.start(t))})();
 </script>
   </div>
@@ -4044,7 +4044,8 @@ const LD=(()=>{
   // the same flight with pieces cut from the still picture (gems/still.webp), all of it worked out ahead and handed to the browser with its starting time, so a busy page cannot disturb it
   o.pics=()=>{o.pic=true;o.mark('pics');const im=new Image();im.src='still.webp';const run=()=>{
     const u=o.u,box=$('ldp'),T=1.9,n=114;o.cap=o.pick(LDP.time(performance.now())+.05);const tl=o.tl,at0=LDP.T0+tl*1e3;o.lead(tl);
-    const play=(e,f)=>{e.style.willChange='transform,opacity';const a=e.animate(f,{duration:T*1e3,fill:'both'});a.startTime=at0;return a},z=v=>v.toFixed(3);
+    // every animation starts now and holds still until the flight: one that is told to start later shows its first picture too early in Chrome
+    const t00=performance.now(),pre=at0-t00,all=pre+T*1e3,play=(e,f,o)=>{e.style.willChange='transform,opacity';const a=e.animate([{...f[0],opacity:o||0,offset:0},{...f[0],opacity:o||0,offset:pre/all},...f.map((k,j)=>({...k,offset:(pre+(k.offset??j/(f.length-1))*T*1e3)/all}))],{duration:all,fill:'both'});a.startTime=t00;return a},z=v=>v.toFixed(3);
     for(const i of[...o.rest].reverse().concat(o.front)){const G=glasses[i],C=G.C,h=G.h/2,M=rot([1,0,0,0,1,0,0,0,1],lean(...G.rest));let zm=1e9;const p=[];
       for(const f of G.foot)for(const w of[-h,h]){const q=[0,1,2].map(r=>M[r*3]*f[0]+M[r*3+1]*f[1]+M[r*3+2]*w);zm=Math.min(zm,q[2]);p.push(q)}
       const pts=p.map(q=>{const Z=q[2]-zm+.25,m=CAMZ/(CAMZ-Z);return[(CAMX+(C[0]+q[0]-CAMX)*m)*u,(C[1]+q[1])*m*u]}).sort((a,b)=>a[0]-b[0]||a[1]-b[1]); // its corners as the eye sees them, and the outline around those
@@ -4058,14 +4059,16 @@ const LD=(()=>{
         B.push({transform:`translate(${z((s.x-C[0])*u+lz*.415)}px,${z((s.y-C[1])*u+lz*.561)}px) scale(${z(g)})`,opacity:s.show?+((i===o.front?1:SS(s.e/.5))*(1-SS((f-1.25)/.5))).toFixed(3):0})}
       play(e,A);play(sh,B)}
     const bg=$('gfb');still(true);play(bg,[{opacity:0},{opacity:0,offset:1.2/T},{opacity:1,offset:1.65/T},{opacity:1}]);
-    const c=$('ldc').animate([{opacity:0},{opacity:0}],{duration:1,fill:'forwards'});c.startTime=at0;o.leave(at0);
+    $('ldc').animate([{opacity:getComputedStyle($('ldc')).opacity},{opacity:1,offset:Math.min(.9*pre,350)/all},{opacity:1,offset:pre/all},{opacity:0,offset:pre/all},{opacity:0}],{duration:all,fill:'both'}).startTime=t00;o.leave(at0);
     const wait=(ms,f)=>setTimeout(f,Math.max(0,at0+ms-performance.now()));
     wait(0,()=>{o.go=tl;o.mark('fly');LDOUT()});wait(T*1e3,()=>{box.textContent='';o.on=false;if(!gl)glasses=[];o.home();if(gl&&!glLost)kick()})};
     (im.decode?im.decode():Promise.resolve()).then(run,()=>{o.stop()})};
   const sides=()=>[...document.querySelectorAll('#ldm b')];
   // the frame grows into the one printed on the page, on the same spring as the gems
-  o.leave=at0=>{const u=o.u,cy=LDP.cy,A=LDP.side/2,n=90,T=1.9,X=228.8*u,Y0=cy-65*u,Y1=522.4*u-cy,go=(e,f)=>{const a=e.animate(Array.from({length:n+1},(_,i)=>{const v=PLACE(T*i/n);return{...f(mix(A,X,v),mix(A,Y0,v),mix(A,Y1,v)),opacity:1-SS((i/n*T-1.45)/.4)}}),{duration:T*1000,fill:'both'});if(at0)a.startTime=at0};
-    sides().forEach((e,k)=>go(e,(x,a,b)=>({transform:LDP.line(k,x,a,b,1)})));document.querySelectorAll('#ldm s').forEach((e,i)=>go(e,(x,a,b)=>({transform:`translate(${i%2?x:-x}px,${i>1?b:-a}px)`})))};
+  o.leave=at0=>{const u=o.u,cy=LDP.cy,A=LDP.side/2,n=90,T=1.9,X=228.8*u,Y0=cy-65*u,Y1=522.4*u-cy,go=(e,f,k)=>{let K=Array.from({length:n+1},(_,i)=>{const v=PLACE(T*i/n);return{...f(mix(A,X,v),mix(A,Y0,v),mix(A,Y1,v)),opacity:1-SS((i/n*T-1.45)/.4)}}),d=T*1e3;
+      if(at0){const S=k===undefined?[{...K[0]},{...K[0]}]:LDP.stroke[k],w=at0-LDP.T0-LDP.shut*1e3,all=w+d;K=[...S.map((q,i)=>({...q,opacity:1,offset:i/(S.length-1)*w/all})),...K.map((q,i)=>({...q,offset:(w+i/n*d)/all}))];d=all} // told ahead: the rest of the stroke first, then the flight
+      const a=e.animate(K,{duration:d,fill:'both'});if(at0)a.startTime=LDP.T0+LDP.shut*1e3};
+    sides().forEach((e,k)=>go(e,(x,a,b)=>({transform:LDP.line(k,x,a,b,1)}),k));document.querySelectorAll('#ldm s').forEach((e,i)=>go(e,(x,a,b)=>({transform:`translate(${i%2?x:-x}px,${i>1?b:-a}px)`})))};
   o.stop=()=>{o.on=false;cv.style.transform='';LDOUT()};
   o.end=()=>{o.on=false;o.fresh=true;cv.style.transform='';o.home()};
   o.home=()=>{o.mark('home'); // every stone is home: the finished picture is traced over this one band by band, and it is the same picture
