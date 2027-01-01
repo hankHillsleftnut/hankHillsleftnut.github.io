@@ -34,5 +34,5 @@ async function main(){
     const p=new Promise(r=>got=r);const close=await open(`http://localhost:${PORT}/${v}/?load=1${process.env.Q||''}`);const m=await Promise.race([p,wait(40000)]);got=null;await close();
     if(!m){(res[v]=res[v]||[]).push('no answer');if(v==='before')res.slow=1;continue}
     if(!head){head=`${extra} ${os.cpus()[0].model} x${os.cpus().length}, ${m.gpu}, ${m.w}x${m.h}@${m.d}`;say(`${B} machine`,head)}
-    const L=m.log||{};(res[v]=res[v]||[]).push(`fcp ${m.fcp} T0 ${m.T0} text ${m.text} frames ${m.f50}/${m.f99}/${m.fm} still ${m.still} `+Object.entries(L).map(([k,x])=>k+' '+x).join(' '))}
+    const L=m.log||{};(res[v]=res[v]||[]).push(`fcp ${m.fcp} T0 ${m.T0} text ${m.text} frames ${m.f50}/${m.f99}/${m.fm} still ${m.still} SLOW ${m.slow} `+Object.entries(L).map(([k,x])=>k+' '+x).join(' '))}
   say(`${B}${CORES&&' '+CORES+' cores'} [paint/text/gems/settled/freeze/freezeAt/entN/ent50/entMax/scr50/scr99/scrMax/ctx/ctxAt]`,V.map(v=>v+': '+(res[v]||[]).join(' ; ')).join(' | '))}
