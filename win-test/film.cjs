@@ -22,7 +22,7 @@ const aff=m=>execFileSync('powershell',['-NoProfile','-Command',`(Get-Process -I
     await p.goto('data:text/html,<body style="background:%23fff">');await wait(4000);
     let ff;if(run===1){ff=spawn(process.env.FF,['-y','-f','gdigrab','-framerate','30','-draw_mouse','0','-i','desktop','-c:v','libx264','-preset','ultrafast','-qp','12',path.join(OUT,V+'.mkv')],{stdio:['pipe','ignore','pipe']});let e='';ff.stderr.on('data',d=>e=(e+d).slice(-3000));ff.err=()=>e;await wait(3000)}
     await p.evaluate(()=>{document.body.style.background='#ff0'});await wait(1000);
-    const t0=Date.now();await p.goto(URL_+'?load=1',{waitUntil:'commit',timeout:60000});
+    const t0=Date.now();await p.goto(URL_+'?soft=1&load=1',{waitUntil:'commit',timeout:60000});
     await p.waitForFunction(()=>window.__glass&&__glass.state().sceneReady&&__m.d.length,null,{timeout:120000,polling:200});await wait(run===1?8000:3000);
     const m=await p.evaluate(()=>{const f=__m.d[0],r=__m.raf.filter(t=>t>=f&&t<f+2500),g=r.slice(1).map((t,i)=>t-r[i]).sort((a,b)=>a-b);
       return{origin:performance.timeOrigin,fcp:Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime||-1),gems:f,gap:Math.round(__m.gap),gapAt:Math.round(__m.at),frames:r.length,mid:g[g.length>>1],worst:g[g.length-1],w:innerWidth,h:innerHeight,cores:navigator.hardwareConcurrency,fresh:!!window.GEMGL||document.documentElement.innerHTML.includes('GEMGL'),live:!!document.getElementById('gl')}});

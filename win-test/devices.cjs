@@ -31,7 +31,7 @@ async function main(){
   if(CORES&&plat==='win32')sh(`powershell -NoProfile -Command "(Get-Process -Id ${process.pid}).ProcessorAffinity=${(1<<+CORES)-1}"`);
   const res={};let head='';
   for(let i=1;i<=+N;i++)for(const v of V){if(v==='before'&&i>1&&res.slow)continue;
-    const p=new Promise(r=>got=r);const close=await open(`http://localhost:${PORT}/${v}/?load=${v==='loader'?1:0}`);const m=await Promise.race([p,wait(210000)]);got=null;await close();
+    const p=new Promise(r=>got=r);const close=await open(`http://localhost:${PORT}/${v}/?soft=1&load=${v==='loader'?1:0}`);const m=await Promise.race([p,wait(210000)]);got=null;await close();
     if(!m){(res[v]=res[v]||[]).push('no answer in 210 s');if(v==='before')res.slow=1;continue}
     if(v==='before'&&(!m.gems||m.gems>30000))res.slow=1;
     if(!head){head=`${extra} ${os.cpus()[0].model} x${os.cpus().length}, ${m.gpu}, ${m.w}x${m.h}@${m.dpr}, ${m.ua}`;say(`${B} machine`,head)}
