@@ -4073,7 +4073,11 @@ const LD=(()=>{
   o.end=()=>{o.on=false;o.fresh=true;cv.style.transform='';o.home()};
   o.home=()=>{o.mark('home'); // every stone is home: the finished picture is traced over this one band by band, and it is the same picture
     glasses.forEach(G=>{const p=G.pose;p.tx=G.rest[0];p.ty=G.rest[1];p.lift=p.vx=p.vy=p.vl=0;G.vis=G.shd=1});
-    needFull=firstPaint=introFull=false;lvl=Math.max(lvl,Math.min(LAD.length-1,o.step));if(gl&&!glLost){pend.length=0;later(VIEW())}last=0;while(introQ.length)introQ.shift()()};
+    needFull=firstPaint=introFull=false;lvl=Math.max(lvl,Math.min(LAD.length-1,o.step));if(gl&&!glLost){pend.length=0;later(VIEW())}last=0;while(introQ.length)introQ.shift()();o.in=true;if(o.tap){const e=o.tap;o.tap=null;setTimeout(()=>o.press(e),0)}};
+  // a tap on a gem while it is still flying is not lost: it opens that gem once it is home
+  o.press=e=>{const h=gemAt(toPage(e),isT(e));if(h>=0&&PROJECT_ON&&SHUT&&pwI<0)gemPress(h)};
+  {let d=null;const ldo=()=>document.documentElement.classList.contains('ldo');addEventListener('pointerdown',e=>{d=ldo()&&o.go&&!(e.target.closest&&e.target.closest('a,button,input'))?e:null},true);addEventListener('pointercancel',()=>{d=null},true);
+    addEventListener('pointerup',e=>{if(!d||Math.hypot(e.clientX-d.clientX,e.clientY-d.clientY)>8)return;d=null;const r=cv.getBoundingClientRect(),t={clientX:e.clientX,clientY:e.clientY,pointerType:e.pointerType};if(t.clientX<r.left||t.clientX>r.right)return;if(o.in)setTimeout(()=>o.press(t),0);else o.tap=t},true)}
   o.fall=()=>{if(o.pic)return;if(o.go||!document.documentElement.classList.contains('ld')){if(o.on)o.stop();return}if(glasses.length===6&&(o.on||o.arm()))o.pics();else LDOUT()}; // no WebGL, or it went away: the show goes on with pictures
   // not ready 2.2 s in: no reason to keep anyone waiting for the live stones. The pictures fly home, the page is there, and the live ones take their places when they can
   if(document.documentElement.classList.contains('ld')&&window.LDP){const w=setInterval(()=>{if(!gl){clearInterval(w);try{setLayout(false)}catch(e){}o.fall();return}if(o.on||glLost){clearInterval(w);return}if(!sceneReady&&LDP.T0&&LDP.time(performance.now())>2.2&&glasses.length){clearInterval(w);introUsed=true;o.fall()}},50)}
