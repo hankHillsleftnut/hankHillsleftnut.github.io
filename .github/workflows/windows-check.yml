@@ -8,13 +8,18 @@ jobs:
   time:
     name: ${{ matrix.d.n }}
     runs-on: ${{ matrix.d.os }}
-    timeout-minutes: 40
+    timeout-minutes: 28
+    env: { VERSIONS: "now,next,loader" }
     strategy:
       fail-fast: false
       matrix:
         d:
-          - { n: iphone, os: macos-latest, b: "ios:iPhone", c: 2 }
-          - { n: ipad, os: macos-latest, b: "ios:iPad", c: 2 }
+          - { n: win-firefox-a, os: windows-latest, b: firefox, c: 4 }
+          - { n: win-firefox-b, os: windows-latest, b: firefox, c: 4 }
+          - { n: linux-firefox, os: ubuntu-latest, b: firefox, c: 4 }
+          - { n: win-chrome, os: windows-latest, b: chrome, c: 4 }
+          - { n: win-chrome-2cores, os: windows-latest, b: chrome, c: 4, k: 2 }
+          - { n: linux-chrome, os: ubuntu-latest, b: chrome, c: 5 }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "win-test\ngems\n", sparse-checkout-cone-mode: true }
