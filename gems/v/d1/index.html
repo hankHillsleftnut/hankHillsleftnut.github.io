@@ -1770,7 +1770,7 @@ html.ldx #ldk,html.ldo #ldk{opacity:0}
 html.ld .stage,html.ldo .stage{overflow:visible!important;z-index:6}
 html.ld #gl,html.ldo:not(.ldk) #gl{pointer-events:none}
 html.ld .stage>:is(#pp,#gfl,picture){opacity:0}/* Jan 1 2027, for the frame rate: the text and the strip of blur at the bottom are made ready while the loader is up (.002 cannot be seen, 0 would put the work off), each on a layer that is then only faded in. Before, the browser drew them for the first time in the middle of the gems' flight, which stood still for it */
-html.ld #col>*,html.ld #pblur>*{opacity:.002}html:is(.ld,.ldo) #col>*{will-change:transform,opacity}html:is(.ld,.ldo) #pblur>*{will-change:opacity}
+html.ld #col>*,html.ld #pblur>*{opacity:.002}html:is(.ld,.ldo) #col>*,html:is(.ld,.ldo) #pblur>*{will-change:opacity}
 /* the layers of that strip at .002 add up to a shade that is 1 to 3 steps of 255 darker than the paper: this lies over it. Not quite opaque, or the browser would leave out what is under it */
 html.ld #pblur::after{content:"";position:absolute;inset:-4px 0 0;background:#f0f0ef;opacity:.99}
 html.ld #col>*{transform:translateY(14px)}
