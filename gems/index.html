@@ -25,10 +25,10 @@ try{if(parent!==self&&parent.CASE&&parent.CASE.f){parent.CASE.home();window.stop
 <meta name="claude:search" content="A risograph comic page of slanted red ink frames with a thick cut gemstone lying crooked on every panel: ruby red, sapphire blue, emerald green, amethyst purple and topaz orange. Each stone is a ray traced solid whose colour deepens with the length of the light path through it, with bright facet edges and refraction of the page beneath. Hover a stone and it lifts and tilts. Name and logo stamp printed in red in the top left panel. Also known as rupee style gems, jewel shards or a WebGL gemstone shader.">
 <link rel="preload" href="sheet-4096.webp" as="image" media="(min-width:700px)">
 <link rel="preload" href="sheet-3072.webp" as="image" media="(max-width:699.98px)">
-<script>/* gem loader: plays once per tab, decided before anything is painted (see LD further down). ?load=text (being tried): the text is there from the start and the loader stands in the gems' own place. Should the page's code never get going, the page opens without it after 15 s */
+<script>/* gem loader: plays once per tab, decided before anything is painted (see LD further down). The text comes in with the gems (Shaurya's pick, Dec 31). Should the page's code never get going, the page opens without it after 15 s */
 window.LDOUT=()=>{const c=document.documentElement.classList;if(c.contains('ld')){c.remove('ld');c.add('ldo');setTimeout(()=>c.remove('ldo'),2000)}};(()=>{const q=new URLSearchParams(location.search).get('load')||new URLSearchParams(window.name||'').get('load');let go=q!=='0'&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash;
 try{if(sessionStorage.getItem('sentra:back'))go=false;if(q===null&&sessionStorage.getItem('gems:loaded'))go=false;sessionStorage.setItem('gems:loaded','1')}catch(e){}
-if(go){document.documentElement.classList.add('ld');if(q==='text')document.documentElement.classList.add('ldt');setTimeout(()=>{if(!window.LDRUN)LDOUT()},15e3)}})()</script>
+if(go){document.documentElement.classList.add('ld');setTimeout(()=>{if(!window.LDRUN)LDOUT()},15e3)}})()</script>
 <link rel="preload" href="fonts/hedvig-letters-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* the name's serif, served from this site and fetched before anything else: the name is never drawn in a stand-in font first and then swapped (it flickered). Google Fonts no longer serves this family to the page */
@@ -1761,8 +1761,8 @@ html.ld #ldr,html.ldo #ldr{display:block;visibility:visible;position:absolute;le
 html.ldo #ldc{display:none}
 html.ld .stage,html.ldo .stage{overflow:visible!important;z-index:6}
 html.ld #gl,html.ldo #gl{pointer-events:none}
-html.ld .stage>:is(#pp,#gfl,picture){opacity:0}html.ld:not(.ldt) #col>*,html.ld:not(.ldt) #pblur>*{opacity:0}
-html.ld:not(.ldt) #col>*{transform:translateY(14px)}
+html.ld .stage>:is(#pp,#gfl,picture){opacity:0}html.ld #col>*,html.ld #pblur>*{opacity:0}
+html.ld #col>*{transform:translateY(14px)}
 html.ldo .stage>#gfl{transition:opacity .45s ease-in-out 1.27s}
 html.ldo #pblur>*{transition:opacity .6s ease-out .4s}
 html.ldo #col>*{transition:opacity .75s cubic-bezier(.3,0,.2,1) .4s,transform 1s cubic-bezier(.2,0,0,1) .4s}
@@ -2132,7 +2132,7 @@ return{gl,par,built,all,quick,gem:quick?null:all(),fx:build(VS,FX,'a')};
    D: for each stone its middle and its outline's box on the page (default arrangement; gem-loader/spr.cjs makes the pictures and prints these). */
 (()=>{const H=document.documentElement;if(!H.classList.contains('ld'))return;
 const D=[[366.101,150.913,276.85,61.949,182.341,190.139],[524.878,458.375,270.149,382.112,464.291,143.217],[477.606,314.669,357.355,190.889,251.866,243.158],[586.494,138.193,445.803,58.263,293.661,157.051],[666.98,277.867,583.814,180.482,160.139,204.167],[317.994,334.781,255.57,234.985,146.968,211.769]];
-const text=H.classList.contains('ldt'),r=document.getElementById('stage').getBoundingClientRect(),px=Math.max(84,Math.min(124,Math.min(innerWidth,innerHeight)*.15)),cy=text?r.height/2:innerHeight/2-14-r.top,side=Math.round(px*2.35),$=i=>document.getElementById(i),d=$('ldm'),c=$('ldc');
+const r=document.getElementById('stage').getBoundingClientRect(),px=Math.max(84,Math.min(124,Math.min(innerWidth,innerHeight)*.15)),cy=innerHeight/2-14-r.top,side=Math.round(px*2.35),$=i=>document.getElementById(i),d=$('ldm'),c=$('ldc');
 d.style.cssText=c.style.cssText=`left:${r.width/2}px;top:${cy}px`;
 // the turn: every .56 s a goal steps half a turn, and a spring with no bounce runs after it. R is what one step does; the steps simply add up, so the turn is known at any time, for ever
 const first=.12,every=.56,out=.5,ORD=[0,2,3,4,5,1],N=1152,h=1/480,R=new Float32Array(N+2);{let g=0,gv=0,x=0,v=0;for(let i=0;i<=N+1;i++){R[i]=x;gv+=(225*(1-g)-30*gv)*h;g+=gv*h;v+=(144*(g-x)-24*v)*h;x+=v*h}}
@@ -2148,7 +2148,7 @@ const look=(k,y)=>{const i=ORD[k%6],o=ORD[(k+(y>0?1:5))%6],g=D[i],n=D[o],e=(y/(M
 const line=(k,x,a,b,p)=>{const g=9;return k===0?`translate(${g-x}px,${-a}px) scaleX(${2*(x-g)*p/100})`:k===1?`translate(${x}px,${g-a}px) scaleY(${(a+b-2*g)*p/100})`:k===2?`translate(${x-g}px,${b}px) scaleX(${-2*(x-g)*p/100})`:`translate(${-x}px,${b-g}px) scaleY(${-(a+b-2*g)*p/100})`}; // side k of the frame, x to each side, a up, b down, p drawn
 d.innerHTML='<b></b><b class="v"></b><b></b><b class="v"></b>'+[0,1,2,3].map(k=>`<s style="transform:translate(${(k%2?1:-1)*side/2}px,${(k>1?1:-1)*side/2}px)"></s>`).join('');
 const drawn=t=>t/(t+1.5),bars=[...d.querySelectorAll('b')],A=side/2,bar=(k,p)=>({transform:line(k,A,A,A,Math.min(1,Math.max(0,p*4-k)))}); // the frame's one stroke: quick at first, then slower and slower, never quite done until the stones are ready
-const P=window.LDP={W:r.width,px,cy,side,t:performance.now(),T0:0,first,every,out,ORD,turn,look,line,text,time:now=>(now-P.T0)/1000,
+const P=window.LDP={W:r.width,px,cy,side,t:performance.now(),T0:0,first,every,out,ORD,turn,look,line,time:now=>(now-P.T0)/1000,
   start(now){if(P.T0)return;P.T0=now;
     for(let k=0;k<6;k++){const s=[[],[]],n=56;for(let j=0;j<=n;j++){const l=j/50,y=turn(first+every*(k+5)+l)-(k+6)*Math.PI,q=look(k,y);q.forEach((f,m)=>s[m].push({...f,offset:l/(6*every)}))}
       s.forEach((f,m)=>{f.push({...f[n],offset:1});const a=pic[ORD[k]][m].animate(f,{duration:6e3*every,iterations:Infinity,fill:'both'});a.startTime=now+1e3*(first+every*(k-1))})}
