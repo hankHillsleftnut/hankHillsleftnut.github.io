@@ -35,5 +35,5 @@ async function main(){
     if(!m){(res[v]=res[v]||[]).push('no answer in 210 s');if(v==='before')res.slow=1;continue}
     if(v==='before'&&(!m.gems||m.gems>30000))res.slow=1;
     if(!head){head=`${extra} ${os.cpus()[0].model} x${os.cpus().length}, ${m.gpu}, ${m.w}x${m.h}@${m.dpr}, ${m.ua}`;say(`${B} machine`,head)}
-    (res[v]=res[v]||[]).push([`rm:${m.rm?1:0},introEnd:${m.introEnd} `+(m.ld?JSON.stringify(m.ld).replace(/["{}]/g,'')+' ':''),m.paint,m.text,m.gems,m.settled,m.freeze,m.freezeAt,m.entN,m.ent50,m.entMax,m.scr50,m.scr99,m.scrMax].join('/'))}
+    (res[v]=res[v]||[]).push([`rm:${m.rm?1:0},resp:${m.rs},introEnd:${m.introEnd} `+(m.ld?JSON.stringify(m.ld).replace(/["{}]/g,'')+' ':''),m.paint,m.text,m.gems,m.settled,m.freeze,m.freezeAt,m.entN,m.ent50,m.entMax,m.scr50,m.scr99,m.scrMax].join('/'))}
   say(`${B}${CORES&&' '+CORES+' cores'} [paint/text/gems/settled/freeze/freezeAt/entN/ent50/entMax/scr50/scr99/scrMax]`,V.map(v=>v+': '+(res[v]||[]).join('  ')).join(' | '))}

@@ -14,12 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         d:
-          - { n: win-chrome, os: windows-latest, b: chrome, c: 2 }
-          - { n: mac-apple-chrome, os: macos-latest, b: chrome, c: 2 }
-          - { n: mac-apple-safari, os: macos-latest, b: safari, c: 2 }
-          - { n: mac-intel-chrome, os: macos-15-intel, b: chrome, c: 2 }
-          - { n: mac-intel-safari, os: macos-15-intel, b: safari, c: 2 }
-          - { n: iphone, os: macos-latest, b: "ios:iPhone", c: 2 }
+          - { n: ipad, os: macos-latest, b: "ios:iPad", c: 4 }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "win-test\ngems\n", sparse-checkout-cone-mode: true }
