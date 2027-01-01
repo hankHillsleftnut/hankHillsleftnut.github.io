@@ -2098,7 +2098,7 @@ return{gl,par,built,all,quick,gem:quick?null:all(),fx:build(VS,FX,'a')};
 </script>
 <script>
 /* Firefox opens the drawing context on the page's own thread: on a slow Windows computer nothing else could be read or drawn for over a second. There it waits until the text is on screen */
-const run=id=>{const a=document.getElementById(id);if(!a)return;const s=document.createElement('script');s.textContent=a.textContent;a.replaceWith(s)},GLLATE=true;if(!GLLATE)run('gemgl');
+const run=id=>{const a=document.getElementById(id);if(!a)return;const s=document.createElement('script');s.textContent=a.textContent;a.replaceWith(s)},GLLATE=/Firefox\//.test(navigator.userAgent);if(!GLLATE)run('gemgl');
 </script>
     <svg id="ghost" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 2l14 8-6 1.6L8 18z" fill="#fff" stroke="#0d0d0d" stroke-width="1.5" stroke-linejoin="round"/></svg>
     <h1 class="vh" id="nm">Shaurya Narang</h1>
@@ -4993,7 +4993,9 @@ addEventListener('resize',()=>{if(cur)draw(cur)})})()</script>
    and on a slow computer they used to wait for all of it. It starts right away in a background tab, which is never drawn,
    and on a reload or a step back, where the browser needs the page at its full height to return to the place it was scrolled to. */
 (()=>{const cv=document.getElementById('gl');
-  let on=false;const go=()=>{if(on)return;on=true;cv.style.visibility='';run('gemgl');run('app')};
+  let on=false;const go=()=>{if(on)return;on=true;cv.style.visibility='';if(!GLLATE)return run('app');
+    run('gemgl');const g=GEMGL,pr=g.gl&&g.par&&(g.quick||g.gem),t0=performance.now(); // asking the context for anything before its first program is ready would hold the whole page
+    (function w(){if(!pr||g.gl.getProgramParameter(pr,g.par.COMPLETION_STATUS_KHR)||performance.now()-t0>12000)run('app');else setTimeout(w,16)})()};
   let back=false;try{back=performance.getEntriesByType('navigation')[0].type!=='navigate'}catch(e){}
   const show=()=>document.body.classList.remove('fw'),nap=ms=>new Promise(r=>setTimeout(r,ms)),ink=document.fonts?document.fonts.load('44px "Hedvig Letters Serif"').catch(()=>{}):0,lines=document.getElementById('gfl');
   if(back||document.hidden){show();go()}else{
