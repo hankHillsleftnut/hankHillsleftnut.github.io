@@ -1,20 +1,35 @@
-name: Simple loaders
+name: Loader timing
 on:
   push:
     branches: [windows-check]
 permissions:
   contents: read
 jobs:
-  loaders:
-    runs-on: windows-latest
+  time:
+    name: ${{ matrix.d.n }}
+    runs-on: ${{ matrix.d.os }}
     timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        d:
+          - { n: win-chrome, os: windows-latest, b: chrome, c: 3 }
+          - { n: win-chrome-soft, os: windows-latest, b: chrome, c: 2, q: "&soft=1" }
+          - { n: win-firefox, os: windows-latest, b: firefox, c: 2 }
+          - { n: winarm-edge, os: windows-11-arm, b: edge, c: 2 }
+          - { n: mac-apple-chrome, os: macos-latest, b: chrome, c: 3 }
+          - { n: mac-apple-safari, os: macos-latest, b: safari, c: 3 }
+          - { n: mac-intel-safari, os: macos-15-intel, b: safari, c: 3 }
+          - { n: iphone, os: macos-latest, b: "ios:iPhone", c: 3 }
+          - { n: linux-chrome, os: ubuntu-latest, b: chrome, c: 3 }
+    env: { Q: "${{ matrix.d.q }}" }
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: "win-test\ngems/gl\n", sparse-checkout-cone-mode: true }
-      - run: npm i --no-save --prefix win-test playwright-core@1.56.1 ffmpeg-static@5
-        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1" }
-      - shell: pwsh
-        run: |
-          try { Set-DisplayResolution -Width 1366 -Height 768 -Force } catch { Write-Host $_ }
-          $env:FF = "$pwd/win-test/node_modules/ffmpeg-static/ffmpeg.exe"
-          node win-test/ldrs.cjs
+        with: { sparse-checkout: "win-test\ngems\n", sparse-checkout-cone-mode: true }
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: try { Set-DisplayResolution -Width 1440 -Height 900 -Force } catch { Write-Host $_ }
+      - if: runner.os != 'Linux'
+        run: node win-test/ldev.cjs "${{ matrix.d.b }}" ${{ matrix.d.c }} ${{ matrix.d.k }}
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a -s "-screen 0 1440x900x24" node win-test/ldev.cjs ${{ matrix.d.b }} ${{ matrix.d.c }}
