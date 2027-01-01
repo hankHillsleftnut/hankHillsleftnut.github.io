@@ -14,4 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "win-test\ngems\n", sparse-checkout-cone-mode: true }
-      - run: for v in now a1 a2 a3 a4 a5 now a1; do node win-test/fps.cjs 2 $v | cut -c1-6000 | sed 's/"EV":"[^"]*",//'; done
+      - run: |
+          env -u CI node win-test/fps.cjs 2 now > /dev/null
+          for r in 1 2 3; do for v in now b1 b2 b4 b5; do env -u CI node win-test/fps.cjs 1 $v | sed 's/"EV":"[^"]*",//;s/"loaf":.*"w":/"w":/;s/"cost":.*//;s/"ua":"[^"]*",//' | tee -a out.txt; done; done
+          node -e 'const s=require("fs").readFileSync("out.txt","utf8").split("\n").filter(Boolean);for(let k=0;k<s.length;k+=5)console.log("::notice title=r"+k+"::"+s.slice(k,k+5).join("%0A"))'

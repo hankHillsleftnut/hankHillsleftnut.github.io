@@ -1769,14 +1769,14 @@ html.ld #ldr,html.ldo #ldr{display:block;visibility:visible;position:absolute;le
 html.ldx #ldk,html.ldo #ldk{opacity:0}
 html.ld .stage,html.ldo .stage{overflow:visible!important;z-index:6}
 html.ld #gl,html.ldo:not(.ldk) #gl{pointer-events:none}
-html.ld .stage>:is(#pp,#gfl,picture){opacity:0}html.ld #col>*,html.ld #pblur>*{opacity:0}
+html.ld .stage>:is(#pp,#gfl,picture){opacity:0}html.ld #col>*,html.ld #pblur>*{opacity:.002}html:is(.ld,.ldo) #col>*{will-change:transform,opacity}html:is(.ld,.ldo) #pblur>*{will-change:opacity}
 html.ld #col>*{transform:translateY(14px)}
 html.ldo .stage>#gfl{transition:opacity .45s ease-in-out 1.27s}
 html.ldo #pblur>*{transition:opacity .6s ease-out .4s}
 html.ldo #col>*{transition:opacity .75s cubic-bezier(.3,0,.2,1) .4s,transform 1s cubic-bezier(.2,0,0,1) .4s}
 html.ldo #col>#c-stamp{transition-delay:.32s}
 html.ldk.ldo .stage>#gfl,html.ldk.ldo #pblur>*,html.ldk.ldo #col>*{transition-delay:0s}html.ldk.ldo .stage>picture{transition:opacity .45s ease-in-out .12s}
-#pblur{display:none!important}</style><noscript><style>body.fw .col{visibility:visible}</style></noscript>
+</style><noscript><style>body.fw .col{visibility:visible}</style></noscript>
 </head>
 <body class="colp fw">
 <script>/* Back from the Sentra case study on a fresh load: its stone is at the top, on the same grey, from the very first frame, and flies home once the page is ready (SF, further down) */
@@ -3972,9 +3972,17 @@ const LD=(()=>{
     o.sz=glasses.map((G,i)=>Math.min(LDP.px/u/Math.sqrt(BB(i).w*BB(i).h),LDP.px*1.55/u/Math.max(BB(i).w,BB(i).h)));
     const q=Math.min(BB(1).w,BB(1).h)*o.sz[1]*.62;o.s0=glasses.map((G,i)=>q/Math.hypot(BB(i).w,BB(i).h)); // small enough to start out of sight behind the stone in front
     return true};
+  // ?gems=6, a version to look at (Shaurya, Jan 1: "I wanted all 6 to appear at once like the previous animation option", silk all six): the whole set in miniature inside the frame, one soft
+  // wave of light from the top left to the bottom right, then every stone floats out to its place
+  const SIX=/[?&]gems=6/.test(location.search),SIXT=1.6,sixAt=(G,s,i,t,go)=>{const f0=(G.C[0]+G.C[1])/(PW+PH),x=Math.min(1,Math.max(0,(t-.1-1.1*(f0-.25))/1.1)),w=Math.sin(Math.PI*SS(x))**2,m=LDP.side*1.25/o.u/PW,
+      f=go?t-go-.22*Math.max(0,f0-.25):0,e=PLACE(f),v=PLACE.v(f),q=SIZE(f),x0=PW/2+(G.C[0]-PW/2)*m,y0=s.y+(G.C[1]-PH/2)*m,dx=G.C[0]-x0,dy=G.C[1]-y0,l=Math.hypot(dx,dy)||1,far=Math.min(1,l/200),arc=Math.sin(Math.PI*e)*l*.06;
+    s.show=true;s.top=G.C[1]/PH;s.x=mix(x0,G.C[0],e)-dy/l*arc;s.y=mix(y0,G.C[1],e)+dx/l*arc;s.k=mix(m,1,q);s.yaw=.06*w+dx/l*v*F.lean*far;s.pit=.06*w-dy/l*v*F.lean*far;s.rol=(i%2?1:-1)*v*F.lean*.3*far;
+    s.z=(28+14*w)*(1-e)+F.lift*Math.sin(Math.PI*e);s.e=e;s.done=!!go&&f>.4&&Math.abs(1-e)<.0004&&Math.abs(1-q)<.0004&&v*v<2e-5;
+    if(s.done){s.x=G.C[0];s.y=G.C[1];s.k=1;s.yaw=s.pit=s.rol=s.z=0}
+    s.M=rot(rot(RY(s.yaw),RX(s.pit)),rot(RZ(s.rol),lean(...G.rest)));return s};
   // where stone i is at time t (go: when the flight began, or 0): place on the page, size, turn, height
   o.at=(i,t,go)=>{ // x and y are on the page as the window sees it; paint takes off the canvas's own slide
-    const G=glasses[i],s={x:PW/2,y:PH/2+o.dy/o.u,k:o.sz[i],yaw:0,pit:.03,rol:0,z:100,show:false,top:0,e:0,sh:1};
+    const G=glasses[i],s={x:PW/2,y:PH/2+o.dy/o.u,k:o.sz[i],yaw:0,pit:.03,rol:0,z:100,show:false,top:0,e:0,sh:1};if(SIX)return sixAt(G,s,i,t,go);
     const a=o.turn(t),h=Math.round(a/Math.PI);s.show=i===o.ORD[h%6];s.yaw=a-h*Math.PI;s.top=s.show?1:0;
     const m=h+(s.yaw>0?1:-1),n=o.ORD[(m+6)%6];
     if(s.show&&!(m>o.cap)){ // the two stones of a change are different heights: each grows or shrinks toward the other as it turns edge on, so they meet at one height, and its shadow, which would jump from one shape to the other, thins out for that moment
@@ -4013,7 +4021,7 @@ const LD=(()=>{
     fxLay(w,h,all);
     return go&&S.every(s=>s.done)};
   // the last stone: the third, or the second when they came late, so the flight never starts later for it. Its flight must still be reached with time to close the frame
-  o.pick=t=>{let J=1;while(o.off1(J)<t+.3||!o.skip&&J<2&&o.sh+o.off1(J)<1)J++;o.tl=o.off1(J);LDP.close(o.sh+t,o.sh+o.tl);return J};
+  o.pick=t=>{let J=1;while(o.off1(J)<t+.3||!o.skip&&J<2&&o.sh+o.off1(J)<1)J++;o.tl=o.off1(J);if(SIX){o.tl=o.skip?t+.3:SIXT;cv.animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-out'}).startTime=LDP.T0+(o.sh+t)*1e3}LDP.close(o.sh+t,o.sh+o.tl);return J};
   o.mark=k=>{if(window.LDP)(LDP.log||(LDP.log={}))[k]=Math.round(performance.now())}; // when what happened, for the speed tests
   o.tick=now=>{
     if(o.ink)return; // the drawn gem is on: see o.ink below
