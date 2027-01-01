@@ -4,7 +4,7 @@ const int MAXP=44,MAXS=14;
 uniform vec2 uRes;uniform vec4 uView;
 uniform vec3 uCam,uLight;
 const int MAXG=1;
-uniform highp sampler2D uPl;
+uniform vec4 uPl[MAXP];
 uniform int uOnly;uniform int uSS,uNW,uSkip;uniform float uCut,uEtOn;
 uniform vec4 uEp,uEq,uEr;
 float edp(float b){int m=int(uEp.w+.5);
@@ -22,9 +22,9 @@ float visOf(int g){return 1.;}float shdOf(int g){return 1.;}
 uniform float uIor,uDisp,uFrost,uTpu,uPxU,uLod0;
 out vec4 outC;
 int G=0,uNP=0;vec3 uPivot;mat3 uR;
-float gEL=0.,gS=0.;
+float gEL=0.,gS=0.;bool gClr=false;
 vec3 gFl;
-vec4 pl(int i){return texelFetch(uPl,ivec2(i,G),0);}
+vec4 pl(int i){return uPl[i];}
 void setGlass(int g){G=g;uNP=uNPs[g];uPivot=uPiv[g];uR=uRs[g];}
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vnoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -40,7 +40,7 @@ vec3 lightAt(vec2 p,float detail){
     float t=-o3.z/d3.z;if(t<0.||distance(p,b.xy)>b.z+piv.z*1.8+60.)continue;
     vec2 q=o3.xy+t*d3.xy;
     float sd=-1e9;int ns=(uNPs[g]-2)/3;
-    for(int i=0;i<ns;i++){vec4 P=texelFetch(uPl,ivec2(2+3*i,g),0);sd=max(sd,dot(P.xy,q)-P.w);}
+    for(int i=0;i<ns;i++){vec4 P=uPl[2+3*i];sd=max(sd,dot(P.xy,q)-P.w);}
     float soft=.8+.2*t,ch=b.w;
     float sh=1.-smoothstep(-soft,soft,sd);
     float ra=(sd+ch*.4)/(ch*.45+soft*.7),ha=(sd+ch*1.9)/(ch*.4+soft*.5);
@@ -48,7 +48,7 @@ vec3 lightAt(vec2 p,float detail){
     vec3 gc=uGem[g];float gk=step(.01,gc.r+gc.g+gc.b);
     vec3 k=mix(vec3(1.),mix(vec3(.85,.87,.92),.5+.62*gc,gk*.8),sh);
     k*=1.-.26*rim*mix(.5,1.,detail);
-    k+=.44*hot*vec3(.38,.93,1.18)*detail*mix(vec3(1.),.6+1.6*gc,gk);
+    k+=.3*hot*detail*mix(vec3(1.),.6+1.6*gc,gk);
     m*=mix(vec3(1.),k,shdOf(g));
   }
   return m;
@@ -145,18 +145,18 @@ float smp(vec2 off,float s,inout vec3 acc,inout vec3 accL,inout float nh){
       if(!mono)w=vec3(exp(-pow((l-.12)/.2,2.))+.25*exp(-pow((l-1.)/.12,2.)),exp(-pow((l-.47)/.19,2.)),exp(-pow((l-.8)/.19,2.)));
       float len,ior=mono?uIor:uIor+uDisp*2.2*l;vec3 pe,dx=exitTrace(p-(matte?n:nn)*2e-3,refract(d,nn,1./ior),ior,len,pe);
       vec3 pw=uPivot+uR*pe,dxw=uR*dx;ab=exp(-len*uAbs[G]);glow=uGem[G]*(1.-exp(-len*.018))*.07;
-      if(dxw.z>-1e-3){spec+=(env(dxw,matte?.4:.06)*ab*(matte?vec3(1.):vec3(.6,1.2,2.6))+glow*(matte?1.:2.2))*w;ws+=w;continue;}
+      if(dxw.z>-1e-3){spec+=(env(dxw,matte?.4:.06)*ab+glow)*w;ws+=w;continue;}
       h=pw.xy-pw.z/dxw.z*dxw.xy;
     }
-    vec3 lt=lightAt(h,matte&&!bare?0.:1.);
+    vec3 lt=vec3(1.);if(!(bare&&gClr))lt=lightAt(h,matte&&!bare?0.:1.);
     if(bare)cutL=lt;else{spec+=(uPap*lt*ab+glow)*w;ws+=w;}
   }
   if(hit){
-    if(!mono){spec/=ws;spec.b=max(spec.b,max(spec.r,spec.g)*.8);spec.rg=min(spec.rg,spec.b*vec2(.55,.85));}
+    if(!mono)spec/=ws;
     vec3 col;
   float F=F0+(1.-F0)*pow(1.-max(-dot(d,nn),0.),5.);
   vec3 tr=spec,nw=uR*nn,mir=vec3(0.),mi2=vec3(0.);
-  for(int k=0;k<2;k++){vec3 m=env(reflect(dw,k==0?nw:normalize(uR*(n+n2))),k==1?.14:frosted?mix(.012,.12,min(uFrost*8.,1.))+.3*fr:0.);if(k==0)mir=m*F;else mi2=m;}
+  for(int k=0;k<2;k++){if(k==1&&e>=max(.42,uPxU*1.15))break;vec3 m=env(reflect(dw,k==0?nw:normalize(uR*(n+n2))),k==1?.14:frosted?mix(.012,.12,min(uFrost*8.,1.))+.3*fr:0.);if(k==0)mir=m*F;else mi2=m;}
   if(frosted){
     float lit=pow(max(dot(nw,uLight),0.),3.);
     vec3 veil=vec3(.9,.925,.95)*(.6+.85*lit);
@@ -184,6 +184,7 @@ void main(){
   int S=uSS<4?uSS:20;for(int s=0;s<S;s++){
     vec2 off;
     if(s<4){
+      gClr=uSS<4&&s>0&&nh<.5&&lo>.9999;
       off=uSS==1?vec2(0.):s==0?vec2(.125,.375):s==1?vec2(-.375,.125):s==2?vec2(.375,-.125):vec2(-.125,-.375);
     }else{
       if(s==4&&!(uSS>=4&&(hi-lo>.035||(nh>0.&&nh<n))))break;
