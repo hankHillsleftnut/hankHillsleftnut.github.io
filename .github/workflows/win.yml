@@ -9,13 +9,13 @@ jobs:
   time:
     name: ${{ matrix.d.n }}
     runs-on: ${{ matrix.d.os }}
-    timeout-minutes: 28
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
         d:
-          - { n: iphone, os: macos-latest, b: "ios:iPhone", c: 3 }
-          - { n: ipad-loader-first, os: macos-latest, b: "ios:iPad", c: 2 }
+          - { n: iphone, os: macos-latest, b: "ios:iPhone", c: 5 }
+          - { n: ipad, os: macos-latest, b: "ios:iPad", c: 5 }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "win-test\ngems\n", sparse-checkout-cone-mode: true }
