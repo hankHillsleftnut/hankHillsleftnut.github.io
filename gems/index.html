@@ -2685,7 +2685,7 @@ const{gl,par,built,quick:quickPr,fx:fxPr}=GEMGL;let gemPr=GEMGL.gem; // the draw
    no WebGL 2, the graphics chip drops the drawing context, or nothing has been drawn 5 s after load. It hides again once the canvas draws. */
 let glLost=false,painted=false,stood=false;const gfb=$('gfb'),STILL=seed===START.seed&&!LAYB&&g.look==='gem'&&OPT('theme')!=='dark';
 const gfl=$('gfl'),still=on=>{if(gfl)gfl.style.display='none';if(gfb){if(on&&STILL&&!/still\.webp/.test(gfb.currentSrc))gfb.src='still.webp';gfb.style.display=on&&STILL?'block':'none'}};if(!STILL){if(gfl)gfl.style.display='none';if(gfb)gfb.style.display='none'}
-if(!gl){still(true);cv.style.opacity=0}else{cv.addEventListener('webglcontextlost',e=>{e.preventDefault();glLost=true;cv.style.visibility='hidden';LD.fall();still(true)});setTimeout(()=>{if(!painted&&!LD.on&&!LD.fresh&&!document.documentElement.classList.contains('ld')){stood=true;still(true)}},5000)}
+if(!gl){still(true);cv.style.opacity=0}else{const fall=()=>{try{LD}catch(e){setTimeout(fall,30);return}LD.fall();still(true)},lost=()=>{glLost=true;cv.style.visibility='hidden';still(true);fall()};cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost()});if(gl.isContextLost())lost(); /* the context can be gone before this line runs */ setTimeout(()=>{if(!painted&&!LD.on&&!LD.fresh&&!document.documentElement.classList.contains('ld')){stood=true;still(true)}},5000)}
 let pressI=-1,paperTex=null,proj=-1,view=null,viewAnim=null,dOnly=null,dSkip=-1;
 let U={},sceneTex=null,planeTex=null,gridTex=null,inkTex=null,tpu=2;
 const gridData=new Uint8Array(64*64),VAL=[36,128,182,224,255];
