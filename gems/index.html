@@ -23,6 +23,8 @@ try{if(parent!==self&&parent.CASE&&parent.CASE.f){parent.CASE.home();window.stop
 <link rel="icon" type="image/png" sizes="192x192" href="icon/icon-192.png">
 <link rel="apple-touch-icon" href="icon/apple-touch-icon.png">
 <meta name="claude:search" content="A risograph comic page of slanted red ink frames with a thick cut gemstone lying crooked on every panel: ruby red, sapphire blue, emerald green, amethyst purple and topaz orange. Each stone is a ray traced solid whose colour deepens with the length of the light path through it, with bright facet edges and refraction of the page beneath. Hover a stone and it lifts and tilts. Name and logo stamp printed in red in the top left panel. Also known as rupee style gems, jewel shards or a WebGL gemstone shader.">
+<link rel="preload" href="sheet-4096.webp" as="image" media="(min-width:700px)">
+<link rel="preload" href="sheet-3072.webp" as="image" media="(max-width:699.98px)">
 <link rel="preload" href="fonts/hedvig-letters-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* the name's serif, served from this site and fetched before anything else: the name is never drawn in a stand-in font first and then swapped (it flickered). Google Fonts no longer serves this family to the page */
@@ -2690,36 +2692,49 @@ function gemOf(k){return COL?(LAYB?[4,2,3,0,1,5,6][k%7]:[4,2,3,0,1,5][k%6]):k%6}
 const freeCv=(...cs)=>{for(const c of cs)if(c)c.width=c.height=0};
 function drawEtch(){
   if(!etchTex)return;
-  const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),ETCH_W),h=Math.round(w*PH/PW),k=w/PW;
-  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
-  x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.textBaseline='alphabetic';x.textAlign='center';
+  const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),ETCH_W),h=Math.round(w*PH/PW),k=w/PW,sg=EV.s*k,pad=Math.ceil(sg*3)+6,items=[]; // items: [box on the texture, how to draw it]
+  const m=document.createElement('canvas').getContext('2d'); // only measures
   for(const G of glasses){
     const big=inradius(cleanPoly(G.pg))>70,em=(big?15:12)*(SQ?.72:1);
     if(CARVE){const cv2=CARVE[glasses.indexOf(G)];if(!cv2)continue;
-      let fs=em*1.25;const setF=()=>{x.font=`400 ${fs*k}px ${SERIF}`;try{x.letterSpacing=(-.04*fs*k)+'px'}catch(e){}};setF();
-      if(cv2.t)for(let q=0;q<5&&!cornerFit(G.pg,x.measureText(cv2.t).width/k+2,fs*1.1,1,1,G.c-G.oh+em*1.2);q++){fs*=.84;setF()}
-      const w2=cv2.u?em*cv2.s:cv2.t?x.measureText(cv2.t).width/k+2:em*2.9,h2=cv2.u?w2*cv2.h/cv2.w:cv2.t?fs*1.1:em*2.9,f=cornerFit(G.pg,w2,h2,1,1,cv2.t?G.c-G.oh+em*1.2:G.c-G.oh+em*1.7);if(!f)continue;
+      let fs=em*1.25;const setF=x=>{x.font=`400 ${fs*k}px ${SERIF}`;try{x.letterSpacing=(-.04*fs*k)+'px'}catch(e){}};setF(m);
+      if(cv2.t)for(let q=0;q<5&&!cornerFit(G.pg,m.measureText(cv2.t).width/k+2,fs*1.1,1,1,G.c-G.oh+em*1.2);q++){fs*=.84;setF(m)}
+      const w2=cv2.u?em*cv2.s:cv2.t?m.measureText(cv2.t).width/k+2:em*2.9,h2=cv2.u?w2*cv2.h/cv2.w:cv2.t?fs*1.1:em*2.9,f=cornerFit(G.pg,w2,h2,1,1,cv2.t?G.c-G.oh+em*1.2:G.c-G.oh+em*1.7);if(!f)continue;
+      const e=pad+(cv2.t?fs*k*.5:0);
+      items.push([[f.x*k-e,f.y*k-e,(f.x+w2)*k+e,(f.y+h2)*k+e],x=>{
       if(cv2.u){ // the company's own mark, drawn from its artwork at full detail; lighter strands of a mark are cut shallower
         if(cv2.img&&cv2.img.complete&&cv2.img.naturalWidth){x.save();x.globalCompositeOperation='lighter';x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cv2.img,f.x*k,f.y*k,w2*k,h2*k);x.restore()}}
-      else if(cv2.t){x.textAlign='left';x.fillText(cv2.t,f.x*k,(f.y+fs*.82)*k);x.textAlign='center'}
+      else if(cv2.t){setF(x);x.textAlign='left';x.fillText(cv2.t,f.x*k,(f.y+fs*.82)*k);x.textAlign='center'}
       else if(cv2.d){x.save();x.translate(f.x*k,f.y*k);x.scale(w2*k/24,w2*k/24);x.fill(new Path2D(cv2.d));x.restore()}
-      else{x.save();x.translate(f.x*k,f.y*k);x.scale(w2*k/24,w2*k/24);x.lineWidth=3.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#fff';x.beginPath();x.moveTo(4,12.8);x.lineTo(9.6,18.2);x.lineTo(20,6.4);x.stroke();x.restore()}
+      else{x.save();x.translate(f.x*k,f.y*k);x.scale(w2*k/24,w2*k/24);x.lineWidth=3.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#fff';x.beginPath();x.moveTo(4,12.8);x.lineTo(9.6,18.2);x.lineTo(20,6.4);x.stroke();x.restore()}}]);
       continue}
     const bw=em*1.5,bh=em*1.62;
     const f=cornerFit(G.pg,bw,bh,1,1,G.c-G.oh+em*.75);if(!f)continue;
-    x.font=`400 ${em*k}px ${SERIF}`;try{x.letterSpacing=(-.03*em*k)+'px'}catch(e){}
-    const cx=(f.x+bw/2)*k;
-    x.fillText('SN',cx,(f.y+em*.74)*k);x.fillText('LD',cx,(f.y+em*.74+em*.84)*k);
+    const cx=(f.x+bw/2)*k,e=pad+em*k*.5;
+    items.push([[f.x*k-e,f.y*k-e,(f.x+bw)*k+e,(f.y+bh)*k+e],x=>{x.font=`400 ${em*k}px ${SERIF}`;try{x.letterSpacing=(-.03*em*k)+'px'}catch(e){}
+      x.fillText('SN',cx,(f.y+em*.74)*k);x.fillText('LD',cx,(f.y+em*.74+em*.84)*k)}]);
   }
-  // chamfered deboss: the mark is softened by a set width, and the shader keeps only the middle of that ramp, which gives a flat floor, a flat face and a straight sloped wall between two hard creases
-  const c2=document.createElement('canvas');c2.width=w;c2.height=h;const x2=c2.getContext('2d'),sg=EV.s*k;x2.fillStyle='#000';x2.fillRect(0,0,w,h);
-  if('filter' in x2){x2.filter=`blur(${sg.toFixed(2)}px)`;x2.drawImage(c,0,0);x2.filter='none'}
-  else{x2.globalCompositeOperation='lighter';const N=24;x2.globalAlpha=1/(N+1);x2.drawImage(c,0,0);for(let i=0;i<N;i++){const a=i/N*6.2832,r=sg*(i%2?1.25:.6);x2.drawImage(c,Math.cos(a)*r,Math.sin(a)*r)}x2.globalAlpha=1}
   gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,etchTex);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,c2);gl.generateMipmap(gl.TEXTURE_2D);freeCv(c,c2);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,w,h,0,gl.RED,gl.UNSIGNED_BYTE,null); // a new texture is black all over: no mark
+  // chamfered deboss: the mark is softened by a set width, and the shader keeps only the middle of that ramp, which gives a flat floor, a flat face and a straight sloped wall between two hard creases
+  patches(items,w,h,(c,x0,y0)=>{
+    const c2=document.createElement('canvas');c2.width=c.width;c2.height=c.height;const x2=c2.getContext('2d');x2.fillStyle='#000';x2.fillRect(0,0,c.width,c.height);
+    if('filter' in x2){x2.filter=`blur(${sg.toFixed(2)}px)`;x2.drawImage(c,0,0);x2.filter='none'}
+    else{x2.globalCompositeOperation='lighter';const N=24;x2.globalAlpha=1/(N+1);x2.drawImage(c,0,0);for(let i=0;i<N;i++){const a=i/N*6.2832,r=sg*(i%2?1.25:.6);x2.drawImage(c,Math.cos(a)*r,Math.sin(a)*r)}x2.globalAlpha=1}
+    gl.texSubImage2D(gl.TEXTURE_2D,0,x0,y0,gl.RED,gl.UNSIGNED_BYTE,c2);freeCv(c2)});
+  gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.activeTexture(gl.TEXTURE0);
+}
+// Dec 31: a texture that is black apart from a few small marks. Each mark gets a canvas of its own size instead of one canvas as big as the texture (4096 wide, 40 MB, a third of a second on a slow computer).
+// Boxes sit on whole pixels, so every mark lands on exactly the pixels it had on the big canvas. Boxes that touch become one, and every item is drawn in every box it may reach.
+function patches(items,w,h,put){
+  const B=items.map(([b])=>[Math.max(0,Math.floor(b[0])),Math.max(0,Math.floor(b[1])),Math.min(w,Math.ceil(b[2])),Math.min(h,Math.ceil(b[3]))]).filter(b=>b[2]>b[0]&&b[3]>b[1]);
+  for(let again=true;again;){again=false;for(let i=0;i<B.length&&!again;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j];if(a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]){B[i]=[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])];B.splice(j,1);again=true;break}}}
+  for(const b of B){const c=document.createElement('canvas');c.width=b[2]-b[0];c.height=b[3]-b[1];const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,c.width,c.height);x.translate(-b[0],-b[1]);x.fillStyle='#fff';x.textBaseline='alphabetic';x.textAlign='center';
+    for(const[a,f]of items)if(a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3])f(x);
+    put(c,b[0],b[1]);freeCv(c)}
 }
 const ETCH_W=4096;
 // the cut of the engraved marks: s wall width, o/g ramp, nk wall slope, m profile (0 chamfer, 1 cove, 2 line, 3 stepped), sh inner shadow, wd dark wall, wl lit wall, fd floor shade, fr floor frost, ve floor veil, sg 1 cut in or -1 raised
@@ -2763,7 +2778,8 @@ function draw(fp,vw,w,h,sc,fast){
   gl.uniform1f(U.uFrost,g.frost/100*1.05);gl.uniform1f(U.uTpu,tpu);
   gl.uniform4f(U.uGridG,grid?grid.ox:0,grid?grid.oy:0,grid?grid.pitch:10,g.graph&&grid?1:0);
   gl.uniform1i(U.uSS,fast?fastSS:4);gl.uniform1i(U.uMov,fast&&proj<0&&dOnly===null?dMov:0);gl.uniform1f(U.uEtOn,noEtch?0:1);gl.uniform4f(U.uEp,EV.o,EV.g,EV.nk,EV.m);gl.uniform4f(U.uEq,EV.sh,EV.wd,EV.wl,EV.fd);gl.uniform4f(U.uEr,EV.fr,EV.ve,EV.sg,0);gl.uniform1i(U.uNW,fast?3:5);
-  const only=dOnly!==null?dOnly:proj;gl.uniform1i(U.uOnly,only);gl.uniform1f(U.uPlain,only!==-1?1:0);gl.uniform1i(U.uSkip,dSkip);gl.uniform1f(U.uCut,proj>=0&&dOnly===null?1:0);gl.uniform1f(U.uPaperV,PH/(2*BOTH));
+  const only=dOnly!==null?dOnly:proj;if(only!==-1&&paperJob)paperJob.all(); // only a gem shown by itself lies on the bare paper
+  gl.uniform1i(U.uOnly,only);gl.uniform1f(U.uPlain,only!==-1?1:0);gl.uniform1i(U.uSkip,dSkip);gl.uniform1f(U.uCut,proj>=0&&dOnly===null?1:0);gl.uniform1f(U.uPaperV,PH/(2*BOTH));
   gl.uniform1f(U.uPxU,pxu);gl.uniform1f(U.uLod0,Math.max(0,Math.log2(pxu*tpu)));
   gl.drawArrays(gl.TRIANGLES,0,3);gl.disable(gl.SCISSOR_TEST);
 }
@@ -2800,23 +2816,48 @@ function buildGrid(T){
 }
 
 /* ---------- the printed page becomes one texture ---------- */
-let printJob=0;
+let printJob=0,paperJob=null;
+// Dec 31: the square print with its frame lines takes a slow computer most of the time it spends on the page (rough ink edges over paper grain, 2130 px square), and it is the same picture on every visit.
+// So it is also kept as a file, every pixel as the browser drew it (lossless). It is used only if it is already here and the print asked for is that very one (the hash); if not, the browser draws it as before.
+// A change to the lines, the paper or the layout changes the hash: make the files and the hash again (bake.cjs in the project files).
+const hash=t=>{let h=0;for(let i=0;i<t.length;i++)h=Math.imul(h,31)+t.charCodeAt(i)|0;return h};
+const SHEET={hash:/*SHEET*/1567309038/*END*/,ok:false,img:new Image()};if(gl){SHEET.img.src=innerWidth<700?'sheet-3072.webp':'sheet-4096.webp';SHEET.img.decode().then(()=>{SHEET.ok=true},()=>{})}
+// the next piece of a long job, after the browser has had a chance to draw a frame or answer a click. A message comes back at once, where a timer would wait 4 ms
+const later0=(()=>{const c=new MessageChannel(),q=[];c.port1.onmessage=()=>q.shift()();return f=>{q.push(f);c.port2.postMessage(0)}})();
+// Dec 31: a page-sized texture (4096 wide) is drawn and handed over a band at a time, so making it never holds the page up, and it needs one small canvas instead of one of 40 MB.
+// Every band is the same drawing moved up by whole pixels, so the finished texture is the one the big canvas gave. step() does one band and says if there is more; the old texture stays in use until the last one
+function bands(unit,w,h,paint,ready){
+  const B=256;let c=null,t=null,y=0;const use=()=>{gl.activeTexture(unit);gl.bindTexture(gl.TEXTURE_2D,t)};
+  const step=()=>{if(y>=h)return false;
+    if(!t){t=gl.createTexture();use();gl.texStorage2D(gl.TEXTURE_2D,1+Math.floor(Math.log2(Math.max(w,h))),gl.SRGB8_ALPHA8,w,h);c=document.createElement('canvas')}
+    const n=Math.min(B,h-y);c.width=w;c.height=n;const x=c.getContext('2d');x.translate(0,-y);paint(x,y,n);
+    const was=unit===gl.TEXTURE5?paperTex:sceneTex;use();gl.texSubImage2D(gl.TEXTURE_2D,0,0,y,gl.RGBA,gl.UNSIGNED_BYTE,c);y+=n;
+    if(y<h){gl.bindTexture(gl.TEXTURE_2D,was);gl.activeTexture(gl.TEXTURE0);return true}
+    freeCv(c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    ready(t);gl.activeTexture(gl.TEXTURE0);return false};
+  return{step,all(){while(step());},drop(){if(t&&y<h)gl.deleteTexture(t);if(c)freeCv(c);y=h}};
+}
 // Dec 20 2026, Shaurya saw "Printing the page" flash on every reload. A working note only shows if the job runs long (over 1.5 s); errors show at once
 let stT=0;function status(t,slow){clearTimeout(stT);const put=()=>{$('status').textContent=t;$('status').classList.toggle('on',!!t)};if(slow&&t)stT=setTimeout(put,1500);else put()}
 function printPage(){
-  const job=++printJob;status('Printing the page',true);
+  const job=++printJob;if(paperJob)paperJob.drop();paperJob=null;status('Printing the page',true);
   const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),innerWidth<700?3072:4096),h=Math.round(w*PH/PW),ht=Math.round(w*TOPH/PW);
   const parts=[svgString(seed,skySeed,pageOpts(),'export').svg,svgString(seedB,1,botOpts(),'export').svg],imgs=[];let left=2;
   const done=()=>{
     if(job!==printJob)return;
-    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
+    if(SQ&&SHEET.ok&&SHEET.img.naturalWidth===Math.round(w*1000*SQ.k/PW)&&hash(parts[0])===SHEET.hash)imgs[0]=SHEET.img;
+    const sh=Math.round(w*BOTH/PW);let page;
     if(SQ){ // bare paper over the whole sheet (the blank print, mirrored down it), then the square print with feathered edges so its paper melts into the sheet's
-      const sh=Math.round(w*BOTH/PW);for(let i=0,y=0;y<h;i++,y+=sh){x.save();if(i%2){x.translate(0,y+sh);x.scale(1,-1)}else x.translate(0,y);x.drawImage(imgs[1],0,0,w,sh);x.restore()}
-      const s=Math.round(w*1000*SQ.k/PW),fp=Math.round(s*.035),t=document.createElement('canvas');t.width=t.height=s;const tx=t.getContext('2d');
-      tx.drawImage(imgs[0],0,0,s,s);tx.globalCompositeOperation='destination-out';
-      for(let e=0;e<4;e++){tx.save();tx.translate(s/2,s/2);tx.rotate(e*Math.PI/2);tx.translate(-s/2,-s/2);const gr=tx.createLinearGradient(0,0,0,fp);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');tx.fillStyle=gr;tx.fillRect(0,0,s,fp);tx.restore()}
-      x.drawImage(t,Math.round(SQ.x*w/PW),Math.round(SQ.y*w/PW));freeCv(t);
-    }else{
+      const s=Math.round(w*1000*SQ.k/PW),fp=Math.round(s*.035),px=Math.round(SQ.x*w/PW),py=Math.round(SQ.y*w/PW);
+      // the square print is drawn whole: its rough ink edges come out a shade different when it is cut in bands
+      let t=null;const square=()=>{t=document.createElement('canvas');t.width=t.height=s;const tx=t.getContext('2d');
+        tx.drawImage(imgs[0],0,0,s,s);tx.globalCompositeOperation='destination-out';
+        for(let e=0;e<4;e++){tx.save();tx.translate(s/2,s/2);tx.rotate(e*Math.PI/2);tx.translate(-s/2,-s/2);const gr=tx.createLinearGradient(0,0,0,fp);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');tx.fillStyle=gr;tx.fillRect(0,0,s,fp);tx.restore()}};
+      page=(x,y0,n)=>{
+        for(let i=0,y=0;y<h;i++,y+=sh){if(y>=y0+n||y+sh<=y0)continue;x.save();if(i%2){x.translate(0,y+sh);x.scale(1,-1)}else x.translate(0,y);x.drawImage(imgs[1],0,0,w,sh);x.restore()}
+        if(py<y0+n&&py+s>y0){if(!t)square();x.drawImage(t,px,py)}
+        if(t&&y0+n>=py+s){const d=t;t=null;later0(()=>freeCv(d))}};
+    }else page=x=>{
     // the two prints have different paper mottling, so the comic page fades into a mirrored strip of the lower print's blank margin
     const F=34,fp=Math.round(w*F/PW),t=document.createElement('canvas');t.width=w;t.height=ht;const tx=t.getContext('2d');
     tx.drawImage(imgs[0],0,0,w,ht);tx.globalCompositeOperation='destination-out';
@@ -2824,22 +2865,17 @@ function printPage(){
     x.drawImage(imgs[1],0,ht,w,h-ht);
     x.save();x.translate(0,ht);x.scale(1,-1);x.drawImage(imgs[1],0,0,PW,F,0,0,w,fp);x.restore();
     x.drawImage(t,0,0);freeCv(t);
-    }
-    { // bare paper for the project view: the blank lower print, mirrored down the sheet so it has no seams
-      const pc=document.createElement('canvas'),sh=Math.round(w*BOTH/PW);pc.width=w;pc.height=sh*2;const px=pc.getContext('2d');
-      px.drawImage(imgs[1],0,0,w,sh);px.translate(0,sh*2);px.scale(1,-1);px.drawImage(imgs[1],0,0,w,sh);
-      gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,paperTex);
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,pc);gl.generateMipmap(gl.TEXTURE_2D);freeCv(pc);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
-    }
-    gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sceneTex);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,c);freeCv(c);
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-    tpu=w/PW;const show=()=>{if(job!==printJob)return;sceneReady=true;needFull=true;status('');thumbsSoon();if(stood)introUsed=true;introArm();kick();if(COL)whenFull(()=>introAfter(()=>{setTimeout(ghGem,intro?300:900);setTimeout(warmCuts,intro?900:1600)}))};
+    };
+    // bare paper for the project view and the small gems: the blank lower print, mirrored down the sheet so it has no seams. No gem on the page itself needs it, so it is made after the entrance, or at once if something asks (draw)
+    const paper=(x,y0)=>{if(y0<sh)x.drawImage(imgs[1],0,0,w,sh);x.save();x.translate(0,sh*2);x.scale(1,-1);x.drawImage(imgs[1],0,0,w,sh);x.restore()};
+    paperJob=bands(gl.TEXTURE5,w,sh*2,paper,t=>{gl.deleteTexture(paperTex);paperTex=t;
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.MIRRORED_REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT)});
+    const sceneJob=bands(gl.TEXTURE0,w,h,page,t=>{gl.deleteTexture(sceneTex);sceneTex=t;
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)});
+    (function next(){if(job!==printJob||glLost)return sceneJob.drop();if(sceneJob.step())later0(next);else printed()})();
+  };
+  const printed=()=>{
+    tpu=w/PW;const show=()=>{if(job!==printJob)return;sceneReady=true;needFull=true;status('');thumbsSoon();if(stood)introUsed=true;introArm();kick();if(COL)whenFull(()=>introAfter(()=>{(function p(){if(job===printJob&&paperJob&&paperJob.step())setTimeout(p,0)})();setTimeout(ghGem,intro?300:900);setTimeout(warmCuts,intro?900:1600)}))};
     if(progReady)show();else onProg=show; // the page is printed while the gems' program is still being built
   };
   parts.forEach((svg,k)=>{
@@ -2918,6 +2954,13 @@ function openSpot(poly,w,h,m=3,gap=2.5){
 }
 // follower counts printed beside the graph. Only a count Shaurya has given is printed; null prints TBC.
 const SOCIAL=[['LinkedIn',null],['X',null],['Instagram',null],['Email',null,'mailto:shaurya@berkeley.edu']]; // Dec 20 2026, Shaurya: LinkedIn first, then X, then email; no TikTok, no previous site
+function inkNumbers(k){ // centre column: a gem lies on nearly every inch of its frame, so a number takes the free spot nearest its frame's top right corner and is left out where none is whole.
+  // It is the gem's own number, the one its password row shows (it was the frame's drawing order, which did not match)
+  const S=7.6,CW=S*.6*1.08,pad=n=>String(n).padStart(2,'0'),n=L.polys.length,w=5*CW,h=S*.8,out=[];
+  glasses.forEach((G,i)=>{const f=openSpot(L.polys[G.panel],w,h);if(!f)return;const e=S*k;
+    out.push([[f.x*k-e,f.y*k-e,(f.x+w)*k+e,(f.y+h)*k+e],x=>{x.fillStyle='#f00';x.textBaseline='alphabetic';x.font=`500 ${S*k}px "JetBrains Mono",ui-monospace,Menlo,monospace`;try{x.letterSpacing=(S*.08*k)+'px'}catch(e){}x.textAlign='right';x.fillText(pad(i+1)+'/'+pad(n),(f.x+w)*k,(f.y+h)*k)}])});
+  return out;
+}
 function inkDetails(x,k){
   const S=7.6,CW=S*.6*1.08,pad=n=>String(n).padStart(2,'0');
   x.save();x.fillStyle='#f00';x.textBaseline='alphabetic';x.font=`500 ${S*k}px "JetBrains Mono",ui-monospace,Menlo,monospace`;try{x.letterSpacing=(S*.08*k)+'px'}catch(e){}
@@ -2926,10 +2969,7 @@ function inkDetails(x,k){
     if(grid&&i===gridPanel&&f.y<grid.oy+7*grid.pitch+4&&f.y+h>grid.oy-4&&f.x<grid.ox+53*grid.pitch+4&&f.x+w>grid.ox-4)return; // never over the graph
     lines.forEach((t,j)=>put(t,cx?f.x+w:f.x,f.y+S*1.05+j*S*1.45,!!cx))};
   const n=L.polys.length;
-  // centre column: a gem lies on nearly every inch of its frame, so a number takes the free spot nearest its frame's top right corner and is left out where none is whole.
-  // It is the gem's own number, the one its password row shows (it was the frame's drawing order, which did not match)
-  if(COL)glasses.forEach((G,i)=>{const w=5*CW,h=S*.8,f=openSpot(L.polys[G.panel],w,h);if(f)put(pad(i+1)+'/'+pad(n),f.x+w,f.y+h,true)});
-  else L.polys.forEach((p,i)=>inP(i,[pad(i+1)+'/'+pad(n)],1,0));
+  L.polys.forEach((p,i)=>inP(i,[pad(i+1)+'/'+pad(n)],1,0));
   if(namePanel>=0)inP(namePanel,['SHAURYANARANG.COM'],0,1);
   if(SQ&&!COL)put('SHAURYANARANG.COM',56,SQ.y+342);
   if(g.graph&&grid){const gy=grid.oy+3*grid.pitch+S*2.1,one=!!SQ;put('GITHUB  LAST 21 DAYS',grid.ox+(one?0:3),gy);put('NEWEST LAST',grid.ox+(one?0:3),gy+S*1.5);
@@ -3695,9 +3735,11 @@ function colFill(){
 }
 function inkName(){
   const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE)/2,4096),h=Math.round(w*PH/PW),k=w/PW;
+  if(COL){colStamp();const items=inkNumbers(k);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,inkTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,w,h,0,gl.RG,gl.UNSIGNED_BYTE,null);
+    patches(items,w,h,(c,x0,y0)=>gl.texSubImage2D(gl.TEXTURE_2D,0,x0,y0,gl.RG,gl.UNSIGNED_BYTE,c));inkSet();return}
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
   x.fillStyle='#000';x.fillRect(0,0,w,h);
-  if(COL){colStamp()}else if(SQ){ // left column: the name on two lines, the headline, then the stamp
+  if(SQ){ // left column: the name on two lines, the headline, then the stamp
     const em=47*k,x0=54*k,y0=SQ.y*k,parts=$('nm').textContent.trim().split(/\s+/),l1=parts[0],l2=parts.slice(1).join(' ');
     x.fillStyle='#f00';x.textBaseline='alphabetic';x.font=`400 ${em}px ${SERIF}`;try{x.letterSpacing=(NAME_LS*em)+'px'}catch(e){}
     x.fillText(l1,x0,y0+em*.86);if(l2)x.fillText(l2,x0,y0+em*1.76);
@@ -3718,7 +3760,9 @@ function inkName(){
   }
   inkDetails(x,k);
   gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,inkTex);
-  gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,gl.RG,gl.UNSIGNED_BYTE,c);freeCv(c);gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RG8,gl.RG,gl.UNSIGNED_BYTE,c);freeCv(c);inkSet();
+}
+function inkSet(){gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.activeTexture(gl.TEXTURE0);needFull=true;
