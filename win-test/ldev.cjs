@@ -7,7 +7,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms)),say=(t,m)=>console.log(`::notice
 let got=null;
 http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);if(u==='/done'){let b='';q.on('data',d=>b+=d);q.on('end',()=>{r.end('ok');if(got){got(JSON.parse(b));got=null}});return}
   if(u==='/blank'){r.writeHead(200,{'content-type':'text/html'});return r.end('<title>ready</title>')}
-  const m=/^\/(before|now|next|loader)\/(.*)$/.exec(u);if(!m){r.writeHead(404);return r.end()}
+  const m=/^\/(before|now|next|loader|a1|a2|a3|a4)\/(.*)$/.exec(u);if(!m){r.writeHead(404);return r.end()}
   let f=path.join(ROOT,'v',m[1],m[2]||'index.html');if(!fs.existsSync(f))f=path.join(ROOT,m[2]);
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}if(f.endsWith('index.html'))b=b.toString().replace('<head>',()=>'<head>'+probe);r.writeHead(200,{'content-type':ty[f.split('.').pop()]||'application/octet-stream','cache-control':'no-store'});r.end(b)})}).listen(PORT,'0.0.0.0',()=>main().catch(e=>{say('failed '+B,String(e.message).slice(0,600).replace(/\s+/g,' '));process.exitCode=1}).finally(()=>process.exit()));
 const find=a=>a.find(p=>fs.existsSync(p));

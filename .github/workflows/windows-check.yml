@@ -15,9 +15,10 @@ jobs:
         d:
           - { n: ff-now, os: windows-latest, b: firefox, c: 4, v: now }
           - { n: ff-next, os: windows-latest, b: firefox, c: 4, v: next }
-          - { n: ff-loader, os: windows-latest, b: firefox, c: 4, v: loader }
-          - { n: mac-apple-chrome, os: macos-latest, b: chrome, c: 3 }
-          - { n: mac-apple-safari, os: macos-latest, b: safari, c: 3 }
+          - { n: ff-a1, os: windows-latest, b: firefox, c: 4, v: a1 }
+          - { n: ff-a2, os: windows-latest, b: firefox, c: 4, v: a2 }
+          - { n: ff-a3, os: windows-latest, b: firefox, c: 4, v: a3 }
+          - { n: ff-a4, os: windows-latest, b: firefox, c: 4, v: a4 }
     env: { Q: "${{ matrix.d.q }}", VERSIONS: "${{ matrix.d.v }}" }
     steps:
       - uses: actions/checkout@v4
