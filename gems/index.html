@@ -2631,7 +2631,7 @@ const{gl,par,built,quick:quickPr,fx:fxPr}=GEMGL;let gemPr=GEMGL.gem; // the draw
    no WebGL 2, the graphics chip drops the drawing context, or nothing has been drawn 5 s after load. It hides again once the canvas draws. */
 let glLost=false,painted=false,stood=false;const gfb=$('gfb'),STILL=seed===START.seed&&!LAYB&&g.look==='gem'&&OPT('theme')!=='dark';
 const gfl=$('gfl'),still=on=>{if(gfl)gfl.style.display='none';if(gfb){if(on&&STILL&&!/still\.webp/.test(gfb.currentSrc))gfb.src='still.webp';gfb.style.display=on&&STILL?'block':'none'}};if(!STILL){if(gfl)gfl.style.display='none';if(gfb)gfb.style.display='none'}
-if(!gl){still(true);cv.style.opacity=0}else{cv.addEventListener('webglcontextlost',e=>{e.preventDefault();glLost=true;still(true)});setTimeout(()=>{if(!painted){stood=true;still(true)}},5000)}
+if(!gl){still(true);cv.style.opacity=0}else{const lost=()=>{glLost=true;cv.style.opacity=0;still(true)};cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost()});if(gl.isContextLost())lost();setTimeout(()=>{if(!painted){stood=true;still(true)}},5000)}
 let pressI=-1,paperTex=null,proj=-1,view=null,viewAnim=null,dOnly=null,dSkip=-1;
 let U={},sceneTex=null,planeTex=null,gridTex=null,inkTex=null,tpu=2;
 const gridData=new Uint8Array(64*64),VAL=[36,128,182,224,255];
@@ -2724,6 +2724,7 @@ const ETCH_W=4096;
 // the cut of the engraved marks: s wall width, o/g ramp, nk wall slope, m profile (0 chamfer, 1 cove, 2 line, 3 stepped), sh inner shadow, wd dark wall, wl lit wall, fd floor shade, fr floor frost, ve floor veil, sg 1 cut in or -1 raised
 var EV={s:.5,o:.2,g:2.4,nk:1.4,m:0,sh:0,wd:.3,wl:.5,fd:-.1,fr:.34,ve:.3,sg:-1}; // Shaurya's pick, Dec 17: frosted like an acid etch and slightly raised with a crisp lit edge
 function uploadGlass(){
+  if(!gl)return;
   if(!noEtch)drawEtch();
   const P=new Float32Array(44*MAXG*4);
   glasses.forEach((G,k)=>G.P.forEach((p,i)=>P.set(p,(k*44+i)*4)));
@@ -2803,11 +2804,12 @@ let printJob=0;
 // Dec 20 2026, Shaurya saw "Printing the page" flash on every reload. A working note only shows if the job runs long (over 1.5 s); errors show at once
 let stT=0;function status(t,slow){clearTimeout(stT);const put=()=>{$('status').textContent=t;$('status').classList.toggle('on',!!t)};if(slow&&t)stT=setTimeout(put,1500);else put()}
 function printPage(){
+  if(!gl)return;
   const job=++printJob;status('Printing the page',true);
   const w=Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE),innerWidth<700?3072:4096),h=Math.round(w*PH/PW),ht=Math.round(w*TOPH/PW);
   const parts=[svgString(seed,skySeed,pageOpts(),'export').svg,svgString(seedB,1,botOpts(),'export').svg],imgs=[];let left=2;
   const done=()=>{
-    if(job!==printJob)return;
+    if(job!==printJob)return;if(glLost||gl.isContextLost()){status('');return} // a lost context has no texture size, and drawing the page at size 0 throws
     const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
     if(SQ){ // bare paper over the whole sheet (the blank print, mirrored down it), then the square print with feathered edges so its paper melts into the sheet's
       const sh=Math.round(w*BOTH/PW);for(let i=0,y=0;y<h;i++,y+=sh){x.save();if(i%2){x.translate(0,y+sh);x.scale(1,-1)}else x.translate(0,y);x.drawImage(imgs[1],0,0,w,sh);x.restore()}
@@ -4847,9 +4849,9 @@ function measureName(){try{const x=document.createElement('canvas').getContext('
 // the gems' printed and carved text uses these faces. Setup waits for them (at most 1.5 s), so the ink and the etch are drawn once; before, they were drawn, then drawn again when the fonts arrived
 const fontsP=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('100px "Hedvig Letters Serif"'),document.fonts.load('30px "Hedvig Letters Sans"'),document.fonts.load('500 12px "JetBrains Mono"')]):Promise.resolve();
 fontsP.then(()=>{measureName();if(L&&gl){drawEtch();needFull=true;kick()}},()=>{});
-if(!gl){if(COL)(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{try{colStamp()}catch(e){}});if(!STILL)status('This browser has no WebGL 2, so the glass cannot be drawn')}
+if(!gl){if(!glasses.length)try{setLayout(false)}catch(e){} /* nothing is drawn, but the still picture answers taps and clicks like the live gems */if(COL)(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{try{colStamp()}catch(e){}});if(!STILL)status('This browser has no WebGL 2, so the glass cannot be drawn')}
 else{progWait();
-Promise.race([fontsP.catch(()=>{}),new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(()=>setTimeout(()=>{try{initGL();syncUI();setLayout(false);kick()}catch(e){status('The glass shader failed to start: '+e.message)}},0)))}
+Promise.race([fontsP.catch(()=>{}),new Promise(r=>setTimeout(r,1500))]).then(()=>requestAnimationFrame(()=>setTimeout(()=>{try{if(!glLost&&!gl.isContextLost())initGL(); /* a context lost this early has nothing to set up, but the gems still take taps */syncUI();setLayout(false);kick()}catch(e){status('The glass shader failed to start: '+e.message)}},0)))}
 window.__glass={etch:o=>{Object.assign(EV,o);drawEtch();needFull=true;kick()},gemCut,clean:(s,n)=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1});return T.polys.length===(n||6)&&cleanLines(T)?T.polys.length:0},ghGem,setPose:s=>{mode='frames';scrub=s;kick()},state:()=>({panel,home,seed,seedB,sceneReady,set:glassSet,gridPanel,grid,namePanel}),
   spot:()=>{const f=fitName(L.polys[namePanel]);return{f,NAME_W,poly:L.polys[namePanel],a:stampSpot(f,Math.min(f.s,64)),b:stampSpot(f,40)}},
   go:(s,k)=>{seed=s;if(k)skySeed=k;home=-1;sceneReady=false;setLayout(true)},probe:s=>{const T=layout(s,{...pageOpts(),forceWin:-1,forcePaper:-1}),i=goodTriangle(T),n=cornerPanel(T);if(i<0||n<0||i===n)return null;const b=chooseGrid(T,[i,n]);const bb=bbox(T.polys[n]);return b&&!b.rot?[s,i,n,+fitName(T.polys[n]).s.toFixed(1),+b.s.toFixed(1),T.polys.length,cleanPoly(T.polys[i]).length,Math.round(bb.w),Math.round(bb.h),Math.round(bbox(T.polys[b.i]).w)]:null},
