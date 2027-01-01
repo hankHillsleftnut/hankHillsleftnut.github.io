@@ -1777,7 +1777,7 @@ html.ldo .stage>#gfl{transition:opacity .45s ease-in-out 1.27s}
 html.ldo #pblur>*{transition:opacity .6s ease-out .4s}
 html.ldo #col>*{transition:opacity .75s cubic-bezier(.3,0,.2,1) .4s,transform 1s cubic-bezier(.2,0,0,1) .4s}
 html.ldo #col>#c-stamp{transition-delay:.32s}
-html.ldk.ldo .stage>#gfl,html.ldk.ldo #pblur>*,html.ldk.ldo #col>*{transition-delay:.2s}html.ldk.ldo #col>#c-stamp{transition-delay:.12s}html.ldk.ldo .stage>picture{transition:opacity .45s ease-in-out .2s}
+html.ldk.ldo .stage>#gfl,html.ldk.ldo #pblur>*,html.ldk.ldo #col>*{transition-delay:0s}html.ldk.ldo .stage>picture{transition:opacity .45s ease-in-out .12s}
 </style><noscript><style>body.fw .col{visibility:visible}</style></noscript>
 </head>
 <body class="colp fw">
@@ -4041,9 +4041,9 @@ const LD=(()=>{
     kick()};
   // the page opens around whatever the loader shows
   o.open=()=>{window.LDRUN=1;if(C.contains('ld')){LDOUT();return}if(C.contains('ldw')){C.add('ldo');C.remove('ldw');setTimeout(()=>C.remove('ldo'),2000)}};
-  /* the drawn gem's ending. It is drawn whole once (1.8 s) unless someone is in a hurry, and goes on for as long as the stones need; from 2.2 s on the page is open and it waits in the stones' place.
+  /* the drawn gem's ending. It is drawn whole once (1.8 s, with the bar closing in the last .2) unless someone is in a hurry, and goes on for as long as the stones need; from 2.2 s on the page is open and it waits in the stones' place.
      Then a good chip brings the live stones in with the page's own entrance (the light roll); a slow one, which could not draw that evenly, traces them out of sight first and they fade in; with no chip the page opens as it always has without WebGL. */
-  const HOLD=1.8,LATE=2.2;
+  const HOLD=1.6,LATE=2.2;
   o.shut=()=>{const e=document.querySelector('#ldk .bar b');if(!e||o.over)return;o.over=true;o.mark('ink done');const a=e.animate([{transform:getComputedStyle(e).transform},{transform:'none'}],{duration:260,easing:'cubic-bezier(.3,0,.2,1)',fill:'both'});};
   o.draw=()=>{if(o.ink)return;o.ink=true;o.on=true;o.mark('ink');C.add('ldk');cv.style.transform='';
     if(o.slow&&gl&&!glLost){cv.style.opacity=0;LDP.keep=true;o.on=false;o.fresh=true;o.home()}}; // traced out of sight

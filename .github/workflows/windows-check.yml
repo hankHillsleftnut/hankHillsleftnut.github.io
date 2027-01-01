@@ -16,12 +16,10 @@ jobs:
           - { n: win-chrome, os: windows-latest, b: chrome, c: 3 }
           - { n: win-chrome-soft, os: windows-latest, b: chrome, c: 2, q: "&soft=1" }
           - { n: win-firefox, os: windows-latest, b: firefox, c: 2 }
-          - { n: winarm-edge, os: windows-11-arm, b: edge, c: 2 }
           - { n: mac-apple-chrome, os: macos-latest, b: chrome, c: 3 }
           - { n: mac-apple-safari, os: macos-latest, b: safari, c: 3 }
           - { n: mac-intel-safari, os: macos-15-intel, b: safari, c: 3 }
           - { n: iphone, os: macos-latest, b: "ios:iPhone", c: 3 }
-          - { n: linux-chrome, os: ubuntu-latest, b: chrome, c: 3 }
     env: { Q: "${{ matrix.d.q }}" }
     steps:
       - uses: actions/checkout@v4

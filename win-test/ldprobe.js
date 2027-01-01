@@ -1,3 +1,4 @@
+{const m=window.matchMedia.bind(window);window.matchMedia=q=>m(/reduced-motion/.test(q)?'not all':q)}
 (()=>{const R={};const t0=performance.now();let l=0,g=[],home=0;const tick=n=>{if(l&&window.LDP&&LDP.T0)g.push(n-l);l=n;
 const c=document.querySelector('#col>.top')||document.querySelector('#col>*');if(c&&!R.text&&!document.body.classList.contains('fw')&&+getComputedStyle(c).opacity>.5)R.text=Math.round(n);
 if(window.LDP&&LDP.log&&LDP.log.home&&!home)home=n;const cv=document.getElementById('gl');
