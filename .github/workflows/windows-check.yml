@@ -11,4 +11,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "win-test\ngems\n", sparse-checkout-cone-mode: true }
-      - run: node win-test/fps.cjs 4 now
+      - run: node win-test/fps.cjs 3 now
