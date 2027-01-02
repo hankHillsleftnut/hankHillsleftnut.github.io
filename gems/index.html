@@ -3975,9 +3975,9 @@ const LD=(()=>{
     o.sz=glasses.map((G,i)=>Math.min(LDP.px/u/Math.sqrt(BB(i).w*BB(i).h),LDP.px*1.55/u/Math.max(BB(i).w,BB(i).h)));
     const q=Math.min(BB(1).w,BB(1).h)*o.sz[1]*.62;o.s0=glasses.map((G,i)=>q/Math.hypot(BB(i).w,BB(i).h)); // small enough to start out of sight behind the stone in front
     return true};
-  // ?gems=6, a version to look at (Shaurya, Jan 1: "They should start at the size of this miniature square and then kind of like dance for a bit and then zoom in. It's too much motion"):
+  // what every visitor sees since Jan 1 2027 ("This is great, ship it"); ?gems=1 still plays the one-at-a-time relay from before. (Shaurya, Jan 1: "They should start at the size of this miniature square and then kind of like dance for a bit and then zoom in. It's too much motion"):
   // the whole set stands in the frame at its small size from the first frame. Each stone rocks on its own spot, one a little after the other, nothing moves or grows; then the set zooms to the page's size as one piece, on the frame's own spring
-  const SIX=/[?&]gems=6/.test(location.search),SIXT=1.9,BEAT=1.15,sixAt=(G,s,i,t,go)=>{const d=(G.C[0]+G.C[1])/(PW+PH)-.25,b=t-.15-.5*d,f=go?t-go:0,e=PLACE(f),v=PLACE.v(f),A=SS(b/.5)*(1-SS((t-SIXT+.35)/.75)),p=2*Math.PI*b/BEAT,m=LDP.side*1.25/o.u/PW;
+  const SIX=!/[?&]gems=1(&|$)/.test(location.search),SIXT=1.9,BEAT=1.15,sixAt=(G,s,i,t,go)=>{const d=(G.C[0]+G.C[1])/(PW+PH)-.25,b=t-.15-.5*d,f=go?t-go:0,e=PLACE(f),v=PLACE.v(f),A=SS(b/.5)*(1-SS((t-(o.tl||SIXT)+.35)/.75)),p=2*Math.PI*b/BEAT,m=LDP.side*1.25/o.u/PW;
     s.show=true;s.vis=s.sh=SS(t/.22);s.top=G.C[1]/PH;s.x=mix(PW/2+(G.C[0]-PW/2)*m,G.C[0],e);s.y=mix(s.y+(G.C[1]-PH/2)*m,G.C[1],e);s.k=mix(m,1,e);
     s.yaw=.2*A*Math.sin(p);s.pit=.1*A*Math.sin(p+2.3);s.rol=(i===1||i===3?.025:.05)*A*Math.sin(p-.5);s.z=28*(1-e);s.e=e;s.done=!!go&&f>.6&&Math.abs(1-e)<.0004&&v*v<2e-5;
     if(s.done){s.x=G.C[0];s.y=G.C[1];s.k=1;s.yaw=s.pit=s.rol=s.z=0;s.vis=s.sh=1}
