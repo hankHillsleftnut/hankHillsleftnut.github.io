@@ -3975,13 +3975,11 @@ const LD=(()=>{
     o.sz=glasses.map((G,i)=>Math.min(LDP.px/u/Math.sqrt(BB(i).w*BB(i).h),LDP.px*1.55/u/Math.max(BB(i).w,BB(i).h)));
     const q=Math.min(BB(1).w,BB(1).h)*o.sz[1]*.62;o.s0=glasses.map((G,i)=>q/Math.hypot(BB(i).w,BB(i).h)); // small enough to start out of sight behind the stone in front
     return true};
-  // ?gems=6, all six at once (Shaurya, Jan 1: "all 6 to appear at once", then "a cascade reveal where each gem ... pushes in like relatively fast but smoothly ... Bumble, then Duolingo ... and then it zooms into its actual size"):
-  // one after another the stones push in from the side they belong to, down onto their place in a small copy of the page's set; once the last one is in, the set grows out to its real size
-  const SIX=/[?&]gems=6/.test(location.search),SB=/b=2/.test(location.search),CAS=[0,1,4,2,3,5],CG=.14,CD=[[-1,-.25],[.25,1],[.62,-.78],[.5,-1],[1,0],[-1,.1]],SIXT=.1+CG*5+.42,PUSH=spring([10.5,1,26],()=>1),sixAt=(G,s,i,t,go)=>{const n=CAS.indexOf(i),f0=t-.1-CG*n,a=PUSH(f0),av=PUSH.v(f0),m=LDP.side*1.25/o.u/PW,
-      f=go?t-go:0,e=PLACE(f),v=PLACE.v(f),cx=G.C[0]-PW/2,cy=G.C[1]-PH/2,[ux,uy]=CD[i],D=(SB?0:LDP.side*.3/o.u)*(1-a),x0=PW/2+cx*m+ux*D,y0=s.y+cy*m+uy*D,dx=G.C[0]-x0,dy=G.C[1]-y0,l=Math.hypot(dx,dy)||1,far=Math.min(1,l/200);
-    s.show=f0>0;s.vis=SS(f0/.2);s.sh=s.vis*a;s.top=G.C[1]/PH;s.x=mix(x0,G.C[0],e);s.y=mix(y0,G.C[1],e);s.k=mix(m*(SB?mix(.35,1,a):mix(.72,1,a)),1,e);
-    s.yaw=-ux*av*.022+dx/l*v*F.lean*far;s.pit=uy*av*.022-dy/l*v*F.lean*far;s.rol=(i%2?1:-1)*v*F.lean*.3*far;
-    s.z=(28+120*(1-a))*(1-e)+F.lift*Math.sin(Math.PI*e);s.e=e;s.done=!!go&&f>.4&&Math.abs(1-e)<.0004&&v*v<2e-5;
+  // what every visitor sees since Jan 1 2027 ("This is great, ship it"); ?gems=1 still plays the one-at-a-time relay from before. (Shaurya, Jan 1: "They should start at the size of this miniature square and then kind of like dance for a bit and then zoom in. It's too much motion"):
+  // the whole set stands in the frame at its small size from the first frame. Each stone rocks on its own spot, one a little after the other, nothing moves or grows; then the set zooms to the page's size as one piece, on the frame's own spring
+  const SIX=!/[?&]gems=1(&|$)/.test(location.search),SIXT=1.9,BEAT=1.15,sixAt=(G,s,i,t,go)=>{const d=(G.C[0]+G.C[1])/(PW+PH)-.25,b=t-.15-.5*d,f=go?t-go:0,e=PLACE(f),v=PLACE.v(f),A=SS(b/.5)*(1-SS((t-(o.tl||SIXT)+.35)/.75)),p=2*Math.PI*b/BEAT,m=LDP.side*1.25/o.u/PW;
+    s.show=true;s.vis=s.sh=SS(t/.22);s.top=G.C[1]/PH;s.x=mix(PW/2+(G.C[0]-PW/2)*m,G.C[0],e);s.y=mix(s.y+(G.C[1]-PH/2)*m,G.C[1],e);s.k=mix(m,1,e);
+    s.yaw=.2*A*Math.sin(p);s.pit=.1*A*Math.sin(p+2.3);s.rol=(i===1||i===3?.025:.05)*A*Math.sin(p-.5);s.z=28*(1-e);s.e=e;s.done=!!go&&f>.6&&Math.abs(1-e)<.0004&&v*v<2e-5;
     if(s.done){s.x=G.C[0];s.y=G.C[1];s.k=1;s.yaw=s.pit=s.rol=s.z=0;s.vis=s.sh=1}
     s.M=rot(rot(RY(s.yaw),RX(s.pit)),rot(RZ(s.rol),lean(...G.rest)));return s};
   // where stone i is at time t (go: when the flight began, or 0): place on the page, size, turn, height

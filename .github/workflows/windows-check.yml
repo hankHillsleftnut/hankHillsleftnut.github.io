@@ -17,5 +17,5 @@ jobs:
         with: { sparse-checkout: "win-test\ngems\n", sparse-checkout-cone-mode: true }
       - run: |
           env -u CI node win-test/fps.cjs 2 now > /dev/null
-          for r in 1 2 3; do for v in e6 d1 e6; do env -u CI Q=$([ $v = e6 ] && echo "&gems=6") node win-test/fps.cjs 1 ${v/e6/d1} | sed "s/^d1/$v/;s/^now d/now/" | sed 's/"EV":"[^"]*",//;s/"loaf":.*"w":/"w":/;s/"cost":.*//;s/"ua":"[^"]*",//' | tee -a out.txt; done; done
+          for r in 1 2 3 4; do for v in now d1; do env -u CI Q=$([ $v = e6 ] && echo "&gems=6") node win-test/fps.cjs 1 ${v/e6/d1} | sed "s/^d1/$v/;s/^now d/now/" | sed 's/"EV":"[^"]*",//;s/"loaf":.*"w":/"w":/;s/"cost":.*//;s/"ua":"[^"]*",//' | tee -a out.txt; done; done
           node -e 'const s=require("fs").readFileSync("out.txt","utf8").split("\n").filter(Boolean);for(let k=0;k<s.length;k+=5)console.log("::notice title=r"+k+"::"+s.slice(k,k+5).join("%0A"))'
