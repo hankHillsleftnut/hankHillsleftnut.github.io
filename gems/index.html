@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shaurya Narang</title>
+<link rel="canonical" href="https://shauryanarang.com/">
 <script>/* a case study opened over the homepage (CASE, further down) has a link home: the real homepage is still there underneath, so it takes over instead of loading a second one inside the window */
 try{if(parent!==self&&parent.CASE&&parent.CASE.f){parent.CASE.home();window.stop()}}catch(e){}</script>
 <!-- Dec 21 2026, round 10: what a shared link shows. The text is the bio's second and third paragraphs, word for word: change them together. The picture is the gems at rest, cut from the same render as still.webp. -->
@@ -112,7 +113,7 @@ body.colp:not(.pon) #gfb,body.colp:not(.pon) #gfl{-webkit-mask-image:linear-grad
 #back{position:absolute;left:5.6cqw;top:4.6cqw;width:max(4.4cqw,44px);height:max(4.4cqw,44px);min-height:0;padding:0;border:0;border-radius:50%;background:none;color:var(--rink);
   pointer-events:auto;mix-blend-mode:multiply;display:grid;place-items:center;transition:transform .5s cubic-bezier(.2,.9,.25,1.2),opacity .3s;transform:rotate(-8deg)}
 #back svg{width:max(4.4cqw,34px);height:max(4.4cqw,34px);overflow:visible;filter:url(#inkf)}
-#back:hover{background:none;transform:rotate(-14deg) scale(1.06)}#back:active{transform:rotate(-8deg) scale(.94)}
+@media (hover:hover){#back:hover{background:none;transform:rotate(-14deg) scale(1.06)}}#back:active{transform:rotate(-8deg) scale(.94)}
 .pl{position:absolute;left:5.6cqw;top:53%;width:23cqw;mix-blend-mode:multiply}
 .pl h2{font:400 max(3.3cqw,22px)/.98 var(--serif);letter-spacing:-.055em;margin:.7cqw 0 .8cqw;filter:url(#inkf)}
 .pr{position:absolute;left:32cqw;right:0;top:0;bottom:0;padding:6cqw 5.6cqw 6cqw 0;overflow-y:auto;pointer-events:auto;scrollbar-width:thin;scrollbar-color:rgba(195,52,46,.35) transparent;
@@ -194,7 +195,7 @@ body.colp{--paper:#f1f1f1}
 body.colp .col{display:block;width:max(45.8%,min(88%,520px));margin:0 auto;padding:0 0 64px;color:#1d1a18;font:400 15px/1.55 var(--body);letter-spacing:-.005em}
 .col .top{display:flex;align-items:flex-start;justify-content:space-between;gap:22px 28px;flex-wrap:wrap;text-align:left}.col .top .tx{flex:1 1 260px;min-width:0}
 #c-stamp{width:84px;height:84px;mix-blend-mode:multiply;display:block;margin:0 auto 12px}
-.col footer{margin-top:44px;text-align:center}.col footer p{margin:0;font:500 10px/1.7 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;opacity:.45}.col footer a{color:inherit;text-decoration:none}.col footer a:hover{text-decoration:underline}
+.col footer{margin-top:44px;text-align:center}.col footer p{margin:0;font:500 10px/1.7 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;opacity:.45}.col footer a{color:inherit;text-decoration:none}@media (hover:hover){.col footer a:hover{text-decoration:underline}}
 body.colp #tip{border-radius:5px}
 #c-name{margin:0;white-space:nowrap;font:400 44px/1 "Hedvig Letters Serif",Georgia,serif;letter-spacing:-.055em}
 #c-hl{margin:9px 0 0;font-size:15px;opacity:.6;letter-spacing:.01em}
@@ -207,7 +208,7 @@ body.colp #look span{font-size:10.5px;mix-blend-mode:normal}
 .col ul{list-style:none;margin:0;padding:0}
 .col li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:6.5px 0;border-top:1px solid rgba(29,26,24,.09)}
 .col li:last-child{border-bottom:1px solid rgba(29,26,24,.09)}
-.col li a{color:inherit;text-decoration:none}.col li a:hover{text-decoration:underline;text-underline-offset:3px}
+.col li a{color:inherit;text-decoration:none}@media (hover:hover){.col li a:hover{text-decoration:underline;text-underline-offset:3px}}
 .col li span{display:flex;align-items:center;min-width:0}.col li{align-items:center}.col img.lg{filter:grayscale(1) contrast(.92);opacity:.85}
 .col .lg{width:20px;height:20px;border-radius:5px;margin-right:10px;flex:none;object-fit:cover;box-shadow:0 0 0 1px rgba(29,26,24,.08)}.col svg.lg{box-shadow:none;border-radius:0;width:16px;height:16px;margin:0 12px 0 2px;fill:#1d1a18}
 .col li em{font-style:normal;opacity:.5;margin-left:.6em}
@@ -298,7 +299,7 @@ html.dark #c-gh{--db:1.3;--ds:1.25}
 .ipod-wheel span{position:absolute;pointer-events:none;font:700 8px/1 -apple-system,"Helvetica Neue",Inter,sans-serif;letter-spacing:.08em}
 .ipod-wheel .w-menu{top:10%}.ipod-wheel .w-play{bottom:10%;letter-spacing:0;font-size:7px}.ipod-wheel .w-prev{left:9%;letter-spacing:0}.ipod-wheel .w-next{right:9%;letter-spacing:0}
 .ipod-center{border:0;padding:0;min-height:0;border-radius:50%;cursor:pointer;background:linear-gradient(180deg,#e2e4e7,#cdd0d4);box-shadow:0 0 0 .5px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 1.5px rgba(0,0,0,.1)}
-.ipod-center:hover{background:radial-gradient(circle at 50% 28%,#e3e6ea,#b9bdc3)}
+@media (hover:hover){.ipod-center:hover{background:radial-gradient(circle at 50% 28%,#e3e6ea,#b9bdc3)}}
 .ipod-center:active{filter:brightness(.95)}
 .ipod-mount{position:absolute;backface-visibility:visible}
 .ipod-dock{position:absolute;left:50%;top:60%;height:22%;transform:translate(-50%,-50%);border-radius:999px;background:linear-gradient(#050505,#2a2a2a);box-shadow:inset 0 1px 1px rgba(0,0,0,.9),0 .5px 0 rgba(255,255,255,.6)}
@@ -328,7 +329,7 @@ body.colp .sw.seg span.on{color:#323232}
 /* small details in the same raised recipe */
 #back{border-radius:6px;background:#f9f9f9;box-shadow:0 0 0 .5px rgba(0,0,0,.13),0 1px 1.5px rgba(0,0,0,.13),0 2px 4px -2px rgba(0,0,0,.08),inset 0 1px 0 #fff;width:32px;height:32px;display:grid;place-items:center;color:#323232}
 #back svg{width:18px;height:18px;filter:none}
-#back:hover{background:#f9f9f9;box-shadow:0 0 0 .5px rgba(0,0,0,.13),0 1px 1.5px rgba(0,0,0,.13),0 2px 4px -2px rgba(0,0,0,.08),inset 0 1px 0 #fff;transform:none}#back:active{transform:none;filter:brightness(.97)}
+@media (hover:hover){#back:hover{background:#f9f9f9;box-shadow:0 0 0 .5px rgba(0,0,0,.13),0 1px 1.5px rgba(0,0,0,.13),0 2px 4px -2px rgba(0,0,0,.08),inset 0 1px 0 #fff;transform:none}}#back:active{transform:none;filter:brightness(.97)}
 #tip{border-radius:6px;background:#f9f9f9;box-shadow:0 0 0 .5px rgba(0,0,0,.13),0 1px 1.5px rgba(0,0,0,.13),0 2px 4px -2px rgba(0,0,0,.08),inset 0 1px 0 #fff;font:500 12px/1 var(--body);padding:7px 10px}
 #tip b,#tip i{font:500 11px/1 var(--body);letter-spacing:0;text-transform:none}
 #tip b{color:#8b8b8b;opacity:1}#tip i{color:#616161;opacity:1}
@@ -377,7 +378,7 @@ html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 .col img.lg{box-shadow:none;outline:1px solid oklch(0 0 0/.1);outline-offset:-1px}.col svg.lg{fill:currentColor}
 /* press: every button gives a little (always .96), on an interruptible transition that names only what changes */
 #back{transition:scale .15s ease-out,box-shadow .15s ease-out,opacity .3s}#proj.on #back{transition:scale .15s ease-out,box-shadow .15s ease-out,opacity .5s .6s}
-#back:hover{box-shadow:0 0 0 .5px rgba(0,0,0,.16),0 1px 1.5px rgba(0,0,0,.16),0 2px 4px -2px rgba(0,0,0,.1),inset 0 1px 0 #fff}
+@media (hover:hover){#back:hover{box-shadow:0 0 0 .5px rgba(0,0,0,.16),0 1px 1.5px rgba(0,0,0,.16),0 2px 4px -2px rgba(0,0,0,.1),inset 0 1px 0 #fff}}
 #back:active{scale:.96;filter:none}
 #c-proj .nxt{transition:scale .15s ease-out}#c-proj .nxt:active{scale:.96}
 .ipod-center{transition:scale .15s ease-out}.ipod-center:active{scale:.96;filter:none}
@@ -556,7 +557,7 @@ body.colp .col,#c-proj,#tip,#ctip{font-kerning:normal;font-feature-settings:"ker
 .col .wk li b{text-align:left;white-space:normal}
 .col a.co{display:inline-flex;align-items:center;color:inherit;text-decoration:none;position:relative}
 .col .bio a.co{display:inline;text-decoration:underline;text-decoration-color:rgba(29,26,24,.28);text-decoration-thickness:1px;text-underline-offset:3px;transition:text-decoration-color .15s ease-out}
-.col .bio a.co:hover{text-decoration-color:rgba(29,26,24,.8)}
+@media (hover:hover){.col .bio a.co:hover{text-decoration-color:rgba(29,26,24,.8)}}
 /* bio fills the column and ends on the same edge as the Work list and the gem frame, at every size */
 .col .bio{max-width:none;width:auto}
 .col .bio+.bio{margin-top:12px} /* three short paragraphs */
@@ -582,7 +583,7 @@ body.colp:not(.pon) .col{margin-top:calc(57px - min(max(300px,calc(var(--vh,1vh)
 #fopts .fl{margin:0 0 10px;font:500 10px/1.5 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;opacity:.5}#fopts .fl b{opacity:1;color:#1d1a18;margin-right:6px}
 #fopts .fopt{margin-top:44px}#fopts .fl a{color:#1d1a18;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(29,26,24,.3)}
 .fo{font:500 10px/1.7 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(29,26,24,.6)}
-.fo a{color:inherit;text-decoration:none}.fo a:hover{text-decoration:underline;text-underline-offset:3px}.fo a.ac:hover{text-decoration:none}
+.fo a{color:inherit;text-decoration:none}@media (hover:hover){.fo a:hover{text-decoration:underline;text-underline-offset:3px}}.fo a.ac:hover{text-decoration:none}
 .fo .acs{display:flex;flex-wrap:wrap;gap:8px 20px}.fo .ac{display:inline-flex;align-items:center;gap:7px}.fo .ac b{color:#1d1a18;font-weight:500}
 .fo svg.lg{width:13px;height:13px;margin:0;flex:none;fill:currentColor}
 .fo strong{font:400 20px/1 "Hedvig Letters Serif",Georgia,serif;letter-spacing:-.05em;text-transform:none;color:#1d1a18}
@@ -674,7 +675,7 @@ body.shut #tip{padding:10px 12px 10px 10px}
 #pwd button{flex:none;height:30px;margin:0;padding:0 10px;border:0;border-radius:7px;background:#f9f9f9;color:#323232;cursor:pointer;display:flex;align-items:center;gap:6px;
   font:500 10px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;
   box-shadow:0 0 0 .5px rgba(0,0,0,.13),0 1px 1.5px rgba(0,0,0,.13),0 2px 4px -2px rgba(0,0,0,.08),inset 0 1px 0 #fff;transition:scale .12s ease-out,box-shadow .12s ease-out}
-#pwd button:hover{box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 1px 1.5px rgba(0,0,0,.15),0 3px 6px -2px rgba(0,0,0,.1),inset 0 1px 0 #fff}
+@media (hover:hover){#pwd button:hover{box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 1px 1.5px rgba(0,0,0,.15),0 3px 6px -2px rgba(0,0,0,.1),inset 0 1px 0 #fff}}
 #pwd button:active{scale:.96}
 #pwd button:focus-visible{outline:2px solid #1d1a18;outline-offset:2px}
 #pwd .msg{margin:0;height:0;overflow:hidden;font:500 11px/1.3 var(--body);color:#8b8b8b;transition:height .2s cubic-bezier(.3,0,.25,1),margin .2s cubic-bezier(.3,0,.25,1)}
@@ -2161,7 +2162,7 @@ const P=window.LDP={W:r.width,px,cy,side,none,d:none?.1:1.3,t:performance.now(),
 requestAnimationFrame(t=>P.start(t))})();
 </script>
   </div>
-  <div class="col" id="col">
+  <div class="col" id="col" role="main">
     <div id="c-proj"></div>
     <canvas id="c-stamp" aria-hidden="true"></canvas>
     <div class="top"><div class="tx"><div class="nmr"><p id="c-name">Shaurya Narang</p><button id="shuf" class="shuf" type="button" aria-label="Shuffle and play music" title="Shuffle"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.8 4.6h2c1.7 0 2.7.9 3.5 2.3l1.2 2.2c.8 1.4 1.8 2.3 3.5 2.3h2.2"/><path d="M1.8 11.4h2c1.2 0 2-.4 2.7-1.2M9.3 5.8c.7-.8 1.5-1.2 2.7-1.2h2.2"/><path d="M12.4 2.8l1.9 1.8-1.9 1.8M12.4 9.6l1.9 1.8-1.9 1.8"/></svg><span>Shuffle</span></button></div><p id="c-hl">Product designer<i aria-hidden="true">·</i><span>1,581 GitHub contributions this year</span></p><p class="bio">I'm Shaurya, a designer obsessed with systems and craft. I'm the founder of <span class="rd" role="img" aria-label="redacted">(redacted)</span>, where I'm building something new in consumer, and a <a class="co" href="https://fellows.kleinerperkins.com" target="_blank" rel="noopener" data-co="Kleiner Perkins">Kleiner Perkins</a> Design Fellow.</p><p class="bio">I started designing apps in middle school, after finding a Galaxy Note&nbsp;2 on the ground.</p><p class="bio">Since then, I've worked with <a class="co" href="https://www.duolingo.com" target="_blank" rel="noopener" data-co="Duolingo">Duolingo</a>, <a class="co" href="https://www.doordash.com" target="_blank" rel="noopener" data-co="DoorDash">DoorDash</a>, <a class="co" href="https://bumble.com" target="_blank" rel="noopener" data-co="Bumble">Bumble</a>, <a class="co" href="https://www.serval.com" target="_blank" rel="noopener" data-co="Serval">Serval</a>, and YC startups on experiences used by hundreds of millions of people.</p></div><div id="c-look"></div></div>
